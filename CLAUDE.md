@@ -14,9 +14,9 @@ Everything else auto-merges. Adding a dependency touches a manifest: put it in i
 
 | Package | Owns |
 |---|---|
-| `packages/ui` (`@kn/ui`) | Tokens (`tokens.ts`, `styles/tokens.css`, `styles/theme.css`: the Tailwind 4 theme), `applyTokens` (CSSOM, never a style element), messages and `t()`, the icon set, primitives (Radix wrappers), layout |
-| `packages/sdk` (`@kn/sdk`) | `src/http/`: the HTTP client (destination rule, timeouts, retries, ETag, the error type); JSON:API reads and writes, the `filter`/`sort`/`page` builders (spec p1/08 grammar), React Query hooks; `protocol.ts`: types vendored from kn-protocol (`scripts/vendor-protocol.sh`) |
-| `packages/blocks` (`@kn/blocks`) | `RecordList`, `RecordDetail`, `RecordForm`, `FieldValue`, `FieldControl`, `ConfirmDialog`, `RecordConflictDialog`, `SearchBox` |
+| `packages/ui` (`@kn/ui`) | Tokens (`tokens.ts`, `styles/tokens.css`, `styles/theme.css`: the Tailwind 4 theme), `applyTokens` (CSSOM, never a style element), theme mode (`theme.ts`: `kelta_theme_mode`, `data-theme`), `i18n.tsx` (`createTranslate`, `I18nProvider`, `useT`; plurals by `Intl.PluralRules`) and `uiMessages`, the icon set (`Icon.tsx`: lucide by name, unknown names → `DEFAULT_ICON`), primitives (Radix wrappers: `Button`, `form.tsx`, `Checkbox`/`Switch`, `Select`, `Combobox`, `Dialog`/`AlertDialog`, `overlays.tsx`, `display.tsx`, `Table`, `Toast`, `ErrorMessage`), layout (`layout.tsx`) |
+| `packages/sdk` (`@kn/sdk`) | `src/http/`: the HTTP client (destination rule, timeouts, retries, ETag, the error type and `classifyError`); `context.tsx` (`ApiProvider`, `useApi`), `jsonapi.ts`, `query.ts` (the `filter`/`sort`/`page` builders, spec p1/08 grammar), `pages.ts` (`fetchAllPages`), `hooks.ts` (React Query hooks and their `queryOptions` builders; keys from `recordKeys`, all starting `['kn', slug]`); `protocol.ts`: types vendored from kn-protocol (`scripts/vendor-protocol.sh`, which formats the copy with Biome) |
+| `packages/blocks` (`@kn/blocks`) | `BlocksProvider` (`context.tsx`: navigation, permissions, record actions, fallbacks; `RouteLink`), `RecordList`, `RecordDetail`, `RecordForm`, `FieldValue`, `FieldControl`, `ConfirmDialog`, `RecordConflictDialog`, `SearchBox`, `blocksMessages`; `fields.ts` (visible and editable fields, display value, control value conversion and client checks), `hooks.ts` (renderer keys from `field-types`, reference labels); `src/testing/` (not exported): an in-memory record API over the real client (`fakeServer.ts`), fixtures, `FakeBlocks` for stories and `renderBlock` for tests |
 | `harness/` | The story harness: every `*.stories.tsx` under the shell CSP with the Trusted Types `default` policy (`harness/trustedTypes.ts`, equal to kn-shell's list) |
 | `tests/browser/` | Playwright over the built harness: CSP and Trusted Types, axe, visual baselines |
 
@@ -37,8 +37,14 @@ with a read-only deploy key in its `KN_DEPLOY_KEYS`. Inside this workspace `@kn/
   origin. A new Radix/library HTML sink must be added to the Trusted Types list here and in
   kn-shell `src/boot/trustedTypes.ts` in the same change.
 - Each component: a Ladle story per state it has (default, empty, loading, error, disabled),
-  its keyboard behavior and ARIA pattern in the story's doc comment, a Vitest + Testing Library
-  test. The browser checks run every story under the CSP and axe.
+  its keyboard behavior and ARIA pattern in the story's doc comment (and `meta.a11y`), a Vitest +
+  Testing Library test. The browser checks run every story under the CSP and axe. A story export
+  must not shadow a global (`Error`, `Set`): Biome refuses it.
+- Data blocks are tested and storied over `src/testing/fakeServer.ts` (the real `createApiClient`
+  on a fake `fetch`), not msw: assert on `server.requests` (method, path, query, `If-Match`, body).
+- Blocks render their own `h1` (`PageHeader`): the collection's name, the record's display value,
+  "New …" / "Edit …". The shell adds none on these pages.
+- `messages.test.ts` in `ui` and `blocks` fails when a `t('…')` key has no message.
 
 ## Commands
 

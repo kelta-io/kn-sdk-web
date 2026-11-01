@@ -1,0 +1,196 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+import { RecordForm } from './RecordForm.tsx';
+import { errorResponse, jsonResponse } from './testing/fakeServer.ts';
+import { id } from './testing/fixtures.ts';
+import { ROUTES, sampleServer } from './testing/harness.tsx';
+import { renderBlock } from './testing/render.tsx';
+
+function requests(server: ReturnType<typeof sampleServer>, method: string) {
+  return server.requests.filter((request) => request.method === method);
+}
+
+describe('RecordForm', () => {
+  it('renders one labelled control per editable field', async () => {
+    renderBlock(<RecordForm collection="tasks" routes={ROUTES} />);
+    const fields = await screen.findByTestId('form-fields');
+    expect(screen.getByRole('heading', { level: 1, name: 'New Tasks' })).toBeInTheDocument();
+    expect(within(fields).getByLabelText(/^title/i)).toBe(screen.getByTestId('field-title'));
+    expect(screen.getByTestId('field-title')).toHaveAttribute('aria-required', 'true');
+    expect(screen.getByTestId('field-title')).toHaveAccessibleDescription('What needs doing');
+    expect(screen.getByTestId('field-done')).toHaveRole('checkbox');
+    expect(screen.getByTestId('field-owner')).toHaveRole('combobox');
+    expect(screen.getByTestId('field-dueOn')).toHaveAttribute('type', 'date');
+    expect(screen.getByTestId('field-remindAt')).toHaveAttribute('type', 'datetime-local');
+    expect(screen.queryByTestId('field-createdAt')).not.toBeInTheDocument();
+    expect(screen.getByTestId('cancel-button')).toHaveAttribute('href', '/app.records/tasks');
+  });
+
+  it('checks the fields on the client and shows a summary before any request', async () => {
+    const user = userEvent.setup();
+    const { server } = renderBlock(<RecordForm collection="tasks" routes={ROUTES} />);
+    await screen.findByTestId('form-fields');
+    await user.type(screen.getByTestId('field-estimate'), '-1');
+    await user.click(screen.getByTestId('save-button'));
+
+    const summary = await screen.findByText('Fix these problems and save again:');
+    const box = summary.closest('[role="alert"]') as HTMLElement;
+    expect(within(box).getByRole('link', { name: 'Title is required' })).toHaveAttribute('href', '#record-field-title');
+    expect(within(box).getByRole('link', { name: 'Estimate (hours) must be at least 0' })).toBeInTheDocument();
+    expect(screen.getByTestId('field-title')).toHaveAttribute('aria-invalid', 'true');
+    expect(requests(server, 'POST')).toHaveLength(0);
+
+    await user.click(within(box).getByRole('link', { name: 'Title is required' }));
+    expect(screen.getByTestId('field-title')).toHaveFocus();
+  });
+
+  it('creates the record without empty fields, then opens its detail', async () => {
+    const user = userEvent.setup();
+    const { server, navigate } = renderBlock(<RecordForm collection="tasks" routes={ROUTES} />);
+    await screen.findByTestId('form-fields');
+    await user.type(screen.getByTestId('field-title'), 'New task');
+    await user.type(screen.getByTestId('field-budget'), '12.5');
+    await user.click(screen.getByTestId('field-done'));
+    await user.click(screen.getByTestId('save-button'));
+
+    await waitFor(() => expect(navigate).toHaveBeenCalled());
+    const [post] = requests(server, 'POST');
+    expect(post?.body).toEqual({
+      data: { type: 'tasks', attributes: { title: 'New task', budget: 12.5, done: true } },
+    });
+    const created = server.records('tasks').at(-1);
+    expect(navigate).toHaveBeenCalledWith('app.record', { collection: 'tasks', id: created?.id });
+  });
+
+  it('edits only the changed fields with If-Match, then opens the detail', async () => {
+    const user = userEvent.setup();
+    const { server, navigate } = renderBlock(<RecordForm collection="tasks" id={id(1)} routes={ROUTES} />);
+    const title = await screen.findByTestId('field-title');
+    expect(screen.getByRole('heading', { level: 1, name: 'Edit Write the release notes' })).toBeInTheDocument();
+    expect(title).toHaveValue('Write the release notes');
+    await user.clear(title);
+    await user.type(title, 'Updated');
+    await user.clear(screen.getByTestId('field-notes'));
+    await user.click(screen.getByTestId('save-button'));
+
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith('app.record', { collection: 'tasks', id: id(1) }));
+    const [patch] = requests(server, 'PATCH');
+    expect(patch?.headers.get('If-Match')).toBe(`"${id(1)}-v1"`);
+    expect(patch?.body).toEqual({ data: { type: 'tasks', id: id(1), attributes: { title: 'Updated', notes: null } } });
+    expect(screen.getByTestId('cancel-button')).toHaveAttribute('href', `/app.record/tasks/${id(1)}`);
+  });
+
+  it('maps a 400 to its fields and the rest to the summary', async () => {
+    const user = userEvent.setup();
+    const server = sampleServer({
+      intercept: (request) =>
+        request.method === 'POST'
+          ? jsonResponse(400, {
+              errors: [
+                {
+                  status: '400',
+                  code: 'maxLength',
+                  title: 'Validation Error',
+                  detail: 'is too long',
+                  source: { pointer: '/data/attributes/title' },
+                  meta: { requestId: 'r1' },
+                },
+                {
+                  status: '400',
+                  code: 'invalid',
+                  title: 'Validation Error',
+                  detail: 'tenant quota reached',
+                  meta: { requestId: 'r1' },
+                },
+              ],
+            })
+          : undefined,
+    });
+    renderBlock(<RecordForm collection="tasks" routes={ROUTES} />, { server });
+    await user.type(await screen.findByTestId('field-title'), 'Something');
+    await user.click(screen.getByTestId('save-button'));
+
+    expect(await screen.findByText('is too long', { selector: 'p' })).toBeInTheDocument();
+    expect(screen.getByTestId('field-title')).toHaveAccessibleDescription(/is too long/);
+    const box = screen.getByText('Fix these problems and save again:').closest('[role="alert"]') as HTMLElement;
+    expect(box).toHaveTextContent('Title: is too long');
+    expect(box).toHaveTextContent('tenant quota reached');
+  });
+
+  it('shows a unique violation at its field', async () => {
+    const user = userEvent.setup();
+    const server = sampleServer({
+      intercept: (request) =>
+        request.method === 'POST'
+          ? errorResponse(409, 'UNIQUE_VIOLATION', 'This title is taken', { meta: { requestId: 'r', field: 'title' } })
+          : undefined,
+    });
+    renderBlock(<RecordForm collection="tasks" routes={ROUTES} />, { server });
+    await user.type(await screen.findByTestId('field-title'), 'Taken');
+    await user.click(screen.getByTestId('save-button'));
+    await waitFor(() => expect(screen.getByTestId('field-title')).toHaveAccessibleDescription(/This title is taken/));
+  });
+
+  it('shows error-message with the request id for any other answer', async () => {
+    const user = userEvent.setup();
+    const server = sampleServer({
+      intercept: (request) =>
+        request.method === 'POST' ? errorResponse(500, 'INTERNAL_ERROR', 'Boom', {}, 'req-500') : undefined,
+    });
+    renderBlock(<RecordForm collection="tasks" routes={ROUTES} />, { server });
+    await user.type(await screen.findByTestId('field-title'), 'Something');
+    await user.click(screen.getByTestId('save-button'));
+    expect(await screen.findByTestId('error-message')).toHaveTextContent('req-500');
+  });
+
+  it('opens the conflict prompt on STALE_WRITE: Keep editing keeps, Reload latest discards', async () => {
+    const user = userEvent.setup();
+    const { server } = renderBlock(<RecordForm collection="tasks" id={id(1)} routes={ROUTES} />);
+    const title = await screen.findByTestId('field-title');
+    server.touch('tasks', id(1), { title: 'Theirs' });
+    await user.clear(title);
+    await user.type(title, 'Mine');
+    await user.click(screen.getByTestId('save-button'));
+
+    const prompt = await screen.findByTestId('record-conflict-dialog');
+    await user.click(within(prompt).getByRole('button', { name: 'Keep editing' }));
+    expect(screen.getByTestId('field-title')).toHaveValue('Mine');
+
+    await user.click(screen.getByTestId('save-button'));
+    await user.click(
+      within(await screen.findByTestId('record-conflict-dialog')).getByRole('button', { name: 'Reload latest' }),
+    );
+    await waitFor(() => expect(screen.getByTestId('field-title')).toHaveValue('Theirs'));
+    expect(screen.queryByTestId('record-conflict-dialog')).not.toBeInTheDocument();
+  });
+
+  it('searches a reference target by its display field, narrowed by fieldControls', async () => {
+    const user = userEvent.setup();
+    const { server } = renderBlock(
+      <RecordForm
+        collection="tasks"
+        routes={ROUTES}
+        fieldControls={{ owner: { filter: { email: 'alex@example.com' } } }}
+      />,
+    );
+    const owner = await screen.findByTestId('field-owner');
+    await user.type(owner, 'ale');
+    const searched = () =>
+      server.requests.find(
+        (request) =>
+          request.path === '/api/people' && request.url.searchParams.get('filter[name][icontains]') === 'ale',
+      );
+    await waitFor(() => expect(searched()).toBeDefined());
+    const search = searched();
+    expect(search?.url.searchParams.get('filter[email][eq]')).toBe('alex@example.com');
+    expect(search?.url.searchParams.get('page[size]')).toBe('10');
+    await user.click(await screen.findByRole('option', { name: 'Alex Kim' }));
+    expect(owner).toHaveValue('Alex Kim');
+  });
+
+  it('shows the not-found page in place for a missing record', async () => {
+    renderBlock(<RecordForm collection="tasks" id={id(404)} routes={ROUTES} />);
+    expect(await screen.findByTestId('fallback-not-found-record')).toBeInTheDocument();
+  });
+});

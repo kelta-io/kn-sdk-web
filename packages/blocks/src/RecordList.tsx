@@ -1,0 +1,542 @@
+import {
+  type CollectionSchema,
+  type FilterOperator,
+  filterParam,
+  isFilterOperator,
+  type JsonApiResource,
+  pageParams,
+  type QueryPair,
+  sortParam,
+  useCollectionSchema,
+  useDeleteRecord,
+  useRecords,
+} from '@kn/sdk';
+import {
+  Button,
+  EmptyState,
+  Icon,
+  Input,
+  Label,
+  NativeSelect,
+  Page,
+  PageHeader,
+  Skeleton,
+  SortHeader,
+  Switch,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+  Toolbar,
+  toast,
+  useT,
+  VisuallyHidden,
+} from '@kn/ui';
+import { type MouseEvent, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { BlockError } from './BlockError.tsx';
+import { ConfirmDialog } from './ConfirmDialog.tsx';
+import { RouteLink, type RouteNames, useBlocks } from './context.tsx';
+import { FieldValue } from './FieldValue.tsx';
+import { collectionLabel, displayValue, listColumns, objectPermission } from './fields.ts';
+import { useReferenceLabels, useRenderers } from './hooks.ts';
+import { SearchBox } from './SearchBox.tsx';
+
+export interface FilterOption {
+  readonly value: string;
+  readonly label: string;
+  /** The filter's value; an option without one adds no filter ("All"). */
+  readonly filterValue?: string | undefined;
+}
+
+/** One list filter (route `params.filters`; spec p1/11 → Record list). Labels are route data. */
+export interface FilterSpec {
+  readonly field: string;
+  readonly control: 'text' | 'select' | 'toggle';
+  /** A spec p1/08 operator the field's type accepts. */
+  readonly op: string;
+  readonly label: string;
+  /** A select's options; the first is the default. */
+  readonly options?: readonly FilterOption[] | undefined;
+  /** A toggle's value when off (`systemCollection` off means `eq false`); on adds no filter. */
+  readonly whenOff?: string | undefined;
+}
+
+export interface RecordListProps {
+  readonly collection: string;
+  readonly routes: RouteNames;
+  /** Field names; default the display field, then up to seven others without the audit fields. */
+  readonly columns?: readonly string[] | undefined;
+  readonly filters?: readonly FilterSpec[] | undefined;
+  readonly rowActions?: ReadonlyArray<'edit' | 'delete'> | undefined;
+}
+
+/**
+ * A collection's records (spec p1/11 → Record list): server-side search, filters, sort and
+ * pagination, row actions, the confirmation flow on delete. Its own `h1` is the collection's
+ * name. Test ids: `record-list`, `data-table`, `row-<i>`, `header-<field>`, `filter-<field>`,
+ * `search-input`, `pagination`, `empty-state`, `new-button`, `edit-button-<i>`,
+ * `delete-button-<i>`, `confirm-dialog-confirm`.
+ */
+export function RecordList(props: RecordListProps): ReactNode {
+  const t = useT();
+  const schema = useCollectionSchema(props.collection);
+  const renderers = useRenderers();
+  if (schema.isError) {
+    return (
+      <Page testId="record-list">
+        <BlockError error={schema.error} onRetry={() => void schema.refetch()} what="collection" />
+      </Page>
+    );
+  }
+  if (schema.data === undefined || !renderers.ready) {
+    return (
+      <Page testId="record-list" aria-busy="true">
+        <VisuallyHidden>{t('blocks.list.loading')}</VisuallyHidden>
+        <Skeleton className="h-8 w-48" />
+        <Skeleton className="h-64 w-full" />
+      </Page>
+    );
+  }
+  return <RecordListBody key={props.collection} {...props} schema={schema.data} />;
+}
+
+type FilterState = Readonly<Record<string, string | boolean>>;
+
+function initialFilters(filters: readonly FilterSpec[]): FilterState {
+  const state: Record<string, string | boolean> = {};
+  for (const filter of filters) {
+    state[filter.field] =
+      filter.control === 'toggle' ? false : filter.control === 'select' ? (filter.options?.[0]?.value ?? '') : '';
+  }
+  return state;
+}
+
+const warnedOperators = new Set<string>();
+
+/** The filter's operator; an unknown one leaves the filter out, with a console warning. */
+function operatorOf(filter: FilterSpec): FilterOperator | null {
+  if (isFilterOperator(filter.op)) {
+    return filter.op;
+  }
+  if (!warnedOperators.has(filter.op)) {
+    warnedOperators.add(filter.op);
+    console.warn(`@kn/blocks: unknown filter operator '${filter.op}'; the filter is left out`);
+  }
+  return null;
+}
+
+/** The query pairs of the filters' current values. */
+function filterPairs(
+  filters: readonly FilterSpec[],
+  state: FilterState,
+  text: Readonly<Record<string, string>>,
+): QueryPair[] {
+  return filters.flatMap((filter): QueryPair[] => {
+    const op = operatorOf(filter);
+    if (op === null) {
+      return [];
+    }
+    switch (filter.control) {
+      case 'text': {
+        const value = text[filter.field] ?? '';
+        return value === '' ? [] : [filterParam(filter.field, op, value)];
+      }
+      case 'select': {
+        const chosen = filter.options?.find((option) => option.value === state[filter.field]);
+        return chosen?.filterValue === undefined ? [] : [filterParam(filter.field, op, chosen.filterValue)];
+      }
+      case 'toggle':
+        return state[filter.field] === true || filter.whenOff === undefined
+          ? []
+          : [filterParam(filter.field, op, filter.whenOff)];
+      default:
+        return [];
+    }
+  });
+}
+
+interface Sort {
+  readonly field: string;
+  readonly desc: boolean;
+}
+
+const NO_FILTERS: readonly FilterSpec[] = [];
+const NO_ACTIONS: ReadonlyArray<'edit' | 'delete'> = [];
+
+interface Deleting {
+  readonly record: JsonApiResource;
+}
+
+function RecordListBody({
+  collection,
+  routes,
+  columns,
+  filters = NO_FILTERS,
+  rowActions = NO_ACTIONS,
+  schema,
+}: RecordListProps & { readonly schema: CollectionSchema }): ReactNode {
+  const t = useT();
+  const { navigation, permissions } = useBlocks();
+  const { rendererOf } = useRenderers();
+  const allowed = objectPermission(permissions, collection);
+  const writable = !schema.readOnly;
+  const canCreate = writable && allowed.canCreate;
+  const canEdit = writable && allowed.canEdit && rowActions.includes('edit');
+  const canDelete = writable && allowed.canDelete && rowActions.includes('delete');
+  const shown = useMemo(() => listColumns(schema, permissions, columns), [schema, permissions, columns]);
+  const label = collectionLabel(schema);
+
+  // Search: the display field by `icontains` when it is text, `id` by `eq` without one, else none.
+  const displayField = schema.fields.find((field) => field.name === schema.displayField);
+  const search: { readonly field: string; readonly op: 'icontains' | 'eq' } | null = useMemo(
+    () =>
+      schema.displayField === null
+        ? { field: 'id', op: 'eq' }
+        : displayField !== undefined && ['text', 'textarea'].includes(rendererOf(displayField))
+          ? { field: displayField.name, op: 'icontains' }
+          : null,
+    [schema.displayField, displayField, rendererOf],
+  );
+
+  const [searchText, setSearchText] = useState('');
+  const [filterState, setFilterState] = useState<FilterState>(() => initialFilters(filters));
+  const [filterText, setFilterText] = useState<Readonly<Record<string, string>>>({});
+  const [sort, setSort] = useState<Sort | null>(null);
+  const [page, setPage] = useState(1);
+  const [deleting, setDeleting] = useState<Deleting | null>(null);
+
+  const query = useMemo(() => {
+    const pairs: QueryPair[] = [];
+    if (search !== null && searchText !== '') {
+      pairs.push(filterParam(search.field, search.op, searchText));
+    }
+    pairs.push(...filterPairs(filters, filterState, filterText));
+    if (sort !== null) {
+      pairs.push(sortParam(sort.field, sort.desc));
+    }
+    // No `page[size]`: the server's default is the `query.page-size.default` setting.
+    pairs.push(...pageParams(page));
+    return pairs;
+  }, [search, searchText, filters, filterState, filterText, sort, page]);
+
+  const list = useRecords(collection, query, { keepPrevious: true });
+  const records = list.data?.data ?? [];
+  const meta = list.data?.meta;
+  const references = useReferenceLabels(shown, records);
+  const remove = useDeleteRecord(collection);
+
+  // A page past the end (after a delete) moves back to the last page.
+  useEffect(() => {
+    if (meta !== undefined && meta.totalPages > 0 && page > meta.totalPages) {
+      setPage(meta.totalPages);
+    }
+  }, [meta, page]);
+
+  function changed<T>(set: (value: T) => void): (value: T) => void {
+    return (value) => {
+      set(value);
+      setPage(1);
+    };
+  }
+
+  function onSort(field: string): void {
+    setSort((current) => (current?.field === field ? { field, desc: !current.desc } : { field, desc: false }));
+    setPage(1);
+  }
+
+  function openRecord(event: MouseEvent<HTMLTableRowElement>, record: JsonApiResource): void {
+    if ((event.target as Element).closest('a, button, input, select, textarea') !== null) {
+      return;
+    }
+    navigation.navigate(routes.detail, { collection, id: record.id });
+  }
+
+  const filtered = searchText !== '' || filterPairs(filters, filterState, filterText).length > 0;
+  const hasActions = canEdit || canDelete;
+
+  return (
+    <Page testId="record-list">
+      <PageHeader
+        title={label}
+        actions={
+          canCreate ? (
+            <Button asChild testId="new-button">
+              <RouteLink route={routes.new} params={{ collection }}>
+                <Icon name="plus" />
+                {t('blocks.list.new')}
+              </RouteLink>
+            </Button>
+          ) : undefined
+        }
+      />
+      {search === null && filters.length === 0 ? null : (
+        <Toolbar label={t('blocks.list.filters')} className="flex flex-wrap items-end gap-3">
+          {search === null ? null : (
+            <SearchBox
+              label={t('blocks.list.search', { collection: label })}
+              placeholder={t('blocks.list.searchPlaceholder')}
+              onSearch={changed(setSearchText)}
+            />
+          )}
+          {filters.map((filter) => (
+            <FilterControl
+              key={filter.field}
+              filter={filter}
+              value={filterState[filter.field] ?? ''}
+              onChange={(value) => {
+                setFilterState((state) => ({ ...state, [filter.field]: value }));
+                setPage(1);
+              }}
+              onText={(value) => {
+                setFilterText((state) => ({ ...state, [filter.field]: value }));
+                setPage(1);
+              }}
+            />
+          ))}
+        </Toolbar>
+      )}
+      {list.isError ? (
+        <BlockError error={list.error} onRetry={() => void list.refetch()} what="collection" />
+      ) : list.data === undefined ? (
+        <div aria-busy="true" className="flex flex-col gap-2">
+          <VisuallyHidden>{t('blocks.list.loading')}</VisuallyHidden>
+          <Skeleton className="h-9 w-full" />
+          <Skeleton className="h-9 w-full" />
+          <Skeleton className="h-9 w-full" />
+        </div>
+      ) : records.length === 0 ? (
+        <EmptyState title={filtered ? t('blocks.list.emptyFiltered') : t('blocks.list.empty')} />
+      ) : (
+        <div aria-busy={list.isFetching ? 'true' : undefined} className="flex flex-col gap-3">
+          <div className="overflow-x-auto rounded-lg border border-border">
+            <Table testId="data-table" aria-label={label}>
+              <TableHead>
+                <tr>
+                  {shown.map((field) => (
+                    <SortHeader
+                      key={field.name}
+                      testId={`header-${field.name}`}
+                      label={field.displayName ?? field.name}
+                      direction={sort?.field === field.name ? (sort.desc ? 'descending' : 'ascending') : 'none'}
+                      onSort={() => onSort(field.name)}
+                    />
+                  ))}
+                  {hasActions ? (
+                    <TableHeaderCell>
+                      <VisuallyHidden>{t('blocks.list.actions')}</VisuallyHidden>
+                    </TableHeaderCell>
+                  ) : null}
+                </tr>
+              </TableHead>
+              <TableBody>
+                {records.map((record, index) => {
+                  const name = displayValue(record, schema);
+                  return (
+                    // The first cell's link is the keyboard path to the record; the row click is a mouse shortcut.
+                    <TableRow
+                      key={record.id}
+                      testId={`row-${index}`}
+                      className="cursor-pointer hover:bg-accent"
+                      onClick={(event) => openRecord(event, record)}
+                    >
+                      {shown.map((field, column) => {
+                        const value = record.attributes[field.name];
+                        const target = typeof value === 'string' ? references.get(field.name)?.get(value) : undefined;
+                        const cell = (
+                          <FieldValue field={field} value={value} reference={target} linkReference={column !== 0} />
+                        );
+                        return (
+                          <TableCell key={field.name}>
+                            {column === 0 ? (
+                              <RouteLink
+                                route={routes.detail}
+                                params={{ collection, id: record.id }}
+                                className="font-medium text-primary underline-offset-4 hover:underline"
+                              >
+                                {cell}
+                              </RouteLink>
+                            ) : (
+                              cell
+                            )}
+                          </TableCell>
+                        );
+                      })}
+                      {hasActions ? (
+                        <TableCell className="whitespace-nowrap py-0 text-right">
+                          {canEdit ? (
+                            <Button asChild variant="ghost" size="icon" testId={`edit-button-${index}`}>
+                              <RouteLink
+                                route={routes.edit}
+                                params={{ collection, id: record.id }}
+                                aria-label={t('blocks.list.edit', { name })}
+                              >
+                                <Icon name="pencil" />
+                              </RouteLink>
+                            </Button>
+                          ) : null}
+                          {canDelete ? (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              testId={`delete-button-${index}`}
+                              aria-label={t('blocks.list.delete', { name })}
+                              onClick={() => setDeleting({ record })}
+                            >
+                              <Icon name="trash" />
+                            </Button>
+                          ) : null}
+                        </TableCell>
+                      ) : null}
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </div>
+          {meta === undefined ? null : (
+            <Pagination
+              page={meta.currentPage}
+              pages={meta.totalPages}
+              count={meta.totalCount}
+              clampedSize={meta.pageSizeClamped === true ? meta.pageSize : null}
+              onPage={setPage}
+            />
+          )}
+        </div>
+      )}
+      <ConfirmDialog
+        open={deleting !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setDeleting(null);
+          }
+        }}
+        title={t('blocks.delete.title')}
+        description={t('blocks.delete.description')}
+        onConfirm={async (force) => {
+          if (deleting !== null) {
+            await remove.mutateAsync({ id: deleting.record.id, force });
+          }
+        }}
+        onDone={() => toast(t('blocks.delete.done'), 'success')}
+      />
+    </Page>
+  );
+}
+
+interface FilterControlProps {
+  readonly filter: FilterSpec;
+  readonly value: string | boolean;
+  readonly onChange: (value: string | boolean) => void;
+  readonly onText: (value: string) => void;
+}
+
+/** A list filter: a debounced text input, a native select or a switch, with test id `filter-<field>`. */
+function FilterControl({ filter, value, onChange, onText }: FilterControlProps): ReactNode {
+  const id = `filter-control-${filter.field}`;
+  const testId = `filter-${filter.field}`;
+  switch (filter.control) {
+    case 'text':
+      return <TextFilter id={id} testId={testId} label={filter.label} onText={onText} />;
+    case 'select':
+      return (
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor={id}>{filter.label}</Label>
+          <NativeSelect
+            id={id}
+            testId={testId}
+            value={typeof value === 'string' ? value : ''}
+            onChange={(event) => onChange(event.target.value)}
+          >
+            {(filter.options ?? []).map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </NativeSelect>
+        </div>
+      );
+    case 'toggle':
+      return (
+        <div className="flex h-9 items-center gap-2">
+          <Switch id={id} testId={testId} checked={value === true} onCheckedChange={(checked) => onChange(checked)} />
+          <Label htmlFor={id} className="normal-case tracking-normal">
+            {filter.label}
+          </Label>
+        </div>
+      );
+    default:
+      return null;
+  }
+}
+
+function TextFilter({
+  id,
+  testId,
+  label,
+  onText,
+}: {
+  readonly id: string;
+  readonly testId: string;
+  readonly label: string;
+  readonly onText: (value: string) => void;
+}): ReactNode {
+  const [text, setText] = useState('');
+  const reported = useRef('');
+  const callback = useRef(onText);
+  callback.current = onText;
+  useEffect(() => {
+    const trimmed = text.trim();
+    if (trimmed === reported.current) {
+      return;
+    }
+    const timer = setTimeout(() => {
+      reported.current = trimmed;
+      callback.current(trimmed);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [text]);
+  return (
+    <div className="flex flex-col gap-1.5">
+      <Label htmlFor={id}>{label}</Label>
+      <Input id={id} testId={testId} value={text} onChange={(event) => setText(event.target.value)} />
+    </div>
+  );
+}
+
+interface PaginationProps {
+  readonly page: number;
+  readonly pages: number;
+  readonly count: number;
+  readonly clampedSize: number | null;
+  readonly onPage: (page: number) => void;
+}
+
+/** `pagination`: where the list is, Previous and Next. ARIA: a labelled `nav`. */
+function Pagination({ page, pages, count, clampedSize, onPage }: PaginationProps): ReactNode {
+  const t = useT();
+  return (
+    <nav
+      data-testid="pagination"
+      aria-label={t('blocks.pagination.label')}
+      className="flex flex-wrap items-center justify-between gap-3 text-muted-fg text-sm"
+    >
+      <p className="m-0">
+        {t('blocks.pagination.summary', { page, pages: Math.max(pages, 1), count })}
+        {clampedSize === null ? null : ` ${t('blocks.pagination.clamped', { size: clampedSize })}`}
+      </p>
+      <div className="flex gap-2">
+        <Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => onPage(page - 1)}>
+          <Icon name="chevron-left" />
+          {t('blocks.pagination.previous')}
+        </Button>
+        <Button variant="secondary" size="sm" disabled={page >= pages} onClick={() => onPage(page + 1)}>
+          {t('blocks.pagination.next')}
+          <Icon name="chevron-right" />
+        </Button>
+      </div>
+    </nav>
+  );
+}

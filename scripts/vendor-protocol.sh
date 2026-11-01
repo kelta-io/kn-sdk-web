@@ -22,4 +22,6 @@ commit=$(git -C "$protocol" rev-parse --short "$ref")
   printf '// scripts/vendor-protocol.sh. Do not edit: change kn-protocol, then run the script.\n'
   git -C "$protocol" show "$ref:packages/protocol/src/index.ts"
 } > "$dest"
+# The repo's Biome style (single quotes, wrapping), so `biome ci` accepts the copy.
+pnpm exec biome format --write "$dest" > /dev/null
 echo "vendored $dest from kn-protocol $commit"

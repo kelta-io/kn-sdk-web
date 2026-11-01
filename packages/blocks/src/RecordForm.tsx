@@ -1,0 +1,327 @@
+import {
+  type CollectionSchema,
+  type CollectionSchemaField,
+  classifyError,
+  fieldErrors,
+  isApiError,
+  type RecordWithEtag,
+  useCollectionSchema,
+  useCreateRecord,
+  useRecord,
+  useUpdateRecord,
+} from '@kn/sdk';
+import { Button, ErrorMessage, Page, PageHeader, Skeleton, toast, useT, VisuallyHidden } from '@kn/ui';
+import { type MouseEvent, type ReactNode, useMemo, useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import { BlockError } from './BlockError.tsx';
+import { RouteLink, type RouteNames, useBlocks } from './context.tsx';
+import { FieldControl } from './FieldControl.tsx';
+import {
+  type ControlValue,
+  collectionLabel,
+  displayValue,
+  fieldLabel,
+  fromControlValue,
+  isEditable,
+  type Renderer,
+  toControlValue,
+  visibleFields,
+} from './fields.ts';
+import { useRenderers } from './hooks.ts';
+import { RecordConflictDialog } from './RecordConflictDialog.tsx';
+
+/** Per field, options for its control (Phase 1: a reference's `filter`; spec p1/11, finding 20). */
+export type FieldControlOptions = Readonly<
+  Record<string, { readonly filter?: Readonly<Record<string, string>> | undefined }>
+>;
+
+export interface RecordFormProps {
+  readonly collection: string;
+  /** The record to edit; without it the form creates one. */
+  readonly id?: string | undefined;
+  readonly routes: RouteNames;
+  readonly fieldControls?: FieldControlOptions | undefined;
+}
+
+/**
+ * Create or edit a record (spec p1/11 → Record form): one `FieldControl` per editable field
+ * (`form-fields`, `field-<name>`), client checks from the field definition, server errors at
+ * their fields and the rest in a summary (`role="alert"`, linking to the fields), `save-button`
+ * and `cancel-button`. Create `POST`s, edit `PATCH`es the changed fields with `If-Match`; `409`
+ * `STALE_WRITE` opens `record-conflict-dialog`.
+ */
+export function RecordForm({ collection, id, routes, fieldControls }: RecordFormProps): ReactNode {
+  const t = useT();
+  const schema = useCollectionSchema(collection);
+  const record = useRecord(collection, id ?? '', { enabled: id !== undefined });
+  const renderers = useRenderers();
+  if (schema.isError || record.isError) {
+    return (
+      <Page testId="record-form">
+        {schema.isError ? (
+          <BlockError error={schema.error} onRetry={() => void schema.refetch()} what="collection" />
+        ) : (
+          <BlockError error={record.error} onRetry={() => void record.refetch()} what="record" />
+        )}
+      </Page>
+    );
+  }
+  if (schema.data === undefined || (id !== undefined && record.data === undefined) || !renderers.ready) {
+    return (
+      <Page testId="record-form" aria-busy="true">
+        <VisuallyHidden>{t('blocks.form.loading')}</VisuallyHidden>
+        <Skeleton className="h-8 w-64" />
+        <Skeleton className="h-64 w-full" />
+      </Page>
+    );
+  }
+  return (
+    <RecordFormBody
+      key={`${collection}:${id ?? ''}`}
+      collection={collection}
+      routes={routes}
+      fieldControls={fieldControls ?? {}}
+      schema={schema.data}
+      loaded={id === undefined ? null : (record.data ?? null)}
+      reload={async () => (await record.refetch()).data ?? null}
+    />
+  );
+}
+
+type FormValues = Record<string, ControlValue>;
+
+interface BodyProps {
+  readonly collection: string;
+  readonly routes: RouteNames;
+  readonly fieldControls: FieldControlOptions;
+  readonly schema: CollectionSchema;
+  /** The record being edited, with its `ETag`; null on create. */
+  readonly loaded: RecordWithEtag | null;
+  readonly reload: () => Promise<RecordWithEtag | null>;
+}
+
+function controlId(name: string): string {
+  return `record-field-${name}`;
+}
+
+function RecordFormBody({ collection, routes, fieldControls, schema, loaded, reload }: BodyProps): ReactNode {
+  const t = useT();
+  const { navigation, permissions } = useBlocks();
+  const { rendererOf } = useRenderers();
+  const mode = loaded === null ? 'create' : 'update';
+  const fields = useMemo(
+    () => visibleFields(schema, permissions).filter((field) => isEditable(field, schema, permissions, mode)),
+    [schema, permissions, mode],
+  );
+  const valuesOf = (current: RecordWithEtag | null): FormValues =>
+    Object.fromEntries(
+      fields.map((field) => [
+        field.name,
+        toControlValue(rendererOf(field), current === null ? field.default : current.record.attributes[field.name]),
+      ]),
+    );
+  const form = useForm<FormValues>({ defaultValues: valuesOf(loaded) });
+  const create = useCreateRecord(collection);
+  const update = useUpdateRecord(collection);
+  const [summary, setSummary] = useState<readonly string[]>([]);
+  const [failure, setFailure] = useState<unknown>(null);
+  const [conflict, setConflict] = useState(false);
+  const [reloading, setReloading] = useState(false);
+
+  function check(field: CollectionSchemaField, renderer: Renderer, value: ControlValue): true | string {
+    const converted = fromControlValue(field, renderer, value, t);
+    return converted.ok ? true : converted.error;
+  }
+
+  function attributesOf(values: FormValues): Record<string, unknown> {
+    const dirty = form.formState.dirtyFields;
+    const attributes: Record<string, unknown> = {};
+    for (const field of fields) {
+      const converted = fromControlValue(field, rendererOf(field), values[field.name] ?? null, t);
+      if (!converted.ok) {
+        continue;
+      }
+      // Create: an empty field is left out (the server applies its default). Edit: changed fields only.
+      if (mode === 'create' ? converted.value !== null : dirty[field.name] === true) {
+        attributes[field.name] = converted.value;
+      }
+    }
+    return attributes;
+  }
+
+  function showErrors(error: unknown): void {
+    const kind = classifyError(error);
+    if (kind === 'stale-write') {
+      setConflict(true);
+      return;
+    }
+    if (kind === 'read-only') {
+      toast(isApiError(error) && error.detail !== null ? error.detail : t('blocks.error.title'), 'danger');
+      return;
+    }
+    if ((kind === 'field-errors' || kind === 'unique-violation') && isApiError(error)) {
+      const found = fieldErrors(error);
+      const rest = [...found.summary];
+      for (const [name, messages] of Object.entries(found.fields)) {
+        if (fields.some((field) => field.name === name)) {
+          form.setError(name, { type: 'server', message: messages.join(' ') });
+        } else {
+          rest.push(...messages);
+        }
+      }
+      // A unique violation without a pointer names its field in `meta.field`.
+      const named = error.errors[0]?.meta?.field;
+      if (kind === 'unique-violation' && Object.keys(found.fields).length === 0 && typeof named === 'string') {
+        if (fields.some((field) => field.name === named)) {
+          form.setError(named, { type: 'server', message: error.detail ?? '' });
+          rest.length = 0;
+        }
+      }
+      setSummary(rest);
+      return;
+    }
+    setFailure(error);
+  }
+
+  const onSubmit = form.handleSubmit(async (values) => {
+    setSummary([]);
+    setFailure(null);
+    try {
+      if (loaded === null) {
+        const created = await create.mutateAsync(attributesOf(values));
+        navigation.navigate(routes.detail, { collection, id: created.data.data.id });
+        return;
+      }
+      const attributes = attributesOf(values);
+      if (Object.keys(attributes).length > 0) {
+        await update.mutateAsync({ id: loaded.record.id, attributes, ifMatch: loaded.etag });
+      }
+      navigation.navigate(routes.detail, { collection, id: loaded.record.id });
+    } catch (error) {
+      showErrors(error);
+    }
+  });
+
+  async function reloadLatest(): Promise<void> {
+    setReloading(true);
+    try {
+      const latest = await reload();
+      form.reset(valuesOf(latest));
+      setSummary([]);
+      setFailure(null);
+      setConflict(false);
+    } finally {
+      setReloading(false);
+    }
+  }
+
+  const errors = form.formState.errors;
+  const fieldProblems = fields.flatMap((field) => {
+    const error = errors[field.name];
+    const message = error?.message;
+    if (typeof message !== 'string' || message === '') {
+      return [];
+    }
+    // A client check names its field; a server detail may not.
+    return [{ field, message: error?.type === 'server' ? `${fieldLabel(field)}: ${message}` : message }];
+  });
+  const showSummary = form.formState.submitCount > 0 && (fieldProblems.length > 0 || summary.length > 0);
+
+  function focusField(event: MouseEvent<HTMLAnchorElement>, name: string): void {
+    event.preventDefault();
+    document.getElementById(controlId(name))?.focus();
+  }
+
+  return (
+    <Page testId="record-form">
+      <PageHeader
+        title={
+          loaded === null
+            ? t('blocks.form.newTitle', { collection: collectionLabel(schema) })
+            : t('blocks.form.editTitle', { name: displayValue(loaded.record, schema) })
+        }
+      />
+      {failure === null ? null : (
+        <ErrorMessage
+          title={classifyError(failure) === 'busy' ? t('blocks.error.busy') : t('blocks.error.title')}
+          detail={isApiError(failure) ? failure.detail : null}
+          requestId={isApiError(failure) ? failure.requestId : null}
+        />
+      )}
+      {showSummary ? (
+        <div role="alert" className="flex flex-col gap-2 rounded-lg border border-danger p-4 text-fg text-sm">
+          <p className="m-0 font-medium">{t('blocks.form.summary')}</p>
+          <ul className="m-0 flex list-disc flex-col gap-1 pl-5">
+            {fieldProblems.map(({ field, message }) => (
+              <li key={field.name}>
+                <a
+                  href={`#${controlId(field.name)}`}
+                  onClick={(event) => focusField(event, field.name)}
+                  className="text-danger underline"
+                >
+                  {message}
+                </a>
+              </li>
+            ))}
+            {summary.map((message) => (
+              <li key={message}>{message}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      <form noValidate onSubmit={(event) => void onSubmit(event)} className="flex flex-col gap-6">
+        <div data-testid="form-fields" className="grid gap-4 sm:max-w-2xl">
+          {fields.map((field) => {
+            const renderer = rendererOf(field);
+            return (
+              <Controller
+                key={field.name}
+                control={form.control}
+                name={field.name}
+                rules={{ validate: (value) => check(field, renderer, value) }}
+                render={({ field: control, fieldState }) => (
+                  <FieldControl
+                    id={controlId(field.name)}
+                    field={field}
+                    value={control.value ?? null}
+                    onChange={control.onChange}
+                    onBlur={control.onBlur}
+                    error={fieldState.error?.message}
+                    filter={fieldControls[field.name]?.filter}
+                    disabled={form.formState.isSubmitting}
+                  />
+                )}
+              />
+            );
+          })}
+        </div>
+        <div className="flex gap-2">
+          {schema.readOnly ? null : (
+            <Button
+              type="submit"
+              testId="save-button"
+              disabled={form.formState.isSubmitting}
+              aria-busy={form.formState.isSubmitting || undefined}
+            >
+              {t('blocks.form.save')}
+            </Button>
+          )}
+          <Button asChild variant="secondary" testId="cancel-button">
+            <RouteLink
+              route={loaded === null ? routes.list : routes.detail}
+              params={loaded === null ? { collection } : { collection, id: loaded.record.id }}
+            >
+              {t('blocks.form.cancel')}
+            </RouteLink>
+          </Button>
+        </div>
+      </form>
+      <RecordConflictDialog
+        open={conflict}
+        busy={reloading}
+        onKeepEditing={() => setConflict(false)}
+        onReload={() => void reloadLatest()}
+      />
+    </Page>
+  );
+}

@@ -1,3 +1,24 @@
-// The data blocks (RecordList, RecordDetail, RecordForm, FieldValue, FieldControl) land in
-// the next change of slice p1/11.
-export {};
+export { ConfirmDialog, type ConfirmDialogProps } from './ConfirmDialog.tsx';
+export {
+  type BlocksContextValue,
+  type BlocksFallbacks,
+  type BlocksNavigation,
+  BlocksProvider,
+  type BlocksProviderProps,
+  type RecordAction,
+  type RecordActionProps,
+  RouteLink,
+  type RouteLinkProps,
+  type RouteNames,
+  type RouteParams,
+  useBlocks,
+} from './context.tsx';
+export { FieldControl, type FieldControlProps } from './FieldControl.tsx';
+export { FieldValue, type FieldValueProps } from './FieldValue.tsx';
+export { type ControlValue, displayValue } from './fields.ts';
+export { blocksMessages } from './messages.ts';
+export { RecordConflictDialog, type RecordConflictDialogProps } from './RecordConflictDialog.tsx';
+export { RecordDetail, type RecordDetailProps } from './RecordDetail.tsx';
+export { type FieldControlOptions, RecordForm, type RecordFormProps } from './RecordForm.tsx';
+export { type FilterOption, type FilterSpec, RecordList, type RecordListProps } from './RecordList.tsx';
+export { SearchBox, type SearchBoxProps } from './SearchBox.tsx';

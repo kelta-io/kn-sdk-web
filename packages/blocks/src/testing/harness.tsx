@@ -1,0 +1,74 @@
+/** Providers around a block in the stories and tests: React Query, the fake API, `BlocksProvider`. */
+import { ApiProvider, type MePermissions } from '@kn/sdk';
+import { EmptyState, useT } from '@kn/ui';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { type ReactNode, useState } from 'react';
+import { type BlocksFallbacks, type BlocksNavigation, BlocksProvider, type RecordAction } from '../context.tsx';
+import { createFakeServer, type FakeServer, type FakeServerOptions } from './fakeServer.ts';
+import { ALL_ALLOWED, FIELD_TYPES, PEOPLE, PEOPLE_RECORDS, READINGS, TASK_RECORDS, TASKS } from './fixtures.ts';
+
+export const ROUTES = { list: 'app.records', detail: 'app.record', new: 'app.record-new', edit: 'app.record-edit' };
+
+/** A navigation that only builds hrefs: stories stay on their page. */
+export const STAY: BlocksNavigation = {
+  href: (route, params) => `#${route}${params === undefined ? '' : `?${new URLSearchParams(params).toString()}`}`,
+  navigate: () => {},
+};
+
+function Forbidden(): ReactNode {
+  const t = useT();
+  return <EmptyState testId="fallback-forbidden" icon="lock" title={t('blocks.error.title')} />;
+}
+
+function NotFound({ what }: { readonly what: 'record' | 'collection' }): ReactNode {
+  return <EmptyState testId={`fallback-not-found-${what}`} icon="search" title={what} />;
+}
+
+export const FALLBACKS: BlocksFallbacks = { Forbidden, NotFound };
+
+/** The sample workspace: tasks, people, readings. */
+export function sampleServer(overrides: Partial<FakeServerOptions> = {}): FakeServer {
+  return createFakeServer({
+    collections: [
+      { schema: TASKS, records: TASK_RECORDS },
+      { schema: PEOPLE, records: PEOPLE_RECORDS },
+      { schema: READINGS, records: [] },
+    ],
+    fieldTypes: FIELD_TYPES,
+    ...overrides,
+  });
+}
+
+export interface FakeBlocksProps {
+  readonly server: FakeServer;
+  readonly navigation?: BlocksNavigation | undefined;
+  readonly permissions?: MePermissions | undefined;
+  readonly recordActions?: Readonly<Record<string, RecordAction>> | undefined;
+  readonly children: ReactNode;
+}
+
+export function FakeBlocks({
+  server,
+  navigation = STAY,
+  permissions = ALL_ALLOWED,
+  recordActions,
+  children,
+}: FakeBlocksProps): ReactNode {
+  const [queries] = useState(
+    () => new QueryClient({ defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } } }),
+  );
+  return (
+    <QueryClientProvider client={queries}>
+      <ApiProvider client={server.client}>
+        <BlocksProvider
+          navigation={navigation}
+          permissions={permissions}
+          fallbacks={FALLBACKS}
+          {...(recordActions === undefined ? {} : { recordActions })}
+        >
+          {children}
+        </BlocksProvider>
+      </ApiProvider>
+    </QueryClientProvider>
+  );
+}
