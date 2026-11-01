@@ -5,14 +5,10 @@
   "minimumReleaseAge": "7 days",
   "packageRules": [
     {
-      "description": "Runtime dependencies run with the tokens in reach: never automerged (spec p1/11 Q6).",
-      "matchDepTypes": ["dependencies", "peerDependencies"],
+      "description": "Every dependency bump changes package.json and pnpm-lock.yaml, security paths (rule 10, spec p1/11 Q6): Craig reviews and merges each one.",
+      "matchPackageNames": ["*"],
       "automerge": false
-    },
-    {
-      "description": "Dev dependencies may automerge once CI is green.",
-      "matchDepTypes": ["devDependencies"],
-      "automerge": true
     }
-  ]
+  ],
+  "automerge": false
 }
