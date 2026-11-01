@@ -1,0 +1,49 @@
+/* The catalog's Tailwind 4 theme (spec p1/11 → Theming): import it after "tailwindcss".
+   Utilities map to tokens (bg-bg, text-fg, bg-primary, border-input-border, …), so a token
+   change restyles everything and no component names a raw color. */
+@import "./tokens.css";
+
+@source "../";
+
+@theme inline {
+  --color-bg: var(--kn-color-bg);
+  --color-surface: var(--kn-color-surface);
+  --color-muted: var(--kn-color-muted);
+  --color-accent: var(--kn-color-accent);
+  --color-fg: var(--kn-color-fg);
+  --color-muted-fg: var(--kn-color-muted-fg);
+  --color-border: var(--kn-color-border);
+  --color-input-border: var(--kn-color-input-border);
+  --color-primary: var(--kn-color-primary);
+  --color-primary-hover: var(--kn-color-primary-hover);
+  --color-primary-fg: var(--kn-color-primary-fg);
+  --color-danger: var(--kn-color-danger);
+  --color-danger-fg: var(--kn-color-danger-fg);
+  --color-success: var(--kn-color-success);
+  --color-warning: var(--kn-color-warning);
+  --color-ring: var(--kn-color-ring);
+  --radius-sm: var(--kn-radius-sm);
+  --radius-md: var(--kn-radius-md);
+  --radius-lg: var(--kn-radius-lg);
+  --font-sans: var(--kn-font-sans);
+  --font-mono: var(--kn-font-mono);
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--kn-color-ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Motion off when the user asks (spec p1/11 → Accessibility); !important beats every component. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "rangeStrategy": "pin",
+  "minimumReleaseAge": "7 days",
+  "packageRules": [
+    {
+      "description": "Runtime dependencies run with the tokens in reach: never automerged (spec p1/11 Q6).",
+      "matchDepTypes": ["dependencies", "peerDependencies"],
+      "automerge": false
+    },
+    {
+      "description": "Dev dependencies may automerge once CI is green.",
+      "matchDepTypes": ["devDependencies"],
+      "automerge": true
+    }
+  ]
+}

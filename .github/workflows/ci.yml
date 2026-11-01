@@ -1,0 +1,19 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: kelta-io/kn-dev/.github/workflows/ts-ci.yml@main
+    with:
+      # Playwright: every story under the shell CSP with Trusted Types, axe on every story,
+      # visual snapshots of the token sheet and the five blocks (spec p1/11, Catalog v0).
+      browser: true
+    secrets: inherit

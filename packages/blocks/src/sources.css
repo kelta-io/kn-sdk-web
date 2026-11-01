@@ -1,0 +1,2 @@
+/* Import after "tailwindcss" and @kn/ui's theme.css: Tailwind scans the blocks' classes. */
+@source "./";
