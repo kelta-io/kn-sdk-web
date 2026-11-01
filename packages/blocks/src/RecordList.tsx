@@ -182,8 +182,10 @@ function RecordListBody({
   const { rendererOf } = useRenderers();
   const allowed = objectPermission(permissions, collection);
   const writable = !schema.readOnly;
-  const canCreate = writable && allowed.canCreate;
-  const canEdit = writable && allowed.canEdit && rowActions.includes('edit');
+  const newRoute = routes.new;
+  const editRoute = routes.edit;
+  const canCreate = writable && allowed.canCreate && newRoute !== undefined;
+  const canEdit = writable && allowed.canEdit && rowActions.includes('edit') && editRoute !== undefined;
   const canDelete = writable && allowed.canDelete && rowActions.includes('delete');
   const shown = useMemo(() => listColumns(schema, permissions, columns), [schema, permissions, columns]);
   const label = collectionLabel(schema);
@@ -261,9 +263,9 @@ function RecordListBody({
       <PageHeader
         title={label}
         actions={
-          canCreate ? (
+          canCreate && newRoute !== undefined ? (
             <Button asChild testId="new-button">
-              <RouteLink route={routes.new} params={{ collection }}>
+              <RouteLink route={newRoute} params={{ collection }}>
                 <Icon name="plus" />
                 {t('blocks.list.new')}
               </RouteLink>
@@ -365,10 +367,10 @@ function RecordListBody({
                       })}
                       {hasActions ? (
                         <TableCell className="whitespace-nowrap py-0 text-right">
-                          {canEdit ? (
+                          {canEdit && editRoute !== undefined ? (
                             <Button asChild variant="ghost" size="icon" testId={`edit-button-${index}`}>
                               <RouteLink
-                                route={routes.edit}
+                                route={editRoute}
                                 params={{ collection, id: record.id }}
                                 aria-label={t('blocks.list.edit', { name })}
                               >

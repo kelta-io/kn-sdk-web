@@ -40,6 +40,14 @@ describe('RecordDetail', () => {
     expect(screen.queryByTestId('inline-field-createdAt')).not.toBeInTheDocument();
   });
 
+  it('keeps inline edit but shows no Edit button when the routes name no edit page', async () => {
+    const routes = { list: ROUTES.list, detail: ROUTES.detail };
+    renderBlock(<RecordDetail collection="tasks" id={id(1)} routes={routes} />);
+    await screen.findByRole('heading', { level: 1, name: 'Write the release notes' });
+    expect(screen.queryByTestId('edit-button')).not.toBeInTheDocument();
+    expect(screen.getByTestId('inline-field-title')).toBeInTheDocument();
+  });
+
   it('uses the record id as the display value without a display field', async () => {
     const server = createFakeServer({
       collections: [{ schema: READINGS, records: [{ type: 'readings', id: id(50), attributes: { value: 2.5 } }] }],

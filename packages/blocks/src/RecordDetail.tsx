@@ -105,6 +105,7 @@ function RecordDetailBody({ collection, routes, actions, schema, record, etag, r
   const [confirming, setConfirming] = useState(false);
   const [openAction, setOpenAction] = useState<RecordAction | null>(null);
   const canEdit = !schema.readOnly && allowed.canEdit;
+  const editRoute = routes.edit;
   const canDelete = !schema.readOnly && allowed.canDelete;
 
   const menu: MenuItem[] = [
@@ -136,9 +137,9 @@ function RecordDetailBody({ collection, routes, actions, schema, record, etag, r
         title={displayValue(record, schema)}
         actions={
           <>
-            {canEdit ? (
+            {canEdit && editRoute !== undefined ? (
               <Button asChild variant="secondary" testId="edit-button">
-                <RouteLink route={routes.edit} params={{ collection, id: record.id }}>
+                <RouteLink route={editRoute} params={{ collection, id: record.id }}>
                   <Icon name="pencil" />
                   {t('blocks.detail.edit')}
                 </RouteLink>

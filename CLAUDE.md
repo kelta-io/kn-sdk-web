@@ -46,6 +46,13 @@ with a read-only deploy key in its `KN_DEPLOY_KEYS`. Inside this workspace `@kn/
   "New …" / "Edit …". The shell adds none on these pages.
 - `messages.test.ts` in `ui` and `blocks` fails when a `t('…')` key has no message.
 
+## Docs
+
+`.claude/docs/`: [`architecture.md`](.claude/docs/architecture.md) (the layers and who owns
+what), [`testing.md`](.claude/docs/testing.md) (unit, story and browser checks),
+[`playbooks.md`](.claude/docs/playbooks.md) (add a primitive or a renderer, refresh the protocol
+types, release).
+
 ## Commands
 
 `/verify` runs everything. Node 24, pnpm 10 (`corepack enable`).
