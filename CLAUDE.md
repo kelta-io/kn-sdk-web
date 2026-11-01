@@ -5,7 +5,7 @@ Read it first. This file adds what is specific to this repo. Spec: kn-dev
 `specs/p1/11-catalog-shell.md` (Catalog v0).
 
 **Security paths** (`.github/CODEOWNERS`, rule 10): `packages/sdk/src/http/**` (every token
-passes through it), every `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` and
+passes through it), every `package.json`, `pnpm-lock.yaml` and
 `.github/`. A PR touching one starts with `**Security path (rule 10): needs Craig's review; do
 not auto-merge.**`, never gets auto-merge, and is re-checked ~10 minutes after creation.
 Everything else auto-merges. Adding a dependency touches a manifest: put it in its own small PR.

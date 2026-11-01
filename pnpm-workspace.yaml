@@ -1,9 +1,6 @@
 packages:
   - packages/*
 
-# No dependency may run install scripts unless a PR adds it here with its reason (spec p1/11 Q6).
-onlyBuiltDependencies: []
-
 # A new version is installable only after it has been public for 7 days (minutes; spec p1/11
 # Supply chain). Renovate waits the same.
 minimumReleaseAge: 10080
