@@ -50,12 +50,16 @@ export interface BlocksFallbacks {
   readonly NotFound: ComponentType<{ readonly what: 'record' | 'collection' }>;
 }
 
-/** The sibling routes of a record block, filled with the `collection` and `id` parameters. */
+/**
+ * The sibling routes of a record block, filled with the `collection` and `id` parameters. `new`
+ * and `edit` are optional: a collection whose pages have no create or edit route (the seeded
+ * `users` pages edit inline only) gets no New or Edit control.
+ */
 export interface RouteNames {
   readonly list: string;
   readonly detail: string;
-  readonly new: string;
-  readonly edit: string;
+  readonly new?: string | undefined;
+  readonly edit?: string | undefined;
 }
 
 export interface BlocksContextValue {

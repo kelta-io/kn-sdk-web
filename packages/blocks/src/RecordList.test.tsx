@@ -45,6 +45,15 @@ describe('RecordList', () => {
     expect(screen.getByTestId('new-button')).toHaveAttribute('href', '/app.record-new/tasks');
   });
 
+  it('has no New and no row Edit when the routes name no new or edit page', async () => {
+    const routes = { list: ROUTES.list, detail: ROUTES.detail };
+    renderBlock(<RecordList collection="tasks" routes={routes} rowActions={['edit', 'delete']} />);
+    await screen.findByTestId('data-table');
+    expect(screen.queryByTestId('new-button')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('edit-button-0')).not.toBeInTheDocument();
+    expect(screen.getByTestId('delete-button-0')).toBeInTheDocument();
+  });
+
   it('sends no page size: the server default is the setting', async () => {
     const { server } = renderBlock(<RecordList collection="tasks" routes={ROUTES} />);
     await screen.findByTestId('data-table');
