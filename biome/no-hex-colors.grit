@@ -1,0 +1,13 @@
+language js
+
+// Colors come from tokens (var(--kn-color-…)), never a hex literal (spec p1/11, Catalog v0).
+or {
+  JsStringLiteralExpression() as $s where {
+    $s <: r"^['\"]#[0-9a-fA-F]{3,8}['\"]$",
+    register_diagnostic(span=$s, message="Hex colors are not allowed in catalog components: use a token.", severity="error")
+  },
+  JsTemplateChunkElement() as $t where {
+    $t <: r".*#[0-9a-fA-F]{3,8}\b.*",
+    register_diagnostic(span=$t, message="Hex colors are not allowed in catalog components: use a token.", severity="error")
+  }
+}

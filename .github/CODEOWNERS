@@ -1,0 +1,8 @@
+# Security paths need Craig's review and are never auto-merged (kn-dev CLAUDE.md, rule 10;
+# spec p1/11 Q6): the HTTP client every token passes through, the dependency manifests and the
+# lockfile (every runtime dependency runs with the tokens in reach; package.json's
+# pnpm.onlyBuiltDependencies lists who may run install scripts), and CI.
+/packages/sdk/src/http/   @cklinker
+package.json              @cklinker
+/pnpm-lock.yaml           @cklinker
+/.github/                 @cklinker

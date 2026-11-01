@@ -1,0 +1,14 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "rangeStrategy": "pin",
+  "minimumReleaseAge": "7 days",
+  "packageRules": [
+    {
+      "description": "Every dependency bump changes package.json and pnpm-lock.yaml, security paths (rule 10, spec p1/11 Q6): Craig reviews and merges each one.",
+      "matchPackageNames": ["*"],
+      "automerge": false
+    }
+  ],
+  "automerge": false
+}

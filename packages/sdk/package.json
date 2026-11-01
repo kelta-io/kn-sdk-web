@@ -1,0 +1,18 @@
+{
+  "name": "@kn/sdk",
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "description": "Kelta Next SDK v0: the HTTP client, JSON:API reads and writes, the error type and the React Query hooks (spec p1/11).",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "peerDependencies": {
+    "@tanstack/react-query": "^5.104.0",
+    "react": "^19.2.0"
+  }
+}

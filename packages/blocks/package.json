@@ -1,0 +1,31 @@
+{
+  "name": "@kn/blocks",
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "description": "Kelta Next catalog v0 data blocks: RecordList, RecordDetail, RecordForm, FieldValue, FieldControl (spec p1/11).",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./sources.css": "./src/sources.css"
+  },
+  "files": [
+    "src"
+  ],
+  "dependencies": {
+    "react-hook-form": "7.91.0"
+  },
+  "peerDependencies": {
+    "@kn/sdk": "^0.1.0",
+    "@kn/ui": "^0.1.0",
+    "@tanstack/react-query": "^5.104.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@kn/sdk": "workspace:*",
+    "@kn/ui": "workspace:*"
+  }
+}

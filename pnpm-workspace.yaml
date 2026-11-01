@@ -1,0 +1,6 @@
+packages:
+  - packages/*
+
+# A new version is installable only after it has been public for 7 days (minutes; spec p1/11
+# Supply chain). Renovate waits the same.
+minimumReleaseAge: 10080
