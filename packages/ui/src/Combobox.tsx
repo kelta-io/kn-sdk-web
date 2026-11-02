@@ -170,7 +170,7 @@ export function Combobox({
           close();
           onBlur?.();
         }}
-        className="h-9 w-full rounded-md border border-input-border bg-bg px-3 text-fg text-sm aria-invalid:border-danger"
+        className="h-[var(--kn-control-height)] w-full rounded-md border border-input-border bg-surface px-2.5 text-fg text-sm aria-invalid:border-danger"
       />
       <div
         hidden={!open}

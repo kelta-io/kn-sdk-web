@@ -161,10 +161,13 @@ function RecordDetailBody({ collection, routes, actions, schema, record, etag, r
           </>
         }
       />
-      <dl data-testid="field-values" className="m-0 grid gap-x-6 gap-y-4 sm:grid-cols-[minmax(10rem,auto)_1fr]">
+      <dl
+        data-testid="field-values"
+        className="m-0 grid gap-x-4 gap-y-1 min-[480px]:grid-cols-[minmax(10rem,12rem)_1fr]"
+      >
         {fields.map((field) => (
           <div key={field.name} className="contents">
-            <dt className="font-medium text-muted-fg text-xs uppercase tracking-wide sm:pt-2">{fieldLabel(field)}</dt>
+            <dt className="font-medium text-muted-fg text-xs min-[480px]:pt-1">{fieldLabel(field)}</dt>
             <dd className="m-0 min-w-0 text-fg">
               {canEdit && isEditable(field, schema, permissions, 'update') ? (
                 <InlineField
@@ -176,7 +179,7 @@ function RecordDetailBody({ collection, routes, actions, schema, record, etag, r
                   reload={reload}
                 />
               ) : (
-                <div className="sm:py-2">
+                <div className="min-[480px]:py-1">
                   <FieldValue
                     field={field}
                     value={fieldValue(record, field.name)}
@@ -317,7 +320,7 @@ function InlineField({ collection, field, record, etag, references, reload }: In
         <button
           type="button"
           onClick={start}
-          className="group flex w-full items-start justify-between gap-2 rounded-md px-2 py-2 text-left hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring sm:-mx-2"
+          className="group flex w-full items-start justify-between gap-2 rounded-md px-2 py-1 text-left hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring sm:-mx-2"
         >
           <FieldValue
             field={field}

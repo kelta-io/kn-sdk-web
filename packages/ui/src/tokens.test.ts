@@ -12,6 +12,26 @@ function block(selector: string): Map<string, string> {
 }
 
 describe('tokens', () => {
+  it('status text meets AA on the tinted badge backgrounds in both themes', () => {
+    for (const map of [LIGHT, DARK]) {
+      for (const token of ['primary', 'success', 'warning', 'danger'] as const) {
+        for (const surface of [map.bg, map.surface]) {
+          const tint = `#${[1, 3, 5]
+            .map((offset) =>
+              Math.round(
+                Number.parseInt(map[token].slice(offset, offset + 2), 16) * 0.1 +
+                  Number.parseInt(surface.slice(offset, offset + 2), 16) * 0.9,
+              )
+                .toString(16)
+                .padStart(2, '0'),
+            )
+            .join('')}`;
+          expect(contrastRatio(map[token], tint), `${token} badge on ${surface}`).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    }
+  });
+
   it('every token pair meets AA contrast', () => {
     for (const [theme, map] of [
       ['light', LIGHT],

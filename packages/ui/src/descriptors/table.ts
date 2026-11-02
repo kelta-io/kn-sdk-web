@@ -32,7 +32,10 @@ export const tableDescriptor: ComponentDescriptor = {
   },
   a11y: {
     pattern: 'table',
-    keyboard: [],
-    notes: 'A native table; label it (aria-label or a caption).',
+    keyboard: [
+      { keys: 'Tab', action: 'Focus the scroll region, then its controls.' },
+      { keys: 'Arrow keys, Page Up, Page Down', action: 'Scroll the focused region.' },
+    ],
+    notes: 'A native table in a keyboard-scrollable region with a sticky header; label it (aria-label or a caption).',
   },
 };

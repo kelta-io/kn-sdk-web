@@ -6,6 +6,8 @@
 @source "../";
 
 @theme inline {
+  --text-sm: var(--kn-font-size-body);
+  --text-sm--line-height: 1.25rem;
   --color-bg: var(--kn-color-bg);
   --color-surface: var(--kn-color-surface);
   --color-muted: var(--kn-color-muted);
@@ -30,6 +32,20 @@
 }
 
 @layer base {
+  html {
+    font-family: var(--kn-font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    font-size: var(--kn-font-size-body);
+    line-height: 1.5;
+    background: var(--kn-color-bg);
+    color: var(--kn-color-fg);
+  }
+  ::selection {
+    background: var(--kn-color-primary);
+    color: var(--kn-color-primary-fg);
+  }
   :focus-visible {
     outline: 2px solid var(--kn-color-ring);
     outline-offset: 2px;

@@ -27,6 +27,13 @@ describe('Table', () => {
     const header = screen.getByTestId('header-name');
     expect(header).toHaveAttribute('aria-sort', 'ascending');
     expect(header).toHaveAttribute('scope', 'col');
+    await userEvent.tab();
+    expect(screen.getByRole('region', { name: 'Collections' })).toHaveFocus();
+    await userEvent.tab();
+    expect(within(header).getByRole('button', { name: 'Name' })).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    expect(onSort).toHaveBeenCalledOnce();
+    onSort.mockClear();
     await userEvent.click(within(header).getByRole('button', { name: 'Name' }));
     expect(onSort).toHaveBeenCalledOnce();
     expect(screen.getByTestId('row-0')).toHaveTextContent('tasksTasks');

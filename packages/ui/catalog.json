@@ -2052,8 +2052,17 @@
   },
   {
     "a11y": {
-      "keyboard": [],
-      "notes": "A native table; label it (aria-label or a caption).",
+      "keyboard": [
+        {
+          "action": "Focus the scroll region, then its controls.",
+          "keys": "Tab"
+        },
+        {
+          "action": "Scroll the focused region.",
+          "keys": "Arrow keys, Page Up, Page Down"
+        }
+      ],
+      "notes": "A native table in a keyboard-scrollable region with a sticky header; label it (aria-label or a caption).",
       "pattern": "table"
     },
     "category": "primitives",

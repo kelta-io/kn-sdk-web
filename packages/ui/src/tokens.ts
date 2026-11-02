@@ -2,8 +2,7 @@
  * Design tokens (spec p1/11 → Theming): every color the catalog uses, light and dark. The CSS
  * custom properties in `styles/tokens.css` carry the same values (`tokens.test.ts` checks), and
  * `applyTokens` sets a token map through CSSOM, which is how a tenant theme (Phase 2
- * `ui-themes`) will arrive: as data, never as a style element. Defaults start from today's
- * DESIGN.md (slate base, blue primary) and meet WCAG 2.1 AA in both themes.
+ * `ui-themes`) will arrive: as data, never as a style element. Defaults use a neutral canvas and indigo actions and meet WCAG 2.1 AA in both themes.
  */
 export const COLOR_TOKENS = [
   'bg',
@@ -28,41 +27,41 @@ export type ColorToken = (typeof COLOR_TOKENS)[number];
 export type TokenMap = Readonly<Record<ColorToken, string>>;
 
 export const LIGHT: TokenMap = {
-  bg: '#ffffff',
-  surface: '#f8fafc',
-  muted: '#f1f5f9',
-  accent: '#e2e8f0',
-  fg: '#0f172a',
-  'muted-fg': '#475569',
-  border: '#cbd5e1',
-  'input-border': '#64748b',
-  primary: '#2563eb',
-  'primary-hover': '#1d4ed8',
+  bg: '#f7f8fc',
+  surface: '#ffffff',
+  muted: '#f0f2f7',
+  accent: '#e9ecf5',
+  fg: '#1c2130',
+  'muted-fg': '#596277',
+  border: '#dde2ed',
+  'input-border': '#7c8598',
+  primary: '#5145cd',
+  'primary-hover': '#4338b0',
   'primary-fg': '#ffffff',
-  danger: '#dc2626',
+  danger: '#b92338',
   'danger-fg': '#ffffff',
-  success: '#15803d',
-  warning: '#b45309',
-  ring: '#2563eb',
+  success: '#167348',
+  warning: '#8a500b',
+  ring: '#6355df',
 };
 
 export const DARK: TokenMap = {
-  bg: '#0f172a',
-  surface: '#1e293b',
-  muted: '#1e293b',
-  accent: '#334155',
-  fg: '#f1f5f9',
-  'muted-fg': '#94a3b8',
-  border: '#334155',
-  'input-border': '#64748b',
-  primary: '#60a5fa',
-  'primary-hover': '#93c5fd',
-  'primary-fg': '#0f172a',
-  danger: '#f87171',
-  'danger-fg': '#0f172a',
-  success: '#4ade80',
-  warning: '#fbbf24',
-  ring: '#60a5fa',
+  bg: '#111318',
+  surface: '#1a1d25',
+  muted: '#20242e',
+  accent: '#2b3040',
+  fg: '#eef0f7',
+  'muted-fg': '#a2abc0',
+  border: '#303645',
+  'input-border': '#707c94',
+  primary: '#b0a4ff',
+  'primary-hover': '#c8bfff',
+  'primary-fg': '#19152e',
+  danger: '#ff8994',
+  'danger-fg': '#241216',
+  success: '#70d6a2',
+  warning: '#efc06c',
+  ring: '#b0a4ff',
 };
 
 /** The CSS custom property of a color token. */

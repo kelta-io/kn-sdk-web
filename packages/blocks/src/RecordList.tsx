@@ -312,9 +312,9 @@ function RecordListBody({
       ) : records.length === 0 ? (
         <EmptyState title={filtered ? t('blocks.list.emptyFiltered') : t('blocks.list.empty')} />
       ) : (
-        <div aria-busy={list.isFetching ? 'true' : undefined} className="flex flex-col gap-3">
-          <div className="overflow-x-auto rounded-lg border border-border">
-            <Table testId="data-table" aria-label={label}>
+        <div aria-busy={list.isFetching ? 'true' : undefined} className="flex flex-col gap-2">
+          <div className="min-w-0">
+            <Table testId="data-table" aria-label={label} className="min-w-[48rem]">
               <TableHead>
                 <tr>
                   {shown.map((field) => (
@@ -341,7 +341,7 @@ function RecordListBody({
                     <TableRow
                       key={record.id}
                       testId={`row-${index}`}
-                      className="cursor-pointer hover:bg-accent"
+                      className="cursor-pointer"
                       onClick={(event) => openRecord(event, record)}
                     >
                       {shown.map((field, column) => {
@@ -354,10 +354,21 @@ function RecordListBody({
                             reference={target}
                             linkReference={column !== 0}
                             attributes={record.attributes}
+                            className="inline-block max-w-80 truncate whitespace-nowrap align-middle"
                           />
                         );
                         return (
-                          <TableCell key={field.name}>
+                          <TableCell
+                            key={field.name}
+                            title={
+                              target?.label ??
+                              (value === null || value === undefined
+                                ? undefined
+                                : typeof value === 'object'
+                                  ? JSON.stringify(value)
+                                  : String(value))
+                            }
+                          >
                             {column === 0 ? (
                               <RouteLink
                                 route={routes.detail}
@@ -469,7 +480,7 @@ function FilterControl({ filter, value, onChange, onText }: FilterControlProps):
       );
     case 'toggle':
       return (
-        <div className="flex h-9 items-center gap-2">
+        <div className="flex h-[var(--kn-control-height)] items-center gap-2">
           <Switch id={id} testId={testId} checked={value === true} onCheckedChange={(checked) => onChange(checked)} />
           <Label htmlFor={id} className="normal-case tracking-normal">
             {filter.label}
@@ -530,7 +541,7 @@ function Pagination({ page, pages, count, clampedSize, onPage }: PaginationProps
     <nav
       data-testid="pagination"
       aria-label={t('blocks.pagination.label')}
-      className="flex flex-wrap items-center justify-between gap-3 text-muted-fg text-sm"
+      className="flex flex-wrap items-center justify-between gap-3 px-1 py-1 text-muted-fg text-sm tabular-nums"
     >
       <p className="m-0">
         {t('blocks.pagination.summary', { page, pages: Math.max(pages, 1), count })}

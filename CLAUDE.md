@@ -32,6 +32,8 @@ with a read-only deploy key in its `KN_DEPLOY_KEYS`. Inside this workspace `@kn/
 
 ## Idioms
 
+- Shared UI refresh (`kn-dev/specs/ops/ui-refresh.md`): neutral canvas and indigo tokens in both themes; tables own their keyboard-scrollable region and sticky header. Keep appearance in primitives so module and block consumers inherit it. The shell can preview sibling sources with `KN_SHELL_LOCAL_SDK` before a release.
+
 - Strings in catalog JSX are message keys (`useT()`); Biome's `noJsxLiterals` refuses raw text
   in `packages/{ui,blocks}/src/**/*.tsx` (stories and tests excepted).
 - Colors, radii and fonts come from tokens (`bg-bg`, `text-fg`, `bg-primary`, …). The Biome
@@ -92,3 +94,7 @@ merge commit (never move a tag). kn-shell then bumps its three git dependencies 
 (a reviewed PR: its manifest is a security path) and regenerates its `catalog/components.json`
 from the two `catalog.json` files (spec p2/09 → Releases and skew). The tag's `catalog.json` files
 are K8's baseline for the next release.
+
+## Enterprise density
+
+The shared UI defaults to a compact enterprise workbench: 13px working text, 32px controls/data rows, 28px secondary actions, full-width work areas and restrained corners. CSS dimension tokens in @kn/ui own density; coarse-pointer devices receive larger controls. Preserve labels, visible focus, keyboard access and metadata-driven navigation. See kn-dev/specs/ops/ui-refresh.md.

@@ -4,7 +4,7 @@ import { cn } from './cn.ts';
 import { useT } from './i18n.tsx';
 
 const control =
-  'w-full rounded-md border border-input-border bg-bg px-3 py-2 text-fg text-sm placeholder:text-muted-fg disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger';
+  'w-full rounded-md border border-input-border bg-surface px-2.5 py-1 text-fg text-sm transition-[border-color,box-shadow] hover:border-ring focus-visible:border-ring placeholder:text-muted-fg disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger';
 
 export interface InputProps extends ComponentPropsWithRef<'input'> {
   readonly testId?: string | undefined;
@@ -12,7 +12,7 @@ export interface InputProps extends ComponentPropsWithRef<'input'> {
 
 /** A text input. Keyboard: native. ARIA: label it with `Label` (`htmlFor`) or `aria-label`. */
 export function Input({ className, testId, ...rest }: InputProps): ReactNode {
-  return <input data-testid={testId} className={cn(control, 'h-9', className)} {...rest} />;
+  return <input data-testid={testId} className={cn(control, 'h-[var(--kn-control-height)]', className)} {...rest} />;
 }
 
 export interface TextareaProps extends ComponentPropsWithRef<'textarea'> {
@@ -33,7 +33,9 @@ export interface NativeSelectProps extends ComponentPropsWithRef<'select'> {
  * testable as is (spec p1/11 → Record list, finding 15). Keyboard and ARIA: native.
  */
 export function NativeSelect({ className, testId, ...rest }: NativeSelectProps): ReactNode {
-  return <select data-testid={testId} className={cn(control, 'h-9 py-1', className)} {...rest} />;
+  return (
+    <select data-testid={testId} className={cn(control, 'h-[var(--kn-control-height)] py-1', className)} {...rest} />
+  );
 }
 
 export interface LabelProps extends ComponentPropsWithRef<'label'> {
@@ -46,11 +48,7 @@ export interface LabelProps extends ComponentPropsWithRef<'label'> {
 export function Label({ className, testId, required = false, children, ...rest }: LabelProps): ReactNode {
   const t = useT();
   return (
-    <RadixLabel.Root
-      data-testid={testId}
-      className={cn('font-medium text-fg text-sm uppercase tracking-wide', className)}
-      {...rest}
-    >
+    <RadixLabel.Root data-testid={testId} className={cn('font-medium text-fg text-sm', className)} {...rest}>
       {children}
       {required ? <span className="ml-1 font-normal text-muted-fg normal-case">{`(${t('ui.required')})`}</span> : null}
     </RadixLabel.Root>
@@ -95,7 +93,7 @@ export function Field({
   const errorId = error ? `${id}-error` : undefined;
   const describedBy = [descriptionId, errorId].filter((value) => value !== undefined).join(' ');
   return (
-    <div data-testid={testId} className={cn('flex flex-col gap-1.5', className)}>
+    <div data-testid={testId} className={cn('flex flex-col gap-1', className)}>
       <Label id={`${id}-label`} htmlFor={id} required={required}>
         {label}
       </Label>

@@ -53,6 +53,31 @@ export const Default: Story = () => (
   </div>
 );
 
+export const Scrollable: Story = () => (
+  <div className="p-4">
+    <Table aria-label="Collections">
+      <TableHead>
+        <tr>
+          <TableHeaderCell>Name</TableHeaderCell>
+          <TableHeaderCell>Display name</TableHeaderCell>
+        </tr>
+      </TableHead>
+      <TableBody>
+        {Array.from({ length: 40 }, (_, index) => ({
+          name: `collection-${index + 1}`,
+          label: `Collection ${index + 1}`,
+          selected: index === 1,
+        })).map((row) => (
+          <TableRow key={row.name} aria-selected={row.selected}>
+            <TableCell>{row.name}</TableCell>
+            <TableCell>{row.label}</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  </div>
+);
+
 export const Sortable: Story = () => {
   const [direction, setDirection] = useState<SortDirection>('ascending');
   const rows = direction === 'descending' ? [...ROWS].reverse() : ROWS;

@@ -2,68 +2,85 @@
    data-theme on <html> picks light or dark; without it the system preference decides. */
 :root,
 [data-theme="light"] {
-  --kn-color-bg: #ffffff;
-  --kn-color-surface: #f8fafc;
-  --kn-color-muted: #f1f5f9;
-  --kn-color-accent: #e2e8f0;
-  --kn-color-fg: #0f172a;
-  --kn-color-muted-fg: #475569;
-  --kn-color-border: #cbd5e1;
-  --kn-color-input-border: #64748b;
-  --kn-color-primary: #2563eb;
-  --kn-color-primary-hover: #1d4ed8;
+  --kn-color-bg: #f7f8fc;
+  --kn-color-surface: #ffffff;
+  --kn-color-muted: #f0f2f7;
+  --kn-color-accent: #e9ecf5;
+  --kn-color-fg: #1c2130;
+  --kn-color-muted-fg: #596277;
+  --kn-color-border: #dde2ed;
+  --kn-color-input-border: #7c8598;
+  --kn-color-primary: #5145cd;
+  --kn-color-primary-hover: #4338b0;
   --kn-color-primary-fg: #ffffff;
-  --kn-color-danger: #dc2626;
+  --kn-color-danger: #b92338;
   --kn-color-danger-fg: #ffffff;
-  --kn-color-success: #15803d;
-  --kn-color-warning: #b45309;
-  --kn-color-ring: #2563eb;
-  --kn-radius-sm: 0.25rem;
-  --kn-radius-md: 0.375rem;
-  --kn-radius-lg: 0.5rem;
+  --kn-color-success: #167348;
+  --kn-color-warning: #8a500b;
+  --kn-color-ring: #6355df;
+  --kn-radius-sm: 0.125rem;
+  --kn-radius-md: 0.25rem;
+  --kn-radius-lg: 0.375rem;
+  --kn-font-size-body: 0.8125rem;
+  --kn-control-height: 2rem;
+  --kn-control-height-sm: 1.75rem;
+  --kn-control-height-icon: 1.75rem;
+  --kn-table-row-height: 2rem;
+  --kn-table-cell-block: 0.25rem;
   --kn-font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --kn-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   color-scheme: light;
 }
 
 [data-theme="dark"] {
-  --kn-color-bg: #0f172a;
-  --kn-color-surface: #1e293b;
-  --kn-color-muted: #1e293b;
-  --kn-color-accent: #334155;
-  --kn-color-fg: #f1f5f9;
-  --kn-color-muted-fg: #94a3b8;
-  --kn-color-border: #334155;
-  --kn-color-input-border: #64748b;
-  --kn-color-primary: #60a5fa;
-  --kn-color-primary-hover: #93c5fd;
-  --kn-color-primary-fg: #0f172a;
-  --kn-color-danger: #f87171;
-  --kn-color-danger-fg: #0f172a;
-  --kn-color-success: #4ade80;
-  --kn-color-warning: #fbbf24;
-  --kn-color-ring: #60a5fa;
+  --kn-color-bg: #111318;
+  --kn-color-surface: #1a1d25;
+  --kn-color-muted: #20242e;
+  --kn-color-accent: #2b3040;
+  --kn-color-fg: #eef0f7;
+  --kn-color-muted-fg: #a2abc0;
+  --kn-color-border: #303645;
+  --kn-color-input-border: #707c94;
+  --kn-color-primary: #b0a4ff;
+  --kn-color-primary-hover: #c8bfff;
+  --kn-color-primary-fg: #19152e;
+  --kn-color-danger: #ff8994;
+  --kn-color-danger-fg: #241216;
+  --kn-color-success: #70d6a2;
+  --kn-color-warning: #efc06c;
+  --kn-color-ring: #b0a4ff;
   color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --kn-color-bg: #0f172a;
-    --kn-color-surface: #1e293b;
-    --kn-color-muted: #1e293b;
-    --kn-color-accent: #334155;
-    --kn-color-fg: #f1f5f9;
-    --kn-color-muted-fg: #94a3b8;
-    --kn-color-border: #334155;
-    --kn-color-input-border: #64748b;
-    --kn-color-primary: #60a5fa;
-    --kn-color-primary-hover: #93c5fd;
-    --kn-color-primary-fg: #0f172a;
-    --kn-color-danger: #f87171;
-    --kn-color-danger-fg: #0f172a;
-    --kn-color-success: #4ade80;
-    --kn-color-warning: #fbbf24;
-    --kn-color-ring: #60a5fa;
+    --kn-color-bg: #111318;
+    --kn-color-surface: #1a1d25;
+    --kn-color-muted: #20242e;
+    --kn-color-accent: #2b3040;
+    --kn-color-fg: #eef0f7;
+    --kn-color-muted-fg: #a2abc0;
+    --kn-color-border: #303645;
+    --kn-color-input-border: #707c94;
+    --kn-color-primary: #b0a4ff;
+    --kn-color-primary-hover: #c8bfff;
+    --kn-color-primary-fg: #19152e;
+    --kn-color-danger: #ff8994;
+    --kn-color-danger-fg: #241216;
+    --kn-color-success: #70d6a2;
+    --kn-color-warning: #efc06c;
+    --kn-color-ring: #b0a4ff;
     color-scheme: dark;
+  }
+}
+
+/* Larger targets on touch devices; desktop remains optimized for daily data work. */
+@media (pointer: coarse) {
+  :root {
+    --kn-control-height: 2.5rem;
+    --kn-control-height-sm: 2.25rem;
+    --kn-control-height-icon: 2.5rem;
+    --kn-table-row-height: 2.75rem;
+    --kn-table-cell-block: 0.5rem;
   }
 }

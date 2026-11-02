@@ -10,7 +10,11 @@ export interface PageProps extends ComponentPropsWithRef<'div'> {
 /** A page's content column. The shell's `main` landmark holds it. */
 export function Page({ className, testId, ...rest }: PageProps): ReactNode {
   return (
-    <div data-testid={testId} className={cn('mx-auto flex w-full max-w-6xl flex-col gap-6 p-6', className)} {...rest} />
+    <div
+      data-testid={testId}
+      className={cn('flex min-w-0 w-full flex-col gap-4 p-3 sm:p-4 lg:p-5', className)}
+      {...rest}
+    />
   );
 }
 
@@ -25,9 +29,16 @@ export interface PageHeaderProps {
 
 export function PageHeader({ title, description, actions, titleTestId, testId }: PageHeaderProps): ReactNode {
   return (
-    <header data-testid={testId} className="flex flex-wrap items-start justify-between gap-4">
-      <div className="flex flex-col gap-1">
-        <h1 data-testid={titleTestId} tabIndex={-1} className="font-semibold text-2xl text-fg outline-none">
+    <header
+      data-testid={testId}
+      className="flex flex-wrap items-center justify-between gap-3 border-border border-b pb-3"
+    >
+      <div className="flex min-w-0 flex-col gap-1">
+        <h1
+          data-testid={titleTestId}
+          tabIndex={-1}
+          className="font-semibold text-xl text-fg tracking-tight outline-none"
+        >
           {title}
         </h1>
         {description === undefined ? null : <div className="text-muted-fg text-sm">{description}</div>}
@@ -48,10 +59,10 @@ export interface SectionProps {
 /** A titled part of a page (`h2`). ARIA: a `section` labelled by its title. */
 export function Section({ title, children, actions, testId, className }: SectionProps): ReactNode {
   return (
-    <section data-testid={testId} aria-label={title} className={cn('flex flex-col gap-3', className)}>
+    <section data-testid={testId} aria-label={title} className={cn('flex flex-col gap-2', className)}>
       {title === undefined && actions === undefined ? null : (
         <div className="flex items-center justify-between gap-2">
-          {title === undefined ? <span /> : <h2 className="font-semibold text-fg text-lg">{title}</h2>}
+          {title === undefined ? <span /> : <h2 className="font-semibold text-fg text-base tracking-tight">{title}</h2>}
           {actions}
         </div>
       )}
@@ -87,7 +98,7 @@ export function Grid({ className, testId, ...rest }: GridProps): ReactNode {
   return (
     <div
       data-testid={testId}
-      className={cn('grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4', className)}
+      className={cn('grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4', className)}
       {...rest}
     />
   );
@@ -109,7 +120,7 @@ export function Toolbar({ label, className, testId, ...rest }: ToolbarProps): Re
       data-testid={testId}
       role="group"
       aria-label={label}
-      className={cn('flex flex-wrap items-end gap-3', className)}
+      className={cn('flex flex-wrap items-end gap-2 rounded-md border border-border bg-surface p-2.5', className)}
       {...rest}
     />
   );
