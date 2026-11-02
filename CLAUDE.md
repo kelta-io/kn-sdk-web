@@ -41,7 +41,10 @@ with a read-only deploy key in its `KN_DEPLOY_KEYS`. Inside this workspace `@kn/
   table and core config schemas, then runs `scripts/sdk-core-types.ts`. The core freshness test
   regenerates those types. Keep their generated formatting: the Biome override disables only
   formatting/import organization; lint and TypeScript still check the output.
-- This is a source-only foundation, not completion of slice 10. Typed query/record helpers,
+- `query<C>(options)` writes typed JSON:API filters, sorting, sparse fieldsets, pagination,
+  relationship includes and implementation parameters. Invalid comma-bearing `in` values,
+  duplicate/empty sorting, non-positive paging and reserved parameters fail before fetch.
+- This is a source-only foundation, not completion of slice 10. Typed record helpers,
   schema API/directory sources and CLI, HTTP contract refinements and the React entry-point split
   remain. Hold tags/releases until Phase 2 is complete (shared guide).
 

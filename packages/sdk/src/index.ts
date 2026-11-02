@@ -35,11 +35,15 @@ export {
 export { fetchAllByKey, fetchAllPages, MAX_PAGES } from './pages.ts';
 export type * from './protocol.ts';
 export {
+  type CollectionField,
+  type CollectionQuery,
+  type CollectionRelationship,
   FILTER_OPERATORS,
   filterParam,
   isFilterOperator,
   pageParams,
   type QueryPair,
+  query,
   sortParam,
 } from './query.ts';
 export {
