@@ -1,6 +1,6 @@
 {
   "name": "@kn/sdk",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "license": "MIT",
   "type": "module",
   "description": "Kelta Next SDK v0: the HTTP client, JSON:API reads and writes, the error type and the React Query hooks (spec p1/11).",
