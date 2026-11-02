@@ -18,7 +18,7 @@
  *   `session.unauthorized()`. Before a session exists there is no `401` handler at all (boot
  *   shows `bootstrap-error`, never sign-in).
  */
-import { apiUrl, type Destination, linkUrl, type QueryParams, SLUG_PATTERN } from './destination.ts';
+import { apiUrl, type Destination, linkUrl, type QueryParams, SLUG_PATTERN, validatedOrigin } from './destination.ts';
 import { ApiError, type ApiErrorObject } from './errors.ts';
 import { MAX_READ_RETRIES, parseRetryAfter, retryWait } from './retry.ts';
 
@@ -138,17 +138,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
   if (!SLUG_PATTERN.test(options.slug)) {
     throw new TypeError(`createApiClient: '${options.slug}' is not a workspace slug`);
   }
-  const parsedOrigin = new URL(options.origin);
-  const host = parsedOrigin.hostname;
-  const loopback = host === 'localhost' || host.endsWith('.localhost') || host === '127.0.0.1' || host === '[::1]';
-  if (
-    (parsedOrigin.protocol !== 'https:' && !(parsedOrigin.protocol === 'http:' && loopback)) ||
-    parsedOrigin.username !== '' ||
-    parsedOrigin.password !== ''
-  ) {
-    throw new TypeError('createApiClient: origin must use HTTPS, or HTTP on a loopback host');
-  }
-  const origin = parsedOrigin.origin;
+  const origin = validatedOrigin(options.origin);
   const destination: Destination = { origin, slug: options.slug };
   const fetchFn = options.fetch ?? globalThis.fetch.bind(globalThis);
   const sleep = options.sleep ?? defaultSleep;

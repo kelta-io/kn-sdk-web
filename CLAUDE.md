@@ -49,6 +49,8 @@ with a read-only deploy key in its `KN_DEPLOY_KEYS`. Inside this workspace `@kn/
 - `query<C>(options)` writes typed JSON:API filters, sorting, sparse fieldsets, pagination,
   relationship includes and implementation parameters. Invalid comma-bearing `in` values,
   duplicate/empty sorting, non-positive paging and reserved parameters fail before fetch.
+- `parseBaseUrl(url)` splits a secure workspace URL into `{origin, slug}`, refusing extra
+  segments, userinfo, query/fragment and path normalization. The CLI uses this same parser.
 - HTTP slice-10 rules: success bodies must have `data` or `meta` and no `errors`; error
   objects are read only for JSON:API media types. Origins require HTTPS except documented
   loopback hosts. Links require a path-absolute workspace API path or same-origin absolute URL.
