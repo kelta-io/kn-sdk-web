@@ -7,8 +7,8 @@
  * - JSON:API 1.1 only (spec p2/40 → The rule, as checks): every request sends
  *   `Accept: application/vnd.api+json`, a body goes as `Content-Type: application/vnd.api+json`
  *   (no parameter), and a `2xx` body must be `application/vnd.api+json` (anything else is an
- *   `INVALID_RESPONSE` error, never data). An error body is read as JSON whatever its `+json`
- *   type, so the error objects survive a proxy's answer. There is no `PUT`: an update is `PATCH`.
+ *   `INVALID_RESPONSE` error, never data). Error objects are read only from JSON:API responses.
+ *   There is no `PUT`: an update is `PATCH`.
  * - `Authorization: Bearer` only when a session exists and has a token.
  * - Every call has a timeout (`timeoutMs()`), combined with the caller's signal; the timer also
  *   covers reading the body.
@@ -120,12 +120,6 @@ function mediaType(contentType: string | null): string {
   return contentType?.split(';')[0]?.trim().toLowerCase() ?? '';
 }
 
-/** Any JSON type: how an error body is read. */
-function isJson(contentType: string | null): boolean {
-  const type = mediaType(contentType);
-  return type === 'application/json' || type.endsWith('+json');
-}
-
 /** The JSON:API media type, the only one a `2xx` body may have (spec p2/40 rule 1). */
 function isJsonApi(contentType: string | null): boolean {
   return mediaType(contentType) === JSON_API;
@@ -144,7 +138,17 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
   if (!SLUG_PATTERN.test(options.slug)) {
     throw new TypeError(`createApiClient: '${options.slug}' is not a workspace slug`);
   }
-  const origin = new URL(options.origin).origin;
+  const parsedOrigin = new URL(options.origin);
+  const host = parsedOrigin.hostname;
+  const loopback = host === 'localhost' || host.endsWith('.localhost') || host === '127.0.0.1' || host === '[::1]';
+  if (
+    (parsedOrigin.protocol !== 'https:' && !(parsedOrigin.protocol === 'http:' && loopback)) ||
+    parsedOrigin.username !== '' ||
+    parsedOrigin.password !== ''
+  ) {
+    throw new TypeError('createApiClient: origin must use HTTPS, or HTTP on a loopback host');
+  }
+  const origin = parsedOrigin.origin;
   const destination: Destination = { origin, slug: options.slug };
   const fetchFn = options.fetch ?? globalThis.fetch.bind(globalThis);
   const sleep = options.sleep ?? defaultSleep;
@@ -218,7 +222,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
       let body: unknown;
       let parsed = false;
       const contentType = response.headers.get('Content-Type');
-      if (text.length > 0 && (response.ok ? isJsonApi(contentType) : isJson(contentType))) {
+      if (text.length > 0 && isJsonApi(contentType)) {
         try {
           body = JSON.parse(text);
           parsed = true;
@@ -236,7 +240,14 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
           retryAfterMs: parseRetryAfter(response.headers.get('Retry-After')),
         });
       }
-      if (text.length > 0 && !parsed) {
+      const validDocument =
+        parsed &&
+        typeof body === 'object' &&
+        body !== null &&
+        !Array.isArray(body) &&
+        ('data' in body || 'meta' in body) &&
+        !('errors' in body);
+      if (text.length > 0 && !validDocument) {
         // A 2xx that is not a JSON:API document (an HTML page from a misrouted path, plain JSON
         // from something that is not the API) is never handed on as data.
         throw new ApiError({
