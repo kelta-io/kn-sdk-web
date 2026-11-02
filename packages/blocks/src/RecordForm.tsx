@@ -3,8 +3,11 @@ import {
   type CollectionSchemaField,
   classifyError,
   fieldErrors,
+  fieldValue,
   isApiError,
   type RecordWithEtag,
+  type RecordWrite,
+  recordWrite,
   useCollectionSchema,
   useCreateRecord,
   useRecord,
@@ -125,7 +128,7 @@ function RecordFormBody({ collection, routes, fieldControls, schema, loaded, rel
         field.name,
         toControlValue(
           rendererOf(field),
-          current === null ? field.default : current.record.attributes[field.name],
+          current === null ? field.default : fieldValue(current.record, field.name),
           companionValues(field, companionsOf(field), current?.record.attributes),
         ),
       ]),
@@ -143,7 +146,8 @@ function RecordFormBody({ collection, routes, fieldControls, schema, loaded, rel
     return converted.ok ? true : converted.error;
   }
 
-  function attributesOf(values: FormValues): Record<string, unknown> {
+  /** The write of the form's values: references as relationships (`recordWrite`). */
+  function writeOf(values: FormValues): RecordWrite {
     const dirty = form.formState.dirtyFields;
     const attributes: Record<string, unknown> = {};
     for (const field of fields) {
@@ -166,7 +170,7 @@ function RecordFormBody({ collection, routes, fieldControls, schema, loaded, rel
         Object.assign(attributes, converted.companions);
       }
     }
-    return attributes;
+    return recordWrite(fields, attributes);
   }
 
   function showErrors(error: unknown): void {
@@ -208,13 +212,13 @@ function RecordFormBody({ collection, routes, fieldControls, schema, loaded, rel
     setFailure(null);
     try {
       if (loaded === null) {
-        const created = await create.mutateAsync(attributesOf(values));
+        const created = await create.mutateAsync(writeOf(values));
         navigation.navigate(routes.detail, { collection, id: created.data.data.id });
         return;
       }
-      const attributes = attributesOf(values);
-      if (Object.keys(attributes).length > 0) {
-        await update.mutateAsync({ id: loaded.record.id, attributes, ifMatch: loaded.etag });
+      const write = writeOf(values);
+      if (Object.keys(write.attributes).length > 0 || Object.keys(write.relationships ?? {}).length > 0) {
+        await update.mutateAsync({ id: loaded.record.id, ...write, ifMatch: loaded.etag });
       }
       navigation.navigate(routes.detail, { collection, id: loaded.record.id });
     } catch (error) {

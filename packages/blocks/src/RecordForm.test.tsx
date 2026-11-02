@@ -189,6 +189,30 @@ describe('RecordForm', () => {
     expect(owner).toHaveValue('Alex Kim');
   });
 
+  it('writes a reference as a relationship, never an attribute (spec p2/40 D6)', async () => {
+    const user = userEvent.setup();
+    const { server, navigate } = renderBlock(<RecordForm collection="tasks" id={id(3)} routes={ROUTES} />);
+    const owner = await screen.findByTestId('field-owner');
+    await user.type(owner, 'Sam');
+    await user.click(await screen.findByRole('option', { name: 'Sam Rivera' }));
+    await user.click(screen.getByTestId('save-button'));
+
+    await waitFor(() => expect(navigate).toHaveBeenCalled());
+    const [patch] = requests(server, 'PATCH');
+    expect(patch?.headers.get('Content-Type')).toBe('application/vnd.api+json');
+    expect(patch?.body).toEqual({
+      data: {
+        type: 'tasks',
+        id: id(3),
+        attributes: {},
+        relationships: { owner: { data: { type: 'people', id: id(101) } } },
+      },
+    });
+    expect(server.records('tasks').find((record) => record.id === id(3))?.relationships?.owner).toEqual({
+      data: { type: 'people', id: id(101) },
+    });
+  });
+
   it('shows the not-found page in place for a missing record', async () => {
     renderBlock(<RecordForm collection="tasks" id={id(404)} routes={ROUTES} />);
     expect(await screen.findByTestId('fallback-not-found-record')).toBeInTheDocument();

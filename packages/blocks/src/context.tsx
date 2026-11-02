@@ -1,4 +1,4 @@
-import type { JsonApiResource, MePermissions } from '@kn/sdk';
+import type { JsonApiResource, PrincipalPermissions } from '@kn/sdk';
 import {
   type ComponentPropsWithRef,
   type ComponentType,
@@ -38,7 +38,7 @@ export interface RecordAction {
   visible?(context: {
     readonly collection: string;
     readonly record: JsonApiResource;
-    readonly permissions: MePermissions;
+    readonly permissions: PrincipalPermissions;
   }): boolean;
   /** Opened when the menu item is chosen. */
   readonly Dialog: ComponentType<RecordActionProps>;
@@ -64,7 +64,7 @@ export interface RouteNames {
 
 export interface BlocksContextValue {
   readonly navigation: BlocksNavigation;
-  readonly permissions: MePermissions;
+  readonly permissions: PrincipalPermissions;
   readonly recordActions: Readonly<Record<string, RecordAction>>;
   readonly fallbacks: BlocksFallbacks;
   readonly settings: ClientSettings;
@@ -78,7 +78,7 @@ const BlocksContext = createContext<BlocksContextValue | null>(null);
 export interface BlocksProviderProps {
   readonly navigation: BlocksNavigation;
   /** `GET /api/me/permissions` (`objectPermissions` may be `{}`). */
-  readonly permissions: MePermissions;
+  readonly permissions: PrincipalPermissions;
   readonly recordActions?: Readonly<Record<string, RecordAction>>;
   readonly fallbacks: BlocksFallbacks;
   /**

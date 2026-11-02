@@ -1,5 +1,5 @@
 /** `renderBlock`: a block under every provider it needs, over a fake server, for Vitest. */
-import type { MePermissions } from '@kn/sdk';
+import type { PrincipalPermissions } from '@kn/sdk';
 import { I18nProvider, Toaster, uiMessages } from '@kn/ui';
 import { type RenderResult, render } from '@testing-library/react';
 import type { ReactNode } from 'react';
@@ -20,7 +20,7 @@ export function renderBlock(
   ui: ReactNode,
   options: {
     readonly server?: FakeServer;
-    readonly permissions?: MePermissions;
+    readonly permissions?: PrincipalPermissions;
     readonly recordActions?: Readonly<Record<string, RecordAction>>;
     readonly recordRoute?: BlocksNavigation['recordRoute'];
     readonly settings?: ClientSettings;

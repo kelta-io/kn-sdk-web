@@ -10,7 +10,7 @@ import {
   visibleFields,
 } from './fields.ts';
 import { blocksMessages } from './messages.ts';
-import { ALL_ALLOWED, field, READINGS, TASKS } from './testing/fixtures.ts';
+import { ALL_ALLOWED, field, READINGS, resource, TASKS } from './testing/fixtures.ts';
 
 const t = createTranslate({ ...uiMessages, ...blocksMessages });
 
@@ -54,9 +54,9 @@ describe('fields', () => {
   });
 
   it('uses the id as the display value without a display field or value', () => {
-    expect(displayValue({ type: 'readings', id: 'r1', attributes: {} }, READINGS)).toBe('r1');
-    expect(displayValue({ type: 'tasks', id: 't1', attributes: { title: null } }, TASKS)).toBe('t1');
-    expect(displayValue({ type: 'tasks', id: 't1', attributes: { title: 'A' } }, TASKS)).toBe('A');
+    expect(displayValue(resource('readings', 'r1', {}), READINGS)).toBe('r1');
+    expect(displayValue(resource('tasks', 't1', { title: null }), TASKS)).toBe('t1');
+    expect(displayValue(resource('tasks', 't1', { title: 'A' }), TASKS)).toBe('A');
   });
 
   it('converts control values and checks the field definition', () => {

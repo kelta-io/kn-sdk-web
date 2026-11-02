@@ -109,12 +109,12 @@ describe('destination rule', () => {
     expect(calls).toHaveLength(0);
   });
 
-  it('follows a link relative to the API base or under the workspace, with its query', async () => {
+  it('follows a path-absolute link under the workspace API, with its query', async () => {
     const { fetch, calls } = fakeFetch(() => json(200, { data: [] }));
     const api = client(fetch);
-    await api.getLink('/api/accounts?page%5Bnumber%5D=2&page%5Bsize%5D=5');
+    await api.getLink('/acme/api/accounts?page%5Bnumber%5D=2&page%5Bsize%5D=5');
     await api.getLink('/acme/api/accounts?page[number]=3');
-    await api.getLink(`${ORIGIN}/api/accounts?page[number]=4`);
+    await api.getLink(`${ORIGIN}/acme/api/accounts?page[number]=4`);
     expect(calls.map((c) => c.url)).toEqual([
       `${ORIGIN}/acme/api/accounts?page%5Bnumber%5D=2&page%5Bsize%5D=5`,
       `${ORIGIN}/acme/api/accounts?page[number]=3`,
@@ -128,11 +128,13 @@ describe('destination rule', () => {
     ['https://user:pw@app.example.com/api/accounts'],
     ['http://app.example.com/api/accounts'],
     ['/other/api/accounts'],
+    ['/api/accounts'],
+    [`${ORIGIN}/api/accounts`],
     ['/acme/accounts'],
     ['/ui/shell/config.json'],
-    ['/api/../../other/api/x'],
-    ['/api/%2E%2E/x'],
-    ['/api/accounts#x'],
+    ['/acme/api/../../other/api/x'],
+    ['/acme/api/%2E%2E/x'],
+    ['/acme/api/accounts#x'],
     ['javascript:alert(1)'],
     [''],
     [42],
@@ -154,8 +156,8 @@ describe('headers', () => {
   it('sends Authorization only with a session that has a token', async () => {
     const { fetch, calls } = fakeFetch(() => json(200, {}));
     await client(fetch).get('/api/tenants');
-    await client(fetch, { session: session() }).get('/api/me/identity');
-    await client(fetch, { session: session({ accessToken: () => undefined }) }).get('/api/me/identity');
+    await client(fetch, { session: session() }).get('/api/me');
+    await client(fetch, { session: session({ accessToken: () => undefined }) }).get('/api/me');
     expect(calls[0]?.headers.has('Authorization')).toBe(false);
     expect(calls[1]?.headers.get('Authorization')).toBe('Bearer token-1');
     expect(calls[2]?.headers.has('Authorization')).toBe(false);
@@ -185,9 +187,9 @@ describe('headers', () => {
     const written = await api.patch('/api/accounts/1', { data: {} }, { ifMatch: read.etag ?? '' });
     expect(calls[1]?.headers.get('If-Match')).toBe('"v3"');
     expect(written.etag).toBe('"v4"');
-    const deleted = await api.delete('/api/accounts/1', { ifMatch: '"v4"', query: { force: 'true' } });
+    const deleted = await api.delete('/api/accounts/1', { ifMatch: '"v4"', query: { confirmDestructive: 'true' } });
     expect(calls[2]?.headers.get('If-Match')).toBe('"v4"');
-    expect(calls[2]?.url).toBe(`${ORIGIN}/acme/api/accounts/1?force=true`);
+    expect(calls[2]?.url).toBe(`${ORIGIN}/acme/api/accounts/1?confirmDestructive=true`);
     expect(deleted.status).toBe(204);
     expect(deleted.data).toBeUndefined();
   });
@@ -211,7 +213,7 @@ describe('401', () => {
       () => json(401, errorBody(401, 'UNAUTHORIZED')),
       () => json(200, { ok: true }),
     );
-    const response = await client(fetch, { session: s }).get('/api/me/identity');
+    const response = await client(fetch, { session: s }).get('/api/me');
     expect(response.data).toEqual({ ok: true });
     expect(s.refresh).toHaveBeenCalledOnce();
     expect(s.unauthorized).not.toHaveBeenCalled();
@@ -232,7 +234,7 @@ describe('401', () => {
   it('a second 401 calls unauthorized() once and throws', async () => {
     const s = session();
     const { fetch, calls } = fakeFetch(() => json(401, errorBody(401, 'UNAUTHORIZED')));
-    await expect(client(fetch, { session: s }).get('/api/me/identity')).rejects.toMatchObject({ status: 401 });
+    await expect(client(fetch, { session: s }).get('/api/me')).rejects.toMatchObject({ status: 401 });
     expect(calls).toHaveLength(2);
     expect(s.refresh).toHaveBeenCalledOnce();
     expect(s.unauthorized).toHaveBeenCalledOnce();
@@ -249,7 +251,7 @@ describe('401', () => {
   it('a refresh that fails transiently keeps the session and rethrows the 401', async () => {
     const s = session({ refresh: vi.fn(async () => Promise.reject(new Error('offline'))) });
     const { fetch, calls } = fakeFetch(() => json(401, errorBody(401, 'UNAUTHORIZED')));
-    await expect(client(fetch, { session: s }).get('/api/me/identity')).rejects.toMatchObject({ status: 401 });
+    await expect(client(fetch, { session: s }).get('/api/me')).rejects.toMatchObject({ status: 401 });
     expect(calls).toHaveLength(1);
     expect(s.unauthorized).not.toHaveBeenCalled();
   });
@@ -447,5 +449,48 @@ describe('error envelope', () => {
       () => new Response('<!doctype html>', { status: 200, headers: { 'Content-Type': 'text/html' } }),
     );
     await expect(client(fetch).get('/api/accounts')).rejects.toMatchObject({ code: 'INVALID_RESPONSE' });
+  });
+
+  it('a 2xx in plain application/json is an error, never data (spec p2/40 rule 1)', async () => {
+    const { fetch } = fakeFetch(
+      () => new Response('{"data":[]}', { status: 200, headers: { 'Content-Type': 'application/json' } }),
+    );
+    await expect(client(fetch).get('/api/accounts')).rejects.toMatchObject({ code: 'INVALID_RESPONSE' });
+  });
+
+  it('an error in plain application/json keeps its error objects', async () => {
+    const { fetch } = fakeFetch(
+      () =>
+        new Response(JSON.stringify({ errors: [{ status: '502', code: 'UPSTREAM_UNAVAILABLE' }] }), {
+          status: 502,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+    );
+    await expect(client(fetch).get('/api/accounts')).rejects.toMatchObject({ code: 'UPSTREAM_UNAVAILABLE' });
+  });
+
+  it('reads source.header of a 406 or 415', async () => {
+    const { fetch } = fakeFetch(() =>
+      json(415, {
+        errors: [{ status: '415', code: 'UNSUPPORTED_MEDIA_TYPE', source: { header: 'Content-Type' } }],
+      }),
+    );
+    const error = (await client(fetch)
+      .post('/api/accounts', { data: { type: 'accounts', attributes: {} } })
+      .catch((e: unknown) => e)) as ApiError;
+    expect(error.errors[0]?.source?.header).toBe('Content-Type');
+  });
+
+  it('has no PUT: an update is PATCH', () => {
+    const { fetch } = fakeFetch(() => json(200, {}));
+    expect('put' in client(fetch)).toBe(false);
+  });
+
+  it('returns the Location of a 201', async () => {
+    const { fetch } = fakeFetch(() =>
+      json(201, { data: { type: 'accounts', id: '1' } }, { Location: '/acme/api/accounts/1' }),
+    );
+    const created = await client(fetch).post('/api/accounts', { data: { type: 'accounts', attributes: {} } });
+    expect(created.location).toBe('/acme/api/accounts/1');
   });
 });

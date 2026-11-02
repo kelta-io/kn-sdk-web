@@ -3,8 +3,10 @@ import {
   type CollectionSchemaField,
   classifyError,
   fieldErrors,
+  fieldValue,
   isApiError,
   type JsonApiResource,
+  recordWrite,
   useCollectionSchema,
   useDeleteRecord,
   useRecord,
@@ -177,7 +179,7 @@ function RecordDetailBody({ collection, routes, actions, schema, record, etag, r
                 <div className="sm:py-2">
                   <FieldValue
                     field={field}
-                    value={record.attributes[field.name]}
+                    value={fieldValue(record, field.name)}
                     reference={referenceOf(references, field, record)}
                     attributes={record.attributes}
                     map
@@ -194,7 +196,7 @@ function RecordDetailBody({ collection, routes, actions, schema, record, etag, r
         title={t('blocks.delete.title')}
         description={t('blocks.delete.description')}
         onConfirm={async (force) => {
-          await remove.mutateAsync({ id: record.id, ifMatch: etag, force });
+          await remove.mutateAsync({ id: record.id, ifMatch: etag, confirmDestructive: force });
         }}
         onDone={() => {
           navigation.navigate(routes.list, { collection });
@@ -209,7 +211,7 @@ function RecordDetailBody({ collection, routes, actions, schema, record, etag, r
 }
 
 function referenceOf(references: ReferenceLabels, field: CollectionSchemaField, record: JsonApiResource) {
-  const value = record.attributes[field.name];
+  const value = fieldValue(record, field.name);
   return typeof value === 'string' ? references.get(field.name)?.get(value) : undefined;
 }
 
@@ -237,7 +239,7 @@ function InlineField({ collection, field, record, etag, references, reload }: In
   const [error, setError] = useState<string | null>(null);
   const [conflict, setConflict] = useState(false);
   const saving = useRef(false);
-  const original = record.attributes[field.name];
+  const original = fieldValue(record, field.name);
 
   function start(): void {
     setValue(toControlValue(renderer, original, companionValues(field, companionsOf(field), record.attributes)));
@@ -272,7 +274,7 @@ function InlineField({ collection, field, record, etag, references, reload }: In
     try {
       await update.mutateAsync({
         id: record.id,
-        attributes: { [field.name]: converted.value, ...companions },
+        ...recordWrite([field], { [field.name]: converted.value, ...companions }),
         ifMatch: etag,
       });
       setEditing(false);

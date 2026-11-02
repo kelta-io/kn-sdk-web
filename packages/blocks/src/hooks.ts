@@ -3,6 +3,7 @@ import {
   type CollectionSchema,
   type CollectionSchemaField,
   collectionSchemaQuery,
+  fieldValue,
   filterParam,
   type JsonApiResource,
   recordsQuery,
@@ -99,7 +100,9 @@ export function useReferenceLabels(
         }
         const ids = [
           ...new Set(
-            records.map((record) => record.attributes[field.name]).filter((id): id is string => typeof id === 'string'),
+            records
+              .map((record) => fieldValue(record, field.name))
+              .filter((id): id is string => typeof id === 'string'),
           ),
         ].sort();
         return ids.length === 0 ? [] : [{ field: field.name, target, ids }];

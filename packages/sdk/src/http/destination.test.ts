@@ -23,11 +23,16 @@ describe('apiUrl', () => {
 
 describe('linkUrl', () => {
   it('adds extra query parameters to the link query', () => {
-    const url = linkUrl(destination, '/api/accounts?page[number]=2', { 'page[size]': 5 });
+    const url = linkUrl(destination, '/acme/api/accounts?page[number]=2', { 'page[size]': 5 });
     expect(url.toString()).toBe('https://app.example.com/acme/api/accounts?page%5Bnumber%5D=2&page%5Bsize%5D=5');
   });
 
   it('throws a refused ApiError', () => {
     expect(() => linkUrl(destination, 'https://evil.example.com/api/x')).toThrow(ApiError);
+  });
+
+  it('refuses a link without the workspace slug (spec p2/40 D8)', () => {
+    expect(() => linkUrl(destination, '/api/accounts')).toThrow(ApiError);
+    expect(() => linkUrl(destination, 'https://app.example.com/api/accounts')).toThrow(ApiError);
   });
 });

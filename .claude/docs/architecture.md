@@ -1,7 +1,8 @@
 # kn-sdk-web architecture (spec p1/11 → Catalog v0)
 
 The contract is kn-dev `specs/p1/11-catalog-shell.md` (§Catalog v0, §Page components, §Errors,
-§Sign-in → HTTP client). This page maps it onto the code.
+§Sign-in → HTTP client), with the wire format of `specs/p2/40-jsonapi-conformance.md` (JSON:API
+1.1 exactly). This page maps it onto the code.
 
 ## Layers
 
@@ -22,12 +23,14 @@ The contract is kn-dev `specs/p1/11-catalog-shell.md` (§Catalog v0, §Page comp
 
 | File | Owns |
 |---|---|
-| `http/destination.ts` | The destination rule: only `/api/…` paths, the `/{slug}` prefix added here, the app origin only; `links` values reduced to path and query after a same-origin and prefix check (`kind: 'refused'` otherwise, never fetched) |
-| `http/client.ts` | `createApiClient`: headers, the timeout combined with the caller's signal, `Authorization` only with a session, the 401 refresh-once, `ETag` / `If-Match` |
+| `http/destination.ts` | The destination rule: only `/api/…` paths, the `/{slug}` prefix added here, the app origin only; `links` values (path-absolute `/{slug}/api/…`, spec p2/40 D8) reduced to path and query after a same-origin and prefix check (`kind: 'refused'` otherwise, never fetched; a link without the slug too) |
+| `http/client.ts` | `createApiClient`: `Accept: application/vnd.api+json` on every request and `Content-Type: application/vnd.api+json` on every body (spec p2/40 rule 2), a `2xx` body accepted only as `application/vnd.api+json` (`INVALID_RESPONSE` otherwise), `GET`/`POST`/`PATCH`/`DELETE` only (no `PUT`), the timeout combined with the caller's signal, `Authorization` only with a session, the 401 refresh-once, `ETag` / `If-Match`, `Location` |
 | `http/retry.ts` | Read retries: 503, timeouts and network failures, at most 3, exponential backoff, `Retry-After` capped at 10 s |
-| `http/errors.ts` | `ApiError` (the error envelope parsed once), `classifyError` (the §Errors table), `fieldErrors` (`source.pointer` → field) |
-| `jsonapi.ts`, `query.ts`, `pages.ts` | JSON:API types and bodies; the `filter` / `sort` / `page` builders limited to spec 08's grammar; `fetchAllPages` over `links.next` (no snapshot: a row created or deleted between pages shifts the offsets), `fetchAllByKey` (keyset paging on a unique key, `filter[<key>][gt]`: each row once while the list changes; a whole list another client may change, e.g. collections, field types) |
-| `hooks.ts`, `context.tsx` | `ApiProvider` / `useApi`; `useRecords`, `useRecord`, `useCollectionSchema`, `useFieldTypes`, `useCreateRecord`, `useUpdateRecord`, `useDeleteRecord` and their query keys |
+| `http/errors.ts` | `ApiError` (the error envelope parsed once; `source` is `pointer`, `parameter` or `header`), `classifyError` (the §Errors table), `fieldErrors` (`/data/attributes/<f>` and `/data/relationships/<f>/…` → field) |
+| `jsonapi.ts` | Document types (`JsonApiDocument`, `JsonApiListDocument` with `meta.page` and `self`/`first`/`last`/`prev`/`next`); records keep references, `createdBy` and `updatedBy` as relationships only (spec p2/40 D6): `fieldValue` reads a field from either member, `recordWrite` splits form values by the collection's reference fields, `resourceBody` builds `{data: {type, id?, attributes, relationships?}}`; `findIncluded` |
+| `resources.ts` | The non-record endpoints as resources (spec p2/40 → Non-resource endpoints): `fetchMe` (`GET /api/me?include=permissions`: the `principals` resource and its `principal-permissions`), `fetchCollectionDefinition` (`GET /api/collection-definitions/{name}`), `createSettingValue` / `updateSettingValue` / `deleteSettingValue` (`/api/admin/setting-values`), `revertRecord` (`_revert`'s `metadata-reverts`, the record from `included`) |
+| `query.ts`, `pages.ts` | The `filter` / `sort` / `page` builders limited to spec 08's grammar; `fetchAllPages` over `links.next` (no snapshot: a row created or deleted between pages shifts the offsets), `fetchAllByKey` (keyset paging on a unique key, `filter[<key>][gt]`: each row once while the list changes; a whole list another client may change, e.g. collections, field types) |
+| `hooks.ts`, `context.tsx` | `ApiProvider` / `useApi`; `useRecords`, `useRecord`, `useCollectionSchema`, `useFieldTypes`, `useCreateRecord` / `useUpdateRecord` (a `RecordWrite`), `useDeleteRecord` (`confirmDestructive`) and their query keys |
 | `protocol.ts` | Types vendored from kn-protocol's `@kn/protocol` (`scripts/vendor-protocol.sh`, which records the SHA) |
 
 The client is the only code that holds a token. A change under `http/` is a security PR (rule
@@ -36,7 +39,8 @@ The client is the only code that holds a token. A change under `http/` is a secu
 ## @kn/blocks
 
 - `BlocksProvider` takes the shell's ports: `navigation` (`href`, `navigate`, optional
-  `recordRoute` for reference links), `permissions` (`/api/me/permissions`), `recordActions`
+  `recordRoute` for reference links), `permissions` (`PrincipalPermissions`: the
+  `principal-permissions` attributes of `/api/me?include=permissions`), `recordActions`
   (registry keys → dialogs), `fallbacks` (`Forbidden`, `NotFound`, rendered in place) and
   `settings` (`/api/me/settings` by key, the shell's boot load; optional: the blocks read
   `ui.map.*` from it).
@@ -58,8 +62,11 @@ The client is the only code that holds a token. A change under `http/` is a secu
   the image shows on a record's detail only when every placeholder it names has a value, and
   falls back to the coordinates when it fails to load. No provider host is in code or tests
   (`maps.example.test`).
-- What a block may show comes from the collection schema (`GET /api/collections/{name}/schema`,
-  kn-core v0.16.0): `readOnly`, `displayField`, `displayName`, `unique`, `immutable`, the checks.
+- What a block may show comes from the collection schema (the attributes of
+  `GET /api/collection-definitions/{name}`, spec p2/40): `readOnly`, `displayField`,
+  `displayName`, `unique`, `immutable`, the checks.
+- Blocks read a field with `fieldValue` (a reference is a relationship) and write through
+  `recordWrite(fields, values)`, so a reference always goes as `relationships.<f>.data`.
 
 ## @kn/ui
 

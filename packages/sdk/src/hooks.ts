@@ -15,9 +15,19 @@ import {
 import { useApi } from './context.tsx';
 import type { ApiClient, ApiResponse } from './http/client.ts';
 import type { QueryParams } from './http/destination.ts';
-import { recordPath, resourceBody } from './jsonapi.ts';
+import {
+  type JsonApiDocument,
+  type JsonApiListDocument,
+  type RecordWrite,
+  recordPath,
+  resourceBody,
+} from './jsonapi.ts';
 import { fetchAllByKey } from './pages.ts';
-import type { CollectionSchema, RecordDocument, RecordListDocument, RecordResource } from './protocol.ts';
+import type { CollectionSchema, RecordResource } from './protocol.ts';
+import { fetchCollectionDefinition } from './resources.ts';
+
+type RecordDocument = JsonApiDocument<RecordResource>;
+type RecordListDocument = JsonApiListDocument<RecordResource>;
 
 /** Query keys, so a page can invalidate what a block reads. Every key starts with the slug. */
 export const recordKeys = {
@@ -89,18 +99,17 @@ export function useRecord(
   });
 }
 
-/** The query of a collection's schema, for `useQueries`. */
+/** The query of a collection's schema (its `collection-definitions` attributes), for `useQueries`. */
 export function collectionSchemaQuery(client: ApiClient, name: string) {
   return queryOptions({
     queryKey: recordKeys.schema(client.slug, name),
-    queryFn: async ({ signal }) =>
-      (await client.get<CollectionSchema>(`/api/collections/${encodeURIComponent(name)}/schema`, { signal })).data,
+    queryFn: ({ signal }) => fetchCollectionDefinition(client, name, { signal }),
     retry: false,
     staleTime: 60_000,
   });
 }
 
-/** `GET /api/collections/<name>/schema`: fields, display field, read-only flag, checks. */
+/** `GET /api/collection-definitions/<name>`'s attributes: fields, display field, read-only flag, checks. */
 export function useCollectionSchema(
   name: string,
   options: { readonly enabled?: boolean } = {},
@@ -169,21 +178,20 @@ export function useFieldTypes(): UseQueryResult<ReadonlyMap<string, FieldTypeEnt
   });
 }
 
+/** `POST /api/<collection>` (`201`, `Location` = the record's `links.self`). Build the write with `recordWrite`. */
 export function useCreateRecord(
   collection: string,
-): UseMutationResult<ApiResponse<RecordDocument>, Error, Readonly<Record<string, unknown>>> {
+): UseMutationResult<ApiResponse<RecordDocument>, Error, RecordWrite> {
   const client = useApi();
   const queries = useQueryClient();
   return useMutation({
-    mutationFn: (attributes) =>
-      client.post<RecordDocument>(recordPath(collection), resourceBody(collection, attributes)),
+    mutationFn: (write) => client.post<RecordDocument>(recordPath(collection), resourceBody(collection, write)),
     onSuccess: () => queries.invalidateQueries({ queryKey: recordKeys.collection(client.slug, collection) }),
   });
 }
 
-export interface UpdateRecordInput {
+export interface UpdateRecordInput extends RecordWrite {
   readonly id: string;
-  readonly attributes: Readonly<Record<string, unknown>>;
   readonly ifMatch?: string | null;
 }
 
@@ -191,10 +199,10 @@ export function useUpdateRecord(collection: string): UseMutationResult<RecordWit
   const client = useApi();
   const queries = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, attributes, ifMatch }) => {
+    mutationFn: async ({ id, ifMatch, ...write }) => {
       const response = await client.patch<RecordDocument>(
         recordPath(collection, id),
-        resourceBody(collection, attributes, id),
+        resourceBody(collection, write, id),
         ifMatch === undefined || ifMatch === null ? {} : { ifMatch },
       );
       return { record: response.data.data, etag: response.etag };
@@ -211,18 +219,18 @@ export function useUpdateRecord(collection: string): UseMutationResult<RecordWit
 export interface DeleteRecordInput {
   readonly id: string;
   readonly ifMatch?: string | null;
-  /** `?force=true`, after a `409` `CONFIRMATION_REQUIRED` was confirmed. */
-  readonly force?: boolean;
+  /** `?confirmDestructive=true`, after a `409` `CONFIRMATION_REQUIRED` was confirmed (spec p2/40 A25). */
+  readonly confirmDestructive?: boolean;
 }
 
 export function useDeleteRecord(collection: string): UseMutationResult<ApiResponse<unknown>, Error, DeleteRecordInput> {
   const client = useApi();
   const queries = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, ifMatch, force }) =>
+    mutationFn: ({ id, ifMatch, confirmDestructive }) =>
       client.delete(recordPath(collection, id), {
         ...(ifMatch === undefined || ifMatch === null ? {} : { ifMatch }),
-        ...(force === true ? { query: { force: 'true' } } : {}),
+        ...(confirmDestructive === true ? { query: { confirmDestructive: 'true' } } : {}),
       }),
     // The one-record query stays: the detail that deleted it is still mounted, and removing it
     // there would refetch a 404 before the page navigates away.

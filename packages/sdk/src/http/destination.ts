@@ -70,8 +70,9 @@ export function apiUrl(destination: Destination, path: string, query?: QueryPara
 }
 
 /**
- * A `links.next` / `links.self` value: same origin, no userinfo, no fragment, a path under
- * `/{slug}/api/` or `/api/` (the record API's links are relative to the tenant's API base).
+ * A `links.next` / `links.self` / `Location` value: same origin, no userinfo, no fragment, a
+ * path under `/{slug}/api/` (spec p2/40 D8: every link is path-absolute with the slug). A link
+ * under `/api/` without the slug resolves to the edge's `404`, so it is refused too.
  */
 export function linkUrl(destination: Destination, link: unknown, query?: QueryParams): URL {
   if (typeof link !== 'string' || link.length === 0) {
@@ -94,15 +95,10 @@ export function linkUrl(destination: Destination, link: unknown, query?: QueryPa
     throw refused('Refused: a link to another origin is never fetched');
   }
   const prefix = `/${destination.slug}`;
-  let path: string;
-  if (parsed.pathname.startsWith(`${prefix}/api/`)) {
-    path = parsed.pathname.slice(prefix.length);
-  } else if (parsed.pathname.startsWith('/api/')) {
-    path = parsed.pathname;
-  } else {
+  if (!parsed.pathname.startsWith(`${prefix}/api/`)) {
     throw refused('Refused: a link outside this workspace API is never fetched');
   }
-  const url = apiUrl(destination, path);
+  const url = apiUrl(destination, parsed.pathname.slice(prefix.length));
   url.search = parsed.search;
   appendQuery(url, query);
   return url;

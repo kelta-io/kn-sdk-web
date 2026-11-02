@@ -4,6 +4,11 @@
  *
  * - Destination: `destination.ts` (paths under `/api/` only, the `/{slug}` prefix added here,
  *   the app origin only; links reduced to path and query).
+ * - JSON:API 1.1 only (spec p2/40 → The rule, as checks): every request sends
+ *   `Accept: application/vnd.api+json`, a body goes as `Content-Type: application/vnd.api+json`
+ *   (no parameter), and a `2xx` body must be `application/vnd.api+json` (anything else is an
+ *   `INVALID_RESPONSE` error, never data). An error body is read as JSON whatever its `+json`
+ *   type, so the error objects survive a proxy's answer. There is no `PUT`: an update is `PATCH`.
  * - `Authorization: Bearer` only when a session exists and has a token.
  * - Every call has a timeout (`timeoutMs()`), combined with the caller's signal; the timer also
  *   covers reading the body.
@@ -58,6 +63,8 @@ export interface ApiResponse<T> {
   /** The parsed JSON body; `undefined` for an empty body (`204`). */
   data: T;
   etag: string | null;
+  /** `Location` (a `201` create: equal to the new resource's `links.self`). */
+  location: string | null;
   /** `X-Request-Id`. */
   requestId: string | null;
 }
@@ -69,7 +76,6 @@ export interface ApiClient {
   get<T>(path: ApiPath, options?: RequestOptions): Promise<ApiResponse<T>>;
   getLink<T>(link: string, options?: RequestOptions): Promise<ApiResponse<T>>;
   post<T>(path: ApiPath, body: unknown, options?: WriteOptions): Promise<ApiResponse<T>>;
-  put<T>(path: ApiPath, body: unknown, options?: WriteOptions): Promise<ApiResponse<T>>;
   patch<T>(path: ApiPath, body: unknown, options?: WriteOptions): Promise<ApiResponse<T>>;
   delete<T>(path: ApiPath, options?: WriteOptions): Promise<ApiResponse<T>>;
 }
@@ -77,7 +83,7 @@ export interface ApiClient {
 export const JSON_API = 'application/vnd.api+json';
 export const DEFAULT_TIMEOUT_MS = 30_000;
 
-type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE';
 
 interface Prepared {
   method: Method;
@@ -110,12 +116,19 @@ function isAborted(signal: AbortSignal | undefined): boolean {
   return signal?.aborted === true;
 }
 
+function mediaType(contentType: string | null): string {
+  return contentType?.split(';')[0]?.trim().toLowerCase() ?? '';
+}
+
+/** Any JSON type: how an error body is read. */
 function isJson(contentType: string | null): boolean {
-  if (contentType === null) {
-    return false;
-  }
-  const type = contentType.split(';')[0]?.trim().toLowerCase() ?? '';
+  const type = mediaType(contentType);
   return type === 'application/json' || type.endsWith('+json');
+}
+
+/** The JSON:API media type, the only one a `2xx` body may have (spec p2/40 rule 1). */
+function isJsonApi(contentType: string | null): boolean {
+  return mediaType(contentType) === JSON_API;
 }
 
 function errorObjects(body: unknown): ApiErrorObject[] {
@@ -204,7 +217,8 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
 
       let body: unknown;
       let parsed = false;
-      if (text.length > 0 && isJson(response.headers.get('Content-Type'))) {
+      const contentType = response.headers.get('Content-Type');
+      if (text.length > 0 && (response.ok ? isJsonApi(contentType) : isJson(contentType))) {
         try {
           body = JSON.parse(text);
           parsed = true;
@@ -223,15 +237,22 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
         });
       }
       if (text.length > 0 && !parsed) {
-        // A 2xx that is not JSON (an HTML page from a misrouted path) is never handed on as data.
+        // A 2xx that is not a JSON:API document (an HTML page from a misrouted path, plain JSON
+        // from something that is not the API) is never handed on as data.
         throw new ApiError({
           kind: 'http',
           status: response.status,
           requestId,
-          errors: [{ code: 'INVALID_RESPONSE', detail: 'The response is not JSON' }],
+          errors: [{ code: 'INVALID_RESPONSE', detail: 'The response is not a JSON:API document' }],
         });
       }
-      return { status: response.status, data: body as T, etag: response.headers.get('ETag'), requestId };
+      return {
+        status: response.status,
+        data: body as T,
+        etag: response.headers.get('ETag'),
+        location: response.headers.get('Location'),
+        requestId,
+      };
     } finally {
       clearTimeout(timer);
       callerSignal?.removeEventListener('abort', onCallerAbort);
@@ -313,9 +334,6 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     },
     async post<T>(path: ApiPath, body: unknown, writeOptions?: WriteOptions) {
       return write<T>('POST', path, body, writeOptions);
-    },
-    async put<T>(path: ApiPath, body: unknown, writeOptions?: WriteOptions) {
-      return write<T>('PUT', path, body, writeOptions);
     },
     async patch<T>(path: ApiPath, body: unknown, writeOptions?: WriteOptions) {
       return write<T>('PATCH', path, body, writeOptions);

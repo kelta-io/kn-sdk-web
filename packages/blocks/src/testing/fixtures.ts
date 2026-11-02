@@ -1,6 +1,6 @@
 /** Sample metadata and records for the blocks' tests and stories. Generic data only (rule 0). */
-import type { CollectionSchema, CollectionSchemaField, MePermissions, RecordResource } from '@kn/sdk';
-import type { FakeFieldType } from './fakeServer.ts';
+import type { CollectionSchema, CollectionSchemaField, PrincipalPermissions, RecordResource } from '@kn/sdk';
+import { FAKE_SLUG, type FakeFieldType } from './fakeServer.ts';
 
 /** Phase 1's field types and their renderer keys (spec p1/11 → Field controls and values). */
 export const FIELD_TYPES: readonly FakeFieldType[] = [
@@ -137,83 +137,89 @@ function audit(minutes: number): Record<string, unknown> {
   return { createdAt: at, createdBy: id(900), updatedAt: at, updatedBy: id(900) };
 }
 
+/** The reference fields of the sample collections: field → target (`createdBy`/`updatedBy` → `users` on every one). */
+const REFERENCES: Readonly<Record<string, Readonly<Record<string, string>>>> = { tasks: { owner: 'people' } };
+
+/**
+ * A record as the server serves it (spec p2/40 → Resources): references (and `createdBy`,
+ * `updatedBy`) as relationships only, `links.self` path-absolute with the slug.
+ */
+export function resource(type: string, rid: string, values: Readonly<Record<string, unknown>>): RecordResource {
+  const targets: Readonly<Record<string, string>> = { createdBy: 'users', updatedBy: 'users', ...REFERENCES[type] };
+  const attributes: Record<string, unknown> = {};
+  const relationships: NonNullable<RecordResource['relationships']> = {};
+  for (const [name, value] of Object.entries(values)) {
+    const target = targets[name];
+    if (target === undefined) {
+      attributes[name] = value;
+    } else {
+      relationships[name] = { data: typeof value === 'string' ? { type: target, id: value } : null };
+    }
+  }
+  return { type, id: rid, attributes, relationships, links: { self: `/${FAKE_SLUG}/api/${type}/${rid}` } };
+}
+
 export const PEOPLE_RECORDS: readonly RecordResource[] = [
-  { type: 'people', id: id(101), attributes: { ...audit(1), name: 'Sam Rivera', email: 'sam@example.com' } },
-  { type: 'people', id: id(102), attributes: { ...audit(2), name: 'Alex Kim', email: 'alex@example.com' } },
+  resource('people', id(101), { ...audit(1), name: 'Sam Rivera', email: 'sam@example.com' }),
+  resource('people', id(102), { ...audit(2), name: 'Alex Kim', email: 'alex@example.com' }),
 ];
 
 export const TASK_RECORDS: readonly RecordResource[] = [
-  {
-    type: 'tasks',
-    id: id(1),
-    attributes: {
-      ...audit(3),
-      title: 'Write the release notes',
-      notes: 'Cover the new list filters.\nLink the migration guide.',
-      estimate: 3,
-      budget: 1250.5,
-      done: false,
-      dueOn: '2026-02-01',
-      remindAt: '2026-01-31T09:30:00Z',
-      details: { channel: 'docs', priority: 2 },
-      owner: id(101),
-    },
-  },
-  {
-    type: 'tasks',
-    id: id(2),
-    attributes: {
-      ...audit(4),
-      title: 'Review the access rules',
-      notes: null,
-      estimate: 8,
-      budget: null,
-      done: true,
-      dueOn: '2026-01-20',
-      remindAt: null,
-      details: null,
-      owner: id(102),
-    },
-  },
-  {
-    type: 'tasks',
-    id: id(3),
-    attributes: {
-      ...audit(5),
-      title: 'Plan the next sprint',
-      notes: null,
-      estimate: null,
-      budget: 300,
-      done: false,
-      dueOn: null,
-      remindAt: null,
-      details: null,
-      owner: null,
-    },
-  },
+  resource('tasks', id(1), {
+    ...audit(3),
+    title: 'Write the release notes',
+    notes: 'Cover the new list filters.\nLink the migration guide.',
+    estimate: 3,
+    budget: 1250.5,
+    done: false,
+    dueOn: '2026-02-01',
+    remindAt: '2026-01-31T09:30:00Z',
+    details: { channel: 'docs', priority: 2 },
+    owner: id(101),
+  }),
+  resource('tasks', id(2), {
+    ...audit(4),
+    title: 'Review the access rules',
+    notes: null,
+    estimate: 8,
+    budget: null,
+    done: true,
+    dueOn: '2026-01-20',
+    remindAt: null,
+    details: null,
+    owner: id(102),
+  }),
+  resource('tasks', id(3), {
+    ...audit(5),
+    title: 'Plan the next sprint',
+    notes: null,
+    estimate: null,
+    budget: 300,
+    done: false,
+    dueOn: null,
+    remindAt: null,
+    details: null,
+    owner: null,
+  }),
 ];
 
 export const VENUE_RECORDS: readonly RecordResource[] = [
-  {
-    type: 'venues',
-    id: id(201),
-    attributes: {
-      ...audit(6),
-      name: 'Harbor Hall',
-      fee: 1234.5,
-      fee_currency_code: 'EUR',
-      occupancy: 87.5,
-      phone: '+1 555 0100',
-      email: 'events@example.com',
-      website: 'https://example.com/harbor-hall',
-      about: '<p>A <b>bright</b> hall by the water.</p><ul><li>200 seats</li><li>Step-free</li></ul>',
-      location: { latitude: 52.37, longitude: 4.89 },
-    },
-  },
+  resource('venues', id(201), {
+    ...audit(6),
+    name: 'Harbor Hall',
+    fee: 1234.5,
+    fee_currency_code: 'EUR',
+    occupancy: 87.5,
+    phone: '+1 555 0100',
+    email: 'events@example.com',
+    website: 'https://example.com/harbor-hall',
+    about: '<p>A <b>bright</b> hall by the water.</p><ul><li>200 seats</li><li>Step-free</li></ul>',
+    location: { latitude: 52.37, longitude: 4.89 },
+  }),
 ];
 
 /** Phase 1's permissions shape with every collection allowed (`objectPermissions` is `{}`). */
-export const ALL_ALLOWED: MePermissions = {
+export const ALL_ALLOWED: PrincipalPermissions = {
   systemPermissions: {},
   objectPermissions: {},
   fieldPermissions: {},

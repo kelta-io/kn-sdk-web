@@ -1,6 +1,7 @@
 import {
   type CollectionSchema,
   type FilterOperator,
+  fieldValue,
   filterParam,
   isFilterOperator,
   type JsonApiResource,
@@ -225,7 +226,7 @@ function RecordListBody({
 
   const list = useRecords(collection, query, { keepPrevious: true });
   const records = list.data?.data ?? [];
-  const meta = list.data?.meta;
+  const meta = list.data?.meta.page;
   const references = useReferenceLabels(shown, records);
   const remove = useDeleteRecord(collection);
 
@@ -344,7 +345,7 @@ function RecordListBody({
                       onClick={(event) => openRecord(event, record)}
                     >
                       {shown.map((field, column) => {
-                        const value = record.attributes[field.name];
+                        const value = fieldValue(record, field.name);
                         const target = typeof value === 'string' ? references.get(field.name)?.get(value) : undefined;
                         const cell = (
                           <FieldValue
@@ -405,10 +406,10 @@ function RecordListBody({
           </div>
           {meta === undefined ? null : (
             <Pagination
-              page={meta.currentPage}
+              page={meta.number}
               pages={meta.totalPages}
-              count={meta.totalCount}
-              clampedSize={meta.pageSizeClamped === true ? meta.pageSize : null}
+              count={meta.total}
+              clampedSize={meta.clamped === true ? meta.size : null}
               onPage={setPage}
             />
           )}
@@ -425,7 +426,7 @@ function RecordListBody({
         description={t('blocks.delete.description')}
         onConfirm={async (force) => {
           if (deleting !== null) {
-            await remove.mutateAsync({ id: deleting.record.id, force });
+            await remove.mutateAsync({ id: deleting.record.id, confirmDestructive: force });
           }
         }}
         onDone={() => toast(t('blocks.delete.done'), 'success')}

@@ -16,7 +16,7 @@ describe('fetchAllPages', () => {
   it('follows links.next through the client', async () => {
     const fetch = vi
       .fn<typeof globalThis.fetch>()
-      .mockResolvedValueOnce(page([1, 2], '/api/things?page[number]=2&page[size]=2'))
+      .mockResolvedValueOnce(page([1, 2], '/example/api/things?page[number]=2&page[size]=2'))
       .mockResolvedValueOnce(page([3], null));
     const client = createApiClient({ slug: 'example', origin: ORIGIN, timeoutMs: () => 1000, fetch });
     expect(await fetchAllPages<number>(client, '/api/things', { sort: 'name' })).toEqual([1, 2, 3]);
@@ -31,8 +31,15 @@ describe('fetchAllPages', () => {
     expect(fetch).toHaveBeenCalledOnce();
   });
 
+  it('refuses a next link without the slug (spec p2/40 D8) without fetching it', async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValueOnce(page([1], '/api/things?page[number]=2'));
+    const client = createApiClient({ slug: 'example', origin: ORIGIN, timeoutMs: () => 1000, fetch });
+    await expect(fetchAllPages(client, '/api/things')).rejects.toMatchObject({ kind: 'refused' });
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+
   it('stops after MAX_PAGES', async () => {
-    const fetch = vi.fn<typeof globalThis.fetch>(async () => page([0], '/api/things?page[number]=2'));
+    const fetch = vi.fn<typeof globalThis.fetch>(async () => page([0], '/example/api/things?page[number]=2'));
     const client = createApiClient({ slug: 'example', origin: ORIGIN, timeoutMs: () => 1000, fetch });
     expect(await fetchAllPages(client, '/api/things')).toHaveLength(MAX_PAGES);
   });
