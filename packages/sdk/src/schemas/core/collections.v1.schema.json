@@ -1,0 +1,177 @@
+{
+  "$defs": {
+    "unique-constraints.v1": {
+      "$id": "https://schemas.kelta.io/kn-protocol/schemas/metadata/unique-constraints.v1.schema.json",
+      "description": "A collection's `uniqueConstraints` (spec p2/05 → Unique constraints contract): composite unique keys, each a list of the collection's own field names whose values together must be unique. Each name is a reference to a field of the same collection (spec p2/08 → x-kn-ref `within: self`): a field a constraint names cannot be deleted (`409 IN_USE`).",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "fields": {
+            "items": {
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string",
+              "x-kn-ref": {
+                "by": "key",
+                "onDelete": "restrict",
+                "scope": "tenant",
+                "type": "fields",
+                "within": "self"
+              }
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": ["fields"],
+        "type": "object"
+      },
+      "title": "Unique constraints v1",
+      "type": "array"
+    }
+  },
+  "$id": "https://schemas.kelta.io/kn-protocol/schemas/config/types/collections.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "active": {
+      "default": true,
+      "description": "Whether the record is active; inactive rows are ignored by the runtime.",
+      "title": "active",
+      "type": "boolean",
+      "x-kn-field-type": "BOOLEAN",
+      "x-kn-order": 4
+    },
+    "adapterConfig": {
+      "description": "JSON storage-adapter configuration.",
+      "title": "adapterConfig",
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 8
+    },
+    "captureGeo": {
+      "default": false,
+      "description": "Whether request-origin geo is stamped onto records.",
+      "title": "captureGeo",
+      "type": "boolean",
+      "x-kn-field-type": "BOOLEAN",
+      "x-kn-order": 10
+    },
+    "currentVersion": {
+      "default": 1,
+      "description": "Version number of the collection's current schema.",
+      "maximum": 2147483647,
+      "minimum": -2147483648,
+      "readOnly": true,
+      "title": "currentVersion",
+      "type": "integer",
+      "x-kn-field-type": "INTEGER",
+      "x-kn-order": 6
+    },
+    "description": {
+      "description": "Free-text description of what this record is for.",
+      "maxLength": 500,
+      "title": "description",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 2
+    },
+    "displayFieldId": {
+      "description": "Field used as the record's display label.",
+      "title": "displayFieldId",
+      "type": "string",
+      "x-kn-field-type": "LOOKUP",
+      "x-kn-order": 7,
+      "x-kn-ref": {
+        "by": "id",
+        "onDelete": "restrict",
+        "scope": "tenant",
+        "type": "fields"
+      }
+    },
+    "displayName": {
+      "description": "Label shown in the UI instead of the raw name.",
+      "maxLength": 100,
+      "title": "displayName",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 1
+    },
+    "name": {
+      "description": "API name of the collection; it forms the path /api/<name>.",
+      "maxLength": 100,
+      "title": "name",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 0,
+      "x-kn-unique": true
+    },
+    "ownerField": {
+      "description": "Field holding the owning user's id (a lookup to users, or createdBy); empty when records are not owned.",
+      "maxLength": 100,
+      "title": "ownerField",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 12
+    },
+    "ownerScope": {
+      "default": "NONE",
+      "description": "Who sees and changes only their own records: NONE, PORTAL (portal members) or ALL (everyone without View/Modify All Data).",
+      "maxLength": 10,
+      "title": "ownerScope",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 13
+    },
+    "ownerScopeReads": {
+      "default": true,
+      "description": "Whether owner scoping also hides other people's records from reads; false keeps reads open and limits only writes.",
+      "title": "ownerScopeReads",
+      "type": "boolean",
+      "x-kn-field-type": "BOOLEAN",
+      "x-kn-order": 14
+    },
+    "path": {
+      "description": "API path the collection's records are served at.",
+      "maxLength": 255,
+      "readOnly": true,
+      "title": "path",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 3
+    },
+    "systemCollection": {
+      "default": false,
+      "description": "Whether the collection is platform metadata rather than tenant data.",
+      "readOnly": true,
+      "title": "systemCollection",
+      "type": "boolean",
+      "x-kn-field-type": "BOOLEAN",
+      "x-kn-order": 5
+    },
+    "trackHistory": {
+      "default": false,
+      "description": "Whether record versions are captured for this collection.",
+      "title": "trackHistory",
+      "type": "boolean",
+      "x-kn-field-type": "BOOLEAN",
+      "x-kn-order": 9
+    },
+    "uniqueConstraints": {
+      "$ref": "https://schemas.kelta.io/kn-protocol/schemas/metadata/unique-constraints.v1.schema.json",
+      "default": [],
+      "description": "Composite unique keys: a list of {\"fields\": [names]} whose values together must be unique.",
+      "title": "uniqueConstraints",
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 11
+    }
+  },
+  "required": ["name"],
+  "title": "Collections",
+  "type": "object",
+  "x-kn-display-field": "name",
+  "x-kn-natural-key": ["name"],
+  "x-kn-natural-key-separator": ":",
+  "x-kn-package": "core",
+  "x-kn-type": "collections"
+}

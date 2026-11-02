@@ -1,0 +1,45 @@
+{
+  "$id": "https://schemas.kelta.io/kn-protocol/schemas/config/types/profile-system-permissions.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "A system permission a profile holds (spec p2/04 → Grants): the row is the grant; a revoke deletes it. A built-in profile's rows are its package's.",
+  "properties": {
+    "permissionName": {
+      "description": "A permissions entry that is not platformOnly, e.g. API_ACCESS. A reference by name (spec p2/08 x-kn-ref): an entry a grant names cannot be deleted.",
+      "maxLength": 100,
+      "pattern": "^[A-Z][A-Z0-9_]*$",
+      "title": "permissionName",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-immutable": true,
+      "x-kn-order": 1,
+      "x-kn-ref": {
+        "by": "key",
+        "onDelete": "restrict",
+        "scope": "tenant",
+        "type": "permissions"
+      }
+    },
+    "profileId": {
+      "description": "The profile that holds the permission.",
+      "title": "profileId",
+      "type": "string",
+      "x-kn-field-type": "MASTER_DETAIL",
+      "x-kn-immutable": true,
+      "x-kn-order": 0,
+      "x-kn-ref": {
+        "by": "id",
+        "onDelete": "cascade",
+        "scope": "tenant",
+        "type": "profiles"
+      }
+    }
+  },
+  "required": ["profileId", "permissionName"],
+  "title": "Profile system permissions",
+  "type": "object",
+  "x-kn-natural-key": ["profileId", "permissionName"],
+  "x-kn-natural-key-separator": ":",
+  "x-kn-package": "core",
+  "x-kn-type": "profile-system-permissions"
+}

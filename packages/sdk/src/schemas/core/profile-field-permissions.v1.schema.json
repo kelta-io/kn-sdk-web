@@ -1,0 +1,52 @@
+{
+  "$id": "https://schemas.kelta.io/kn-protocol/schemas/config/types/profile-field-permissions.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "One field's visibility for a profile (spec p2/04 → Grants): VISIBLE (read and write), READ_ONLY or HIDDEN. At most one row per profile and field.",
+  "properties": {
+    "fieldId": {
+      "description": "The field.",
+      "title": "fieldId",
+      "type": "string",
+      "x-kn-field-type": "MASTER_DETAIL",
+      "x-kn-immutable": true,
+      "x-kn-order": 1,
+      "x-kn-ref": {
+        "by": "id",
+        "onDelete": "cascade",
+        "scope": "tenant",
+        "type": "fields"
+      }
+    },
+    "profileId": {
+      "description": "The profile.",
+      "title": "profileId",
+      "type": "string",
+      "x-kn-field-type": "MASTER_DETAIL",
+      "x-kn-immutable": true,
+      "x-kn-order": 0,
+      "x-kn-ref": {
+        "by": "id",
+        "onDelete": "cascade",
+        "scope": "tenant",
+        "type": "profiles"
+      }
+    },
+    "visibility": {
+      "default": "VISIBLE",
+      "description": "VISIBLE: read and write; READ_ONLY: read only; HIDDEN: neither.",
+      "enum": ["VISIBLE", "READ_ONLY", "HIDDEN"],
+      "title": "visibility",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 2
+    }
+  },
+  "required": ["profileId", "fieldId"],
+  "title": "Profile field permissions",
+  "type": "object",
+  "x-kn-natural-key": ["profileId", "fieldId"],
+  "x-kn-natural-key-separator": ":",
+  "x-kn-package": "core",
+  "x-kn-type": "profile-field-permissions"
+}

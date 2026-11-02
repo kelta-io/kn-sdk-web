@@ -1,4 +1,5 @@
 export { ApiProvider, type ApiProviderProps, useApi } from './context.tsx';
+export * from './generated/core.ts';
 export {
   collectionSchemaQuery,
   type DeleteRecordInput,
@@ -54,3 +55,12 @@ export {
   type SettingScope,
   updateSettingValue,
 } from './resources.ts';
+export type {
+  CollectionRecord,
+  CollectionTypes,
+  Identifier,
+  JsonValue,
+  ResourceObject,
+  ToMany,
+  ToOne,
+} from './typed.ts';

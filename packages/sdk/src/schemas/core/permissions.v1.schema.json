@@ -1,0 +1,76 @@
+{
+  "$id": "https://schemas.kelta.io/kn-protocol/schemas/config/types/permissions.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "The system permissions (spec p2/04 → The permissions catalog): what a profile may hold, what the profile editor shows for it and what it grants on data collections. Only packages write it.",
+  "properties": {
+    "category": {
+      "description": "The editor groups permissions by it.",
+      "maxLength": 100,
+      "title": "category",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 3
+    },
+    "dataActions": {
+      "default": [],
+      "description": "The record actions (read, create, edit, delete) holding the permission grants on every data collection.",
+      "title": "dataActions",
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 6
+    },
+    "description": {
+      "description": "The editor's help text.",
+      "maxLength": 500,
+      "title": "description",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 2
+    },
+    "displayName": {
+      "description": "The editor's label.",
+      "maxLength": 100,
+      "title": "displayName",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 1
+    },
+    "name": {
+      "description": "The permission's name, as profiles, routes and collections' permission lists name it.",
+      "maxLength": 100,
+      "pattern": "^[A-Z][A-Z0-9_]*$",
+      "title": "name",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-immutable": true,
+      "x-kn-order": 0,
+      "x-kn-unique": true
+    },
+    "platformOnly": {
+      "default": false,
+      "description": "True: no profile may hold it; only the platform-admin grant carries it.",
+      "title": "platformOnly",
+      "type": "boolean",
+      "x-kn-field-type": "BOOLEAN",
+      "x-kn-order": 5
+    },
+    "sortOrder": {
+      "description": "Order inside the category; null sorts last, then by name.",
+      "maximum": 2147483647,
+      "minimum": -2147483648,
+      "title": "sortOrder",
+      "type": "integer",
+      "x-kn-field-type": "INTEGER",
+      "x-kn-order": 4
+    }
+  },
+  "readOnly": true,
+  "required": ["name", "displayName", "category"],
+  "title": "Permissions",
+  "type": "object",
+  "x-kn-display-field": "displayName",
+  "x-kn-natural-key": ["name"],
+  "x-kn-natural-key-separator": ":",
+  "x-kn-package": "core",
+  "x-kn-type": "permissions"
+}

@@ -1,0 +1,928 @@
+{
+  "$defs": {
+    "component.v1": {
+      "$defs": {
+        "a11y": {
+          "additionalProperties": false,
+          "properties": {
+            "keyboard": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "action": {
+                    "maxLength": 300,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "keys": {
+                    "maxLength": 100,
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": ["keys", "action"],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "notes": {
+              "maxLength": 1000,
+              "type": ["string", "null"]
+            },
+            "pattern": {
+              "description": "The ARIA pattern or role (WAI-ARIA APG name, `button`, `grid`, `dialog`, `none` for a pure layout).",
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": ["pattern", "keyboard"],
+          "type": "object"
+        },
+        "codeExport": {
+          "additionalProperties": false,
+          "properties": {
+            "module": {
+              "description": "The package specifier, one of the shell's shared specifiers.",
+              "pattern": "^@kn/[a-z][a-z0-9-]*$",
+              "type": "string"
+            },
+            "name": {
+              "description": "The named export.",
+              "pattern": "^[A-Z][A-Za-z0-9]*$",
+              "type": "string"
+            }
+          },
+          "required": ["module", "name"],
+          "type": "object"
+        },
+        "event": {
+          "additionalProperties": false,
+          "properties": {
+            "description": {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            },
+            "name": {
+              "description": "The event; its callback prop is `on` + the name with its first letter upper-cased.",
+              "maxLength": 100,
+              "pattern": "^[a-z][a-zA-Z0-9]*$",
+              "type": "string"
+            },
+            "payloadSchema": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/$defs/prop"
+                }
+              ],
+              "description": "The callback's argument in the props dialect, or null when it has none."
+            }
+          },
+          "required": ["name", "description", "payloadSchema"],
+          "type": "object"
+        },
+        "placement": {
+          "description": "`route`: a `ui-routes` target of kind `component` (a page). `record-action`: a key in `kn.record-detail`'s `actions` prop (a record action).",
+          "enum": ["route", "record-action"]
+        },
+        "prop": {
+          "additionalProperties": false,
+          "description": "One prop (or a nested value) in the props dialect: a JSON Schema 2020-12 subset with no `$ref`, `if`/`then`, `allOf`, `oneOf` or `patternProperties`, plus the x-kn- annotations of config type schemas (`x-kn-ref`, `x-kn-widget`, `x-kn-order`) and `x-kn-bindable`. Every x-kn- keyword is an annotation: it never changes what validates.",
+          "properties": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "const": false
+                },
+                {
+                  "$ref": "#/$defs/prop"
+                }
+              ]
+            },
+            "anyOf": {
+              "items": {
+                "$ref": "#/$defs/prop"
+              },
+              "minItems": 2,
+              "type": "array"
+            },
+            "const": true,
+            "default": true,
+            "description": {
+              "maxLength": 1000,
+              "type": "string"
+            },
+            "enum": {
+              "minItems": 1,
+              "type": "array"
+            },
+            "examples": {
+              "minItems": 1,
+              "type": "array"
+            },
+            "format": {
+              "enum": ["date", "date-time", "uri", "email"]
+            },
+            "items": {
+              "$ref": "#/$defs/prop"
+            },
+            "maxItems": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "maxLength": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "maximum": {
+              "type": "number"
+            },
+            "minItems": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "minLength": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "minimum": {
+              "type": "number"
+            },
+            "pattern": {
+              "type": "string"
+            },
+            "properties": {
+              "$ref": "#/$defs/propMap"
+            },
+            "required": {
+              "items": {
+                "$ref": "#/$defs/propName"
+              },
+              "type": "array",
+              "uniqueItems": true
+            },
+            "title": {
+              "description": "The inspector's label for the prop.",
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": {
+              "anyOf": [
+                {
+                  "enum": ["string", "integer", "number", "boolean", "object", "array", "null"]
+                },
+                {
+                  "items": {
+                    "enum": ["string", "integer", "number", "boolean", "object", "array", "null"]
+                  },
+                  "minItems": 1,
+                  "type": "array",
+                  "uniqueItems": true
+                }
+              ]
+            },
+            "uniqueItems": {
+              "type": "boolean"
+            },
+            "x-kn-bindable": {
+              "const": true,
+              "description": "A view or route may bind the value instead of giving it literally (spec p1/11's `{\"$route\": …}`; slice 29 adds binding kinds). Absent: the builder offers literals only."
+            },
+            "x-kn-order": {
+              "description": "The prop's position in the inspector, from 0.",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "x-kn-ref": {
+              "$ref": "https://schemas.kelta.io/kn-protocol/schemas/config/config-type-schema.v1.schema.json#/$defs/ref"
+            },
+            "x-kn-widget": {
+              "description": "The inspector control to edit the value with (spec p2/08's vocabulary, slice 19's form).",
+              "maxLength": 100,
+              "pattern": "^[a-z][a-zA-Z0-9.-]*$",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "propMap": {
+          "additionalProperties": {
+            "$ref": "#/$defs/prop"
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/propName"
+          },
+          "type": "object"
+        },
+        "propName": {
+          "description": "A prop name: camelCase, never `links` or `relationships`, the members JSON:API 1.1 forbids inside a complex attribute value (spec p2/40 rule 4, D7). `type` and `id` are forbidden only as top-level attribute names, and props always sit inside a complex value (a route's `params`, a view node), so `id` is a valid prop name (`kn.record-detail`'s record id).",
+          "maxLength": 100,
+          "not": {
+            "enum": ["links", "relationships"]
+          },
+          "pattern": "^[a-z][a-zA-Z0-9]*$",
+          "type": "string"
+        },
+        "propsSchema": {
+          "additionalProperties": false,
+          "description": "The serializable props as one object schema in the props dialect: what a route's `target.params` (and from slice 29 a view node's props) may hold.",
+          "properties": {
+            "additionalProperties": {
+              "const": false
+            },
+            "properties": {
+              "$ref": "#/$defs/propMap"
+            },
+            "required": {
+              "items": {
+                "$ref": "#/$defs/propName"
+              },
+              "type": "array",
+              "uniqueItems": true
+            },
+            "type": {
+              "const": "object"
+            }
+          },
+          "required": ["type", "properties", "additionalProperties"],
+          "type": "object"
+        },
+        "slot": {
+          "additionalProperties": false,
+          "properties": {
+            "description": {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            },
+            "multiple": {
+              "description": "Whether the slot holds a list of components or one.",
+              "type": "boolean"
+            },
+            "name": {
+              "description": "`children`, or the node prop's name.",
+              "maxLength": 100,
+              "pattern": "^[a-z][a-zA-Z0-9]*$",
+              "type": "string"
+            }
+          },
+          "required": ["name", "description", "multiple"],
+          "type": "object"
+        },
+        "testIds": {
+          "additionalProperties": false,
+          "properties": {
+            "parts": {
+              "description": "The test ids the component derives for its parts (spec p1/11 → Catalog v0: no per-instance overrides); ordered by `id`.",
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "description": {
+                    "maxLength": 500,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "id": {
+                    "description": "A part's test id, fixed or with one placeholder: `{index}` (0-based row), `{field}` (a field name), `{name}` (a prop's value).",
+                    "maxLength": 100,
+                    "pattern": "^[a-z][a-z0-9-]*(-\\{[a-z][a-zA-Z]*\\})?$",
+                    "type": "string"
+                  }
+                },
+                "required": ["id", "description"],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "root": {
+              "description": "The root element's `data-testid` when the `testId` prop is not given; null when the component sets none by default.",
+              "maxLength": 100,
+              "pattern": "^[a-z][a-z0-9-]*$",
+              "type": ["string", "null"]
+            }
+          },
+          "required": ["root", "parts"],
+          "type": "object"
+        }
+      },
+      "$id": "https://schemas.kelta.io/kn-protocol/schemas/ui/component.v1.schema.json",
+      "additionalProperties": false,
+      "description": "The attributes of a `components` record (kn-dev spec p2/09 → The descriptor): one entry of the component catalog, the descriptor of a UI component that metadata may name by `key` or that code may import. A config collection that only packages write (`readOnly`); every API caller reads it. Natural key `key`. Descriptors are written next to their components (kn-sdk-web `@kn/ui/descriptors`, `@kn/blocks/descriptors`; kn-shell's own pages and the setup bundle's) and generated into kn-shell's `catalog/components.json`, which `packages/system-modules/kn-shell/components.json` copies and kn-core's package installs. `propsSchema` holds only the serializable props a route or view may set; callbacks are `events`, React nodes are `slots`, and the common `testId` prop is described by `testIds`. Prop names are never `links` or `relationships` at any depth (JSON:API 1.1 forbids them inside a complex attribute value; `type` and `id` are forbidden only as top-level attribute names, which props never are). `version` is the component's own semver: any change to `propsSchema`, `events`, `slots`, `placements` or `testIds` changes it, and a removal or a newly required prop is a major change. The record API serves an unset optional field as `null` and adds the four audit attributes.",
+      "properties": {
+        "a11y": {
+          "$ref": "#/$defs/a11y"
+        },
+        "category": {
+          "description": "Groups the catalog page and the palette: `primitives`, `layout`, `data`, `pages`, `actions`, `providers` for core's entries; a module may add its own.",
+          "maxLength": 50,
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "type": "string"
+        },
+        "codeExport": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/codeExport"
+            }
+          ],
+          "description": "How code imports the component, or null for a page or action that only the shell or a bundle loads by key."
+        },
+        "description": {
+          "description": "What the component is for, in one or two sentences.",
+          "maxLength": 1000,
+          "type": ["string", "null"]
+        },
+        "displayName": {
+          "description": "The catalog page's and the builder palette's label.",
+          "maxLength": 100,
+          "minLength": 1,
+          "type": "string"
+        },
+        "events": {
+          "description": "What the component reports, each through the callback prop `on<Name>`; ordered by `name`.",
+          "items": {
+            "$ref": "#/$defs/event"
+          },
+          "type": "array"
+        },
+        "icon": {
+          "description": "An icon name of `@kn/ui`'s set; an unknown name shows the default icon.",
+          "maxLength": 50,
+          "type": ["string", "null"]
+        },
+        "key": {
+          "description": "The natural key, as a route's `target.ref`, a record action key and (slice 29) a view node's `type` name it. The first segment names who owns the component: `kn.` kn-sdk-web's catalog, `shell.` the shell, `core.` core's pages (whose code is the setup bundle's or the shell's), `<module id>.` a module (Phase 4). Immutable.",
+          "maxLength": 100,
+          "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+          "type": "string"
+        },
+        "placements": {
+          "description": "Where metadata may name the component. Empty: code only (documented, importable through `codeExport`, never named by metadata). Slice 29 adds `view`.",
+          "items": {
+            "$ref": "#/$defs/placement"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "propsSchema": {
+          "$ref": "#/$defs/propsSchema"
+        },
+        "slots": {
+          "description": "Where the component renders other components; ordered by `name`.",
+          "items": {
+            "$ref": "#/$defs/slot"
+          },
+          "type": "array"
+        },
+        "testIds": {
+          "$ref": "#/$defs/testIds"
+        },
+        "version": {
+          "description": "The component's contract version (semver).",
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "displayName",
+        "category",
+        "version",
+        "placements",
+        "propsSchema",
+        "events",
+        "slots",
+        "testIds",
+        "a11y"
+      ],
+      "title": "Component v1 (a component descriptor)",
+      "type": "object"
+    },
+    "config-type-schema.v1": {
+      "$defs": {
+        "items": {
+          "additionalProperties": false,
+          "description": "The items of an array property: a scalar subschema, optionally a reference.",
+          "properties": {
+            "enum": {
+              "minItems": 1,
+              "type": "array"
+            },
+            "format": {
+              "enum": ["date", "date-time", "uri", "email"]
+            },
+            "maxLength": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "maximum": {
+              "type": "number"
+            },
+            "minLength": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "minimum": {
+              "type": "number"
+            },
+            "pattern": {
+              "type": "string"
+            },
+            "type": {
+              "enum": ["string", "integer", "number", "boolean"]
+            },
+            "x-kn-ref": {
+              "$ref": "#/$defs/ref"
+            }
+          },
+          "type": "object"
+        },
+        "jsonPointer": {
+          "pattern": "^(/([^~/]|~[01])*)*$",
+          "type": "string"
+        },
+        "packageKey": {
+          "pattern": "^(core|module:[a-z][a-z0-9-]*)$",
+          "type": "string"
+        },
+        "property": {
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "required": ["x-kn-ref"]
+              },
+              "then": {
+                "properties": {
+                  "type": {
+                    "const": "string"
+                  }
+                },
+                "required": ["type"]
+              }
+            },
+            {
+              "if": {
+                "required": ["items"]
+              },
+              "then": {
+                "properties": {
+                  "type": {
+                    "const": "array"
+                  }
+                },
+                "required": ["type"]
+              }
+            },
+            {
+              "if": {
+                "required": ["x-kn-schema-from"]
+              },
+              "then": {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": ["type"]
+                    },
+                    {
+                      "required": ["$ref"]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "required": ["$ref"]
+              },
+              "then": {
+                "not": {
+                  "required": ["type"]
+                }
+              }
+            }
+          ],
+          "description": "One field of the type. JSON fields have no `type`: any JSON value, or a `$ref` to an embedded kn-protocol schema, or `x-kn-schema-from`.",
+          "properties": {
+            "$ref": {
+              "pattern": "^https://schemas\\.kelta\\.io/",
+              "type": "string"
+            },
+            "contentMediaType": {
+              "pattern": "^[a-z]+/[a-zA-Z0-9.+-]+$",
+              "type": "string"
+            },
+            "default": true,
+            "description": {
+              "type": "string"
+            },
+            "enum": {
+              "minItems": 1,
+              "type": "array"
+            },
+            "format": {
+              "enum": ["date", "date-time", "uri", "email"]
+            },
+            "items": {
+              "$ref": "#/$defs/items"
+            },
+            "maxLength": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "maximum": {
+              "type": "number"
+            },
+            "minLength": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "minimum": {
+              "type": "number"
+            },
+            "pattern": {
+              "type": "string"
+            },
+            "readOnly": {
+              "const": true,
+              "description": "System-maintained: editors show it, the item form never holds it, a write refuses it."
+            },
+            "title": {
+              "type": "string"
+            },
+            "type": {
+              "enum": ["string", "integer", "number", "boolean", "array"]
+            },
+            "x-kn-derived": {
+              "const": true,
+              "description": "Computed from other attributes: a body may send it only with the computed value; never in the item form."
+            },
+            "x-kn-env": {
+              "const": true,
+              "description": "Environment-specific: a config tree keeps the value in the per-environment overlay."
+            },
+            "x-kn-field-type": {
+              "description": "The field-types catalog key.",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+              "type": "string"
+            },
+            "x-kn-immutable": {
+              "const": true
+            },
+            "x-kn-order": {
+              "description": "The field's position in its definition, from 0.",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "x-kn-ref": {
+              "$ref": "#/$defs/ref"
+            },
+            "x-kn-schema-from": {
+              "$ref": "#/$defs/schemaFrom"
+            },
+            "x-kn-unique": {
+              "const": true
+            },
+            "x-kn-widget": {
+              "maxLength": 100,
+              "pattern": "^[a-z][a-zA-Z0-9.-]*$",
+              "type": "string"
+            }
+          },
+          "required": ["x-kn-order", "x-kn-field-type"],
+          "type": "object"
+        },
+        "propertyName": {
+          "maxLength": 100,
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_]*$",
+          "type": "string"
+        },
+        "ref": {
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "scope": {
+                    "const": "platform"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "by": {
+                    "const": "key"
+                  },
+                  "onDelete": {
+                    "const": "restrict"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": ["within"]
+              },
+              "then": {
+                "properties": {
+                  "by": {
+                    "const": "key"
+                  },
+                  "scope": {
+                    "const": "tenant"
+                  }
+                }
+              }
+            }
+          ],
+          "description": "x-kn-ref: the value is the natural key of an item of `type` (a config type, or a platform resource when scope is platform). `by: id` means the database stores the target's UUID and the item form shows its key; `by: key` means the key is stored. `onDelete`: restrict refuses deleting the target while this reference exists (`409 IN_USE`); cascade deletes this item with its target. The first four members are always written; `within` only when it applies.",
+          "properties": {
+            "by": {
+              "enum": ["id", "key"]
+            },
+            "onDelete": {
+              "enum": ["restrict", "cascade"]
+            },
+            "scope": {
+              "enum": ["tenant", "platform"]
+            },
+            "type": {
+              "$ref": "#/$defs/typeName"
+            },
+            "within": {
+              "const": "self",
+              "description": "`self`: the value is the last part of the target's natural key and the referencing item is the rest. The target type's natural key has two parts, the first a reference to the referencing type, so the target's key is `<referencing item's key><separator><value>` (a collection naming one of its own fields)."
+            }
+          },
+          "required": ["type", "by", "scope", "onDelete"],
+          "type": "object"
+        },
+        "schemaFrom": {
+          "additionalProperties": false,
+          "description": "x-kn-schema-from: the value validates against the schema at `pointer` in the item (or platform row) that the sibling reference property `ref` names; that schema's x-kn- annotations apply to the value.",
+          "properties": {
+            "pointer": {
+              "$ref": "#/$defs/jsonPointer"
+            },
+            "ref": {
+              "$ref": "#/$defs/propertyName"
+            }
+          },
+          "required": ["ref", "pointer"],
+          "type": "object"
+        },
+        "typeName": {
+          "description": "A collection name (spec p1/07 R2): system collections use hyphens, a tenant's own collections may use underscores. Shared with collection-type-schema.v1 (spec p2/10).",
+          "maxLength": 100,
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "type": "string"
+        }
+      },
+      "$id": "https://schemas.kelta.io/kn-protocol/schemas/config/config-type-schema.v1.schema.json",
+      "additionalProperties": false,
+      "description": "The shape of a config type's JSON Schema (kn-dev spec p2/08 → Schema generation, The x-kn- vocabulary; conventions in schemas/config/README.md). kn-core generates one per config type from its collection definition; core's are published as schemas/config/types/<type>.v<N>.schema.json, and validate.mjs checks each against this document. A config type schema describes the item form: attributes only, references as natural keys, no id, audit field, server-only or derived value, nulls left out. Every x-kn- keyword is an annotation and never changes what validates. The examples are the schemas the generator writes for `profile-system-permissions` and `setting-values` at kn-core e3d25b9 plus this slice's reference declarations.",
+      "properties": {
+        "$defs": {
+          "additionalProperties": {
+            "properties": {
+              "$id": {
+                "pattern": "^https://schemas\\.kelta\\.io/",
+                "type": "string"
+              }
+            },
+            "required": ["$id"],
+            "type": "object"
+          },
+          "description": "Embedded kn-protocol schemas a property $refs (README → Self-contained), keyed by file name without .schema.json, each with its own $id.",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9-]*\\.v[1-9][0-9]*$"
+          },
+          "type": "object"
+        },
+        "$id": {
+          "description": "https://schemas.kelta.io/<repo>/…/<type>.v<N>.schema.json; core's types: https://schemas.kelta.io/kn-protocol/schemas/config/types/<type>.v<N>.schema.json. N increments on a breaking change (README → Versioning).",
+          "pattern": "^https://schemas\\.kelta\\.io/[a-z][a-z0-9-]*/([a-z0-9-]+/)*[a-z][a-z0-9-]*\\.v[1-9][0-9]*\\.schema\\.json$",
+          "type": "string"
+        },
+        "$schema": {
+          "const": "https://json-schema.org/draft/2020-12/schema"
+        },
+        "additionalProperties": {
+          "const": false
+        },
+        "description": {
+          "type": "string"
+        },
+        "properties": {
+          "additionalProperties": {
+            "$ref": "#/$defs/property"
+          },
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "#/$defs/propertyName"
+          },
+          "type": "object"
+        },
+        "readOnly": {
+          "const": true,
+          "description": "Present, and true, only when the record API refuses writes to the type."
+        },
+        "required": {
+          "description": "The fields that are required, have no default and are neither system-maintained nor derived, in field order.",
+          "items": {
+            "$ref": "#/$defs/propertyName"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "title": {
+          "description": "The collection's displayName.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "type": {
+          "const": "object"
+        },
+        "x-kn-display-field": {
+          "$ref": "#/$defs/propertyName"
+        },
+        "x-kn-natural-key": {
+          "description": "The fields whose values compose an item's natural key (spec p1/03 R30).",
+          "items": {
+            "$ref": "#/$defs/propertyName"
+          },
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "x-kn-natural-key-separator": {
+          "description": "Joins the natural key's parts; written out even when it is the default `:`.",
+          "maxLength": 3,
+          "minLength": 1,
+          "type": "string"
+        },
+        "x-kn-package": {
+          "$ref": "#/$defs/packageKey",
+          "description": "The package that defines the type (not who made an item: that is the item's provenance)."
+        },
+        "x-kn-personal": {
+          "$ref": "#/$defs/propertyName",
+          "description": "The field (a lookup to users) that makes an item one user's: an item with a non-null value there is never in a config tree."
+        },
+        "x-kn-type": {
+          "$ref": "#/$defs/typeName",
+          "description": "The config type: the collection's name."
+        }
+      },
+      "required": [
+        "$schema",
+        "$id",
+        "title",
+        "type",
+        "additionalProperties",
+        "properties",
+        "x-kn-type",
+        "x-kn-package",
+        "x-kn-natural-key",
+        "x-kn-natural-key-separator"
+      ],
+      "title": "Config type schema v1 (meta-schema)",
+      "type": "object"
+    }
+  },
+  "$id": "https://schemas.kelta.io/kn-protocol/schemas/config/types/components.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "The component vocabulary generated from UI descriptors (spec p2/09). Only packages write it; every API caller may read it.",
+  "properties": {
+    "a11y": {
+      "$ref": "https://schemas.kelta.io/kn-protocol/schemas/ui/component.v1.schema.json#/properties/a11y",
+      "description": "a11y",
+      "title": "a11y",
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 12
+    },
+    "category": {
+      "description": "Groups the catalog page and the palette: `primitives`, `layout`, `data`, `pages`, `actions`, `providers` for core's entries; a module may add its own.",
+      "maxLength": 50,
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "title": "category",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 3
+    },
+    "codeExport": {
+      "$ref": "https://schemas.kelta.io/kn-protocol/schemas/ui/component.v1.schema.json#/properties/codeExport",
+      "description": "How code imports the component, or null for a page or action that only the shell or a bundle loads by key.",
+      "title": "codeExport",
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 7
+    },
+    "description": {
+      "description": "What the component is for, in one or two sentences.",
+      "maxLength": 1000,
+      "title": "description",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 2
+    },
+    "displayName": {
+      "description": "The catalog page's and the builder palette's label.",
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "displayName",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 1
+    },
+    "events": {
+      "$ref": "https://schemas.kelta.io/kn-protocol/schemas/ui/component.v1.schema.json#/properties/events",
+      "description": "What the component reports, each through the callback prop `on<Name>`; ordered by `name`.",
+      "title": "events",
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 9
+    },
+    "icon": {
+      "description": "An icon name of `@kn/ui`'s set; an unknown name shows the default icon.",
+      "maxLength": 50,
+      "title": "icon",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 4
+    },
+    "key": {
+      "description": "The natural key, as a route's `target.ref`, a record action key and (slice 29) a view node's `type` name it. The first segment names who owns the component: `kn.` kn-sdk-web's catalog, `shell.` the shell, `core.` core's pages (whose code is the setup bundle's or the shell's), `<module id>.` a module (Phase 4). Immutable.",
+      "maxLength": 100,
+      "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+      "title": "key",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-immutable": true,
+      "x-kn-order": 0,
+      "x-kn-unique": true
+    },
+    "placements": {
+      "$ref": "https://schemas.kelta.io/kn-protocol/schemas/ui/component.v1.schema.json#/properties/placements",
+      "description": "Where metadata may name the component. Empty: code only (documented, importable through `codeExport`, never named by metadata). Slice 29 adds `view`.",
+      "title": "placements",
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 6
+    },
+    "propsSchema": {
+      "$ref": "https://schemas.kelta.io/kn-protocol/schemas/ui/component.v1.schema.json#/properties/propsSchema",
+      "description": "propsSchema",
+      "title": "propsSchema",
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 8
+    },
+    "slots": {
+      "$ref": "https://schemas.kelta.io/kn-protocol/schemas/ui/component.v1.schema.json#/properties/slots",
+      "description": "Where the component renders other components; ordered by `name`.",
+      "title": "slots",
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 10
+    },
+    "testIds": {
+      "$ref": "https://schemas.kelta.io/kn-protocol/schemas/ui/component.v1.schema.json#/properties/testIds",
+      "description": "testIds",
+      "title": "testIds",
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 11
+    },
+    "version": {
+      "description": "The component's contract version (semver).",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+      "title": "version",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 5
+    }
+  },
+  "readOnly": true,
+  "required": [
+    "key",
+    "displayName",
+    "category",
+    "version",
+    "placements",
+    "propsSchema",
+    "events",
+    "slots",
+    "testIds",
+    "a11y"
+  ],
+  "title": "Components",
+  "type": "object",
+  "x-kn-display-field": "displayName",
+  "x-kn-natural-key": ["key"],
+  "x-kn-natural-key-separator": ":",
+  "x-kn-package": "core",
+  "x-kn-type": "components"
+}

@@ -3,7 +3,7 @@
 Shared rules for every `kn-*` repo: [`kn-dev/CLAUDE.md`](https://github.com/kelta-io/kn-dev/blob/main/CLAUDE.md).
 Read it first. This file adds what is specific to this repo. Specs: kn-dev
 `specs/p1/11-catalog-shell.md` (Catalog v0), `specs/p2/09-component-catalog.md` (descriptors and
-the generated catalog).
+the generated catalog), and `specs/p2/10-sdk.md` (typed records and schema generation).
 
 **Security paths** (`.github/CODEOWNERS`, rule 10): `packages/sdk/src/http/**` (every token
 passes through it), every `package.json`, `pnpm-lock.yaml` and
@@ -29,6 +29,21 @@ Packages ship TypeScript source (`exports` → `src/index.ts`); the consumer's V
 kn-shell installs them as pnpm git dependencies at a pinned tag (`git+ssh://…/kn-sdk-web.git#vX.Y.Z&path:/packages/ui`),
 with a read-only deploy key in its `KN_DEPLOY_KEYS`. Inside this workspace `@kn/blocks` sees
 `@kn/ui` and `@kn/sdk` as peers (dev: `workspace:*`).
+
+## Typed SDK generation (Phase 2 slice 10, foundation)
+
+- `@kn/sdk` exports `ResourceObject`, relationship identifiers, `CollectionTypes` and generated
+  core record/create/update types. `@kn/sdk/codegen` exports the pure `generateTypes` function.
+  Supply `{name, schema, schemaHash}` inputs; the generator does no I/O. Known core schema IDs
+  are omitted; a newer core contract requires an SDK upgrade. Read-only collections generate
+  `never` writes. Descriptions and enum values are untrusted input and must stay escaped.
+- `scripts/vendor-protocol.sh <checkout> <ref>` refreshes protocol types, the generated type-name
+  table and core config schemas, then runs `scripts/sdk-core-types.ts`. The core freshness test
+  regenerates those types. Keep their generated formatting: the Biome override disables only
+  formatting/import organization; lint and TypeScript still check the output.
+- This is a source-only foundation, not completion of slice 10. Typed query/record helpers,
+  schema API/directory sources and CLI, HTTP contract refinements and the React entry-point split
+  remain. Hold tags/releases until Phase 2 is complete (shared guide).
 
 ## Idioms
 

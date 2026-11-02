@@ -1,0 +1,69 @@
+{
+  "$id": "https://schemas.kelta.io/kn-protocol/schemas/config/types/ui-setup-categories.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "The setup hub's categories (spec p1/11 → Setup hub). Read-only in Phase 1: the core package seeds them; later slices add theirs with their routes.",
+  "properties": {
+    "description": {
+      "description": "What the category holds.",
+      "maxLength": 500,
+      "title": "description",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 2
+    },
+    "displayName": {
+      "description": "Label.",
+      "maxLength": 100,
+      "title": "displayName",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 1
+    },
+    "group": {
+      "description": "The setup hub's filter tabs: one per group present.",
+      "maxLength": 50,
+      "title": "group",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 4
+    },
+    "icon": {
+      "description": "A name of the catalog's icon set.",
+      "maxLength": 50,
+      "title": "icon",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 3
+    },
+    "name": {
+      "description": "The natural key that a route row names in setupCategory.",
+      "maxLength": 100,
+      "pattern": "^[a-zA-Z][a-zA-Z0-9]*$",
+      "title": "name",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 0,
+      "x-kn-unique": true
+    },
+    "sortOrder": {
+      "default": 0,
+      "description": "Order on the setup hub.",
+      "maximum": 2147483647,
+      "minimum": -2147483648,
+      "title": "sortOrder",
+      "type": "integer",
+      "x-kn-field-type": "INTEGER",
+      "x-kn-order": 5
+    }
+  },
+  "readOnly": true,
+  "required": ["name", "displayName", "group"],
+  "title": "UI setup categories",
+  "type": "object",
+  "x-kn-display-field": "displayName",
+  "x-kn-natural-key": ["name"],
+  "x-kn-natural-key-separator": ":",
+  "x-kn-package": "core",
+  "x-kn-type": "ui-setup-categories"
+}

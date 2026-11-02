@@ -1,0 +1,40 @@
+{
+  "$id": "https://schemas.kelta.io/kn-protocol/schemas/config/types/profiles.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "description": {
+      "description": "Free-text description of what this record is for.",
+      "title": "description",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 1
+    },
+    "isSystem": {
+      "default": false,
+      "description": "Whether the row ships with the platform and cannot be deleted.",
+      "readOnly": true,
+      "title": "isSystem",
+      "type": "boolean",
+      "x-kn-field-type": "BOOLEAN",
+      "x-kn-order": 2
+    },
+    "name": {
+      "description": "Human-readable name.",
+      "maxLength": 255,
+      "title": "name",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 0,
+      "x-kn-unique": true
+    }
+  },
+  "required": ["name"],
+  "title": "Profiles",
+  "type": "object",
+  "x-kn-display-field": "name",
+  "x-kn-natural-key": ["name"],
+  "x-kn-natural-key-separator": ":",
+  "x-kn-package": "core",
+  "x-kn-type": "profiles"
+}

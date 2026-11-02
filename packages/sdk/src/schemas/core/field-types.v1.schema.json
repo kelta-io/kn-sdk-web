@@ -1,0 +1,148 @@
+{
+  "$id": "https://schemas.kelta.io/kn-protocol/schemas/config/types/field-types.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "The field types a field can have: storage, type rules, companions, aliases, renderer and search.",
+  "properties": {
+    "active": {
+      "default": true,
+      "description": "Whether the record is active; inactive rows are ignored by the runtime.",
+      "title": "active",
+      "type": "boolean",
+      "x-kn-field-type": "BOOLEAN",
+      "x-kn-order": 15
+    },
+    "aliases": {
+      "description": "Input names accepted for this key.",
+      "title": "aliases",
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 9
+    },
+    "companions": {
+      "description": "Extra columns a field of the type stores beside its value, each served as <field>_<suffix>.",
+      "title": "companions",
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 6
+    },
+    "description": {
+      "description": "What the type is for.",
+      "maxLength": 500,
+      "title": "description",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 2
+    },
+    "displayName": {
+      "description": "Label.",
+      "maxLength": 100,
+      "title": "displayName",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 1
+    },
+    "formatter": {
+      "description": "Formatter key.",
+      "maxLength": 100,
+      "title": "formatter",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 12
+    },
+    "key": {
+      "description": "The catalog key a field's type names.",
+      "maxLength": 50,
+      "pattern": "^[A-Z][A-Z0-9_]*$",
+      "title": "key",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 0,
+      "x-kn-unique": true
+    },
+    "masking": {
+      "description": "Masking default.",
+      "title": "masking",
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 13
+    },
+    "relationship": {
+      "description": "The relationship of a reference entry.",
+      "enum": ["LOOKUP", "MASTER_DETAIL"],
+      "title": "relationship",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 10
+    },
+    "renderer": {
+      "description": "UI control key.",
+      "maxLength": 100,
+      "title": "renderer",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 11
+    },
+    "schema": {
+      "description": "On a json type: a JSON Schema every value meets.",
+      "title": "schema",
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 8
+    },
+    "search": {
+      "description": "Search behavior.",
+      "enum": ["none", "fulltext", "exact"],
+      "title": "search",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 14
+    },
+    "storageConfig": {
+      "description": "Storage parameters: maxLength, bits, precision, scale, dimension, many.",
+      "title": "storageConfig",
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 4
+    },
+    "storageType": {
+      "description": "The storage type the field type is built on.",
+      "enum": [
+        "string",
+        "text",
+        "integer",
+        "float",
+        "decimal",
+        "boolean",
+        "date",
+        "datetime",
+        "json",
+        "uuid",
+        "vector",
+        "bytes",
+        "reference"
+      ],
+      "title": "storageType",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 3
+    },
+    "unique": {
+      "default": false,
+      "description": "Whether every field of the type has a unique index.",
+      "title": "unique",
+      "type": "boolean",
+      "x-kn-field-type": "BOOLEAN",
+      "x-kn-order": 7
+    },
+    "validation": {
+      "description": "Type rules every value meets, under the field's own: pattern, minLength, maxLength, minValue, maxValue.",
+      "title": "validation",
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 5
+    }
+  },
+  "required": ["key", "displayName", "storageType"],
+  "title": "Field Types",
+  "type": "object",
+  "x-kn-display-field": "displayName",
+  "x-kn-natural-key": ["key"],
+  "x-kn-natural-key-separator": ":",
+  "x-kn-package": "core",
+  "x-kn-type": "field-types"
+}

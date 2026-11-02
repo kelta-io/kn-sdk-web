@@ -6,7 +6,8 @@
   "description": "Kelta Next SDK v0: the HTTP client, JSON:API reads and writes, the error type and the React Query hooks (spec p1/11).",
   "sideEffects": false,
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./codegen": "./src/codegen/index.ts"
   },
   "files": [
     "src"

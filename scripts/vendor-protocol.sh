@@ -29,7 +29,13 @@ mkdir -p "$schemas"
 for schema in schemas/ui/component.v1.schema.json schemas/config/config-type-schema.v1.schema.json; do
   git -C "$protocol" show "$ref:$schema" > "$schemas/$(basename "$schema")"
 done
+mkdir -p "$schemas/core"
+while IFS= read -r schema; do
+  git -C "$protocol" show "$ref:$schema" > "$schemas/core/$(basename "$schema")"
+done < <(git -C "$protocol" ls-tree -r --name-only "$ref" schemas/config/types/)
+git -C "$protocol" show "$ref:generated/type-names.json" > "$schemas/type-names.json"
 printf '{\n  "kn-protocol": "%s"\n}\n' "$commit" > "$schemas/VENDORED.json"
 # The repo's Biome style (single quotes, wrapping), so `biome ci` accepts the copy.
 pnpm exec biome format --write "$dest" "$schemas" > /dev/null
+node scripts/sdk-core-types.ts
 echo "vendored $dest from kn-protocol $commit"

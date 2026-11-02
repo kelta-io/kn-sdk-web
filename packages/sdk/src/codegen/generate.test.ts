@@ -1,0 +1,113 @@
+import ts from 'typescript';
+import { describe, expect, it } from 'vitest';
+import { type CollectionSchemaInput, generateTypes } from './generate.ts';
+
+const input = (schema: Record<string, unknown> = {}, name = 'orders'): CollectionSchemaInput => ({
+  name,
+  schemaHash: 'sha256:example',
+  schema: { type: 'object', properties: {}, ...schema },
+});
+
+describe('schema type generation', () => {
+  it('separates read, create and update shapes with audit fields and relationship linkage', () => {
+    const result = generateTypes([
+      input({
+        required: ['name', 'owner'],
+        properties: {
+          name: { type: 'string', 'x-kn-immutable': true },
+          amount: { type: 'number' },
+          calculated: { type: 'number', 'x-kn-derived': true },
+          owner: { type: 'string', 'x-kn-ref': { type: 'users', by: 'id' } },
+        },
+      }),
+    ]);
+    expect(result).toContain('readonly name: string;');
+    expect(result).toContain('readonly amount: number | null;');
+    expect(result).toContain('readonly owner: ToOne<"users">;');
+    expect(result).toContain('readonly owner: Identifier<"users">;');
+    expect(result).toContain('readonly createdAt: string;');
+    expect(result).toContain("readonly updatedBy: ToOne<'users'>;");
+    const create = result.split('export interface OrdersCreate')[1]?.split('export interface OrdersUpdate')[0];
+    const update = result.split('export interface OrdersUpdate')[1];
+    expect(create).toContain('readonly name: string');
+    expect(create).not.toContain('calculated');
+    expect(update).not.toContain('readonly name');
+    expect(update).not.toContain('calculated');
+    expect(update).toContain('readonly owner?: Identifier<"users">;');
+  });
+
+  it('escapes source injection in documentation, hashes and enum values', () => {
+    const payload = '*/\nthrow new Error("executed"); /*';
+    const source = generateTypes([
+      {
+        ...input({ properties: { value: { type: 'string', description: payload, enum: [payload] } } }),
+        schemaHash: payload,
+      },
+    ]);
+    const parsed = ts.createSourceFile('generated.ts', source, ts.ScriptTarget.Latest, true);
+    expect(
+      parsed.statements.every((statement) => !ts.isThrowStatement(statement) && !ts.isExpressionStatement(statement)),
+    ).toBe(true);
+    const output = ts.transpileModule(source, {
+      compilerOptions: { module: ts.ModuleKind.ESNext },
+      reportDiagnostics: true,
+    });
+    expect(output.diagnostics).toEqual([]);
+    expect(source).toContain('*\\/');
+    expect(source).toContain(JSON.stringify(payload));
+  });
+
+  it('is deterministic and orders fields by metadata then name', () => {
+    const a = input({
+      properties: { z: { type: 'string' }, b: { type: 'string', 'x-kn-order': 1 }, a: { type: 'string' } },
+    });
+    const b = input({}, 'accounts');
+    expect(generateTypes([a, b])).toBe(generateTypes([b, a]));
+    const text = generateTypes([a]);
+    expect(text.indexOf('readonly b:')).toBeLessThan(text.indexOf('readonly a:'));
+    expect(text.indexOf('readonly a:')).toBeLessThan(text.indexOf('readonly z:'));
+  });
+
+  it('rejects ambiguous names and invalid or absent properties', () => {
+    expect(() => generateTypes([input({}, 'order-items'), input({}, 'order_items')])).toThrow('same type prefix');
+    expect(() => generateTypes([input({ properties: { 'bad-name': { type: 'string' } } })])).toThrow(
+      'Invalid property',
+    );
+    expect(() => generateTypes([input({ required: ['missing'] })])).toThrow('has no schema');
+  });
+
+  it('skips known core schemas and requires an SDK upgrade for unknown core contracts', () => {
+    const core = input({ $id: 'known', 'x-kn-package': 'core' });
+    expect(generateTypes([core], { coreSchemaIds: ['known'] })).toContain('export {};');
+    expect(generateTypes([core], { coreSchemaIds: ['known'] })).not.toContain('import type');
+    expect(() => generateTypes([core], { coreSchemaIds: [] })).toThrow('upgrade @kn/sdk');
+    expect(generateTypes([core], { core: true })).toContain('CORE_SCHEMA_IDS');
+  });
+
+  it('maps protocol references and keeps unknown JSON non-null when required', () => {
+    const text = generateTypes(
+      [
+        input({
+          required: ['known', 'unknown'],
+          properties: {
+            known: { $ref: 'urn:test#/properties/value' },
+            unknown: { type: 'object' },
+          },
+        }),
+      ],
+      { protocolTypes: { 'urn:test': 'ProtocolValue' } },
+    );
+    expect(text).toContain('NonNullable<NonNullable<ProtocolValue>["value"]>');
+    expect(text).toContain('readonly unknown: NonNullable<JsonValue>;');
+    expect(text).toContain('Readonly<Record<string, never>>');
+  });
+
+  it('makes read-only collections unwritable without unused linkage imports', () => {
+    const text = generateTypes([
+      input({ readOnly: true, properties: { owner: { 'x-kn-ref': { type: 'users', by: 'id' } } } }),
+    ]);
+    expect(text).toContain('export type OrdersCreate = never;');
+    expect(text).toContain('export type OrdersUpdate = never;');
+    expect(text).not.toContain('Identifier');
+  });
+});
