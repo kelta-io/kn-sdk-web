@@ -3,9 +3,25 @@ import { ApiProvider, type MePermissions } from '@kn/sdk';
 import { EmptyState, useT } from '@kn/ui';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { type ReactNode, useState } from 'react';
-import { type BlocksFallbacks, type BlocksNavigation, BlocksProvider, type RecordAction } from '../context.tsx';
+import {
+  type BlocksFallbacks,
+  type BlocksNavigation,
+  BlocksProvider,
+  type ClientSettings,
+  type RecordAction,
+} from '../context.tsx';
 import { createFakeServer, type FakeServer, type FakeServerOptions } from './fakeServer.ts';
-import { ALL_ALLOWED, FIELD_TYPES, PEOPLE, PEOPLE_RECORDS, READINGS, TASK_RECORDS, TASKS } from './fixtures.ts';
+import {
+  ALL_ALLOWED,
+  FIELD_TYPES,
+  PEOPLE,
+  PEOPLE_RECORDS,
+  READINGS,
+  TASK_RECORDS,
+  TASKS,
+  VENUE_RECORDS,
+  VENUES,
+} from './fixtures.ts';
 
 export const ROUTES = { list: 'app.records', detail: 'app.record', new: 'app.record-new', edit: 'app.record-edit' };
 
@@ -33,6 +49,7 @@ export function sampleServer(overrides: Partial<FakeServerOptions> = {}): FakeSe
       { schema: TASKS, records: TASK_RECORDS },
       { schema: PEOPLE, records: PEOPLE_RECORDS },
       { schema: READINGS, records: [] },
+      { schema: VENUES, records: VENUE_RECORDS },
     ],
     fieldTypes: FIELD_TYPES,
     ...overrides,
@@ -44,6 +61,7 @@ export interface FakeBlocksProps {
   readonly navigation?: BlocksNavigation | undefined;
   readonly permissions?: MePermissions | undefined;
   readonly recordActions?: Readonly<Record<string, RecordAction>> | undefined;
+  readonly settings?: ClientSettings | undefined;
   readonly children: ReactNode;
 }
 
@@ -52,6 +70,7 @@ export function FakeBlocks({
   navigation = STAY,
   permissions = ALL_ALLOWED,
   recordActions,
+  settings,
   children,
 }: FakeBlocksProps): ReactNode {
   const [queries] = useState(
@@ -64,6 +83,7 @@ export function FakeBlocks({
           navigation={navigation}
           permissions={permissions}
           fallbacks={FALLBACKS}
+          settings={settings}
           {...(recordActions === undefined ? {} : { recordActions })}
         >
           {children}

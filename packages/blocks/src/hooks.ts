@@ -18,7 +18,26 @@ const warned = new Set<string>();
 export interface Renderers {
   /** False while the `field-types` catalog loads. */
   readonly ready: boolean;
+  /** The control's key: the entry's `renderer`. */
   rendererOf(field: CollectionSchemaField): Renderer;
+  /** The display's key: the entry's `formatter ?? renderer` (spec p2/05 D12). */
+  formatterOf(field: CollectionSchemaField): Renderer;
+  /** The suffixes of the entry's companions: the record serves each as `<field>_<suffix>`. */
+  companionsOf(field: CollectionSchemaField): readonly string[];
+}
+
+const NO_COMPANIONS: readonly string[] = [];
+
+function known(field: CollectionSchemaField, key: string | null | undefined): Renderer {
+  if (isRenderer(key)) {
+    return key;
+  }
+  const warning = `${field.type}:${String(key)}`;
+  if (!warned.has(warning)) {
+    warned.add(warning);
+    console.warn(`@kn/blocks: no renderer '${String(key)}' for field type '${field.type}'; using text`);
+  }
+  return 'text';
 }
 
 /**
@@ -29,25 +48,27 @@ export function useRenderers(): Renderers {
   const fieldTypes = useFieldTypes();
   const types = fieldTypes.data;
   const rendererOf = useCallback(
+    (field: CollectionSchemaField): Renderer =>
+      types === undefined ? 'text' : known(field, types.get(field.type)?.renderer),
+    [types],
+  );
+  const formatterOf = useCallback(
     (field: CollectionSchemaField): Renderer => {
       if (types === undefined) {
         return 'text';
       }
-      const renderer = types.get(field.type)?.renderer;
-      if (isRenderer(renderer)) {
-        return renderer;
-      }
-      const key = `${field.type}:${String(renderer)}`;
-      if (!warned.has(key)) {
-        warned.add(key);
-        console.warn(`@kn/blocks: no renderer '${String(renderer)}' for field type '${field.type}'; using text`);
-      }
-      return 'text';
+      const entry = types.get(field.type);
+      return known(field, entry?.formatter ?? entry?.renderer);
     },
     [types],
   );
+  const companionsOf = useCallback(
+    (field: CollectionSchemaField): readonly string[] =>
+      types?.get(field.type)?.companions.map((companion) => companion.suffix) ?? NO_COMPANIONS,
+    [types],
+  );
   // A failed catalog read is not fatal: every field renders as text.
-  return { ready: !fieldTypes.isPending, rendererOf };
+  return { ready: !fieldTypes.isPending, rendererOf, formatterOf, companionsOf };
 }
 
 export interface ReferenceTarget {

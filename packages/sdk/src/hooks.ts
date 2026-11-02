@@ -109,14 +109,39 @@ export function useCollectionSchema(
   return useQuery({ ...collectionSchemaQuery(client, name), enabled: options.enabled ?? true });
 }
 
+/** A value a field type stores beside the field's value, served as the attribute `<field>_<suffix>` (spec p2/05). */
+export interface FieldTypeCompanion {
+  readonly suffix: string;
+  readonly displayName: string;
+}
+
 export interface FieldTypeEntry {
   readonly key: string;
   readonly displayName: string;
+  /** The control's key (and the display's, without a `formatter`). */
   readonly renderer: string | null;
+  /** The display's key when it differs from the control's (spec p2/05 D12). */
+  readonly formatter: string | null;
+  readonly companions: readonly FieldTypeCompanion[];
   readonly active: boolean;
 }
 
-/** The `field-types` catalog (spec p1/03): type key → its renderer key and display name. */
+function companionsOf(value: unknown): FieldTypeCompanion[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  return value.flatMap((item: unknown) => {
+    if (typeof item !== 'object' || item === null) {
+      return [];
+    }
+    const { suffix, displayName } = item as Record<string, unknown>;
+    return typeof suffix === 'string'
+      ? [{ suffix, displayName: typeof displayName === 'string' ? displayName : suffix }]
+      : [];
+  });
+}
+
+/** The `field-types` catalog (spec p1/03, p2/05): type key → its renderer, formatter, companions and display name. */
 export function useFieldTypes(): UseQueryResult<ReadonlyMap<string, FieldTypeEntry>> {
   const client = useApi();
   return useQuery({
@@ -131,6 +156,8 @@ export function useFieldTypes(): UseQueryResult<ReadonlyMap<string, FieldTypeEnt
             key: a.key,
             displayName: typeof a.displayName === 'string' ? a.displayName : a.key,
             renderer: typeof a.renderer === 'string' ? a.renderer : null,
+            formatter: typeof a.formatter === 'string' ? a.formatter : null,
+            companions: companionsOf(a.companions),
             active: a.active !== false,
           });
         }

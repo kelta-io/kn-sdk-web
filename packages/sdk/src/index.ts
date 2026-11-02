@@ -2,6 +2,7 @@ export { ApiProvider, type ApiProviderProps, useApi } from './context.tsx';
 export {
   collectionSchemaQuery,
   type DeleteRecordInput,
+  type FieldTypeCompanion,
   type FieldTypeEntry,
   type RecordWithEtag,
   recordKeys,

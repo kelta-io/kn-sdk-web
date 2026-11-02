@@ -37,11 +37,27 @@ The client is the only code that holds a token. A change under `http/` is a secu
 
 - `BlocksProvider` takes the shell's ports: `navigation` (`href`, `navigate`, optional
   `recordRoute` for reference links), `permissions` (`/api/me/permissions`), `recordActions`
-  (registry keys → dialogs) and `fallbacks` (`Forbidden`, `NotFound`, rendered in place).
+  (registry keys → dialogs), `fallbacks` (`Forbidden`, `NotFound`, rendered in place) and
+  `settings` (`/api/me/settings` by key, the shell's boot load; optional: the blocks read
+  `ui.map.*` from it).
 - Blocks never know a path: they link by route name (`routes.{list,detail,new,edit}`) and the
   shell fills the parameters.
-- Field rendering is data: `FieldControl` and `FieldValue` pick the implementation by the field
-  type's `renderer` key (`field-types`), with `text` as the fallback.
+- Field rendering is data: `FieldControl` picks the control by the field type's `renderer` key
+  and `FieldValue` the display by `formatter ?? renderer` (`field-types`; spec p2/05 D12), with
+  `text` as the fallback. The keys are `RENDERERS` in `fields.ts`; see
+  [`packages/blocks/README.md`](../../packages/blocks/README.md). A type's `companions`
+  (`<field>_<suffix>` attributes, spec p2/05) come from the entry, never from the type key:
+  `currency` binds its code input to the first one.
+- Rich text is never HTML in the page (spec p2/05 D10): `html.ts` reads a value as data (a
+  string tokenizer, no `DOMParser`, no `innerHTML`: both are Trusted Types sinks the shell
+  refuses). `FieldValue` shows its text; the `rich_text` control (`RichTextEditor.tsx`, vanilla
+  Lexical, loaded lazily) imports it from a detached document built element by element and
+  pastes HTML the same way, so Lexical's clipboard parser (a `DOMParser` behind its own policy)
+  never runs.
+- The geolocation map is data (spec p2/05 D11, `map.ts`): `ui.map.image-url` is a URL template;
+  the image shows on a record's detail only when every placeholder it names has a value, and
+  falls back to the coordinates when it fails to load. No provider host is in code or tests
+  (`maps.example.test`).
 - What a block may show comes from the collection schema (`GET /api/collections/{name}/schema`,
   kn-core v0.16.0): `readOnly`, `displayField`, `displayName`, `unique`, `immutable`, the checks.
 

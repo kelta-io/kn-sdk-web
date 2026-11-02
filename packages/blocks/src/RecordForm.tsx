@@ -19,6 +19,7 @@ import { FieldControl } from './FieldControl.tsx';
 import {
   type ControlValue,
   collectionLabel,
+  companionValues,
   displayValue,
   fieldLabel,
   fromControlValue,
@@ -100,6 +101,11 @@ interface BodyProps {
   readonly reload: () => Promise<RecordWithEtag | null>;
 }
 
+/** A field's entry of `dirtyFields`: `true`, or per part for a control with several inputs. */
+function isDirty(entry: unknown): boolean {
+  return entry === true || (typeof entry === 'object' && entry !== null && Object.values(entry).some(isDirty));
+}
+
 function controlId(name: string): string {
   return `record-field-${name}`;
 }
@@ -107,7 +113,7 @@ function controlId(name: string): string {
 function RecordFormBody({ collection, routes, fieldControls, schema, loaded, reload }: BodyProps): ReactNode {
   const t = useT();
   const { navigation, permissions } = useBlocks();
-  const { rendererOf } = useRenderers();
+  const { rendererOf, companionsOf } = useRenderers();
   const mode = loaded === null ? 'create' : 'update';
   const fields = useMemo(
     () => visibleFields(schema, permissions).filter((field) => isEditable(field, schema, permissions, mode)),
@@ -117,7 +123,11 @@ function RecordFormBody({ collection, routes, fieldControls, schema, loaded, rel
     Object.fromEntries(
       fields.map((field) => [
         field.name,
-        toControlValue(rendererOf(field), current === null ? field.default : current.record.attributes[field.name]),
+        toControlValue(
+          rendererOf(field),
+          current === null ? field.default : current.record.attributes[field.name],
+          companionValues(field, companionsOf(field), current?.record.attributes),
+        ),
       ]),
     );
   const form = useForm<FormValues>({ defaultValues: valuesOf(loaded) });
@@ -142,8 +152,18 @@ function RecordFormBody({ collection, routes, fieldControls, schema, loaded, rel
         continue;
       }
       // Create: an empty field is left out (the server applies its default). Edit: changed fields only.
-      if (mode === 'create' ? converted.value !== null : dirty[field.name] === true) {
+      if (mode === 'create') {
+        if (converted.value !== null) {
+          attributes[field.name] = converted.value;
+        }
+        for (const [name, value] of Object.entries(converted.companions ?? {})) {
+          if (value !== null) {
+            attributes[name] = value;
+          }
+        }
+      } else if (isDirty(dirty[field.name])) {
         attributes[field.name] = converted.value;
+        Object.assign(attributes, converted.companions);
       }
     }
     return attributes;

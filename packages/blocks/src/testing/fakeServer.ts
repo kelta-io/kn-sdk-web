@@ -22,6 +22,8 @@ export interface FakeFieldType {
   readonly key: string;
   readonly displayName: string;
   readonly renderer: string;
+  readonly formatter?: string;
+  readonly companions?: ReadonlyArray<{ readonly suffix: string; readonly displayName: string }>;
 }
 
 export interface FakeServerOptions {

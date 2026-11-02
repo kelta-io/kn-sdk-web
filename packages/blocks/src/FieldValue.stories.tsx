@@ -1,12 +1,13 @@
 import type { Story, StoryDefault } from '@ladle/react';
 import { useState } from 'react';
 import { FieldValue } from './FieldValue.tsx';
-import { TASK_RECORDS, TASKS } from './testing/fixtures.ts';
+import { TASK_RECORDS, TASKS, VENUE_RECORDS, VENUES } from './testing/fixtures.ts';
 import { FakeBlocks, sampleServer } from './testing/harness.tsx';
 
 /**
- * Keyboard: none, except a linked reference (a link). ARIA: plain text; an empty value is an em
- * dash; JSON is preformatted text.
+ * Keyboard: none, except links (a linked reference, phone, email, url). ARIA: plain text; an
+ * empty value is an em dash; JSON is preformatted text; rich text is its text, never HTML; a
+ * geolocation's map image is decorative (its coordinates are the text).
  */
 export default {
   title: 'blocks/FieldValue',
@@ -57,6 +58,32 @@ export const Empty: Story = () => {
           </li>
         ))}
       </ul>
+    </FakeBlocks>
+  );
+};
+
+/**
+ * One value per Phase 2 renderer key (spec p2/05). No map: the harness CSP allows no other image
+ * origin, which is what an unlisted map origin meets in the shell (the display then shows the
+ * coordinates only).
+ */
+export const ExtendedTypes: Story = () => {
+  const [server] = useState(() => sampleServer());
+  const venue = VENUE_RECORDS[0];
+  return (
+    <FakeBlocks server={server}>
+      <dl className="grid grid-cols-[12rem_1fr] gap-x-6 gap-y-3 p-4 text-fg">
+        {VENUES.fields
+          .filter((field) => !field.systemMaintained)
+          .map((field) => (
+            <div key={field.name} className="contents">
+              <dt className="text-muted-fg text-xs uppercase">{field.displayName}</dt>
+              <dd className="m-0">
+                <FieldValue field={field} value={venue?.attributes[field.name]} attributes={venue?.attributes} map />
+              </dd>
+            </div>
+          ))}
+      </dl>
     </FakeBlocks>
   );
 };

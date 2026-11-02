@@ -5,6 +5,7 @@ export {
   type BlocksNavigation,
   BlocksProvider,
   type BlocksProviderProps,
+  type ClientSettings,
   type RecordAction,
   type RecordActionProps,
   RouteLink,
@@ -15,7 +16,8 @@ export {
 } from './context.tsx';
 export { FieldControl, type FieldControlProps } from './FieldControl.tsx';
 export { FieldValue, type FieldValueProps } from './FieldValue.tsx';
-export { type ControlValue, displayValue } from './fields.ts';
+export { type ControlParts, type ControlValue, displayValue, RENDERERS, type Renderer } from './fields.ts';
+export { htmlText } from './html.ts';
 export { blocksMessages } from './messages.ts';
 export { RecordConflictDialog, type RecordConflictDialogProps } from './RecordConflictDialog.tsx';
 export { RecordDetail, type RecordDetailProps } from './RecordDetail.tsx';

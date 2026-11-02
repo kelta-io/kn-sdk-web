@@ -19,13 +19,29 @@ import {
   Textarea,
   useT,
 } from '@kn/ui';
-import { type ReactNode, useCallback, useEffect } from 'react';
-import { type ControlValue, collectionLabel, displayValue, fieldLabel, type Renderer } from './fields.ts';
+import { type FocusEvent, lazy, type ReactNode, Suspense, useCallback, useEffect } from 'react';
+import {
+  AMOUNT,
+  type ControlParts,
+  type ControlValue,
+  collectionLabel,
+  displayValue,
+  fieldLabel,
+  isControlParts,
+  type Renderer,
+  toControlValue,
+} from './fields.ts';
 import { useRenderers } from './hooks.ts';
+
+// Lexical loads only where a rich-text field is edited.
+const RichTextEditor = lazy(async () => ({ default: (await import('./RichTextEditor.tsx')).RichTextEditor }));
 
 export interface FieldControlProps {
   readonly field: CollectionSchemaField;
-  /** The control's value (`toControlValue`): text, a boolean for a checkbox, an id or null for a reference. */
+  /**
+   * The control's value (`toControlValue`): text, a boolean for a checkbox, an id or null for a
+   * reference, parts for `currency` (the amount and each companion) and `geolocation`.
+   */
   readonly value: ControlValue;
   readonly onChange: (value: ControlValue) => void;
   readonly onBlur?: (() => void) | undefined;
@@ -43,10 +59,12 @@ export interface FieldControlProps {
 const REFERENCE_OPTIONS = 10;
 
 /**
- * A field's control, by its type's renderer key (spec p1/11 → Field controls and values), with
- * its visible label, its description and its error tied by `aria-describedby`. The control
- * carries the test id `field-<name>`. Keyboard: native inputs; a reference is a combobox (arrows,
- * Enter, Escape).
+ * A field's control, by its type's renderer key (spec p1/11 → Field controls and values; spec
+ * p2/05 → UI contract), with its visible label, its description and its error tied by
+ * `aria-describedby`. The control carries the test id `field-<name>`; a control with several
+ * inputs gives the others `field-<name>-<part>` (a currency's companion suffix, a geolocation's
+ * `latitude` and `longitude`). Keyboard: native inputs; a reference is a combobox (arrows, Enter,
+ * Escape); rich text is a multi-line editor with a toolbar.
  */
 export function FieldControl({
   field,
@@ -110,6 +128,32 @@ function Control({ aria, renderer, field, value, onChange, onBlur, filter, disab
   const text = typeof value === 'string' ? value : '';
   const blur = onBlur === undefined ? {} : { onBlur };
   switch (renderer) {
+    case 'currency':
+    case 'geolocation':
+      return (
+        <PartsControl
+          aria={aria}
+          renderer={renderer}
+          field={field}
+          value={value}
+          onChange={onChange}
+          onBlur={onBlur}
+          disabled={disabled}
+        />
+      );
+    case 'rich_text':
+      return (
+        <Suspense fallback={<Skeleton className="h-32 w-full" />}>
+          <RichTextEditor
+            aria={aria}
+            value={text}
+            onChange={onChange}
+            onBlur={onBlur}
+            disabled={disabled}
+            testId={testId}
+          />
+        </Suspense>
+      );
     case 'checkbox':
       return (
         <Checkbox
@@ -168,7 +212,14 @@ function inputType(renderer: Renderer): { type: string; step?: string; inputMode
     case 'integer':
       return { type: 'number', step: '1', inputMode: 'numeric' };
     case 'number':
+    case 'percent':
       return { type: 'number', step: 'any', inputMode: 'decimal' };
+    case 'phone':
+      return { type: 'tel' };
+    case 'email':
+      return { type: 'email' };
+    case 'url':
+      return { type: 'url' };
     case 'date':
       return { type: 'date' };
     case 'datetime':
@@ -176,6 +227,127 @@ function inputType(renderer: Renderer): { type: string; step?: string; inputMode
     default:
       return { type: 'text' };
   }
+}
+
+interface PartsControlProps {
+  readonly aria: FieldAria;
+  readonly renderer: 'currency' | 'geolocation';
+  readonly field: CollectionSchemaField;
+  readonly value: ControlValue;
+  readonly onChange: (value: ControlValue) => void;
+  readonly onBlur: (() => void) | undefined;
+  readonly disabled: boolean;
+}
+
+interface Part {
+  readonly key: string;
+  readonly labelKey: string;
+  readonly input: {
+    type: string;
+    step?: string;
+    inputMode?: 'decimal';
+    maxLength?: number;
+    min?: string;
+    max?: string;
+  };
+  readonly className: string;
+  readonly inputClassName?: string;
+}
+
+/**
+ * A control with several inputs. `currency`: the amount (step 0.01) and, per companion of the
+ * entry, a 3-letter code input, upper-cased (spec p2/05: its attribute is `<field>_<suffix>`,
+ * never derived from the type key). `geolocation`: latitude (−90 to 90) and longitude (−180 to
+ * 180). The first input takes the field's id and label; blur reports leaving the group.
+ */
+function PartsControl({ aria, renderer, field, value, onChange, onBlur, disabled }: PartsControlProps): ReactNode {
+  const t = useT();
+  const { companionsOf } = useRenderers();
+  const parts: ControlParts = isControlParts(value)
+    ? value
+    : (toControlValue(
+        renderer,
+        null,
+        Object.fromEntries(companionsOf(field).map((suffix) => [suffix, null])),
+      ) as ControlParts);
+  const list: Part[] =
+    renderer === 'currency'
+      ? [
+          {
+            key: AMOUNT,
+            labelKey: 'blocks.currency.amount',
+            input: { type: 'number', step: '0.01', inputMode: 'decimal' },
+            className: 'min-w-0 flex-1',
+          },
+          ...Object.keys(parts)
+            .filter((key) => key !== AMOUNT)
+            .map((key) => ({
+              key,
+              labelKey: 'blocks.currency.code',
+              input: { type: 'text', maxLength: 3 },
+              className: 'w-24',
+              inputClassName: 'uppercase',
+            })),
+        ]
+      : [
+          {
+            key: 'latitude',
+            labelKey: 'blocks.geolocation.latitude',
+            input: { type: 'number', step: 'any', inputMode: 'decimal', min: '-90', max: '90' },
+            className: 'min-w-0 flex-1',
+          },
+          {
+            key: 'longitude',
+            labelKey: 'blocks.geolocation.longitude',
+            input: { type: 'number', step: 'any', inputMode: 'decimal', min: '-180', max: '180' },
+            className: 'min-w-0 flex-1',
+          },
+        ];
+
+  function leave(event: FocusEvent<HTMLElement>): void {
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+      onBlur?.();
+    }
+  }
+
+  return (
+    <fieldset
+      aria-labelledby={`${aria.id}-label`}
+      data-testid={renderer === 'geolocation' ? `field-${field.name}` : undefined}
+      onBlur={leave}
+      className="m-0 flex min-w-0 items-end gap-2 border-0 p-0"
+    >
+      {list.map((part, index) => {
+        const id = index === 0 ? aria.id : `${aria.id}-${part.key}`;
+        const partId = `${aria.id}-${part.key}-label`;
+        const first = index === 0 && renderer === 'currency';
+        return (
+          <div key={part.key} className={`flex flex-col gap-1 ${part.className}`}>
+            <span id={partId} className="text-muted-fg text-xs">
+              {t(part.labelKey)}
+            </span>
+            <Input
+              {...aria}
+              id={id}
+              aria-labelledby={`${aria.id}-label ${partId}`}
+              testId={first ? `field-${field.name}` : `field-${field.name}-${part.key}`}
+              {...part.input}
+              className={part.inputClassName}
+              value={parts[part.key] ?? ''}
+              onChange={(event) => {
+                const next =
+                  renderer === 'currency' && part.key !== AMOUNT
+                    ? event.target.value.toUpperCase()
+                    : event.target.value;
+                onChange({ ...parts, [part.key]: next });
+              }}
+              disabled={disabled}
+            />
+          </div>
+        );
+      })}
+    </fieldset>
+  );
 }
 
 interface ReferenceControlProps {
