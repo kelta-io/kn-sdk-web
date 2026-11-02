@@ -26,7 +26,7 @@ The contract is kn-dev `specs/p1/11-catalog-shell.md` (§Catalog v0, §Page comp
 | `http/client.ts` | `createApiClient`: headers, the timeout combined with the caller's signal, `Authorization` only with a session, the 401 refresh-once, `ETag` / `If-Match` |
 | `http/retry.ts` | Read retries: 503, timeouts and network failures, at most 3, exponential backoff, `Retry-After` capped at 10 s |
 | `http/errors.ts` | `ApiError` (the error envelope parsed once), `classifyError` (the §Errors table), `fieldErrors` (`source.pointer` → field) |
-| `jsonapi.ts`, `query.ts`, `pages.ts` | JSON:API types and bodies; the `filter` / `sort` / `page` builders limited to spec 08's grammar; `fetchAllPages` over `links.next` |
+| `jsonapi.ts`, `query.ts`, `pages.ts` | JSON:API types and bodies; the `filter` / `sort` / `page` builders limited to spec 08's grammar; `fetchAllPages` over `links.next` (no snapshot: a row created or deleted between pages shifts the offsets), `fetchAllByKey` (keyset paging on a unique key, `filter[<key>][gt]`: each row once while the list changes; a whole list another client may change, e.g. collections, field types) |
 | `hooks.ts`, `context.tsx` | `ApiProvider` / `useApi`; `useRecords`, `useRecord`, `useCollectionSchema`, `useFieldTypes`, `useCreateRecord`, `useUpdateRecord`, `useDeleteRecord` and their query keys |
 | `protocol.ts` | Types vendored from kn-protocol's `@kn/protocol` (`scripts/vendor-protocol.sh`, which records the SHA) |
 
