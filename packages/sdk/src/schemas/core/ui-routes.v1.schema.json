@@ -1,0 +1,237 @@
+{
+  "$defs": {
+    "ui-route-target.v1": {
+      "$defs": {
+        "binding": {
+          "additionalProperties": false,
+          "description": "Binds a path parameter of the matched route.",
+          "properties": {
+            "$route": {
+              "pattern": "^[a-z][a-zA-Z0-9]*$",
+              "type": "string"
+            }
+          },
+          "required": ["$route"],
+          "type": "object"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/binding"
+            },
+            {
+              "type": ["string", "number", "boolean", "null"]
+            },
+            {
+              "items": {
+                "$ref": "#/$defs/value"
+              },
+              "type": "array"
+            },
+            {
+              "additionalProperties": {
+                "$ref": "#/$defs/value"
+              },
+              "not": {
+                "required": ["$route"]
+              },
+              "type": "object"
+            }
+          ],
+          "description": "A params value: a binding, or JSON whose objects hold no `$route` member except as a binding."
+        }
+      },
+      "$id": "https://schemas.kelta.io/kn-protocol/schemas/ui/ui-route-target.v1.schema.json",
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "description": "A redirect's `ref` names a route (spec p2/08 → x-kn-ref): an edge of the config graph, and a route a redirect names cannot be deleted.",
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "redirect"
+              }
+            },
+            "required": ["kind"]
+          },
+          "then": {
+            "properties": {
+              "ref": {
+                "x-kn-ref": {
+                  "by": "key",
+                  "onDelete": "restrict",
+                  "scope": "tenant",
+                  "type": "ui-routes"
+                }
+              }
+            }
+          }
+        },
+        {
+          "description": "A component's `ref` names a `components` catalog entry by key (spec p2/09 → The reference): an edge of the config graph, so the config items API lists a component's routes and a package upgrade that drops a component a route still targets is refused.",
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "component"
+              }
+            },
+            "required": ["kind"]
+          },
+          "then": {
+            "properties": {
+              "ref": {
+                "x-kn-ref": {
+                  "by": "key",
+                  "onDelete": "restrict",
+                  "scope": "tenant",
+                  "type": "components"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "description": "What a `ui-routes` record renders (spec p1/11 → Router, Targets). `component`: `ref` is the key of a `components` catalog entry with the placement `route` (kn-dev spec p2/09: `kn.record-list`, `core.collection-wizard`), rendered with `params` as props; core's package checks refuse a key the catalog lacks, and an unknown key at render still shows a visible placeholder, never a blank page. `redirect`: `ref` is a route name; the shell replaces the URL with that route's path, carrying path parameters of the same name. A `params` value `{\"$route\": \"<parameter>\"}`, at any depth, binds a path parameter of the matched route; every other value is passed as is, so an object with a `$route` member is always a binding. Phase 2 adds the kinds `view` and `external`.",
+      "properties": {
+        "kind": {
+          "enum": ["component", "redirect"]
+        },
+        "params": {
+          "additionalProperties": {
+            "$ref": "#/$defs/value"
+          },
+          "description": "The component's props. The record blocks take `collection`, `id`, `routes` (the sibling list, detail, new and edit route names), `columns`, `filters`, `rowActions`, `actions` and `fieldControls`; the setup hub takes `stats`.",
+          "type": "object"
+        },
+        "ref": {
+          "description": "A `components` key with the placement `route` (`component`) or a route name (`redirect`).",
+          "maxLength": 100,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": ["kind", "ref"],
+      "title": "UI route target v1",
+      "type": "object"
+    }
+  },
+  "$id": "https://schemas.kelta.io/kn-protocol/schemas/config/types/ui-routes.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "The shell's routes (spec p1/11 → ui-routes): each row is a path under the workspace, the chrome around it and what it renders. Read-only in Phase 1: the core package seeds them; Phase 2's routes slice adds editing.",
+  "properties": {
+    "area": {
+      "description": "Who the route is for.",
+      "enum": ["setup", "app"],
+      "title": "area",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 2
+    },
+    "chrome": {
+      "description": "The frame around the page.",
+      "enum": ["setup", "app", "none"],
+      "title": "chrome",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 3
+    },
+    "description": {
+      "description": "Shown on the setup hub.",
+      "maxLength": 500,
+      "title": "description",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 6
+    },
+    "enabled": {
+      "default": true,
+      "description": "A disabled row is not routed.",
+      "title": "enabled",
+      "type": "boolean",
+      "x-kn-field-type": "BOOLEAN",
+      "x-kn-order": 10
+    },
+    "icon": {
+      "description": "A name of the catalog's icon set.",
+      "maxLength": 50,
+      "title": "icon",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 7
+    },
+    "name": {
+      "description": "The natural key that pages and redirects refer to. The first segment names the package (core., <module id>.).",
+      "maxLength": 100,
+      "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+      "title": "name",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 0,
+      "x-kn-unique": true
+    },
+    "path": {
+      "description": "Relative to /{slug}: / or segments, each a literal or a :parameter. The first segment is not api, auth, login, ui or ws.",
+      "maxLength": 200,
+      "pattern": "^(/|(/([a-z0-9][a-z0-9._-]*|:[a-z][a-zA-Z0-9]*))+)$",
+      "title": "path",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 1
+    },
+    "permissions": {
+      "description": "System permissions, any of which opens the route (at most 10); empty or absent means none.",
+      "title": "permissions",
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 8
+    },
+    "setupCategory": {
+      "description": "A ui-setup-categories name: the route is a setup hub entry.",
+      "maxLength": 100,
+      "title": "setupCategory",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 9,
+      "x-kn-ref": {
+        "by": "key",
+        "onDelete": "restrict",
+        "scope": "tenant",
+        "type": "ui-setup-categories"
+      }
+    },
+    "sortOrder": {
+      "default": 0,
+      "description": "Order on the setup hub and in collisions.",
+      "maximum": 2147483647,
+      "minimum": -2147483648,
+      "title": "sortOrder",
+      "type": "integer",
+      "x-kn-field-type": "INTEGER",
+      "x-kn-order": 11
+    },
+    "target": {
+      "$ref": "https://schemas.kelta.io/kn-protocol/schemas/ui/ui-route-target.v1.schema.json",
+      "description": "What the route renders: {kind: component | redirect, ref, params?} (kn-protocol ui-route-target.v1).",
+      "title": "target",
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 4
+    },
+    "title": {
+      "description": "The page title and the setup hub entry; plain text in Phase 1.",
+      "maxLength": 100,
+      "title": "title",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 5
+    }
+  },
+  "readOnly": true,
+  "required": ["name", "path", "area", "chrome", "target"],
+  "title": "UI routes",
+  "type": "object",
+  "x-kn-display-field": "name",
+  "x-kn-natural-key": ["name"],
+  "x-kn-natural-key-separator": ":",
+  "x-kn-package": "core",
+  "x-kn-type": "ui-routes"
+}

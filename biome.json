@@ -121,6 +121,19 @@
           }
         }
       }
+    },
+    {
+      "includes": ["packages/sdk/src/generated/core.ts"],
+      "formatter": {
+        "enabled": false
+      },
+      "assist": {
+        "actions": {
+          "source": {
+            "organizeImports": "off"
+          }
+        }
+      }
     }
   ]
 }

@@ -1,0 +1,75 @@
+{
+  "$id": "https://schemas.kelta.io/kn-protocol/schemas/config/types/profile-object-permissions.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "The record actions a profile has on one collection (spec p2/04 → Grants). Each flag is false unless set; at most one row per profile and collection.",
+  "properties": {
+    "canCreate": {
+      "default": false,
+      "description": "Create records.",
+      "title": "canCreate",
+      "type": "boolean",
+      "x-kn-field-type": "BOOLEAN",
+      "x-kn-order": 2
+    },
+    "canDelete": {
+      "default": false,
+      "description": "Delete records.",
+      "title": "canDelete",
+      "type": "boolean",
+      "x-kn-field-type": "BOOLEAN",
+      "x-kn-order": 5
+    },
+    "canEdit": {
+      "default": false,
+      "description": "Edit records.",
+      "title": "canEdit",
+      "type": "boolean",
+      "x-kn-field-type": "BOOLEAN",
+      "x-kn-order": 4
+    },
+    "canRead": {
+      "default": false,
+      "description": "Read records.",
+      "title": "canRead",
+      "type": "boolean",
+      "x-kn-field-type": "BOOLEAN",
+      "x-kn-order": 3
+    },
+    "collectionId": {
+      "description": "The collection.",
+      "title": "collectionId",
+      "type": "string",
+      "x-kn-field-type": "MASTER_DETAIL",
+      "x-kn-immutable": true,
+      "x-kn-order": 1,
+      "x-kn-ref": {
+        "by": "id",
+        "onDelete": "cascade",
+        "scope": "tenant",
+        "type": "collections"
+      }
+    },
+    "profileId": {
+      "description": "The profile.",
+      "title": "profileId",
+      "type": "string",
+      "x-kn-field-type": "MASTER_DETAIL",
+      "x-kn-immutable": true,
+      "x-kn-order": 0,
+      "x-kn-ref": {
+        "by": "id",
+        "onDelete": "cascade",
+        "scope": "tenant",
+        "type": "profiles"
+      }
+    }
+  },
+  "required": ["profileId", "collectionId"],
+  "title": "Profile object permissions",
+  "type": "object",
+  "x-kn-natural-key": ["profileId", "collectionId"],
+  "x-kn-natural-key-separator": ":",
+  "x-kn-package": "core",
+  "x-kn-type": "profile-object-permissions"
+}
