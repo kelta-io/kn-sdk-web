@@ -212,10 +212,10 @@ describe('RecordList', () => {
     await waitFor(() => expect(screen.getAllByTestId(/^row-/)).toHaveLength(2));
     const deleted = server.requests.find((request) => request.method === 'DELETE');
     expect(deleted?.path).toBe(`/api/tasks/${id(1)}`);
-    expect(deleted?.url.searchParams.has('force')).toBe(false);
+    expect(deleted?.url.searchParams.has('confirmDestructive')).toBe(false);
   });
 
-  it('asks again with the count on 409 CONFIRMATION_REQUIRED, then forces', async () => {
+  it('asks again with the count on 409 CONFIRMATION_REQUIRED, then confirms the destructive delete', async () => {
     const user = userEvent.setup();
     const { server } = renderBlock(<RecordList collection="tasks" routes={ROUTES} rowActions={['delete']} />, {
       server: sampleServer({ cascades: { [id(1)]: 2 } }),
@@ -230,7 +230,7 @@ describe('RecordList', () => {
 
     await waitFor(() => expect(screen.getAllByTestId(/^row-/)).toHaveLength(2));
     const deletes = server.requests.filter((request) => request.method === 'DELETE');
-    expect(deletes.map((request) => request.url.searchParams.get('force'))).toEqual([null, 'true']);
+    expect(deletes.map((request) => request.url.searchParams.get('confirmDestructive'))).toEqual([null, 'true']);
   });
 
   it('hides New, Edit and Delete without the permissions or on a read-only collection', async () => {

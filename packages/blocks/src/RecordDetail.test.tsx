@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { RecordAction, RecordActionProps } from './context.tsx';
 import { RecordDetail } from './RecordDetail.tsx';
 import { createFakeServer } from './testing/fakeServer.ts';
-import { FIELD_TYPES, id, READINGS } from './testing/fixtures.ts';
+import { FIELD_TYPES, id, READINGS, resource } from './testing/fixtures.ts';
 import { ROUTES, type sampleServer } from './testing/harness.tsx';
 import { renderBlock } from './testing/render.tsx';
 
@@ -50,7 +50,7 @@ describe('RecordDetail', () => {
 
   it('uses the record id as the display value without a display field', async () => {
     const server = createFakeServer({
-      collections: [{ schema: READINGS, records: [{ type: 'readings', id: id(50), attributes: { value: 2.5 } }] }],
+      collections: [{ schema: READINGS, records: [resource('readings', id(50), { value: 2.5 })] }],
       fieldTypes: FIELD_TYPES,
     });
     renderBlock(<RecordDetail collection="readings" id={id(50)} routes={ROUTES} />, { server });

@@ -56,6 +56,16 @@ describe('fieldErrors', () => {
     });
   });
 
+  it('maps /data/relationships/<f>/data (a reference) to its field', () => {
+    const error = new ApiError({
+      kind: 'http',
+      status: 400,
+      errors: [{ code: 'reference', detail: 'No such owner', source: { pointer: '/data/relationships/owner/data' } }],
+    });
+    expect(classifyError(error)).toBe('field-errors');
+    expect(fieldErrors(error)).toEqual({ fields: { owner: ['No such owner'] }, summary: [] });
+  });
+
   it('describes itself', () => {
     expect(http(409, 'STALE_WRITE').message).toBe('409 STALE_WRITE STALE_WRITE!');
     expect(new ApiError({ kind: 'timeout' }).message).toBe('The request timed out');

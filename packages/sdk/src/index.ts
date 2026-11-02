@@ -19,10 +19,16 @@ export {
 } from './hooks.ts';
 export * from './http/index.ts';
 export {
+  fieldValue,
+  findIncluded,
   type JsonApiDocument,
   type JsonApiListDocument,
+  type JsonApiPageMeta,
   type JsonApiResource,
+  type RecordWrite,
+  type ResourceBody,
   recordPath,
+  recordWrite,
   resourceBody,
 } from './jsonapi.ts';
 export { fetchAllByKey, fetchAllPages, MAX_PAGES } from './pages.ts';
@@ -35,3 +41,16 @@ export {
   type QueryPair,
   sortParam,
 } from './query.ts';
+export {
+  createSettingValue,
+  deleteSettingValue,
+  fetchCollectionDefinition,
+  fetchMe,
+  type Me,
+  type MetadataRevert,
+  type NewSettingValue,
+  type RevertResult,
+  revertRecord,
+  type SettingScope,
+  updateSettingValue,
+} from './resources.ts';

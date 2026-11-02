@@ -1,5 +1,5 @@
 /** Providers around a block in the stories and tests: React Query, the fake API, `BlocksProvider`. */
-import { ApiProvider, type MePermissions } from '@kn/sdk';
+import { ApiProvider, type PrincipalPermissions } from '@kn/sdk';
 import { EmptyState, useT } from '@kn/ui';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { type ReactNode, useState } from 'react';
@@ -59,7 +59,7 @@ export function sampleServer(overrides: Partial<FakeServerOptions> = {}): FakeSe
 export interface FakeBlocksProps {
   readonly server: FakeServer;
   readonly navigation?: BlocksNavigation | undefined;
-  readonly permissions?: MePermissions | undefined;
+  readonly permissions?: PrincipalPermissions | undefined;
   readonly recordActions?: Readonly<Record<string, RecordAction>> | undefined;
   readonly settings?: ClientSettings | undefined;
   readonly children: ReactNode;

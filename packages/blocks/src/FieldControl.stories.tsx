@@ -1,3 +1,4 @@
+import { fieldValue } from '@kn/sdk';
 import type { Story, StoryDefault } from '@ladle/react';
 import { useState } from 'react';
 import { FieldControl } from './FieldControl.tsx';
@@ -57,7 +58,7 @@ function Controls({
         field.name,
         toControlValue(
           RENDERERS[field.type] ?? 'text',
-          record?.attributes[field.name],
+          record === undefined ? undefined : fieldValue(record, field.name),
           companionValues(field, COMPANIONS[field.type] ?? [], record?.attributes),
         ),
       ]),

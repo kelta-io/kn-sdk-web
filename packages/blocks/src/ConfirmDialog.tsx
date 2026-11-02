@@ -11,7 +11,7 @@ export interface ConfirmDialogProps {
   readonly confirmLabel?: string | undefined;
   /**
    * Runs the action. `force` is true on the second run, after the server answered `409`
-   * `CONFIRMATION_REQUIRED` and the user confirmed again (`?force=true`).
+   * `CONFIRMATION_REQUIRED` and the user confirmed again (`?confirmDestructive=true`).
    */
   readonly onConfirm: (force: boolean) => Promise<void>;
   /** After the action succeeded and the dialog closed. */

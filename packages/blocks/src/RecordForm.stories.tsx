@@ -48,7 +48,7 @@ export const LoadError: Story = () => {
   const [server] = useState(() =>
     sampleServer({
       intercept: (request) =>
-        request.path === '/api/collections/tasks/schema'
+        request.path === '/api/collection-definitions/tasks'
           ? errorResponse(503, 'DATABASE_BUSY', 'The database is busy', {}, 'req-story')
           : undefined,
     }),

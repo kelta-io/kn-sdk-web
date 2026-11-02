@@ -1,3 +1,4 @@
+import { fieldValue } from '@kn/sdk';
 import type { Story, StoryDefault } from '@ladle/react';
 import { useState } from 'react';
 import { FieldValue } from './FieldValue.tsx';
@@ -35,7 +36,7 @@ export const EveryType: Story = () => {
             <dd className="m-0">
               <FieldValue
                 field={field}
-                value={record?.attributes[field.name]}
+                value={record === undefined ? undefined : fieldValue(record, field.name)}
                 reference={field.name === 'owner' ? { label: 'Sam Rivera', collection: 'people', id: 'p1' } : undefined}
               />
             </dd>

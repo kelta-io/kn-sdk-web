@@ -1,9 +1,19 @@
 /**
  * An in-memory record API for the blocks' tests and stories: the real `createApiClient` over a
  * fake `fetch` that answers spec p1/08's routes (list grammar, `ETag` / `If-Match`, the
- * confirmation flow) and spec p1/11's schema and `field-types` reads. Not a public API.
+ * confirmation flow) and spec p1/11's schema and `field-types` reads, in spec p2/40's shapes
+ * (JSON:API 1.1: `415` on another body type, `409` on a wrong `data.type` or `data.id`,
+ * references as relationships, `meta.page`, links with the slug, `collection-definitions`).
+ * Not a public API.
  */
-import { type ApiClient, type CollectionSchema, createApiClient, type RecordResource } from '@kn/sdk';
+import {
+  type ApiClient,
+  type CollectionSchema,
+  createApiClient,
+  fieldValue,
+  JSON_API,
+  type RecordResource,
+} from '@kn/sdk';
 
 export const FAKE_SLUG = 'example';
 
@@ -58,10 +68,13 @@ interface Store {
 const BASE_TIME = Date.UTC(2026, 0, 15, 9, 0, 0);
 
 export function jsonResponse(status: number, body: unknown, headers: Readonly<Record<string, string>> = {}): Response {
-  return new Response(body === undefined ? null : JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/vnd.api+json', ...headers },
-  });
+  return new Response(
+    body === undefined ? null : JSON.stringify({ jsonapi: { version: '1.1' }, ...(body as object) }),
+    {
+      status,
+      headers: { 'Content-Type': JSON_API, ...headers },
+    },
+  );
 }
 
 export function errorResponse(
@@ -154,7 +167,7 @@ export function createFakeServer(options: FakeServerOptions): FakeServer {
       const filter = /^filter\[([^\]]+)\]\[([^\]]+)\]$/.exec(key);
       if (filter !== null) {
         const [, field = '', op = ''] = filter;
-        rows = rows.filter((row) => matches(field === 'id' ? row.id : row.attributes[field], op, wanted));
+        rows = rows.filter((row) => matches(field === 'id' ? row.id : fieldValue(row, field), op, wanted));
       }
     }
     const sort = url.searchParams.get('sort');
@@ -162,30 +175,90 @@ export function createFakeServer(options: FakeServerOptions): FakeServer {
       const desc = sort.startsWith('-');
       const field = desc ? sort.slice(1) : sort;
       rows.sort((a, b) => {
-        const order = compare(field === 'id' ? a.id : a.attributes[field], field === 'id' ? b.id : b.attributes[field]);
+        const order = compare(
+          field === 'id' ? a.id : fieldValue(a, field),
+          field === 'id' ? b.id : fieldValue(b, field),
+        );
         return desc ? -order : order;
       });
     }
     const size = Number(url.searchParams.get('page[size]') ?? pageSize);
     const number = Number(url.searchParams.get('page[number]') ?? 1);
     const totalPages = Math.ceil(rows.length / size);
-    const meta = { totalCount: rows.length, currentPage: number, pageSize: size, totalPages };
     const link = (page: number): string => {
       const next = new URLSearchParams(url.searchParams);
       next.set('page[number]', String(page));
       next.set('page[size]', String(size));
-      return `/api/${store.schema.name}?${next.toString()}`;
+      return `/${FAKE_SLUG}/api/${store.schema.name}?${next.toString()}`;
     };
     return jsonResponse(200, {
       data: rows.slice((number - 1) * size, number * size),
-      meta,
-      metadata: meta,
+      meta: { page: { number, size, total: rows.length, totalPages } },
       links: {
         self: link(number),
+        first: link(1),
+        last: link(Math.max(totalPages, 1)),
         prev: number > 1 ? link(number - 1) : null,
         next: number < totalPages ? link(number + 1) : null,
       },
     });
+  }
+
+  type Relationships = NonNullable<RecordResource['relationships']>;
+  interface Body {
+    readonly attributes: Record<string, unknown>;
+    readonly relationships: Relationships;
+    /** Attribute values and relationship target ids, by field. */
+    readonly values: Record<string, unknown>;
+  }
+
+  /** Spec p2/40 rules 2 and 6: the media type, `data.type`, `data.id`, references as relationships. */
+  function readBody(store: Store, request: FakeRequest, id: string | undefined): Body | Response {
+    if (request.headers.get('Content-Type') !== JSON_API) {
+      return errorResponse(415, 'UNSUPPORTED_MEDIA_TYPE', 'Content-Type must be application/vnd.api+json', {
+        source: { header: 'Content-Type' },
+      });
+    }
+    const data = (request.body as { data?: Record<string, unknown> } | undefined)?.data;
+    if (data === undefined || typeof data !== 'object') {
+      return errorResponse(400, 'INVALID_BODY', 'The body must be a JSON:API document');
+    }
+    if (data.type !== store.schema.name) {
+      return errorResponse(409, 'TYPE_CONFLICT', `Resource type '${String(data.type)}' does not match`);
+    }
+    if (id === undefined && data.id !== undefined) {
+      return errorResponse(403, 'CLIENT_ID_UNSUPPORTED', 'Client-generated ids are not supported');
+    }
+    if (id !== undefined && data.id !== id) {
+      return errorResponse(data.id === undefined ? 400 : 409, 'ID_CONFLICT', `Resource id does not match '${id}'`);
+    }
+    const attributes = { ...((data.attributes as Record<string, unknown> | undefined) ?? {}) };
+    const relationships = { ...((data.relationships as Relationships | undefined) ?? {}) };
+    const references = store.schema.fields.filter((field) => field.reference !== undefined);
+    const misplaced = references.find((field) => field.name in attributes);
+    if (misplaced !== undefined) {
+      return jsonResponse(400, {
+        errors: [
+          {
+            status: '400',
+            code: 'relationship',
+            title: 'Validation Error',
+            detail: `${misplaced.name} is a relationship`,
+            source: { pointer: `/data/attributes/${misplaced.name}` },
+            meta: { requestId: 'req-fake' },
+          },
+        ],
+      });
+    }
+    const values: Record<string, unknown> = { ...attributes };
+    for (const [name, relationship] of Object.entries(relationships)) {
+      const linkage = 'data' in relationship ? relationship.data : undefined;
+      if (Array.isArray(linkage)) {
+        continue;
+      }
+      values[name] = linkage?.id ?? null;
+    }
+    return { attributes, relationships, values };
   }
 
   function validate(store: Store, attributes: Readonly<Record<string, unknown>>, creating: boolean): Response | null {
@@ -218,16 +291,32 @@ export function createFakeServer(options: FakeServerOptions): FakeServer {
         type: 'field-types',
         id: type.key,
         attributes: { ...type, active: true },
+        links: { self: `/${FAKE_SLUG}${path}/${type.key}` },
       }));
-      const meta = { totalCount: data.length, currentPage: 1, pageSize: data.length, totalPages: 1 };
-      return jsonResponse(200, { data, meta, metadata: meta, links: { self: path, prev: null, next: null } });
+      const self = `/${FAKE_SLUG}${path}`;
+      return jsonResponse(200, {
+        data,
+        meta: { page: { number: 1, size: data.length, total: data.length, totalPages: 1 } },
+        links: { self, first: self, last: self, prev: null, next: null },
+      });
     }
-    const schemaPath = /^\/api\/collections\/([^/]+)\/schema$/.exec(path);
-    if (schemaPath !== null) {
-      const store = stores.get(decodeURIComponent(schemaPath[1] ?? ''));
+    const definition = /^\/api\/collection-definitions\/([^/]+)$/.exec(path);
+    if (definition !== null) {
+      const store = stores.get(decodeURIComponent(definition[1] ?? ''));
       return store === undefined
         ? errorResponse(404, 'NOT_FOUND', 'Collection not found')
-        : jsonResponse(200, store.schema);
+        : jsonResponse(200, {
+            data: {
+              type: 'collection-definitions',
+              id: store.schema.name,
+              attributes: store.schema,
+              relationships: {
+                collection: { data: { type: 'collections', id: store.schema.name } },
+                fieldRecords: { data: [] },
+              },
+              links: { self: `/${FAKE_SLUG}${path}` },
+            },
+          });
     }
     const recordPath = /^\/api\/([^/]+)(?:\/([^/]+))?$/.exec(path);
     const store = stores.get(recordPath?.[1] ?? '');
@@ -240,21 +329,27 @@ export function createFakeServer(options: FakeServerOptions): FakeServer {
         return list(store, url);
       }
       if (method === 'POST') {
-        const attributes = ((request.body as { data?: { attributes?: Record<string, unknown> } })?.data?.attributes ??
-          {}) as Record<string, unknown>;
-        const invalid = validate(store, attributes, true);
+        const body = readBody(store, request, undefined);
+        if (body instanceof Response) {
+          return body;
+        }
+        const invalid = validate(store, body.values, true);
         if (invalid !== null) {
           return invalid;
         }
         created += 1;
         const at = now();
+        const newId = `00000000-0000-7000-8000-${String(created).padStart(12, '0')}`;
+        const self = `/${FAKE_SLUG}/api/${store.schema.name}/${newId}`;
         const record: RecordResource = {
           type: store.schema.name,
-          id: `00000000-0000-7000-8000-${String(created).padStart(12, '0')}`,
-          attributes: { ...attributes, createdAt: at, createdBy: null, updatedAt: at, updatedBy: null },
+          id: newId,
+          attributes: { ...body.attributes, createdAt: at, updatedAt: at },
+          relationships: { ...body.relationships, createdBy: { data: null }, updatedBy: { data: null } },
+          links: { self },
         };
         store.records.push(record);
-        return jsonResponse(201, { data: record }, { ETag: etag(record.id) });
+        return jsonResponse(201, { data: record }, { ETag: etag(record.id), Location: self });
       }
       return errorResponse(405, 'METHOD_NOT_ALLOWED', 'Method not allowed');
     }
@@ -271,18 +366,22 @@ export function createFakeServer(options: FakeServerOptions): FakeServer {
       case 'GET':
         return jsonResponse(200, { data: record }, { ETag: etag(id) });
       case 'PATCH': {
-        const attributes = ((request.body as { data?: { attributes?: Record<string, unknown> } })?.data?.attributes ??
-          {}) as Record<string, unknown>;
-        const invalid = validate(store, attributes, false);
+        const body = readBody(store, request, id);
+        if (body instanceof Response) {
+          return body;
+        }
+        const invalid = validate(store, body.values, false);
         if (invalid !== null) {
           return invalid;
         }
-        touch(store.schema.name, id, attributes);
+        touch(store.schema.name, id, body.attributes);
+        const touched = store.records[index] ?? record;
+        store.records[index] = { ...touched, relationships: { ...touched.relationships, ...body.relationships } };
         return jsonResponse(200, { data: store.records[index] }, { ETag: etag(id) });
       }
       case 'DELETE': {
         const count = options.cascades?.[id];
-        if (count !== undefined && url.searchParams.get('force') !== 'true') {
+        if (count !== undefined && url.searchParams.get('confirmDestructive') !== 'true') {
           return errorResponse(409, 'CONFIRMATION_REQUIRED', 'This delete removes other records', {
             meta: { requestId: 'req-fake', records: count },
           });

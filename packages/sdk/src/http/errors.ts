@@ -8,13 +8,17 @@
 
 export type ApiErrorKind = 'http' | 'timeout' | 'network' | 'refused';
 
-/** One JSON:API error object (spec p1/08 → Error envelope contract). */
+/**
+ * One JSON:API error object (spec p1/08 → Error envelope contract; spec p2/40 rule 7). `source`
+ * holds one of `pointer` (a body member), `parameter` (a query parameter; the field it names is
+ * `meta.field`) or `header` (`Accept` on a `406`, `Content-Type` on a `415`).
+ */
 export interface ApiErrorObject {
   status?: string;
   code?: string;
   title?: string;
   detail?: string;
-  source?: { pointer?: string; parameter?: string };
+  source?: { pointer?: string; parameter?: string; header?: string };
   meta?: Record<string, unknown>;
 }
 
@@ -92,6 +96,18 @@ export type ErrorClass =
   | 'other';
 
 const FIELD_POINTER = '/data/attributes/';
+const RELATIONSHIP_POINTER = /^\/data\/relationships\/([^/]+)(?:\/.*)?$/;
+
+/** The field a body error is about: `/data/attributes/<f>` or `/data/relationships/<f>[/…]` (a reference, spec p2/40 D6). */
+function pointerField(pointer: string | undefined): string | null {
+  if (pointer === undefined) {
+    return null;
+  }
+  if (pointer.startsWith(FIELD_POINTER) && pointer.length > FIELD_POINTER.length) {
+    return pointer.slice(FIELD_POINTER.length);
+  }
+  return RELATIONSHIP_POINTER.exec(pointer)?.[1] ?? null;
+}
 
 export function classifyError(error: unknown): ErrorClass {
   if (!(error instanceof ApiError)) {
@@ -108,7 +124,7 @@ export function classifyError(error: unknown): ErrorClass {
       if (error.code === 'INVALID_QUERY') {
         return 'invalid-query';
       }
-      if (error.errors.some((e) => e.source?.pointer?.startsWith(FIELD_POINTER) === true)) {
+      if (error.errors.some((e) => pointerField(e.source?.pointer) !== null)) {
         return 'field-errors';
       }
       return 'other';
@@ -137,17 +153,16 @@ export function classifyError(error: unknown): ErrorClass {
 }
 
 /**
- * The field errors of a `400` (or a `409` `UNIQUE_VIOLATION`): `/data/attributes/<f>` → the
- * messages for `<f>`; every other error goes to `summary`.
+ * The field errors of a `400` (or a `409` `UNIQUE_VIOLATION`): `/data/attributes/<f>` and
+ * `/data/relationships/<f>/…` → the messages for `<f>`; every other error goes to `summary`.
  */
 export function fieldErrors(error: ApiError): { fields: Record<string, string[]>; summary: string[] } {
   const fields: Record<string, string[]> = {};
   const summary: string[] = [];
   for (const e of error.errors) {
     const message = e.detail ?? e.title ?? '';
-    const pointer = e.source?.pointer;
-    if (pointer?.startsWith(FIELD_POINTER) === true && pointer.length > FIELD_POINTER.length) {
-      const field = pointer.slice(FIELD_POINTER.length);
+    const field = pointerField(e.source?.pointer);
+    if (field !== null) {
       const messages = fields[field] ?? [];
       messages.push(message);
       fields[field] = messages;

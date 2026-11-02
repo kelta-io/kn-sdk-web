@@ -1,8 +1,8 @@
 import {
   type CollectionSchemaField,
   filterParam,
+  type JsonApiListDocument,
   type QueryPair,
-  type RecordListDocument,
   recordPath,
   useApi,
   useCollectionSchema,
@@ -404,7 +404,7 @@ function ReferenceControl({
         pairs.push(filterParam(name, 'eq', wanted));
       }
       pairs.push(['page[size]', String(REFERENCE_OPTIONS)]);
-      const response = await client.get<RecordListDocument>(recordPath(target), { query: pairs, signal });
+      const response = await client.get<JsonApiListDocument>(recordPath(target), { query: pairs, signal });
       return response.data.data.map((record) => ({ value: record.id, label: displayValue(record, targetSchema) }));
     },
     [client, target, targetSchema, filter, rendererOf],

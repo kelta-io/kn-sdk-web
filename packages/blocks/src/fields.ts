@@ -3,7 +3,13 @@
  * editable, the display value of a record, and the conversion between a field's JSON value
  * and its control's value.
  */
-import type { CollectionSchema, CollectionSchemaField, JsonApiResource, MePermissions } from '@kn/sdk';
+import {
+  type CollectionSchema,
+  type CollectionSchemaField,
+  fieldValue,
+  type JsonApiResource,
+  type PrincipalPermissions,
+} from '@kn/sdk';
 import type { Translate } from '@kn/ui';
 
 /** The four audit attributes every user collection serves (spec p1/08 R7). */
@@ -27,7 +33,7 @@ export function displayValue(record: JsonApiResource, schema: CollectionSchema |
   if (field === null || field === undefined) {
     return record.id;
   }
-  const value = record.attributes[field];
+  const value = fieldValue(record, field);
   return value === null || value === undefined || value === '' ? record.id : String(value);
 }
 
@@ -41,13 +47,13 @@ export interface ObjectPermission {
 const ALL_ALLOWED: ObjectPermission = { canCreate: true, canRead: true, canEdit: true, canDelete: true };
 
 /** A collection missing from `objectPermissions` is all-allowed (spec p1/06 R27). */
-export function objectPermission(permissions: MePermissions, collection: string): ObjectPermission {
+export function objectPermission(permissions: PrincipalPermissions, collection: string): ObjectPermission {
   return permissions.objectPermissions[collection] ?? ALL_ALLOWED;
 }
 
 /** A field missing from `fieldPermissions` is `VISIBLE` (spec p1/06 R27). */
 export function fieldVisibility(
-  permissions: MePermissions,
+  permissions: PrincipalPermissions,
   collection: string,
   field: string,
 ): 'VISIBLE' | 'READ_ONLY' | 'HIDDEN' {
@@ -55,7 +61,7 @@ export function fieldVisibility(
 }
 
 /** Every field the caller may see, in definition order, audit fields last. */
-export function visibleFields(schema: CollectionSchema, permissions: MePermissions): CollectionSchemaField[] {
+export function visibleFields(schema: CollectionSchema, permissions: PrincipalPermissions): CollectionSchemaField[] {
   const shown = schema.fields.filter((field) => fieldVisibility(permissions, schema.name, field.name) !== 'HIDDEN');
   return [...shown.filter((field) => !isAuditField(field)), ...shown.filter(isAuditField)];
 }
@@ -67,7 +73,7 @@ export function visibleFields(schema: CollectionSchema, permissions: MePermissio
 export function isEditable(
   field: CollectionSchemaField,
   schema: CollectionSchema,
-  permissions: MePermissions,
+  permissions: PrincipalPermissions,
   mode: 'create' | 'update',
 ): boolean {
   return (
@@ -81,7 +87,7 @@ export function isEditable(
 /** Columns of a list: `params.columns`, else the display field and up to seven others, without audit fields. */
 export function listColumns(
   schema: CollectionSchema,
-  permissions: MePermissions,
+  permissions: PrincipalPermissions,
   columns: readonly string[] | undefined,
 ): CollectionSchemaField[] {
   const visible = visibleFields(schema, permissions);

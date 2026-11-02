@@ -41,8 +41,20 @@ function setup(answer: (url: URL, init: RequestInit) => Response) {
   return { calls, queries, wrapper };
 }
 
-const record = { type: 'things', id: 't1', attributes: { name: 'One' } };
-const list = { data: [record], meta: { totalCount: 1 }, metadata: {}, links: { self: '', prev: null, next: null } };
+const record = {
+  type: 'things',
+  id: 't1',
+  attributes: { name: 'One' },
+  relationships: { owner: { data: { type: 'people', id: 'p1' } } },
+  links: { self: '/example/api/things/t1' },
+};
+const self = '/example/api/things?page%5Bnumber%5D=1';
+const list = {
+  jsonapi: { version: '1.1' },
+  data: [record],
+  meta: { page: { number: 1, size: 20, total: 1, totalPages: 1 } },
+  links: { self, first: self, last: self, prev: null, next: null },
+};
 
 describe('hooks', () => {
   it('useApi needs an ApiProvider', () => {
@@ -73,13 +85,31 @@ describe('hooks', () => {
     expect(calls).toHaveLength(1);
   });
 
-  it('useCollectionSchema reads the schema endpoint', async () => {
+  it('useRecords keeps meta.page and the links', async () => {
+    const { wrapper } = setup(() => reply(200, list));
+    const { result } = renderHook(() => useRecords('things', []), { wrapper });
+    await waitFor(() => expect(result.current.data?.meta.page.total).toBe(1));
+    expect(result.current.data?.links.first).toBe(self);
+  });
+
+  it('useCollectionSchema reads the collection-definitions resource', async () => {
     const { calls, wrapper } = setup(() =>
-      reply(200, { name: 'things', fields: [] }, { 'Content-Type': 'application/json' }),
+      reply(200, {
+        data: {
+          type: 'collection-definitions',
+          id: 'things',
+          attributes: { name: 'things', fields: [] },
+          relationships: {
+            collection: { data: { type: 'collections', id: 'things' } },
+            fieldRecords: { data: [] },
+          },
+          links: { self: '/example/api/collection-definitions/things' },
+        },
+      }),
     );
     const { result } = renderHook(() => useCollectionSchema('things'), { wrapper });
     await waitFor(() => expect(result.current.data?.name).toBe('things'));
-    expect(calls[0]?.url.pathname).toBe('/example/api/collections/things/schema');
+    expect(calls[0]?.url.pathname).toBe('/example/api/collection-definitions/things');
   });
 
   it('useFieldTypes maps type keys to renderer keys', async () => {
@@ -95,12 +125,25 @@ describe('hooks', () => {
     await waitFor(() => expect(result.current.data?.get('STRING')?.renderer).toBe('text'));
   });
 
-  it('useCreateRecord posts the attributes and invalidates the collection', async () => {
-    const { calls, queries, wrapper } = setup(() => reply(201, { data: record }));
+  it('useCreateRecord posts attributes and relationships and invalidates the collection', async () => {
+    const { calls, queries, wrapper } = setup(() => reply(201, { data: record }, { Location: record.links.self }));
     const invalidate = vi.spyOn(queries, 'invalidateQueries');
     const { result } = renderHook(() => useCreateRecord('things'), { wrapper });
-    await act(() => result.current.mutateAsync({ name: 'One' }));
-    expect(JSON.parse(String(calls[0]?.init.body))).toEqual({ data: { type: 'things', attributes: { name: 'One' } } });
+    const created = await act(() =>
+      result.current.mutateAsync({
+        attributes: { name: 'One' },
+        relationships: { owner: { type: 'people', id: 'p1' } },
+      }),
+    );
+    expect(created.location).toBe('/example/api/things/t1');
+    expect(new Headers(calls[0]?.init.headers).get('Content-Type')).toBe('application/vnd.api+json');
+    expect(JSON.parse(String(calls[0]?.init.body))).toEqual({
+      data: {
+        type: 'things',
+        attributes: { name: 'One' },
+        relationships: { owner: { data: { type: 'people', id: 'p1' } } },
+      },
+    });
     expect(invalidate).toHaveBeenCalledWith({ queryKey: recordKeys.collection('example', 'things') });
   });
 
@@ -109,17 +152,20 @@ describe('hooks', () => {
     const { result } = renderHook(() => useUpdateRecord('things'), { wrapper });
     await act(() => result.current.mutateAsync({ id: 't1', attributes: { name: 'One' }, ifMatch: '"v1"' }));
     expect(calls[0]?.init.method).toBe('PATCH');
+    expect(JSON.parse(String(calls[0]?.init.body))).toEqual({
+      data: { type: 'things', id: 't1', attributes: { name: 'One' } },
+    });
     expect(new Headers(calls[0]?.init.headers).get('If-Match')).toBe('"v1"');
     expect(queries.getQueryData(recordKeys.one('example', 'things', 't1'))).toEqual({ record, etag: '"v2"' });
   });
 
-  it('useDeleteRecord sends force=true only when asked', async () => {
+  it('useDeleteRecord sends confirmDestructive=true only when asked', async () => {
     const { calls, wrapper } = setup(() => new Response(null, { status: 204 }));
     const { result } = renderHook(() => useDeleteRecord('things'), { wrapper });
     await act(() => result.current.mutateAsync({ id: 't1', ifMatch: '"v1"' }));
-    await act(() => result.current.mutateAsync({ id: 't1', force: true }));
+    await act(() => result.current.mutateAsync({ id: 't1', confirmDestructive: true }));
     expect(calls[0]?.url.search).toBe('');
     expect(new Headers(calls[0]?.init.headers).get('If-Match')).toBe('"v1"');
-    expect(calls[1]?.url.searchParams.get('force')).toBe('true');
+    expect(calls[1]?.url.searchParams.get('confirmDestructive')).toBe('true');
   });
 });
