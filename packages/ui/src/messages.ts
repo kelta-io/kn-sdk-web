@@ -2,6 +2,7 @@ import type { Messages } from './i18n.tsx';
 
 /** `@kn/ui`'s English messages. The shell merges them with `blocksMessages` and its own. */
 export const uiMessages: Messages = {
+  'ui.table.scroll': 'Scrollable table',
   'ui.dialog.close': 'Close',
   'ui.dialog.cancel': 'Cancel',
   'ui.error.title': 'Something went wrong',

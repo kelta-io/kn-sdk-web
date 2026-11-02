@@ -293,8 +293,8 @@ function RecordFormBody({ collection, routes, fieldControls, schema, loaded, rel
           </ul>
         </div>
       ) : null}
-      <form noValidate onSubmit={(event) => void onSubmit(event)} className="flex flex-col gap-6">
-        <div data-testid="form-fields" className="grid gap-4 sm:max-w-2xl">
+      <form noValidate onSubmit={(event) => void onSubmit(event)} className="flex flex-col gap-4">
+        <div data-testid="form-fields" className="grid gap-3 sm:max-w-3xl">
           {fields.map((field) => {
             const renderer = rendererOf(field);
             return (

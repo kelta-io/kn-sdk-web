@@ -54,7 +54,7 @@ export function Select({
         id={id}
         data-testid={testId}
         className={cn(
-          'inline-flex h-9 w-full items-center justify-between gap-2 rounded-md border border-input-border bg-bg px-3 text-fg text-sm disabled:opacity-50',
+          'inline-flex h-[var(--kn-control-height)] w-full items-center justify-between gap-2 rounded-md border border-input-border bg-surface px-2.5 text-fg text-sm disabled:opacity-50',
           className,
         )}
         {...aria}

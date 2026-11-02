@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { cn } from './cn.ts';
 import { Icon } from './Icon.tsx';
 
-const floating = 'z-50 rounded-md border border-border bg-bg p-1 text-fg shadow-md';
+const floating = 'z-50 rounded-md border border-border bg-surface p-1 text-fg shadow-lg';
 
 export interface PopoverProps {
   /** The element that opens it (a `Button`). */
@@ -137,13 +137,16 @@ export interface TabsProps {
 export function Tabs({ value, onValueChange, tabs, label, testId, children }: TabsProps): ReactNode {
   return (
     <RadixTabs.Root value={value} onValueChange={onValueChange} data-testid={testId}>
-      <RadixTabs.List aria-label={label} className="inline-flex gap-1 rounded-md bg-muted p-1">
+      <RadixTabs.List
+        aria-label={label}
+        className="inline-flex max-w-full gap-1 overflow-x-auto rounded-lg border border-border bg-muted p-1"
+      >
         {tabs.map((tab) => (
           <RadixTabs.Trigger
             key={tab.value}
             value={tab.value}
             data-testid={tab.testId}
-            className="rounded-sm px-3 py-1 text-muted-fg text-sm data-[state=active]:bg-bg data-[state=active]:text-fg"
+            className="whitespace-nowrap rounded-md px-3 py-1 font-medium text-muted-fg text-sm transition-colors hover:text-fg data-[state=active]:bg-surface data-[state=active]:text-fg data-[state=active]:shadow-xs"
           >
             {tab.label}
           </RadixTabs.Trigger>
@@ -155,7 +158,7 @@ export function Tabs({ value, onValueChange, tabs, label, testId, children }: Ta
 }
 
 export const TabsPanel = ({ value, children }: { readonly value: string; readonly children: ReactNode }): ReactNode => (
-  <RadixTabs.Content value={value} className="mt-3">
+  <RadixTabs.Content value={value} className="mt-2">
     {children}
   </RadixTabs.Content>
 );

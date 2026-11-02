@@ -13,7 +13,7 @@ export function Card({ className, testId, ...rest }: CardProps): ReactNode {
   return (
     <div
       data-testid={testId}
-      className={cn('rounded-lg border border-border bg-surface p-4 text-fg shadow-sm', className)}
+      className={cn('rounded-md border border-border bg-surface p-3 text-fg', className)}
       {...rest}
     />
   );
@@ -27,11 +27,11 @@ export interface BadgeProps {
 }
 
 const badgeTones = {
-  neutral: 'border-border text-muted-fg',
-  primary: 'border-primary text-primary',
-  success: 'border-success text-success',
-  warning: 'border-warning text-warning',
-  danger: 'border-danger text-danger',
+  neutral: 'border-border bg-muted text-muted-fg',
+  primary: 'border-primary/25 bg-primary/10 text-primary',
+  success: 'border-success/25 bg-success/10 text-success',
+  warning: 'border-warning/25 bg-warning/10 text-warning',
+  danger: 'border-danger/25 bg-danger/10 text-danger',
 } as const;
 
 /** A short status label. Its text carries the meaning; the color only repeats it. */
@@ -40,7 +40,7 @@ export function Badge({ children, tone = 'neutral', testId, className }: BadgePr
     <span
       data-testid={testId}
       className={cn(
-        'inline-flex items-center rounded-full border bg-bg px-2 py-0.5 font-medium text-xs',
+        'inline-flex items-center rounded-md border px-2 py-0.5 font-medium text-xs',
         badgeTones[tone],
         className,
       )}

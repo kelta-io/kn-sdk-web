@@ -5,9 +5,9 @@ import { cn } from './cn.ts';
 import { Icon } from './Icon.tsx';
 import { useT } from './i18n.tsx';
 
-const overlay = 'fixed inset-0 z-40 bg-fg/40';
+const overlay = 'fixed inset-0 z-40 bg-fg/40 backdrop-blur-sm';
 const panel =
-  'fixed top-1/2 left-1/2 z-50 flex max-h-[90vh] w-[min(32rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-auto rounded-lg border border-border bg-bg p-6 text-fg shadow-lg';
+  'fixed top-1/2 left-1/2 z-50 flex max-h-[90vh] w-[min(32rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-auto rounded-lg border border-border bg-surface p-6 text-fg shadow-lg';
 
 export interface DialogProps {
   readonly open: boolean;

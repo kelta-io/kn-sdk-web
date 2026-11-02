@@ -4,20 +4,20 @@ import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { cn } from './cn.ts';
 
 export const buttonVariants = cva(
-  'inline-flex min-h-6 min-w-6 items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium text-sm transition-colors focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50',
+  'inline-flex min-h-6 min-w-6 items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium text-sm transition-[background-color,color,border-color,box-shadow] duration-150 focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50',
   {
     variants: {
       variant: {
-        primary: 'bg-primary text-primary-fg hover:bg-primary-hover',
-        secondary: 'border border-border bg-surface text-fg hover:bg-accent',
+        primary: 'border border-transparent bg-primary text-primary-fg hover:bg-primary-hover',
+        secondary: 'border border-border bg-surface text-fg hover:border-input-border hover:bg-muted',
         ghost: 'text-fg hover:bg-accent',
         danger: 'bg-danger text-danger-fg hover:opacity-90',
         link: 'text-primary underline-offset-4 hover:underline',
       },
       size: {
-        sm: 'h-8 px-3',
-        md: 'h-9 px-4',
-        icon: 'size-9',
+        sm: 'h-[var(--kn-control-height-sm)] px-2.5',
+        md: 'h-[var(--kn-control-height)] px-3',
+        icon: 'size-[var(--kn-control-height-icon)]',
       },
     },
     defaultVariants: { variant: 'primary', size: 'md' },
