@@ -22,6 +22,7 @@ export * from './http/index.ts';
 export {
   fieldValue,
   findIncluded,
+  includedIndex,
   type JsonApiDocument,
   type JsonApiListDocument,
   type JsonApiPageMeta,
@@ -30,6 +31,8 @@ export {
   type ResourceBody,
   recordPath,
   recordWrite,
+  ref,
+  related,
   resourceBody,
 } from './jsonapi.ts';
 export { fetchAllByKey, fetchAllPages, MAX_PAGES } from './pages.ts';
@@ -60,10 +63,15 @@ export {
   updateSettingValue,
 } from './resources.ts';
 export type {
+  AnyResource,
+  CollectionDocument,
   CollectionRecord,
   CollectionTypes,
   Identifier,
   JsonValue,
+  Links,
+  PageMeta,
+  ResourceDocument,
   ResourceObject,
   ToMany,
   ToOne,

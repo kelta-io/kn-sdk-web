@@ -27,3 +27,26 @@ export type CollectionRecord<C extends string> = C extends keyof CollectionTypes
     ? R
     : ResourceObject<C>
   : ResourceObject<C>;
+
+export type Links = Readonly<Record<string, string | null>>;
+export interface PageMeta {
+  readonly number: number;
+  readonly size: number;
+  readonly total: number;
+  readonly totalPages: number;
+  readonly requestedSize?: number;
+  readonly clamped?: boolean;
+}
+export type AnyResource = ResourceObject<string, object, object>;
+export interface ResourceDocument<R extends AnyResource = ResourceObject> {
+  readonly data: R;
+  readonly included?: readonly AnyResource[];
+  readonly links?: Links;
+  readonly meta?: Readonly<Record<string, unknown>>;
+}
+export interface CollectionDocument<R extends AnyResource = ResourceObject> {
+  readonly data: readonly R[];
+  readonly included?: readonly AnyResource[];
+  readonly links: Links & Readonly<Record<'self' | 'first' | 'last' | 'prev' | 'next', string | null>>;
+  readonly meta: { readonly page: PageMeta; readonly [key: string]: unknown };
+}

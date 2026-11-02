@@ -11,6 +11,7 @@ import type {
   RecordListLinks,
   RecordResource,
 } from './protocol.ts';
+import type { AnyResource, CollectionRecord, Identifier, ToMany, ToOne } from './typed.ts';
 
 export type JsonApiResource = RecordResource;
 export type JsonApiPageMeta = JsonApiDocumentPageMeta;
@@ -119,4 +120,53 @@ export function findIncluded<T = JsonApiDocumentResource>(
 /** The path of a collection or of one record of it. */
 export function recordPath(collection: string, id?: string): `/api/${string}` {
   return id === undefined ? `/api/${collection}` : `/api/${collection}/${encodeURIComponent(id)}`;
+}
+
+/** An identifier for relationship writes; the literal target type is retained. */
+export function ref<T extends string>(type: T, id: string): Identifier<T> {
+  return { type, id };
+}
+interface IndexedDocument {
+  readonly data: AnyResource | readonly AnyResource[] | null;
+  readonly included?: readonly AnyResource[];
+}
+/** Index primary and included resources by type, then ID; delimiters cannot collide. */
+export function includedIndex(document: IndexedDocument): Map<string, Map<string, AnyResource>> {
+  const index = new Map<string, Map<string, AnyResource>>();
+  const primary = document.data === null ? [] : Array.isArray(document.data) ? document.data : [document.data];
+  // Prefer primary data if a document repeats a resource in included.
+  for (const resource of [...(document.included ?? []), ...primary]) {
+    let records = index.get(resource.type);
+    if (records === undefined) {
+      records = new Map();
+      index.set(resource.type, records);
+    }
+    records.set(resource.id, resource);
+  }
+  return index;
+}
+type RelatedResource<R> =
+  R extends ToMany<infer T>
+    ? readonly CollectionRecord<T>[] | undefined
+    : R extends ToOne<infer T>
+      ? CollectionRecord<T> | undefined
+      : AnyResource | readonly AnyResource[] | undefined;
+/** Resolve linkage using this document only; absent, null or incomplete linkage is undefined. */
+export function related<R extends AnyResource, K extends Extract<keyof R['relationships'], string>>(
+  document: IndexedDocument,
+  resource: R,
+  name: K,
+): RelatedResource<R['relationships'][K]> {
+  const relationship = (resource.relationships as Readonly<Record<string, ToOne | ToMany | undefined>>)[name];
+  const data = relationship?.data;
+  if (data === undefined || data === null) return undefined as RelatedResource<R['relationships'][K]>;
+  const index = includedIndex(document);
+  const lookup = (identifier: Identifier) => index.get(identifier.type)?.get(identifier.id);
+  if (Array.isArray(data)) {
+    const resources = data.map(lookup);
+    return (resources.some((item) => item === undefined) ? undefined : resources) as RelatedResource<
+      R['relationships'][K]
+    >;
+  }
+  return lookup(data as Identifier) as RelatedResource<R['relationships'][K]>;
 }
