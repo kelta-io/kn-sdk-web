@@ -63,8 +63,13 @@ with a read-only deploy key in its `KN_DEPLOY_KEYS`. Inside this workspace `@kn/
   `--check` never writes output and exits 1 for stale/missing types. Exit 2 is invalid usage
   or a missing token, checked before any request. Node 24 runs erasable TypeScript; publication
   still needs built JS/kn-cli, since Node does not strip TypeScript under node_modules.
-- This is a source-only foundation, not completion of slice 10. Typed record helpers and the
-  React entry-point split, consumer integration and acceptance remain. Hold tags/releases until Phase 2 is complete (shared guide).
+- `records(client, name)` exposes typed list/get/create/update/delete, page iteration and
+  keyset reads for generated and unknown collections. Sparse fieldsets narrow attributes and
+  relationships; writes control data.type/id and wrap linkage. Pass If-Match for conditional
+  writes and confirmDestructive for destructive deletes. Pages follow checked links, capped at
+  MAX_PAGES. Keyset reads support identity `id` as well as unique attribute keys.
+- This is a source-only foundation, not completion of slice 10. The React entry-point split,
+  consumer integration and acceptance remain. Hold tags/releases until Phase 2 is complete (shared guide).
 
 ## Idioms
 

@@ -50,6 +50,13 @@ export {
   sortParam,
 } from './query.ts';
 export {
+  type CollectionCreate,
+  type CollectionUpdate,
+  type RecordResult,
+  records,
+  type SelectedRecord,
+} from './records.ts';
+export {
   createSettingValue,
   deleteSettingValue,
   fetchCollectionDefinition,
