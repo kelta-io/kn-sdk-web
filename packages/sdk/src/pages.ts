@@ -56,27 +56,27 @@ function refused(detail: string): ApiError {
  * `filters` are `filter[…]` pairs kept on every page; a `sort` or `page[…]` pair is refused (the
  * key sets both), as is a row without its key.
  */
-export async function fetchAllByKey(
+export async function fetchAllByKey<T extends { readonly id: string; readonly attributes: object } = RecordResource>(
   client: ApiClient,
   path: `/api/${string}`,
   key: string,
   filters: readonly QueryPair[] = [],
   options: Pick<RequestOptions, 'signal'> = {},
-): Promise<RecordResource[]> {
+): Promise<T[]> {
   const after = `filter[${key}][gt]`;
   for (const [name] of filters) {
     if (name === 'sort' || name.startsWith('page[') || name === after) {
       throw refused(`fetchAllByKey sets ${name} itself`);
     }
   }
-  const rows: RecordResource[] = [];
+  const rows: T[] = [];
   let last: string | null = null;
   for (let pages = 1; ; pages += 1) {
     const query: QueryPair[] = [...filters, ['sort', key]];
     if (last !== null) {
       query.push([after, last]);
     }
-    const response = await client.get<Page<RecordResource>>(path, {
+    const response = await client.get<Page<T>>(path, {
       query,
       ...(options.signal === undefined ? {} : { signal: options.signal }),
     });
@@ -86,7 +86,9 @@ export async function fetchAllByKey(
     if (next === undefined || next === null || data.length === 0 || pages >= MAX_PAGES) {
       return rows;
     }
-    const value = data[data.length - 1]?.attributes[key];
+    const lastRow = data[data.length - 1];
+    const value =
+      key === 'id' ? lastRow?.id : (lastRow?.attributes as Readonly<Record<string, unknown>> | undefined)?.[key];
     if (typeof value !== 'string' && typeof value !== 'number') {
       throw refused(`a row of ${path} has no ${key}`);
     }
