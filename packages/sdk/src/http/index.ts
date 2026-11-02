@@ -10,7 +10,7 @@ export {
   type RequestOptions,
   type WriteOptions,
 } from './client.ts';
-export { apiUrl, type Destination, linkUrl, type QueryParams, SLUG_PATTERN } from './destination.ts';
+export { apiUrl, type Destination, linkUrl, parseBaseUrl, type QueryParams, SLUG_PATTERN } from './destination.ts';
 export {
   ApiError,
   type ApiErrorInit,

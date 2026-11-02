@@ -1,6 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { type ApiClient, createApiClient } from '../http/client.ts';
-import { SLUG_PATTERN } from '../http/destination.ts';
+import { parseBaseUrl } from '../http/destination.ts';
 import { tokenSession } from '../http/session.ts';
 import { generateTypes } from './generate.ts';
 import { schemasFromApi, schemasFromDir } from './sources.ts';
@@ -54,11 +54,7 @@ export async function main(
       return 2;
     }
     try {
-      const url = new URL(base);
-      const slug = url.pathname.replace(/^\//, '').replace(/\/$/, '');
-      if (!SLUG_PATTERN.test(slug) || url.search || url.hash || url.username || url.password)
-        throw new TypeError('Invalid base URL');
-      client = createApiClient({ origin: url.origin, slug, timeoutMs: () => 30_000, session: tokenSession(token) });
+      client = createApiClient({ ...parseBaseUrl(base), timeoutMs: () => 30_000, session: tokenSession(token) });
     } catch {
       console.error(USAGE);
       return 2;

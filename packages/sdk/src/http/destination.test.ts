@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { apiUrl, linkUrl } from './destination.ts';
+import { apiUrl, linkUrl, parseBaseUrl } from './destination.ts';
 import { ApiError } from './errors.ts';
 
 const destination = { origin: 'https://app.example.com', slug: 'acme' };
@@ -34,5 +34,35 @@ describe('linkUrl', () => {
   it('refuses a link without the workspace slug (spec p2/40 D8)', () => {
     expect(() => linkUrl(destination, '/api/accounts')).toThrow(ApiError);
     expect(() => linkUrl(destination, 'https://app.example.com/api/accounts')).toThrow(ApiError);
+  });
+});
+
+describe('parseBaseUrl', () => {
+  it('splits secure and loopback workspace URLs without browser globals', () => {
+    expect(parseBaseUrl('https://APP.example:8443/acme')).toEqual({ origin: 'https://app.example:8443', slug: 'acme' });
+    expect(parseBaseUrl('http://localhost:8080/dev')).toEqual({ origin: 'http://localhost:8080', slug: 'dev' });
+    expect(parseBaseUrl('http://[::1]:8080/dev')).toEqual({ origin: 'http://[::1]:8080', slug: 'dev' });
+  });
+  it.each([
+    'https:app.example/acme',
+    'https:///app.example/acme',
+    'https://app.example/',
+    'https://app.example/acme/extra',
+    'https://app.example/acme/',
+    'https://app.example/acme?x=1',
+    'https://app.example/acme?',
+    'https://app.example/acme#',
+    'https://app.example/acme#x',
+    'https://app.example/ab',
+    'https://app.example/Acme',
+    'https://app.example/other/../acme',
+    'https://app.example/%2e%2e/acme',
+    'https://app.example/acme%2Fextra',
+    'http://remote.example/acme',
+    'https://user:secret@app.example/acme',
+    '//app.example/acme',
+    'https://app.example/ acme',
+  ])('refuses a non-workspace base URL: %s', (value) => {
+    expect(() => parseBaseUrl(value)).toThrow(TypeError);
   });
 });

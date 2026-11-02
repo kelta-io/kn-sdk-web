@@ -48,6 +48,45 @@ export interface Destination {
   readonly slug: string;
 }
 
+/** Internal origin check shared by the HTTP client and workspace URL parser. */
+export function validatedOrigin(value: string): string {
+  const url = new URL(value);
+  const host = url.hostname;
+  const loopback = host === 'localhost' || host.endsWith('.localhost') || host === '127.0.0.1' || host === '[::1]';
+  if (
+    (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback)) ||
+    url.username !== '' ||
+    url.password !== ''
+  )
+    throw new TypeError('API origin must use HTTPS, or HTTP on a loopback host, without userinfo');
+  return url.origin;
+}
+
+/** A workspace base URL consists of a secure origin and exactly one slug path segment. */
+export function parseBaseUrl(value: string): Destination {
+  try {
+    if (
+      !/^https?:\/\//i.test(value) ||
+      /\s/.test(value) ||
+      value.includes('\\') ||
+      value.includes('?') ||
+      value.includes('#')
+    )
+      throw new TypeError();
+    const rawPath = value.replace(/^[a-z][a-z0-9+.-]*:\/\/[^/]*/i, '');
+    if (hasOddPathSyntax(rawPath)) throw new TypeError();
+    const url = new URL(value);
+    if (rawPath !== url.pathname) throw new TypeError();
+    const slug = url.pathname.slice(1);
+    if (!SLUG_PATTERN.test(slug)) throw new TypeError();
+    return { origin: validatedOrigin(value), slug };
+  } catch {
+    throw new TypeError(
+      'parseBaseUrl: expected an absolute secure URL with one workspace slug and no query or fragment',
+    );
+  }
+}
+
 /** `{origin}/{slug}{path}` for a path under `/api/`; refuses anything else. */
 export function apiUrl(destination: Destination, path: string, query?: QueryParams): URL {
   if (typeof path !== 'string' || !path.startsWith('/api/')) {
