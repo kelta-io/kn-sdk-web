@@ -16,7 +16,7 @@ import { useApi } from './context.tsx';
 import type { ApiClient, ApiResponse } from './http/client.ts';
 import type { QueryParams } from './http/destination.ts';
 import { recordPath, resourceBody } from './jsonapi.ts';
-import { fetchAllPages } from './pages.ts';
+import { fetchAllByKey } from './pages.ts';
 import type { CollectionSchema, RecordDocument, RecordListDocument, RecordResource } from './protocol.ts';
 
 /** Query keys, so a page can invalidate what a block reads. Every key starts with the slug. */
@@ -122,7 +122,7 @@ export function useFieldTypes(): UseQueryResult<ReadonlyMap<string, FieldTypeEnt
   return useQuery({
     queryKey: recordKeys.fieldTypes(client.slug),
     queryFn: async ({ signal }) => {
-      const rows = await fetchAllPages<RecordResource>(client, '/api/field-types', undefined, { signal });
+      const rows = await fetchAllByKey(client, '/api/field-types', 'key', [], { signal });
       const entries = new Map<string, FieldTypeEntry>();
       for (const row of rows) {
         const a = row.attributes;

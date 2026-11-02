@@ -24,7 +24,7 @@ export {
   recordPath,
   resourceBody,
 } from './jsonapi.ts';
-export { fetchAllPages, MAX_PAGES } from './pages.ts';
+export { fetchAllByKey, fetchAllPages, MAX_PAGES } from './pages.ts';
 export type * from './protocol.ts';
 export {
   FILTER_OPERATORS,
