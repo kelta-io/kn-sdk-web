@@ -1,0 +1,47 @@
+{
+  "description": "Canonical serialization vectors (kn-dev spec p2/08 → Canonical serialization). `input` is JSON text; `compact` is kn-core's core_model::canonical text of it (the content hash's input); `pretty` is `compact` re-indented (two spaces, `\": \"`, empty containers inline, LF, final newline). kn-core's unit test reproduces both from `input`; validate.mjs checks the layout and key order.",
+  "vectors": [
+    {
+      "name": "keys are sorted at every level; arrays keep their order",
+      "input": "{\"b\": 1, \"a\": {\"d\": [3, {\"z\": true, \"y\": null}], \"c\": \"x\"}}",
+      "compact": "{\"a\":{\"c\":\"x\",\"d\":[3,{\"y\":null,\"z\":true}]},\"b\":1}",
+      "pretty": "{\n  \"a\": {\n    \"c\": \"x\",\n    \"d\": [\n      3,\n      {\n        \"y\": null,\n        \"z\": true\n      }\n    ]\n  },\n  \"b\": 1\n}\n"
+    },
+    {
+      "name": "empty object and array stay on one line",
+      "input": "{\"list\": [], \"map\": {}, \"nested\": [[], {}]}",
+      "compact": "{\"list\":[],\"map\":{},\"nested\":[[],{}]}",
+      "pretty": "{\n  \"list\": [],\n  \"map\": {},\n  \"nested\": [\n    [],\n    {}\n  ]\n}\n"
+    },
+    {
+      "name": "keys sort by code point, not UTF-16 unit: U+FFFD before U+1F600",
+      "input": "{\"\\ud83d\\ude00\": 1, \"\\ufffd\": 2, \"a\": 3, \"Z\": 4}",
+      "compact": "{\"Z\":4,\"a\":3,\"�\":2,\"😀\":1}",
+      "pretty": "{\n  \"Z\": 4,\n  \"a\": 3,\n  \"�\": 2,\n  \"😀\": 1\n}\n"
+    },
+    {
+      "name": "escapes as Jackson writes them; other characters as they are",
+      "input": "{\"s\": \"q\\\"b\\\\\\b\\t\\n\\f\\r\\u0001\\u001f\\u007f/\\u00e9\"}",
+      "compact": "{\"s\":\"q\\\"b\\\\\\b\\t\\n\\f\\r\\u0001\\u001F\u007f/é\"}",
+      "pretty": "{\n  \"s\": \"q\\\"b\\\\\\b\\t\\n\\f\\r\\u0001\\u001F\u007f/é\"\n}\n"
+    },
+    {
+      "name": "integers as digits, other numbers as Java Double.toString",
+      "input": "{\"big\": 9007199254740993, \"neg\": -7, \"zero\": 0, \"half\": 0.5, \"hundred\": 100.0, \"e2\": 1e2, \"seven\": 1e7, \"small\": 1e-4, \"tenth\": 0.001, \"large\": 1.5e10, \"minus\": -3.0}",
+      "compact": "{\"big\":9007199254740993,\"e2\":100.0,\"half\":0.5,\"hundred\":100.0,\"large\":1.5E10,\"minus\":-3.0,\"neg\":-7,\"seven\":1.0E7,\"small\":1.0E-4,\"tenth\":0.001,\"zero\":0}",
+      "pretty": "{\n  \"big\": 9007199254740993,\n  \"e2\": 100.0,\n  \"half\": 0.5,\n  \"hundred\": 100.0,\n  \"large\": 1.5E10,\n  \"minus\": -3.0,\n  \"neg\": -7,\n  \"seven\": 1.0E7,\n  \"small\": 1.0E-4,\n  \"tenth\": 0.001,\n  \"zero\": 0\n}\n"
+    },
+    {
+      "name": "a scalar document",
+      "input": "\"text\"",
+      "compact": "\"text\"",
+      "pretty": "\"text\"\n"
+    },
+    {
+      "name": "a config item in item form: references by natural key",
+      "input": "{\"name\": \"account\", \"collectionId\": \"orders\", \"type\": \"LOOKUP\", \"referenceCollectionId\": \"accounts\", \"required\": false, \"fieldOrder\": 5}",
+      "compact": "{\"collectionId\":\"orders\",\"fieldOrder\":5,\"name\":\"account\",\"referenceCollectionId\":\"accounts\",\"required\":false,\"type\":\"LOOKUP\"}",
+      "pretty": "{\n  \"collectionId\": \"orders\",\n  \"fieldOrder\": 5,\n  \"name\": \"account\",\n  \"referenceCollectionId\": \"accounts\",\n  \"required\": false,\n  \"type\": \"LOOKUP\"\n}\n"
+    }
+  ]
+}

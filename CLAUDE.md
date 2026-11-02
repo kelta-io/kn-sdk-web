@@ -55,9 +55,16 @@ with a read-only deploy key in its `KN_DEPLOY_KEYS`. Inside this workspace `@kn/
   `tokenSession(token, onUnauthorized?)` provides a fixed PAT without refresh/retry. Error-object
   members derive from the vendored protocol type; query/header caller defects are classified
   separately from access and field errors.
-- This is a source-only foundation, not completion of slice 10. Typed record helpers,
-  schema API/directory sources and CLI and the React entry-point split
-  remain. Hold tags/releases until Phase 2 is complete (shared guide).
+- `schemasFromApi(client)` reads every collection-definitions page with only name/schema/hash
+  fields; `schemasFromDir(dir)` reads `*.schema.json` by `x-kn-type`. Directory hashes follow
+  core's canonical vectors, preserving numeric source tokens and sorting keys by code point.
+- From the checkout: `pnpm --filter @kn/sdk types -- --schemas <dir> --out <file>` or
+  `--base-url https://host/slug --out <file>` (PAT from `KN_TOKEN`, or `--token-env NAME`).
+  `--check` never writes output and exits 1 for stale/missing types. Exit 2 is invalid usage
+  or a missing token, checked before any request. Node 24 runs erasable TypeScript; publication
+  still needs built JS/kn-cli, since Node does not strip TypeScript under node_modules.
+- This is a source-only foundation, not completion of slice 10. Typed record helpers and the
+  React entry-point split, consumer integration and acceptance remain. Hold tags/releases until Phase 2 is complete (shared guide).
 
 ## Idioms
 

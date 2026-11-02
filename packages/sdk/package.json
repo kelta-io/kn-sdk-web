@@ -15,5 +15,8 @@
   "peerDependencies": {
     "@tanstack/react-query": "^5.104.0",
     "react": "^19.2.0"
+  },
+  "scripts": {
+    "types": "node src/codegen/cli.ts"
   }
 }
