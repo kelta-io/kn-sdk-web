@@ -12,9 +12,14 @@
    implementation.
 
 ## Add a field renderer
-1. The renderer key is data (kn-core `field-types` records). Add the control and the value in
-   `packages/blocks/src/FieldControl.tsx` / `FieldValue.tsx` under that key.
-2. Add the type to the `EveryType` stories and refresh the two baselines.
+1. The renderer key is data (kn-core `field-types` records). Add the key to `RENDERERS`
+   (`packages/blocks/src/fields.ts`), its control in `FieldControl.tsx` and its display in
+   `FieldValue.tsx`, and its `toControlValue` / `fromControlValue` cases when its control value
+   is not text (`ControlParts` for several inputs; companions are written as
+   `Converted.companions`).
+2. List it in `packages/blocks/README.md`.
+3. Add the type to the stories (`EveryType` for Phase 1's keys, `ExtendedTypes` for Phase 2's)
+   and, for `EveryType`, refresh the two baselines.
 
 ## Refresh the protocol types
 `scripts/vendor-protocol.sh` (needs a kn-protocol checkout at `../kn-protocol` or `KN_PROTOCOL_DIR`),

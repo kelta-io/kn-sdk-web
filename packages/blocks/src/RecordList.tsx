@@ -347,7 +347,13 @@ function RecordListBody({
                         const value = record.attributes[field.name];
                         const target = typeof value === 'string' ? references.get(field.name)?.get(value) : undefined;
                         const cell = (
-                          <FieldValue field={field} value={value} reference={target} linkReference={column !== 0} />
+                          <FieldValue
+                            field={field}
+                            value={value}
+                            reference={target}
+                            linkReference={column !== 0}
+                            attributes={record.attributes}
+                          />
                         );
                         return (
                           <TableCell key={field.name}>

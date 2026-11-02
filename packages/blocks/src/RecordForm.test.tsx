@@ -193,4 +193,42 @@ describe('RecordForm', () => {
     renderBlock(<RecordForm collection="tasks" id={id(404)} routes={ROUTES} />);
     expect(await screen.findByTestId('fallback-not-found-record')).toBeInTheDocument();
   });
+
+  it('writes a currency code and a geolocation with their field (spec p2/05)', async () => {
+    const user = userEvent.setup();
+    const { server } = renderBlock(<RecordForm collection="venues" routes={ROUTES} />);
+    await screen.findByTestId('form-fields');
+    await user.type(screen.getByTestId('field-name'), 'Annex');
+    await user.type(screen.getByTestId('field-fee'), '20');
+    await user.type(screen.getByTestId('field-fee-currency_code'), 'chf');
+    await user.type(screen.getByTestId('field-location-latitude'), '46.2');
+    await user.type(screen.getByTestId('field-location-longitude'), '6.15');
+    await user.click(screen.getByTestId('save-button'));
+    await waitFor(() => expect(requests(server, 'POST')).toHaveLength(1));
+    expect(requests(server, 'POST')[0]?.body).toEqual({
+      data: {
+        type: 'venues',
+        attributes: {
+          name: 'Annex',
+          fee: 20,
+          fee_currency_code: 'CHF',
+          location: { latitude: 46.2, longitude: 6.15 },
+        },
+      },
+    });
+  });
+
+  it('sends a changed currency code with its amount on edit', async () => {
+    const user = userEvent.setup();
+    const { server, navigate } = renderBlock(<RecordForm collection="venues" id={id(201)} routes={ROUTES} />);
+    const code = await screen.findByTestId('field-fee-currency_code');
+    expect(code).toHaveValue('EUR');
+    await user.clear(code);
+    await user.type(code, 'USD');
+    await user.click(screen.getByTestId('save-button'));
+    await waitFor(() => expect(navigate).toHaveBeenCalled());
+    expect(requests(server, 'PATCH')[0]?.body).toEqual({
+      data: { type: 'venues', id: id(201), attributes: { fee: 1234.5, fee_currency_code: 'USD' } },
+    });
+  });
 });

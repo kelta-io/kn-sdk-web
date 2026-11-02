@@ -67,7 +67,11 @@ export interface BlocksContextValue {
   readonly permissions: MePermissions;
   readonly recordActions: Readonly<Record<string, RecordAction>>;
   readonly fallbacks: BlocksFallbacks;
+  readonly settings: ClientSettings;
 }
+
+/** Effective `client` settings by key, as `GET /api/me/settings` serves them (spec p1/04). */
+export type ClientSettings = Readonly<Record<string, unknown>>;
 
 const BlocksContext = createContext<BlocksContextValue | null>(null);
 
@@ -77,10 +81,16 @@ export interface BlocksProviderProps {
   readonly permissions: MePermissions;
   readonly recordActions?: Readonly<Record<string, RecordAction>>;
   readonly fallbacks: BlocksFallbacks;
+  /**
+   * `GET /api/me/settings` by key (the shell's boot load). The blocks read `ui.map.*` from it
+   * (spec p2/05 → Map settings); without it no map shows.
+   */
+  readonly settings?: ClientSettings | undefined;
   readonly children: ReactNode;
 }
 
 const NO_ACTIONS: Readonly<Record<string, RecordAction>> = {};
+const NO_SETTINGS: ClientSettings = {};
 
 /** What every block needs from the shell. Render it inside `ApiProvider`, `QueryClientProvider` and `I18nProvider`. */
 export function BlocksProvider({
@@ -88,11 +98,12 @@ export function BlocksProvider({
   permissions,
   recordActions = NO_ACTIONS,
   fallbacks,
+  settings = NO_SETTINGS,
   children,
 }: BlocksProviderProps): ReactNode {
   const value = useMemo(
-    () => ({ navigation, permissions, recordActions, fallbacks }),
-    [navigation, permissions, recordActions, fallbacks],
+    () => ({ navigation, permissions, recordActions, fallbacks, settings }),
+    [navigation, permissions, recordActions, fallbacks, settings],
   );
   return <BlocksContext.Provider value={value}>{children}</BlocksContext.Provider>;
 }

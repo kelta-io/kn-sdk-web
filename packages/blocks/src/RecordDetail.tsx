@@ -19,6 +19,7 @@ import { FieldControl } from './FieldControl.tsx';
 import { FieldValue } from './FieldValue.tsx';
 import {
   type ControlValue,
+  companionValues,
   displayValue,
   fieldLabel,
   fromControlValue,
@@ -178,6 +179,8 @@ function RecordDetailBody({ collection, routes, actions, schema, record, etag, r
                     field={field}
                     value={record.attributes[field.name]}
                     reference={referenceOf(references, field, record)}
+                    attributes={record.attributes}
+                    map
                   />
                 </div>
               )}
@@ -226,7 +229,7 @@ interface InlineFieldProps {
  */
 function InlineField({ collection, field, record, etag, references, reload }: InlineFieldProps): ReactNode {
   const t = useT();
-  const { rendererOf } = useRenderers();
+  const { rendererOf, companionsOf } = useRenderers();
   const renderer = rendererOf(field);
   const update = useUpdateRecord(collection);
   const [editing, setEditing] = useState(false);
@@ -237,7 +240,7 @@ function InlineField({ collection, field, record, etag, references, reload }: In
   const original = record.attributes[field.name];
 
   function start(): void {
-    setValue(toControlValue(renderer, original));
+    setValue(toControlValue(renderer, original, companionValues(field, companionsOf(field), record.attributes)));
     setError(null);
     setEditing(true);
   }
@@ -256,13 +259,22 @@ function InlineField({ collection, field, record, etag, references, reload }: In
       setError(converted.error);
       return;
     }
-    if (JSON.stringify(converted.value) === JSON.stringify(original ?? null)) {
+    const companions = converted.companions ?? {};
+    const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b ?? null);
+    if (
+      same(converted.value, original) &&
+      Object.entries(companions).every(([name, companion]) => same(companion, record.attributes[name]))
+    ) {
       cancel();
       return;
     }
     saving.current = true;
     try {
-      await update.mutateAsync({ id: record.id, attributes: { [field.name]: converted.value }, ifMatch: etag });
+      await update.mutateAsync({
+        id: record.id,
+        attributes: { [field.name]: converted.value, ...companions },
+        ifMatch: etag,
+      });
       setEditing(false);
       setError(null);
     } catch (failure) {
@@ -286,7 +298,7 @@ function InlineField({ collection, field, record, etag, references, reload }: In
     if (event.defaultPrevented || !event.currentTarget.contains(event.target as Node)) {
       return;
     }
-    const multiLine = renderer === 'textarea' || renderer === 'json';
+    const multiLine = renderer === 'textarea' || renderer === 'json' || renderer === 'rich_text';
     if (event.key === 'Enter' && (!multiLine || event.ctrlKey || event.metaKey)) {
       event.preventDefault();
       void commit();
@@ -310,6 +322,8 @@ function InlineField({ collection, field, record, etag, references, reload }: In
             value={original}
             reference={referenceOf(references, field, record)}
             linkReference={false}
+            attributes={record.attributes}
+            map
           />
           <Icon
             name="pencil"

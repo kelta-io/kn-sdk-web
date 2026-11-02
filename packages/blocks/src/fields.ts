@@ -93,7 +93,7 @@ export function listColumns(
   return [...(display === undefined ? [] : [display]), ...others].slice(0, 8);
 }
 
-/** The renderer keys of Phase 1 (spec p1/11 → Field controls and values). */
+/** The renderer keys (spec p1/11 → Field controls and values; spec p2/05 → UI contract). */
 export const RENDERERS = [
   'text',
   'textarea',
@@ -104,6 +104,13 @@ export const RENDERERS = [
   'datetime',
   'json',
   'reference',
+  'currency',
+  'percent',
+  'phone',
+  'email',
+  'url',
+  'rich_text',
+  'geolocation',
 ] as const;
 export type Renderer = (typeof RENDERERS)[number];
 
@@ -111,8 +118,51 @@ export function isRenderer(value: string | null | undefined): value is Renderer 
   return (RENDERERS as readonly (string | null | undefined)[]).includes(value);
 }
 
-/** What a control holds: text for most renderers, a boolean for `checkbox`, an id or null for `reference`. */
-export type ControlValue = string | boolean | null;
+/**
+ * The inputs of a control with several, each as text: `currency` holds its amount under `AMOUNT`
+ * and each companion under its suffix; `geolocation` holds `latitude` and `longitude`.
+ */
+export type ControlParts = Readonly<Record<string, string>>;
+
+/**
+ * What a control holds: text for most renderers, a boolean for `checkbox`, an id or null for
+ * `reference`, parts for `currency` and `geolocation`.
+ */
+export type ControlValue = string | boolean | null | ControlParts;
+
+/** The part of a `currency` control holding the amount; a companion suffix never starts with `$`. */
+export const AMOUNT = '$amount';
+
+export function isControlParts(value: ControlValue | undefined): value is ControlParts {
+  return typeof value === 'object' && value !== null;
+}
+
+/** The attribute a companion is served as (spec p2/05 → Companion contract). */
+export function companionAttribute(field: CollectionSchemaField, suffix: string): string {
+  return `${field.name}_${suffix}`;
+}
+
+/** A record's companion values for a field: suffix → the served attribute `<field>_<suffix>`. */
+export function companionValues(
+  field: CollectionSchemaField,
+  suffixes: readonly string[],
+  attributes: Readonly<Record<string, unknown>> | undefined,
+): Record<string, unknown> {
+  return Object.fromEntries(suffixes.map((suffix) => [suffix, attributes?.[companionAttribute(field, suffix)]]));
+}
+
+/** A geolocation value (spec p2/05 R8), or null. */
+export function geoPoint(value: unknown): { readonly latitude: number; readonly longitude: number } | null {
+  if (typeof value !== 'object' || value === null) {
+    return null;
+  }
+  const { latitude, longitude } = value as Record<string, unknown>;
+  return typeof latitude === 'number' && typeof longitude === 'number' ? { latitude, longitude } : null;
+}
+
+function asText(value: unknown): string {
+  return value === null || value === undefined ? '' : String(value);
+}
 
 function pad(value: number): string {
   return String(value).padStart(2, '0');
@@ -127,9 +177,25 @@ function toLocalDateTime(value: string): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-/** A field's JSON value as its control's value. */
-export function toControlValue(renderer: Renderer, value: unknown): ControlValue {
+/**
+ * A field's JSON value as its control's value; `companions` (suffix → value, `companionValues`)
+ * fill a `currency` control's code.
+ */
+export function toControlValue(
+  renderer: Renderer,
+  value: unknown,
+  companions: Readonly<Record<string, unknown>> = {},
+): ControlValue {
   switch (renderer) {
+    case 'currency':
+      return {
+        [AMOUNT]: asText(value),
+        ...Object.fromEntries(Object.entries(companions).map(([suffix, companion]) => [suffix, asText(companion)])),
+      };
+    case 'geolocation': {
+      const point = geoPoint(value);
+      return { latitude: asText(point?.latitude), longitude: asText(point?.longitude) };
+    }
     case 'checkbox':
       return value === true;
     case 'reference':
@@ -143,7 +209,16 @@ export function toControlValue(renderer: Renderer, value: unknown): ControlValue
   }
 }
 
-export type Converted = { readonly ok: true; readonly value: unknown } | { readonly ok: false; readonly error: string };
+export type Converted =
+  | {
+      readonly ok: true;
+      readonly value: unknown;
+      /** Companion attributes to write with the field (`<field>_<suffix>` → value). */
+      readonly companions?: Readonly<Record<string, unknown>>;
+    }
+  | { readonly ok: false; readonly error: string };
+
+const CURRENCY_CODE = /^[A-Z]{3}$/;
 
 /**
  * A control's value as the field's JSON value, with the client checks of the field definition
@@ -163,13 +238,65 @@ export function fromControlValue(
   if (renderer === 'checkbox') {
     return { ok: true, value: control === true };
   }
+  const range = (number: number): Converted | null => {
+    if (field.minimum !== undefined && number < field.minimum) {
+      return fail('blocks.check.minimum', { value: field.minimum });
+    }
+    if (field.maximum !== undefined && number > field.maximum) {
+      return fail('blocks.check.maximum', { value: field.maximum });
+    }
+    return null;
+  };
+  if (isControlParts(control)) {
+    if (renderer === 'currency') {
+      const companions: Record<string, unknown> = {};
+      for (const [part, raw] of Object.entries(control)) {
+        if (part === AMOUNT) {
+          continue;
+        }
+        const code = raw.trim();
+        if (code !== '' && !CURRENCY_CODE.test(code)) {
+          return fail('blocks.check.currencyCode');
+        }
+        companions[companionAttribute(field, part)] = code === '' ? null : code;
+      }
+      const amount = (control[AMOUNT] ?? '').trim();
+      if (amount === '') {
+        return field.required ? fail('blocks.check.required') : { ok: true, value: null, companions };
+      }
+      const number = Number(amount);
+      if (!Number.isFinite(number)) {
+        return fail('blocks.check.number');
+      }
+      return range(number) ?? { ok: true, value: number, companions };
+    }
+    const latitude = (control.latitude ?? '').trim();
+    const longitude = (control.longitude ?? '').trim();
+    if (latitude === '' && longitude === '') {
+      return field.required ? fail('blocks.check.required') : { ok: true, value: null };
+    }
+    const lat = Number(latitude);
+    const lng = Number(longitude);
+    if (latitude === '' || longitude === '' || !Number.isFinite(lat) || !Number.isFinite(lng)) {
+      return fail('blocks.check.geolocation');
+    }
+    if (lat < -90 || lat > 90) {
+      return fail('blocks.check.latitude');
+    }
+    if (lng < -180 || lng > 180) {
+      return fail('blocks.check.longitude');
+    }
+    return { ok: true, value: { latitude: lat, longitude: lng } };
+  }
   if (control === null || control === false || (typeof control === 'string' && control.trim() === '')) {
     return field.required ? fail('blocks.check.required') : { ok: true, value: null };
   }
   const text = String(control);
   switch (renderer) {
     case 'integer':
-    case 'number': {
+    case 'number':
+    case 'percent':
+    case 'currency': {
       const number = Number(text.trim());
       if (!Number.isFinite(number)) {
         return fail('blocks.check.number');
@@ -177,13 +304,7 @@ export function fromControlValue(
       if (renderer === 'integer' && !Number.isInteger(number)) {
         return fail('blocks.check.integer');
       }
-      if (field.minimum !== undefined && number < field.minimum) {
-        return fail('blocks.check.minimum', { value: field.minimum });
-      }
-      if (field.maximum !== undefined && number > field.maximum) {
-        return fail('blocks.check.maximum', { value: field.maximum });
-      }
-      return { ok: true, value: number };
+      return range(number) ?? { ok: true, value: number };
     }
     case 'datetime': {
       const date = new Date(text);

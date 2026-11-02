@@ -201,4 +201,26 @@ describe('RecordDetail', () => {
       `/app.record/people/${id(101)}`,
     );
   });
+
+  it('edits a currency inline as one control and shows the map from the settings (spec p2/05)', async () => {
+    const user = userEvent.setup();
+    const { server } = renderBlock(<RecordDetail collection="venues" id={id(201)} routes={ROUTES} />, {
+      settings: { 'ui.map.image-url': 'https://maps.example.test/{lat},{lng},{zoom}/{width}x{height}' },
+    });
+    await screen.findByRole('button', { name: /edit location/i });
+    const map = within(screen.getByTestId('inline-field-location')).getByRole('presentation');
+    expect(map).toHaveAttribute('src', 'https://maps.example.test/52.37,4.89,14/600x300');
+    await user.click(screen.getByRole('button', { name: /edit fee/i }));
+    expect(screen.getByTestId('field-fee')).toHaveFocus();
+    // Moving to the code input stays in the control: no save yet.
+    await user.tab();
+    expect(screen.getByTestId('field-fee-currency_code')).toHaveFocus();
+    expect(requests(server, 'PATCH')).toHaveLength(0);
+    await user.clear(screen.getByTestId('field-fee-currency_code'));
+    await user.type(screen.getByTestId('field-fee-currency_code'), 'GBP{Enter}');
+    await waitFor(() => expect(requests(server, 'PATCH')).toHaveLength(1));
+    expect(requests(server, 'PATCH')[0]?.body).toEqual({
+      data: { type: 'venues', id: id(201), attributes: { fee: 1234.5, fee_currency_code: 'GBP' } },
+    });
+  });
 });

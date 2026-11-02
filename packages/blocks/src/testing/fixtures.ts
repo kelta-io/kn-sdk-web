@@ -15,6 +15,29 @@ export const FIELD_TYPES: readonly FakeFieldType[] = [
   { key: 'JSON', displayName: 'JSON', renderer: 'json' },
   { key: 'LOOKUP', displayName: 'Lookup', renderer: 'reference' },
   { key: 'MASTER_DETAIL', displayName: 'Master-detail', renderer: 'reference' },
+  // Phase 2's (spec p2/05 → The entries of this slice).
+  {
+    key: 'CURRENCY',
+    displayName: 'Currency',
+    renderer: 'currency',
+    companions: [{ suffix: 'currency_code', displayName: 'Currency Code' }],
+  },
+  { key: 'PERCENT', displayName: 'Percent', renderer: 'percent' },
+  { key: 'PHONE', displayName: 'Phone', renderer: 'phone' },
+  { key: 'EMAIL', displayName: 'Email', renderer: 'email' },
+  { key: 'URL', displayName: 'URL', renderer: 'url' },
+  { key: 'RICH_TEXT', displayName: 'Rich text', renderer: 'rich_text' },
+  { key: 'EXTERNAL_ID', displayName: 'External id', renderer: 'text' },
+  { key: 'ARRAY', displayName: 'Array', renderer: 'json' },
+  { key: 'GEOLOCATION', displayName: 'Geolocation', renderer: 'geolocation' },
+  // A tenant type: a string shown as an email, a value with a companion under another suffix.
+  { key: 'CONTACT', displayName: 'Contact', renderer: 'text', formatter: 'email' },
+  {
+    key: 'MONEY',
+    displayName: 'Money',
+    renderer: 'currency',
+    companions: [{ suffix: 'unit', displayName: 'Unit' }],
+  },
 ];
 
 export function field(
@@ -85,6 +108,26 @@ export const READINGS: CollectionSchema = {
   fields: [...AUDIT, field('value', 'DOUBLE'), field('takenOn', 'DATE', { displayName: 'Taken on' })],
 };
 
+/** One field of every Phase 2 renderer key (spec p2/05). */
+export const VENUES: CollectionSchema = {
+  name: 'venues',
+  displayName: 'Venues',
+  systemCollection: false,
+  readOnly: false,
+  displayField: 'name',
+  fields: [
+    ...AUDIT,
+    field('name', 'STRING', { required: true }),
+    field('fee', 'CURRENCY'),
+    field('occupancy', 'PERCENT'),
+    field('phone', 'PHONE'),
+    field('email', 'EMAIL'),
+    field('website', 'URL'),
+    field('about', 'RICH_TEXT'),
+    field('location', 'GEOLOCATION'),
+  ],
+};
+
 export function id(n: number): string {
   return `0190a000-0000-7000-8000-${String(n).padStart(12, '0')}`;
 }
@@ -146,6 +189,25 @@ export const TASK_RECORDS: readonly RecordResource[] = [
       remindAt: null,
       details: null,
       owner: null,
+    },
+  },
+];
+
+export const VENUE_RECORDS: readonly RecordResource[] = [
+  {
+    type: 'venues',
+    id: id(201),
+    attributes: {
+      ...audit(6),
+      name: 'Harbor Hall',
+      fee: 1234.5,
+      fee_currency_code: 'EUR',
+      occupancy: 87.5,
+      phone: '+1 555 0100',
+      email: 'events@example.com',
+      website: 'https://example.com/harbor-hall',
+      about: '<p>A <b>bright</b> hall by the water.</p><ul><li>200 seats</li><li>Step-free</li></ul>',
+      location: { latitude: 52.37, longitude: 4.89 },
     },
   },
 ];

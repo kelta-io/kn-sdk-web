@@ -4,7 +4,7 @@ import { I18nProvider, Toaster, uiMessages } from '@kn/ui';
 import { type RenderResult, render } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { type Mock, vi } from 'vitest';
-import type { BlocksNavigation, RecordAction } from '../context.tsx';
+import type { BlocksNavigation, ClientSettings, RecordAction } from '../context.tsx';
 import { blocksMessages } from '../messages.ts';
 import type { FakeServer } from './fakeServer.ts';
 import { FakeBlocks, sampleServer } from './harness.tsx';
@@ -23,6 +23,7 @@ export function renderBlock(
     readonly permissions?: MePermissions;
     readonly recordActions?: Readonly<Record<string, RecordAction>>;
     readonly recordRoute?: BlocksNavigation['recordRoute'];
+    readonly settings?: ClientSettings;
   } = {},
 ): RenderedBlock {
   const server = options.server ?? sampleServer();
@@ -39,6 +40,7 @@ export function renderBlock(
         navigation={navigation}
         permissions={options.permissions}
         recordActions={options.recordActions}
+        settings={options.settings}
       >
         {ui}
       </FakeBlocks>
