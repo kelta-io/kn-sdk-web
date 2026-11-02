@@ -4,15 +4,10 @@ import { RecordList } from './RecordList.tsx';
 import { errorResponse } from './testing/fakeServer.ts';
 import { FakeBlocks, ROUTES, sampleServer } from './testing/harness.tsx';
 
-/**
- * Keyboard: Tab reaches the search box, each filter, every column's sort button (Enter or Space
- * sorts), each row's link to its record, the row's Edit and Delete buttons, then Previous and
- * Next. ARIA: the table is labelled by the collection's name; sortable headers carry `aria-sort`;
- * the results region is `aria-busy` while it loads; pagination is a labelled `nav`.
- */
+/** Keyboard and ARIA notes: each component's descriptor `a11y` (Ladle's descriptor panel, spec p2/09 K6). */
 export default {
   title: 'blocks/RecordList',
-  meta: { a11y: 'table with aria-sort headers; labelled filters; labelled pagination nav; aria-busy while loading' },
+  meta: { components: ['kn.record-list'] },
 } satisfies StoryDefault;
 
 const FILTERS = [

@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Refreshes packages/sdk/src/protocol.ts from kn-protocol's generated @kn/protocol types
-# (packages/protocol/src/index.ts; spec p1/11 §7). They are a copy: kn-protocol is the source
+# (packages/protocol/src/index.ts; spec p1/11 §7), and the JSON Schemas the catalog checks
+# validate descriptors with (packages/sdk/src/schemas/: component.v1 and the config type schema
+# it $refs; spec p2/09 K2). They are a copy: kn-protocol is the source
 # (agent guide rule 9). Run it from the repo root after a kn-protocol change, then commit the
 # diff with the change that needs it.
 #
@@ -22,6 +24,12 @@ commit=$(git -C "$protocol" rev-parse --short "$ref")
   printf '// scripts/vendor-protocol.sh. Do not edit: change kn-protocol, then run the script.\n'
   git -C "$protocol" show "$ref:packages/protocol/src/index.ts"
 } > "$dest"
+schemas="packages/sdk/src/schemas"
+mkdir -p "$schemas"
+for schema in schemas/ui/component.v1.schema.json schemas/config/config-type-schema.v1.schema.json; do
+  git -C "$protocol" show "$ref:$schema" > "$schemas/$(basename "$schema")"
+done
+printf '{\n  "kn-protocol": "%s"\n}\n' "$commit" > "$schemas/VENDORED.json"
 # The repo's Biome style (single quotes, wrapping), so `biome ci` accepts the copy.
-pnpm exec biome format --write "$dest" > /dev/null
+pnpm exec biome format --write "$dest" "$schemas" > /dev/null
 echo "vendored $dest from kn-protocol $commit"

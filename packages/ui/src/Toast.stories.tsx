@@ -3,13 +3,10 @@ import { useEffect } from 'react';
 import { Button } from './Button.tsx';
 import { toast } from './Toast.tsx';
 
-/**
- * Keyboard: toasts never take focus. ARIA: each toast is `role="status"` (polite) inside the
- * labelled notifications region the harness's `Toaster` renders.
- */
+/** Keyboard and ARIA notes: each component's descriptor `a11y` (Ladle's descriptor panel, spec p2/09 K6). */
 export default {
   title: 'ui/Toast',
-  meta: { a11y: 'role=status toasts; never focused' },
+  meta: { components: ['kn.toaster'] },
 } satisfies StoryDefault;
 
 export const Shown: Story = () => {

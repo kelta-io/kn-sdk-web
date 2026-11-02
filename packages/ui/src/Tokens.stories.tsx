@@ -1,7 +1,8 @@
 import type { Story, StoryDefault } from '@ladle/react';
 import { COLOR_TOKENS, tokenVar } from './tokens.ts';
 
-export default { title: 'ui/Tokens' } satisfies StoryDefault;
+/** Keyboard and ARIA notes: each component's descriptor `a11y` (Ladle's descriptor panel, spec p2/09 K6). */
+export default { title: 'ui/Tokens', meta: { components: [] } } satisfies StoryDefault;
 
 /** The token sheet (visual baseline in both themes, spec Q18). */
 export const Sheet: Story = () => (

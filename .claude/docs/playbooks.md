@@ -11,6 +11,20 @@
    `src/boot/trustedTypes.ts` in the same release (a security PR in kn-shell), or pick another
    implementation.
 
+## Add or change a component (spec p2/09)
+1. Export it from `src/index.ts`, then add `src/descriptors/<kebab name>.ts` (`kn.<kebab name>`,
+   `version` `1.0.0`) and list it in `src/descriptors/index.ts`. Props: only JSON-able ones, in
+   the props dialect; callbacks are `events`, nodes `slots`; derived test ids are `testIds.parts`.
+2. Name it in its story file's `meta.components`; keyboard and ARIA notes go in `a11y`, never in
+   the story.
+3. A contract change (`propsSchema`, `events`, `slots`, `placements`, `testIds`) raises
+   `version`; a removal, a newly required prop or a narrowed type or enum raises the major
+   (`pnpm run catalog:versions`).
+4. `pnpm run catalog`; commit the descriptor and both `catalog.json` files.
+5. Release; then kn-shell bumps the tag and regenerates `catalog/components.json`, kn-protocol
+   copies it, kn-core vendors it (spec p2/09 → Releases and skew; `distribution.py check` fails
+   on a skew).
+
 ## Add a field renderer
 1. The renderer key is data (kn-core `field-types` records). Add the key to `RENDERERS`
    (`packages/blocks/src/fields.ts`), its control in `FieldControl.tsx` and its display in
@@ -23,7 +37,9 @@
 
 ## Refresh the protocol types
 `scripts/vendor-protocol.sh` (needs a kn-protocol checkout at `../kn-protocol` or `KN_PROTOCOL_DIR`),
-then `pnpm run typecheck`; commit `packages/sdk/src/protocol.ts` with the SHA line it writes.
+then `pnpm run typecheck` and `pnpm run test`; commit `packages/sdk/src/protocol.ts` with the SHA
+line it writes, and `packages/sdk/src/schemas/` (`component.v1` and the config type schema the
+descriptor checks validate with; `VENDORED.json` names the commit).
 
 ## Release
 1. Bump `version` in the three `package.json` files (a security PR: manifests).

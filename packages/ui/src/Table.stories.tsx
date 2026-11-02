@@ -11,13 +11,20 @@ import {
   TableRow,
 } from './Table.tsx';
 
-/**
- * Keyboard: a sortable header holds a button (Enter or Space sorts). ARIA: a native table;
- * header cells have `scope="col"`; the sorted one has `aria-sort`.
- */
+/** Keyboard and ARIA notes: each component's descriptor `a11y` (Ladle's descriptor panel, spec p2/09 K6). */
 export default {
   title: 'ui/Table',
-  meta: { a11y: 'native table; scope=col; aria-sort on the sorted header' },
+  meta: {
+    components: [
+      'kn.sort-header',
+      'kn.table',
+      'kn.table-body',
+      'kn.table-cell',
+      'kn.table-head',
+      'kn.table-header-cell',
+      'kn.table-row',
+    ],
+  },
 } satisfies StoryDefault;
 
 const ROWS = [

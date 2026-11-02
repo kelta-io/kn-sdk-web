@@ -4,14 +4,21 @@ import { Button } from './Button.tsx';
 import { Icon } from './Icon.tsx';
 import { Menu, MenuLabel, MenuRadioGroup, MenuSeparator, Popover, Tabs, TabsPanel, Tooltip } from './overlays.tsx';
 
-/**
- * Popover: the trigger toggles; Escape closes. Menu: the WAI-ARIA menu button (Enter, Space or
- * Down opens; arrows move; Enter chooses; Escape closes). Tabs: Left and Right move and select;
- * Home and End jump. Tooltip: shown on hover and focus, never the only label.
- */
+/** Keyboard and ARIA notes: each component's descriptor `a11y` (Ladle's descriptor panel, spec p2/09 K6). */
 export default {
   title: 'ui/Overlays',
-  meta: { a11y: 'popover dialog; menu button; tablist with tabs; tooltip by aria-describedby' },
+  meta: {
+    components: [
+      'kn.menu',
+      'kn.menu-label',
+      'kn.menu-radio-group',
+      'kn.menu-separator',
+      'kn.popover',
+      'kn.tabs',
+      'kn.tabs-panel',
+      'kn.tooltip',
+    ],
+  },
 } satisfies StoryDefault;
 
 export const PopoverOpen: Story = () => (

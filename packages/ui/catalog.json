@@ -1,0 +1,2652 @@
+[
+  {
+    "a11y": {
+      "keyboard": [
+        {
+          "action": "Cycles between Cancel and confirm; focus starts on Cancel.",
+          "keys": "Tab"
+        },
+        {
+          "action": "Cancels.",
+          "keys": "Escape"
+        }
+      ],
+      "notes": "Labelled by the title and described by the description.",
+      "pattern": "alertdialog"
+    },
+    "category": "primitives",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "AlertDialog"
+    },
+    "description": "A confirmation that interrupts: confirm or cancel.",
+    "displayName": "Alert dialog",
+    "events": [
+      {
+        "description": "The user confirmed.",
+        "name": "confirm",
+        "payloadSchema": null
+      },
+      {
+        "description": "The dialog asks to open or close.",
+        "name": "openChange",
+        "payloadSchema": {
+          "type": "boolean"
+        }
+      }
+    ],
+    "icon": "triangle-alert",
+    "key": "kn.alert-dialog",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "busy": {
+          "default": false,
+          "title": "Busy",
+          "type": "boolean",
+          "x-kn-order": 6
+        },
+        "cancelLabel": {
+          "title": "Cancel label",
+          "type": "string",
+          "x-kn-order": 4
+        },
+        "confirmLabel": {
+          "title": "Confirm label",
+          "type": "string",
+          "x-kn-order": 3
+        },
+        "confirmTestId": {
+          "description": "The confirm button's data-testid.",
+          "title": "Confirm test id",
+          "type": "string",
+          "x-kn-order": 7
+        },
+        "description": {
+          "title": "Description",
+          "type": "string",
+          "x-kn-order": 2
+        },
+        "open": {
+          "title": "Open",
+          "type": "boolean",
+          "x-kn-bindable": true,
+          "x-kn-order": 0
+        },
+        "title": {
+          "title": "Title",
+          "type": "string",
+          "x-kn-order": 1
+        },
+        "tone": {
+          "description": "danger for a destructive action.",
+          "enum": [
+            "danger",
+            "primary"
+          ],
+          "title": "Tone",
+          "x-kn-order": 5
+        }
+      },
+      "required": [
+        "confirmLabel",
+        "description",
+        "open",
+        "title"
+      ],
+      "type": "object"
+    },
+    "slots": [
+      {
+        "description": "Extra content under the description.",
+        "multiple": true,
+        "name": "children"
+      }
+    ],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [],
+      "notes": "Named by the person's name; the initials are hidden behind it.",
+      "pattern": "img"
+    },
+    "category": "primitives",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "Avatar"
+    },
+    "description": "A person's picture, or their initials when there is none.",
+    "displayName": "Avatar",
+    "events": [],
+    "icon": "user",
+    "key": "kn.avatar",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "description": "The accessible name and the source of the initials.",
+          "title": "Name",
+          "type": "string",
+          "x-kn-order": 0
+        },
+        "src": {
+          "format": "uri",
+          "title": "Image URL",
+          "type": "string",
+          "x-kn-order": 1
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "slots": [],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [],
+      "notes": "Plain text; the tone is never the only signal.",
+      "pattern": "none"
+    },
+    "category": "primitives",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "Badge"
+    },
+    "description": "A short status label with a tone.",
+    "displayName": "Badge",
+    "events": [],
+    "icon": "star",
+    "key": "kn.badge",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "tone": {
+          "default": "neutral",
+          "enum": [
+            "danger",
+            "neutral",
+            "primary",
+            "success",
+            "warning"
+          ],
+          "title": "Tone",
+          "x-kn-order": 0
+        }
+      },
+      "type": "object"
+    },
+    "slots": [
+      {
+        "description": "The label.",
+        "multiple": true,
+        "name": "children"
+      }
+    ],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [
+        {
+          "action": "Moves through the links.",
+          "keys": "Tab"
+        }
+      ],
+      "notes": "A nav labelled \"Breadcrumb\"; aria-current=\"page\" on the last item.",
+      "pattern": "navigation"
+    },
+    "category": "layout",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "Breadcrumb"
+    },
+    "description": "The trail of pages above the current one.",
+    "displayName": "Breadcrumb",
+    "events": [],
+    "icon": "chevron-right",
+    "key": "kn.breadcrumb",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "description": "Each item's onNavigate callback is code only.",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "href": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "label"
+            ],
+            "type": "object"
+          },
+          "title": "Items",
+          "type": "array",
+          "x-kn-order": 0
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "type": "object"
+    },
+    "slots": [],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [
+        {
+          "action": "Activates the button.",
+          "keys": "Enter, Space"
+        }
+      ],
+      "notes": "A native button with type=\"button\" unless given; a disabled button is skipped by Tab. An icon-only button needs aria-label; asChild renders a link with the button's look.",
+      "pattern": "button"
+    },
+    "category": "primitives",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "Button"
+    },
+    "description": "A button with the catalog's variants and sizes.",
+    "displayName": "Button",
+    "events": [
+      {
+        "description": "The button was activated by pointer or keyboard.",
+        "name": "click",
+        "payloadSchema": null
+      }
+    ],
+    "icon": "square",
+    "key": "kn.button",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "asChild": {
+          "default": false,
+          "description": "Renders the child element (a link) with the button's look.",
+          "title": "As child",
+          "type": "boolean",
+          "x-kn-order": 3
+        },
+        "disabled": {
+          "default": false,
+          "title": "Disabled",
+          "type": "boolean",
+          "x-kn-bindable": true,
+          "x-kn-order": 2
+        },
+        "size": {
+          "default": "md",
+          "enum": [
+            "icon",
+            "md",
+            "sm"
+          ],
+          "title": "Size",
+          "x-kn-order": 1
+        },
+        "variant": {
+          "default": "primary",
+          "enum": [
+            "danger",
+            "ghost",
+            "link",
+            "primary",
+            "secondary"
+          ],
+          "title": "Variant",
+          "x-kn-order": 0
+        }
+      },
+      "type": "object"
+    },
+    "slots": [
+      {
+        "description": "The label, and an optional icon.",
+        "multiple": true,
+        "name": "children"
+      }
+    ],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [],
+      "notes": "A plain region of content.",
+      "pattern": "none"
+    },
+    "category": "layout",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "Card"
+    },
+    "description": "A bordered surface for a block of content.",
+    "displayName": "Card",
+    "events": [],
+    "icon": "square",
+    "key": "kn.card",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object"
+    },
+    "slots": [
+      {
+        "description": "The card's content.",
+        "multiple": true,
+        "name": "children"
+      }
+    ],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [
+        {
+          "action": "Toggles the checkbox.",
+          "keys": "Space"
+        }
+      ],
+      "notes": "role=\"checkbox\" with aria-checked; give it a label.",
+      "pattern": "checkbox"
+    },
+    "category": "primitives",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "Checkbox"
+    },
+    "description": "A checkbox on Radix Checkbox.",
+    "displayName": "Checkbox",
+    "events": [
+      {
+        "description": "The user toggled the control.",
+        "name": "checkedChange",
+        "payloadSchema": {
+          "type": "boolean"
+        }
+      }
+    ],
+    "icon": "check",
+    "key": "kn.checkbox",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "checked": {
+          "title": "Checked",
+          "type": "boolean",
+          "x-kn-bindable": true,
+          "x-kn-order": 0
+        },
+        "disabled": {
+          "default": false,
+          "title": "Disabled",
+          "type": "boolean",
+          "x-kn-order": 1
+        },
+        "name": {
+          "title": "Name",
+          "type": "string",
+          "x-kn-order": 3
+        },
+        "required": {
+          "default": false,
+          "title": "Required",
+          "type": "boolean",
+          "x-kn-order": 2
+        }
+      },
+      "type": "object"
+    },
+    "slots": [],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [
+        {
+          "action": "Searches after the debounce.",
+          "keys": "Typing"
+        },
+        {
+          "action": "Opens the list.",
+          "keys": "Down"
+        },
+        {
+          "action": "Move through the options.",
+          "keys": "Up, Down"
+        },
+        {
+          "action": "Chooses the active option.",
+          "keys": "Enter"
+        },
+        {
+          "action": "Closes the list.",
+          "keys": "Escape"
+        }
+      ],
+      "notes": "The WAI-ARIA combobox pattern: role=combobox, aria-expanded, aria-activedescendant, a listbox of options. Emptying the text clears the value. The options come from the code-only search prop.",
+      "pattern": "combobox"
+    },
+    "category": "primitives",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "Combobox"
+    },
+    "description": "A text input that searches options as the user types and picks one value.",
+    "displayName": "Combobox",
+    "events": [
+      {
+        "description": "Focus left the input.",
+        "name": "blur",
+        "payloadSchema": null
+      },
+      {
+        "description": "The user chose an option, or emptied the text (null).",
+        "name": "change",
+        "payloadSchema": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    ],
+    "icon": "search",
+    "key": "kn.combobox",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "debounceMs": {
+          "default": 300,
+          "minimum": 0,
+          "title": "Debounce (ms)",
+          "type": "integer",
+          "x-kn-order": 4
+        },
+        "disabled": {
+          "default": false,
+          "title": "Disabled",
+          "type": "boolean",
+          "x-kn-order": 3
+        },
+        "placeholder": {
+          "title": "Placeholder",
+          "type": "string",
+          "x-kn-order": 2
+        },
+        "selectedLabel": {
+          "description": "The selected value's label, shown while the list is closed.",
+          "title": "Selected label",
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-kn-order": 1
+        },
+        "value": {
+          "title": "Value",
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-kn-bindable": true,
+          "x-kn-order": 0
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "type": "object"
+    },
+    "slots": [],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [
+        {
+          "action": "Cycles inside the dialog.",
+          "keys": "Tab"
+        },
+        {
+          "action": "Closes it; focus returns to the opener.",
+          "keys": "Escape"
+        }
+      ],
+      "notes": "aria-modal, labelled by the title, described by the description; focus is trapped while open.",
+      "pattern": "dialog"
+    },
+    "category": "primitives",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "Dialog"
+    },
+    "description": "A modal dialog with a title, a description, content and footer buttons.",
+    "displayName": "Dialog",
+    "events": [
+      {
+        "description": "The dialog asks to open or close (Escape, the close button).",
+        "name": "openChange",
+        "payloadSchema": {
+          "type": "boolean"
+        }
+      }
+    ],
+    "icon": "layers",
+    "key": "kn.dialog",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "title": "Description",
+          "type": "string",
+          "x-kn-order": 2
+        },
+        "open": {
+          "title": "Open",
+          "type": "boolean",
+          "x-kn-bindable": true,
+          "x-kn-order": 0
+        },
+        "title": {
+          "title": "Title",
+          "type": "string",
+          "x-kn-order": 1
+        }
+      },
+      "required": [
+        "open",
+        "title"
+      ],
+      "type": "object"
+    },
+    "slots": [
+      {
+        "description": "The dialog's content.",
+        "multiple": true,
+        "name": "children"
+      },
+      {
+        "description": "Buttons at the bottom.",
+        "multiple": true,
+        "name": "footer"
+      }
+    ],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [],
+      "notes": "Plain content; its action is a button.",
+      "pattern": "none"
+    },
+    "category": "primitives",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "EmptyState"
+    },
+    "description": "A message for a list or page with nothing to show, with an optional action.",
+    "displayName": "Empty state",
+    "events": [],
+    "icon": "info",
+    "key": "kn.empty-state",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "title": "Description",
+          "type": "string",
+          "x-kn-order": 1
+        },
+        "icon": {
+          "description": "A name of the icon set.",
+          "title": "Icon",
+          "type": "string",
+          "x-kn-order": 2
+        },
+        "title": {
+          "title": "Title",
+          "type": "string",
+          "x-kn-order": 0
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "type": "object"
+    },
+    "slots": [
+      {
+        "description": "A call to action (a Button).",
+        "multiple": false,
+        "name": "action"
+      }
+    ],
+    "testIds": {
+      "parts": [],
+      "root": "empty-state"
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [
+        {
+          "action": "Moves to Copy and Retry.",
+          "keys": "Tab"
+        }
+      ],
+      "notes": "role=\"alert\", so it is announced when it appears.",
+      "pattern": "alert"
+    },
+    "category": "primitives",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "ErrorMessage"
+    },
+    "description": "An error with its detail, the request id to copy and an optional retry.",
+    "displayName": "Error message",
+    "events": [
+      {
+        "description": "The user chose Retry; without a handler there is no Retry button.",
+        "name": "retry",
+        "payloadSchema": null
+      }
+    ],
+    "icon": "circle-alert",
+    "key": "kn.error-message",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "detail": {
+          "title": "Detail",
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-kn-order": 1
+        },
+        "requestId": {
+          "description": "The response's X-Request-Id, shown and copyable.",
+          "title": "Request id",
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-kn-order": 2
+        },
+        "retryLabel": {
+          "title": "Retry label",
+          "type": "string",
+          "x-kn-order": 3
+        },
+        "title": {
+          "title": "Title",
+          "type": "string",
+          "x-kn-order": 0
+        }
+      },
+      "type": "object"
+    },
+    "slots": [
+      {
+        "description": "Extra content below the detail.",
+        "multiple": true,
+        "name": "children"
+      }
+    ],
+    "testIds": {
+      "parts": [],
+      "root": "error-message"
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [],
+      "notes": "Every control has a visible label; the description and error are tied by aria-describedby, aria-invalid marks an error, and \"required\" is said in text.",
+      "pattern": "group"
+    },
+    "category": "primitives",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "Field"
+    },
+    "description": "A labelled form control with its description and error tied to it.",
+    "displayName": "Field",
+    "events": [],
+    "icon": "pencil",
+    "key": "kn.field",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "title": "Description",
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-kn-order": 2
+        },
+        "error": {
+          "title": "Error",
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-kn-order": 3
+        },
+        "id": {
+          "description": "The control's id; the label, description and error point at it.",
+          "title": "Control id",
+          "type": "string",
+          "x-kn-order": 0
+        },
+        "label": {
+          "title": "Label",
+          "type": "string",
+          "x-kn-order": 1
+        },
+        "required": {
+          "default": false,
+          "title": "Required",
+          "type": "boolean",
+          "x-kn-order": 4
+        }
+      },
+      "required": [
+        "id",
+        "label"
+      ],
+      "type": "object"
+    },
+    "slots": [
+      {
+        "description": "A render function: the control, given the ids and aria attributes it must carry.",
+        "multiple": false,
+        "name": "children"
+      }
+    ],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [],
+      "notes": "A pure layout.",
+      "pattern": "none"
+    },
+    "category": "layout",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "Grid"
+    },
+    "description": "A responsive grid of its children.",
+    "displayName": "Grid",
+    "events": [],
+    "icon": "layout-grid",
+    "key": "kn.grid",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object"
+    },
+    "slots": [
+      {
+        "description": "The items.",
+        "multiple": true,
+        "name": "children"
+      }
+    ],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [],
+      "notes": "Renders nothing of its own.",
+      "pattern": "none"
+    },
+    "category": "providers",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "I18nProvider"
+    },
+    "description": "Gives the components under it their messages and locale.",
+    "displayName": "Messages provider",
+    "events": [],
+    "icon": "globe",
+    "key": "kn.i18n-provider",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "locale": {
+          "default": "en",
+          "title": "Locale",
+          "type": "string",
+          "x-kn-order": 1
+        },
+        "messages": {
+          "description": "Message key to text, or to plural forms by Intl.PluralRules category.",
+          "title": "Messages",
+          "type": "object",
+          "x-kn-order": 0
+        }
+      },
+      "required": [
+        "messages"
+      ],
+      "type": "object"
+    },
+    "slots": [
+      {
+        "description": "The tree that reads the messages.",
+        "multiple": true,
+        "name": "children"
+      }
+    ],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [],
+      "notes": "Decorative (aria-hidden) without a label; role=\"img\" with one. Not focusable.",
+      "pattern": "img"
+    },
+    "category": "primitives",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "Icon"
+    },
+    "description": "An icon of the catalog's set by name; an unknown name shows the default icon.",
+    "displayName": "Icon",
+    "events": [],
+    "icon": "star",
+    "key": "kn.icon",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "description": "An accessible name; without one the icon is decorative.",
+          "title": "Label",
+          "type": "string",
+          "x-kn-order": 1
+        },
+        "name": {
+          "title": "Name",
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-kn-order": 0
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "slots": [],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [
+        {
+          "action": "Edits the text.",
+          "keys": "Typing"
+        }
+      ],
+      "notes": "A native input; give it a visible label (Field does).",
+      "pattern": "textbox"
+    },
+    "category": "primitives",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "Input"
+    },
+    "description": "A single-line text input with the catalog's look.",
+    "displayName": "Input",
+    "events": [
+      {
+        "description": "Focus left the input.",
+        "name": "blur",
+        "payloadSchema": null
+      },
+      {
+        "description": "The text changed.",
+        "name": "change",
+        "payloadSchema": null
+      }
+    ],
+    "icon": "pencil",
+    "key": "kn.input",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "disabled": {
+          "default": false,
+          "title": "Disabled",
+          "type": "boolean",
+          "x-kn-order": 2
+        },
+        "name": {
+          "title": "Name",
+          "type": "string",
+          "x-kn-order": 5
+        },
+        "placeholder": {
+          "title": "Placeholder",
+          "type": "string",
+          "x-kn-order": 1
+        },
+        "readOnly": {
+          "default": false,
+          "title": "Read only",
+          "type": "boolean",
+          "x-kn-order": 3
+        },
+        "required": {
+          "default": false,
+          "title": "Required",
+          "type": "boolean",
+          "x-kn-order": 4
+        },
+        "value": {
+          "title": "Value",
+          "type": "string",
+          "x-kn-bindable": true,
+          "x-kn-order": 0
+        }
+      },
+      "type": "object"
+    },
+    "slots": [],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [],
+      "notes": "A native label tied to its control by htmlFor.",
+      "pattern": "label"
+    },
+    "category": "primitives",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "Label"
+    },
+    "description": "A control's visible label; says \"required\" in text.",
+    "displayName": "Label",
+    "events": [],
+    "icon": "pencil",
+    "key": "kn.label",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "htmlFor": {
+          "description": "The labelled control's id.",
+          "title": "For",
+          "type": "string",
+          "x-kn-order": 0
+        },
+        "required": {
+          "default": false,
+          "description": "Adds \"required\" in text, not color alone.",
+          "title": "Required",
+          "type": "boolean",
+          "x-kn-order": 1
+        }
+      },
+      "type": "object"
+    },
+    "slots": [
+      {
+        "description": "The label text.",
+        "multiple": true,
+        "name": "children"
+      }
+    ],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [],
+      "notes": "role=\"status\" (polite) or an assertive live region.",
+      "pattern": "status"
+    },
+    "category": "primitives",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "LiveRegion"
+    },
+    "description": "Announces a message to screen readers without moving focus.",
+    "displayName": "Live region",
+    "events": [],
+    "icon": "info",
+    "key": "kn.live-region",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "message": {
+          "title": "Message",
+          "type": "string",
+          "x-kn-order": 0
+        },
+        "politeness": {
+          "default": "polite",
+          "enum": [
+            "assertive",
+            "polite"
+          ],
+          "title": "Politeness",
+          "x-kn-order": 1
+        }
+      },
+      "required": [
+        "message"
+      ],
+      "type": "object"
+    },
+    "slots": [],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [
+        {
+          "action": "On the trigger, opens the menu.",
+          "keys": "Enter, Space, Down"
+        },
+        {
+          "action": "Move through the items.",
+          "keys": "Up, Down"
+        },
+        {
+          "action": "Chooses the item.",
+          "keys": "Enter"
+        },
+        {
+          "action": "Closes the menu.",
+          "keys": "Escape"
+        }
+      ],
+      "notes": "The WAI-ARIA menu button.",
+      "pattern": "menu"
+    },
+    "category": "primitives",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "Menu"
+    },
+    "description": "A menu button with a list of actions.",
+    "displayName": "Menu",
+    "events": [],
+    "icon": "menu",
+    "key": "kn.menu",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "align": {
+          "default": "end",
+          "enum": [
+            "end",
+            "start"
+          ],
+          "title": "Align",
+          "x-kn-order": 1
+        },
+        "items": {
+          "description": "Each item's onSelect callback is code only.",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "disabled": {
+                "type": "boolean"
+              },
+              "icon": {
+                "type": "string"
+              },
+              "key": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "testId": {
+                "type": "string"
+              },
+              "tone": {
+                "enum": [
+                  "danger"
+                ]
+              }
+            },
+            "required": [
+              "key",
+              "label"
+            ],
+            "type": "object"
+          },
+          "title": "Items",
+          "type": "array",
+          "x-kn-order": 0
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "type": "object"
+    },
+    "slots": [
+      {
+        "description": "Extra content after the items (a radio group, a label).",
+        "multiple": true,
+        "name": "children"
+      },
+      {
+        "description": "The button that opens it; give an icon-only trigger an aria-label.",
+        "multiple": false,
+        "name": "trigger"
+      }
+    ],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [],
+      "notes": "Text that labels the items after it; not focusable.",
+      "pattern": "none"
+    },
+    "category": "primitives",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "MenuLabel"
+    },
+    "description": "A heading inside a menu.",
+    "displayName": "Menu label",
+    "events": [],
+    "icon": "menu",
+    "key": "kn.menu-label",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object"
+    },
+    "slots": [
+      {
+        "description": "The label text.",
+        "multiple": true,
+        "name": "children"
+      }
+    ],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [
+        {
+          "action": "Move through the options.",
+          "keys": "Up, Down"
+        },
+        {
+          "action": "Chooses the option.",
+          "keys": "Enter, Space"
+        }
+      ],
+      "notes": "menuitemradio items with aria-checked.",
+      "pattern": "group"
+    },
+    "category": "primitives",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "MenuRadioGroup"
+    },
+    "description": "A single choice inside a menu.",
+    "displayName": "Menu radio group",
+    "events": [
+      {
+        "description": "The user chose an option.",
+        "name": "valueChange",
+        "payloadSchema": {
+          "type": "string"
+        }
+      }
+    ],
+    "icon": "menu",
+    "key": "kn.menu-radio-group",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "options": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "testId": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "label",
+              "value"
+            ],
+            "type": "object"
+          },
+          "title": "Options",
+          "type": "array",
+          "x-kn-order": 1
+        },
+        "value": {
+          "title": "Value",
+          "type": "string",
+          "x-kn-bindable": true,
+          "x-kn-order": 0
+        }
+      },
+      "required": [
+        "options",
+        "value"
+      ],
+      "type": "object"
+    },
+    "slots": [],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [],
+      "notes": "Not focusable.",
+      "pattern": "separator"
+    },
+    "category": "primitives",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "MenuSeparator"
+    },
+    "description": "A line between groups of menu items.",
+    "displayName": "Menu separator",
+    "events": [],
+    "icon": "menu",
+    "key": "kn.menu-separator",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object"
+    },
+    "slots": [],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [
+        {
+          "action": "Change the selection.",
+          "keys": "Up, Down"
+        },
+        {
+          "action": "Open the list.",
+          "keys": "Space, Alt+Down"
+        }
+      ],
+      "notes": "A native select; give it a visible label.",
+      "pattern": "combobox"
+    },
+    "category": "primitives",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "NativeSelect"
+    },
+    "description": "The browser's select element with the catalog's look.",
+    "displayName": "Native select",
+    "events": [
+      {
+        "description": "The user chose an option.",
+        "name": "change",
+        "payloadSchema": null
+      }
+    ],
+    "icon": "chevron-down",
+    "key": "kn.native-select",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "disabled": {
+          "default": false,
+          "title": "Disabled",
+          "type": "boolean",
+          "x-kn-order": 1
+        },
+        "name": {
+          "title": "Name",
+          "type": "string",
+          "x-kn-order": 3
+        },
+        "required": {
+          "default": false,
+          "title": "Required",
+          "type": "boolean",
+          "x-kn-order": 2
+        },
+        "value": {
+          "title": "Value",
+          "type": "string",
+          "x-kn-bindable": true,
+          "x-kn-order": 0
+        }
+      },
+      "type": "object"
+    },
+    "slots": [
+      {
+        "description": "The option elements.",
+        "multiple": true,
+        "name": "children"
+      }
+    ],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [],
+      "notes": "A plain container; the page header holds the h1.",
+      "pattern": "none"
+    },
+    "category": "layout",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "Page"
+    },
+    "description": "A page's frame: width, padding and spacing.",
+    "displayName": "Page",
+    "events": [],
+    "icon": "layout-grid",
+    "key": "kn.page",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object"
+    },
+    "slots": [
+      {
+        "description": "The page's content.",
+        "multiple": true,
+        "name": "children"
+      }
+    ],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [],
+      "notes": "The title is the page's one h1, focusable by script so the shell moves focus to it on navigation.",
+      "pattern": "heading"
+    },
+    "category": "layout",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "PageHeader"
+    },
+    "description": "The page's h1 with a description and actions.",
+    "displayName": "Page header",
+    "events": [],
+    "icon": "layout-grid",
+    "key": "kn.page-header",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "title": "Title",
+          "type": "string",
+          "x-kn-order": 0
+        },
+        "titleTestId": {
+          "description": "The h1's data-testid.",
+          "title": "Title test id",
+          "type": "string",
+          "x-kn-order": 1
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "type": "object"
+    },
+    "slots": [
+      {
+        "description": "Buttons beside the title.",
+        "multiple": true,
+        "name": "actions"
+      },
+      {
+        "description": "Text under the title.",
+        "multiple": false,
+        "name": "description"
+      }
+    ],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [
+        {
+          "action": "On the trigger, toggles it.",
+          "keys": "Enter, Space"
+        },
+        {
+          "action": "Closes it.",
+          "keys": "Escape"
+        }
+      ],
+      "notes": "A non-modal dialog tied to its trigger.",
+      "pattern": "dialog"
+    },
+    "category": "primitives",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "Popover"
+    },
+    "description": "Floating content opened by a trigger.",
+    "displayName": "Popover",
+    "events": [
+      {
+        "description": "The popover opened or closed.",
+        "name": "openChange",
+        "payloadSchema": {
+          "type": "boolean"
+        }
+      }
+    ],
+    "icon": "layers",
+    "key": "kn.popover",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "open": {
+          "title": "Open",
+          "type": "boolean",
+          "x-kn-order": 0
+        }
+      },
+      "type": "object"
+    },
+    "slots": [
+      {
+        "description": "The popover's content.",
+        "multiple": true,
+        "name": "children"
+      },
+      {
+        "description": "The element that opens it (a Button).",
+        "multiple": false,
+        "name": "trigger"
+      }
+    ],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [],
+      "notes": "A section labelled by its title, which is an h2.",
+      "pattern": "region"
+    },
+    "category": "layout",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "Section"
+    },
+    "description": "A titled region of a page with optional actions.",
+    "displayName": "Section",
+    "events": [],
+    "icon": "layout-grid",
+    "key": "kn.section",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "title": "Title",
+          "type": "string",
+          "x-kn-order": 0
+        }
+      },
+      "type": "object"
+    },
+    "slots": [
+      {
+        "description": "Buttons beside the title.",
+        "multiple": true,
+        "name": "actions"
+      },
+      {
+        "description": "The section's content.",
+        "multiple": true,
+        "name": "children"
+      }
+    ],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [
+        {
+          "action": "Open the list.",
+          "keys": "Space, Enter, Up, Down"
+        },
+        {
+          "action": "Move through the options.",
+          "keys": "Up, Down"
+        },
+        {
+          "action": "Selects the active option.",
+          "keys": "Enter"
+        },
+        {
+          "action": "Closes the list.",
+          "keys": "Escape"
+        },
+        {
+          "action": "Jumps to a matching option.",
+          "keys": "Typing"
+        }
+      ],
+      "notes": "A combobox trigger with a listbox of options; label it. Pages use the native select where they can.",
+      "pattern": "combobox"
+    },
+    "category": "primitives",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "Select"
+    },
+    "description": "A styled single-choice list on Radix Select.",
+    "displayName": "Select",
+    "events": [
+      {
+        "description": "The user chose an option.",
+        "name": "valueChange",
+        "payloadSchema": {
+          "type": "string"
+        }
+      }
+    ],
+    "icon": "chevron-down",
+    "key": "kn.select",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "defaultValue": {
+          "title": "Default value",
+          "type": "string",
+          "x-kn-order": 2
+        },
+        "disabled": {
+          "default": false,
+          "title": "Disabled",
+          "type": "boolean",
+          "x-kn-order": 4
+        },
+        "options": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "disabled": {
+                "type": "boolean"
+              },
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "label",
+              "value"
+            ],
+            "type": "object"
+          },
+          "title": "Options",
+          "type": "array",
+          "x-kn-order": 0
+        },
+        "placeholder": {
+          "title": "Placeholder",
+          "type": "string",
+          "x-kn-order": 3
+        },
+        "value": {
+          "title": "Value",
+          "type": "string",
+          "x-kn-bindable": true,
+          "x-kn-order": 1
+        }
+      },
+      "required": [
+        "options"
+      ],
+      "type": "object"
+    },
+    "slots": [],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [],
+      "notes": "Decorative (aria-hidden); the busy region carries aria-busy.",
+      "pattern": "none"
+    },
+    "category": "primitives",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "Skeleton"
+    },
+    "description": "A placeholder shape while content loads.",
+    "displayName": "Skeleton",
+    "events": [],
+    "icon": "loader",
+    "key": "kn.skeleton",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object"
+    },
+    "slots": [],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [
+        {
+          "action": "Sorts by the column.",
+          "keys": "Enter, Space"
+        }
+      ],
+      "notes": "The sorted header carries aria-sort.",
+      "pattern": "columnheader"
+    },
+    "category": "primitives",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "SortHeader"
+    },
+    "description": "A column header whose button sorts by the column.",
+    "displayName": "Sort header",
+    "events": [
+      {
+        "description": "The user asked to sort by the column.",
+        "name": "sort",
+        "payloadSchema": null
+      }
+    ],
+    "icon": "arrow-up-down",
+    "key": "kn.sort-header",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "direction": {
+          "enum": [
+            "ascending",
+            "descending",
+            "none"
+          ],
+          "title": "Direction",
+          "x-kn-order": 1
+        },
+        "label": {
+          "title": "Label",
+          "type": "string",
+          "x-kn-order": 0
+        }
+      },
+      "required": [
+        "direction",
+        "label"
+      ],
+      "type": "object"
+    },
+    "slots": [],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [],
+      "notes": "A pure layout.",
+      "pattern": "none"
+    },
+    "category": "layout",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "Stack"
+    },
+    "description": "Lays its children out in a row or a column with a gap.",
+    "displayName": "Stack",
+    "events": [],
+    "icon": "layers",
+    "key": "kn.stack",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "direction": {
+          "default": "column",
+          "enum": [
+            "column",
+            "row"
+          ],
+          "title": "Direction",
+          "x-kn-order": 0
+        },
+        "gap": {
+          "default": 3,
+          "enum": [
+            1,
+            2,
+            3,
+            4,
+            6
+          ],
+          "title": "Gap",
+          "type": "integer",
+          "x-kn-order": 1
+        }
+      },
+      "type": "object"
+    },
+    "slots": [
+      {
+        "description": "The items.",
+        "multiple": true,
+        "name": "children"
+      }
+    ],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [],
+      "notes": "A labelled nav with an ordered list; aria-current=\"step\" on the current step.",
+      "pattern": "navigation"
+    },
+    "category": "layout",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "Stepper"
+    },
+    "description": "The steps of a flow with the current one marked.",
+    "displayName": "Stepper",
+    "events": [],
+    "icon": "list-ordered",
+    "key": "kn.stepper",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "circleTestIdPrefix": {
+          "description": "Step n's circle gets the data-testid <prefix>n.",
+          "title": "Circle test id prefix",
+          "type": "string",
+          "x-kn-order": 2
+        },
+        "current": {
+          "description": "1-based.",
+          "minimum": 1,
+          "title": "Current",
+          "type": "integer",
+          "x-kn-bindable": true,
+          "x-kn-order": 1
+        },
+        "steps": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "label"
+            ],
+            "type": "object"
+          },
+          "title": "Steps",
+          "type": "array",
+          "x-kn-order": 0
+        }
+      },
+      "required": [
+        "current",
+        "steps"
+      ],
+      "type": "object"
+    },
+    "slots": [],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [
+        {
+          "action": "Toggles the switch.",
+          "keys": "Space"
+        }
+      ],
+      "notes": "role=\"switch\" with aria-checked; give it a label.",
+      "pattern": "switch"
+    },
+    "category": "primitives",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "Switch"
+    },
+    "description": "An on/off switch on Radix Switch.",
+    "displayName": "Switch",
+    "events": [
+      {
+        "description": "The user toggled the control.",
+        "name": "checkedChange",
+        "payloadSchema": {
+          "type": "boolean"
+        }
+      }
+    ],
+    "icon": "circle",
+    "key": "kn.switch",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "checked": {
+          "title": "Checked",
+          "type": "boolean",
+          "x-kn-bindable": true,
+          "x-kn-order": 0
+        },
+        "disabled": {
+          "default": false,
+          "title": "Disabled",
+          "type": "boolean",
+          "x-kn-order": 1
+        },
+        "name": {
+          "title": "Name",
+          "type": "string",
+          "x-kn-order": 3
+        },
+        "required": {
+          "default": false,
+          "title": "Required",
+          "type": "boolean",
+          "x-kn-order": 2
+        }
+      },
+      "type": "object"
+    },
+    "slots": [],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [],
+      "notes": "A native table; label it (aria-label or a caption).",
+      "pattern": "table"
+    },
+    "category": "primitives",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "Table"
+    },
+    "description": "A native table with the catalog's look.",
+    "displayName": "Table",
+    "events": [],
+    "icon": "table",
+    "key": "kn.table",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object"
+    },
+    "slots": [
+      {
+        "description": "The head and body.",
+        "multiple": true,
+        "name": "children"
+      }
+    ],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [],
+      "notes": "A native tbody.",
+      "pattern": "rowgroup"
+    },
+    "category": "primitives",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "TableBody"
+    },
+    "description": "A table's body row group.",
+    "displayName": "Table body",
+    "events": [],
+    "icon": "table",
+    "key": "kn.table-body",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object"
+    },
+    "slots": [
+      {
+        "description": "The rows.",
+        "multiple": true,
+        "name": "children"
+      }
+    ],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [],
+      "notes": "A native td.",
+      "pattern": "cell"
+    },
+    "category": "primitives",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "TableCell"
+    },
+    "description": "A table data cell.",
+    "displayName": "Table cell",
+    "events": [],
+    "icon": "table",
+    "key": "kn.table-cell",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object"
+    },
+    "slots": [
+      {
+        "description": "The cell's content.",
+        "multiple": true,
+        "name": "children"
+      }
+    ],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [],
+      "notes": "A native thead.",
+      "pattern": "rowgroup"
+    },
+    "category": "primitives",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "TableHead"
+    },
+    "description": "A table's header row group.",
+    "displayName": "Table head",
+    "events": [],
+    "icon": "table",
+    "key": "kn.table-head",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object"
+    },
+    "slots": [
+      {
+        "description": "The header rows.",
+        "multiple": true,
+        "name": "children"
+      }
+    ],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [],
+      "notes": "A native th with scope=\"col\".",
+      "pattern": "columnheader"
+    },
+    "category": "primitives",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "TableHeaderCell"
+    },
+    "description": "A column header cell.",
+    "displayName": "Table header cell",
+    "events": [],
+    "icon": "table",
+    "key": "kn.table-header-cell",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object"
+    },
+    "slots": [
+      {
+        "description": "The header's content.",
+        "multiple": true,
+        "name": "children"
+      }
+    ],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [],
+      "notes": "A native tr.",
+      "pattern": "row"
+    },
+    "category": "primitives",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "TableRow"
+    },
+    "description": "A table row.",
+    "displayName": "Table row",
+    "events": [],
+    "icon": "table",
+    "key": "kn.table-row",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object"
+    },
+    "slots": [
+      {
+        "description": "The cells.",
+        "multiple": true,
+        "name": "children"
+      }
+    ],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [
+        {
+          "action": "Move and select.",
+          "keys": "Left, Right"
+        },
+        {
+          "action": "Jump to the first or last tab.",
+          "keys": "Home, End"
+        }
+      ],
+      "notes": "A labelled tablist of tabs controlling tabpanels.",
+      "pattern": "tabs"
+    },
+    "category": "layout",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "Tabs"
+    },
+    "description": "A tab list that switches between panels.",
+    "displayName": "Tabs",
+    "events": [
+      {
+        "description": "The user selected a tab.",
+        "name": "valueChange",
+        "payloadSchema": {
+          "type": "string"
+        }
+      }
+    ],
+    "icon": "folder",
+    "key": "kn.tabs",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "title": "Label",
+          "type": "string",
+          "x-kn-order": 1
+        },
+        "tabs": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "testId": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "label",
+              "value"
+            ],
+            "type": "object"
+          },
+          "title": "Tabs",
+          "type": "array",
+          "x-kn-order": 2
+        },
+        "value": {
+          "title": "Value",
+          "type": "string",
+          "x-kn-bindable": true,
+          "x-kn-order": 0
+        }
+      },
+      "required": [
+        "label",
+        "tabs",
+        "value"
+      ],
+      "type": "object"
+    },
+    "slots": [
+      {
+        "description": "The tab panels.",
+        "multiple": true,
+        "name": "children"
+      }
+    ],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [],
+      "notes": "Labelled by its tab.",
+      "pattern": "tabpanel"
+    },
+    "category": "layout",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "TabsPanel"
+    },
+    "description": "One tab's panel.",
+    "displayName": "Tabs panel",
+    "events": [],
+    "icon": "folder",
+    "key": "kn.tabs-panel",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "title": "Value",
+          "type": "string",
+          "x-kn-order": 0
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "type": "object"
+    },
+    "slots": [
+      {
+        "description": "The panel's content.",
+        "multiple": true,
+        "name": "children"
+      }
+    ],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [
+        {
+          "action": "Edits the text; Enter adds a line.",
+          "keys": "Typing"
+        }
+      ],
+      "notes": "A native textarea (aria-multiline); give it a visible label.",
+      "pattern": "textbox"
+    },
+    "category": "primitives",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "Textarea"
+    },
+    "description": "A multi-line text input with the catalog's look.",
+    "displayName": "Text area",
+    "events": [
+      {
+        "description": "Focus left the text area.",
+        "name": "blur",
+        "payloadSchema": null
+      },
+      {
+        "description": "The text changed.",
+        "name": "change",
+        "payloadSchema": null
+      }
+    ],
+    "icon": "pencil",
+    "key": "kn.textarea",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "disabled": {
+          "default": false,
+          "title": "Disabled",
+          "type": "boolean",
+          "x-kn-order": 3
+        },
+        "name": {
+          "title": "Name",
+          "type": "string",
+          "x-kn-order": 6
+        },
+        "placeholder": {
+          "title": "Placeholder",
+          "type": "string",
+          "x-kn-order": 1
+        },
+        "readOnly": {
+          "default": false,
+          "title": "Read only",
+          "type": "boolean",
+          "x-kn-order": 4
+        },
+        "required": {
+          "default": false,
+          "title": "Required",
+          "type": "boolean",
+          "x-kn-order": 5
+        },
+        "rows": {
+          "minimum": 1,
+          "title": "Rows",
+          "type": "integer",
+          "x-kn-order": 2
+        },
+        "value": {
+          "title": "Value",
+          "type": "string",
+          "x-kn-bindable": true,
+          "x-kn-order": 0
+        }
+      },
+      "type": "object"
+    },
+    "slots": [],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [],
+      "notes": "Each toast is role=\"status\" (polite) inside a labelled notifications region; toasts never take focus.",
+      "pattern": "status"
+    },
+    "category": "primitives",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "Toaster"
+    },
+    "description": "Where toasts appear; the shell renders one.",
+    "displayName": "Toaster",
+    "events": [],
+    "icon": "info",
+    "key": "kn.toaster",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object"
+    },
+    "slots": [],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [
+        {
+          "action": "Moves through the controls.",
+          "keys": "Tab"
+        }
+      ],
+      "notes": "A group labelled by its label.",
+      "pattern": "group"
+    },
+    "category": "layout",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "Toolbar"
+    },
+    "description": "A labelled row of controls.",
+    "displayName": "Toolbar",
+    "events": [],
+    "icon": "wrench",
+    "key": "kn.toolbar",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "title": "Label",
+          "type": "string",
+          "x-kn-order": 0
+        }
+      },
+      "required": [
+        "label"
+      ],
+      "type": "object"
+    },
+    "slots": [
+      {
+        "description": "The controls.",
+        "multiple": true,
+        "name": "children"
+      }
+    ],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [
+        {
+          "action": "Focusing the child shows the tooltip.",
+          "keys": "Tab"
+        },
+        {
+          "action": "Hides it.",
+          "keys": "Escape"
+        }
+      ],
+      "notes": "Tied by aria-describedby; never the only label.",
+      "pattern": "tooltip"
+    },
+    "category": "primitives",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "Tooltip"
+    },
+    "description": "A short hint shown on hover and focus of its child.",
+    "displayName": "Tooltip",
+    "events": [],
+    "icon": "info",
+    "key": "kn.tooltip",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "content": {
+          "title": "Content",
+          "type": "string",
+          "x-kn-order": 0
+        }
+      },
+      "required": [
+        "content"
+      ],
+      "type": "object"
+    },
+    "slots": [
+      {
+        "description": "The element the tooltip describes.",
+        "multiple": false,
+        "name": "children"
+      }
+    ],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [],
+      "notes": "Not focusable; screen readers read the text in place.",
+      "pattern": "none"
+    },
+    "category": "primitives",
+    "codeExport": {
+      "module": "@kn/ui",
+      "name": "VisuallyHidden"
+    },
+    "description": "Text that only screen readers read.",
+    "displayName": "Visually hidden",
+    "events": [],
+    "icon": "square",
+    "key": "kn.visually-hidden",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object"
+    },
+    "slots": [
+      {
+        "description": "The hidden text.",
+        "multiple": true,
+        "name": "children"
+      }
+    ],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  }
+]

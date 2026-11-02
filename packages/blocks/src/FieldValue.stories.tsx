@@ -5,14 +5,10 @@ import { FieldValue } from './FieldValue.tsx';
 import { TASK_RECORDS, TASKS, VENUE_RECORDS, VENUES } from './testing/fixtures.ts';
 import { FakeBlocks, sampleServer } from './testing/harness.tsx';
 
-/**
- * Keyboard: none, except links (a linked reference, phone, email, url). ARIA: plain text; an
- * empty value is an em dash; JSON is preformatted text; rich text is its text, never HTML; a
- * geolocation's map image is decorative (its coordinates are the text).
- */
+/** Keyboard and ARIA notes: each component's descriptor `a11y` (Ladle's descriptor panel, spec p2/09 K6). */
 export default {
   title: 'blocks/FieldValue',
-  meta: { a11y: 'plain text; em dash when empty; linked references are links' },
+  meta: { components: ['kn.field-value'] },
 } satisfies StoryDefault;
 
 const record = TASK_RECORDS[0];

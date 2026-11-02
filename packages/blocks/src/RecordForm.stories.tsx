@@ -5,16 +5,10 @@ import { errorResponse } from './testing/fakeServer.ts';
 import { id } from './testing/fixtures.ts';
 import { FakeBlocks, ROUTES, sampleServer } from './testing/harness.tsx';
 
-/**
- * Keyboard: Tab moves through the controls in field order, then Save and Cancel; Enter in a
- * single-line input submits. A reference is a combobox (type to search, arrows, Enter, Escape).
- * ARIA: every control has a visible label; its description and error are tied by
- * `aria-describedby`, and `aria-invalid` marks an error; the error summary is `role="alert"`
- * with links to the fields.
- */
+/** Keyboard and ARIA notes: each component's descriptor `a11y` (Ladle's descriptor panel, spec p2/09 K6). */
 export default {
   title: 'blocks/RecordForm',
-  meta: { a11y: 'labelled controls; aria-describedby description and error; role=alert summary linking to fields' },
+  meta: { components: ['kn.record-form'] },
 } satisfies StoryDefault;
 
 export const Default: Story = () => {

@@ -3,14 +3,10 @@ import type { Story, StoryDefault } from '@ladle/react';
 import { useState } from 'react';
 import { ConfirmDialog } from './ConfirmDialog.tsx';
 
-/**
- * Keyboard: focus starts on Cancel; Tab moves to the confirm button; Enter or Space activates;
- * Escape cancels. After `409` `CONFIRMATION_REQUIRED` a second dialog takes focus the same way.
- * ARIA: `alertdialog`, labelled by its title and described by its text.
- */
+/** Keyboard and ARIA notes: each component's descriptor `a11y` (Ladle's descriptor panel, spec p2/09 K6). */
 export default {
   title: 'blocks/ConfirmDialog',
-  meta: { a11y: 'alertdialog; focus starts on Cancel; Escape cancels; second confirmation with the count' },
+  meta: { components: ['kn.confirm-dialog'] },
 } satisfies StoryDefault;
 
 export const Default: Story = () => {

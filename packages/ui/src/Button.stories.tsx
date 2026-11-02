@@ -2,13 +2,10 @@ import type { Story, StoryDefault } from '@ladle/react';
 import { Button } from './Button.tsx';
 import { Icon } from './Icon.tsx';
 
-/**
- * Keyboard: Tab focuses; Enter and Space activate; a disabled button is skipped. ARIA: a native
- * `button` (or a link with `asChild`); an icon-only button has `aria-label`.
- */
+/** Keyboard and ARIA notes: each component's descriptor `a11y` (Ladle's descriptor panel, spec p2/09 K6). */
 export default {
   title: 'ui/Button',
-  meta: { a11y: 'native button; aria-label on icon-only buttons; asChild renders a link' },
+  meta: { components: ['kn.button'] },
 } satisfies StoryDefault;
 
 export const Variants: Story = () => (

@@ -3,14 +3,21 @@ import { Button } from './Button.tsx';
 import { Input } from './form.tsx';
 import { Breadcrumb, Grid, Page, PageHeader, Section, Stack, Stepper, Toolbar } from './layout.tsx';
 
-/**
- * PageHeader's title is the page's one `h1` (focusable by script, for route changes). Toolbar is a
- * labelled group. Stepper is a labelled `nav` with an ordered list and `aria-current="step"`.
- * Breadcrumb is a `nav` labelled "Breadcrumb" with `aria-current="page"` on the last item.
- */
+/** Keyboard and ARIA notes: each component's descriptor `a11y` (Ladle's descriptor panel, spec p2/09 K6). */
 export default {
   title: 'ui/Layout',
-  meta: { a11y: 'one h1; labelled group toolbar; stepper and breadcrumb navs with aria-current' },
+  meta: {
+    components: [
+      'kn.breadcrumb',
+      'kn.grid',
+      'kn.page',
+      'kn.page-header',
+      'kn.section',
+      'kn.stack',
+      'kn.stepper',
+      'kn.toolbar',
+    ],
+  },
 } satisfies StoryDefault;
 
 export const PageWithHeader: Story = () => (

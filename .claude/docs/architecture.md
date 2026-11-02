@@ -68,6 +68,24 @@ The client is the only code that holds a token. A change under `http/` is a secu
 - Blocks read a field with `fieldValue` (a reference is a relationship) and write through
   `recordWrite(fields, values)`, so a reference always goes as `relationships.<f>.data`.
 
+## Descriptors and the catalog (spec p2/09)
+
+- Every exported component of `@kn/ui` and `@kn/blocks` has one `component.v1` descriptor in
+  `src/descriptors/` (key `kn.<kebab export name>`): `propsSchema` (the JSON-able props in the
+  props dialect, with `x-kn-ref`, `x-kn-bindable`, `x-kn-order`), `events` (`on<Name>`),
+  `slots`, `testIds` (the root a block sets without a `testId` prop, and the parts it derives),
+  `a11y`, `placements` (`route` for the three record pages; everything else code only until
+  slice 29) and its own `version`.
+- `@kn/ui/descriptors` and `@kn/blocks/descriptors` export them; `src/index.ts` never does, and
+  Biome refuses a runtime import (K7). `pnpm run catalog` writes `packages/{ui,blocks}/catalog.json`
+  (sorted by key, canonical pretty), which ship in the git dependency; kn-shell merges them, and
+  core installs the merged file as the `components` collection.
+- The checks: K1 (one descriptor per component export), K2 (valid `component.v1`, keys from
+  export names; the schema is vendored in `packages/sdk/src/schemas/`), K3 (descriptor and
+  TypeScript props agree, through the TypeScript compiler API), K4 (rendered test ids), K5 (fresh
+  `catalog.json`), K6 (stories carry no a11y notes), K7 (no descriptor in a harness chunk), K8
+  (versions against the latest tag). [`testing.md`](testing.md) says where each runs.
+
 ## @kn/ui
 
 - Tokens are CSS custom properties (`styles/tokens.css`, equal to `tokens.ts`, checked by a

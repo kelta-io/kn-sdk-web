@@ -1,0 +1,1105 @@
+[
+  {
+    "a11y": {
+      "keyboard": [],
+      "notes": "Renders nothing of its own. Navigation, record actions and fallbacks are code only.",
+      "pattern": "none"
+    },
+    "category": "providers",
+    "codeExport": {
+      "module": "@kn/blocks",
+      "name": "BlocksProvider"
+    },
+    "description": "Gives the data blocks the shell's navigation, the caller's permissions, record actions, fallbacks and settings.",
+    "displayName": "Blocks provider",
+    "events": [],
+    "icon": "box",
+    "key": "kn.blocks-provider",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "permissions": {
+          "description": "The caller's principal-permissions attributes.",
+          "title": "Permissions",
+          "type": "object",
+          "x-kn-order": 0
+        },
+        "settings": {
+          "description": "The caller's client settings by key.",
+          "title": "Settings",
+          "type": "object",
+          "x-kn-order": 1
+        }
+      },
+      "required": [
+        "permissions"
+      ],
+      "type": "object"
+    },
+    "slots": [
+      {
+        "description": "The tree with the blocks.",
+        "multiple": true,
+        "name": "children"
+      }
+    ],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [
+        {
+          "action": "Moves between Cancel and confirm; focus starts on Cancel.",
+          "keys": "Tab"
+        },
+        {
+          "action": "Cancels.",
+          "keys": "Escape"
+        }
+      ],
+      "notes": "Labelled by its title and described by its text; a second confirmation takes focus the same way.",
+      "pattern": "alertdialog"
+    },
+    "category": "data",
+    "codeExport": {
+      "module": "@kn/blocks",
+      "name": "ConfirmDialog"
+    },
+    "description": "Confirms a destructive action, and asks again when the server wants a second confirmation.",
+    "displayName": "Confirm dialog",
+    "events": [
+      {
+        "description": "Run the action; true on the second run after the server asked to confirm again.",
+        "name": "confirm",
+        "payloadSchema": {
+          "type": "boolean"
+        }
+      },
+      {
+        "description": "The action succeeded and the dialog closed.",
+        "name": "done",
+        "payloadSchema": null
+      },
+      {
+        "description": "The dialog asks to open or close.",
+        "name": "openChange",
+        "payloadSchema": {
+          "type": "boolean"
+        }
+      }
+    ],
+    "icon": "triangle-alert",
+    "key": "kn.confirm-dialog",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "confirmLabel": {
+          "description": "Default Delete.",
+          "title": "Confirm label",
+          "type": "string",
+          "x-kn-order": 3
+        },
+        "description": {
+          "title": "Description",
+          "type": "string",
+          "x-kn-order": 2
+        },
+        "open": {
+          "title": "Open",
+          "type": "boolean",
+          "x-kn-order": 0
+        },
+        "title": {
+          "title": "Title",
+          "type": "string",
+          "x-kn-order": 1
+        }
+      },
+      "required": [
+        "description",
+        "open",
+        "title"
+      ],
+      "type": "object"
+    },
+    "slots": [],
+    "testIds": {
+      "parts": [
+        {
+          "description": "The confirm button.",
+          "id": "confirm-dialog-confirm"
+        }
+      ],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [
+        {
+          "action": "Edits a native input.",
+          "keys": "Typing"
+        },
+        {
+          "action": "Toggles a checkbox.",
+          "keys": "Space"
+        },
+        {
+          "action": "Open, choose and close a reference's combobox.",
+          "keys": "Down, Enter, Escape"
+        },
+        {
+          "action": "Bold, italic and underline in rich text.",
+          "keys": "Ctrl/Cmd+B, I, U"
+        }
+      ],
+      "notes": "Native inputs with a visible label; description and error by aria-describedby; aria-invalid and aria-required when they apply; a reference is the combobox pattern.",
+      "pattern": "none"
+    },
+    "category": "data",
+    "codeExport": {
+      "module": "@kn/blocks",
+      "name": "FieldControl"
+    },
+    "description": "The input for one field, picked by its field type's renderer.",
+    "displayName": "Field control",
+    "events": [
+      {
+        "description": "Focus left the control.",
+        "name": "blur",
+        "payloadSchema": null
+      },
+      {
+        "description": "The value changed.",
+        "name": "change",
+        "payloadSchema": null
+      }
+    ],
+    "icon": "pencil",
+    "key": "kn.field-control",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "disabled": {
+          "default": false,
+          "title": "Disabled",
+          "type": "boolean",
+          "x-kn-order": 5
+        },
+        "error": {
+          "title": "Error",
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-kn-order": 3
+        },
+        "field": {
+          "description": "The field as the collection schema serves it (`GET /api/collection-definitions/{name}`).",
+          "title": "Field",
+          "type": "object",
+          "x-kn-order": 0
+        },
+        "filter": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "A reference's filter on the target (field name to value, `eq`).",
+          "title": "Filter",
+          "type": "object",
+          "x-kn-order": 4
+        },
+        "focusOnMount": {
+          "default": false,
+          "title": "Focus on mount",
+          "type": "boolean",
+          "x-kn-order": 6
+        },
+        "id": {
+          "title": "Control id",
+          "type": "string",
+          "x-kn-order": 2
+        },
+        "value": {
+          "description": "The control's value: text, a boolean, a reference's id or null, or parts.",
+          "title": "Value",
+          "x-kn-bindable": true,
+          "x-kn-order": 1
+        }
+      },
+      "required": [
+        "field",
+        "id",
+        "value"
+      ],
+      "type": "object"
+    },
+    "slots": [],
+    "testIds": {
+      "parts": [
+        {
+          "description": "The control; a control of several inputs adds `-<part>` for each companion input.",
+          "id": "field-{field}"
+        }
+      ],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [
+        {
+          "action": "Reaches a link (a linked reference, phone, email, url).",
+          "keys": "Tab"
+        }
+      ],
+      "notes": "Plain text; an empty value is an em dash; JSON is preformatted text; rich text is its text, never HTML; a map image is decorative.",
+      "pattern": "none"
+    },
+    "category": "data",
+    "codeExport": {
+      "module": "@kn/blocks",
+      "name": "FieldValue"
+    },
+    "description": "Shows one field's value by its field type's formatter.",
+    "displayName": "Field value",
+    "events": [],
+    "icon": "file",
+    "key": "kn.field-value",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "attributes": {
+          "description": "The record's attributes, for a value's companions.",
+          "title": "Attributes",
+          "type": "object",
+          "x-kn-order": 4
+        },
+        "field": {
+          "description": "The field as the collection schema serves it (`GET /api/collection-definitions/{name}`).",
+          "title": "Field",
+          "type": "object",
+          "x-kn-order": 0
+        },
+        "linkReference": {
+          "default": true,
+          "description": "False inside another control: the reference is not a link.",
+          "title": "Link reference",
+          "type": "boolean",
+          "x-kn-order": 3
+        },
+        "map": {
+          "default": false,
+          "description": "A geolocation shows the static map when the map settings allow.",
+          "title": "Map",
+          "type": "boolean",
+          "x-kn-order": 5
+        },
+        "reference": {
+          "additionalProperties": false,
+          "description": "A reference's target and its display value; without it a reference shows its id.",
+          "properties": {
+            "collection": {
+              "type": "string"
+            },
+            "id": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "collection",
+            "id",
+            "label"
+          ],
+          "title": "Reference",
+          "type": "object",
+          "x-kn-order": 2
+        },
+        "value": {
+          "description": "The attribute as the record API serves it.",
+          "title": "Value",
+          "x-kn-bindable": true,
+          "x-kn-order": 1
+        }
+      },
+      "required": [
+        "field",
+        "value"
+      ],
+      "type": "object"
+    },
+    "slots": [],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [
+        {
+          "action": "Cycles Close, Keep editing and Reload latest.",
+          "keys": "Tab"
+        },
+        {
+          "action": "Keeps editing.",
+          "keys": "Escape"
+        }
+      ],
+      "notes": "Labelled by its title and described by its text.",
+      "pattern": "dialog"
+    },
+    "category": "data",
+    "codeExport": {
+      "module": "@kn/blocks",
+      "name": "RecordConflictDialog"
+    },
+    "description": "Says the record changed since it was loaded: keep editing or reload the latest.",
+    "displayName": "Record conflict dialog",
+    "events": [
+      {
+        "description": "Close the prompt and keep the edits.",
+        "name": "keepEditing",
+        "payloadSchema": null
+      },
+      {
+        "description": "Discard the edits and load the latest version.",
+        "name": "reload",
+        "payloadSchema": null
+      }
+    ],
+    "icon": "refresh",
+    "key": "kn.record-conflict-dialog",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "busy": {
+          "default": false,
+          "title": "Busy",
+          "type": "boolean",
+          "x-kn-order": 1
+        },
+        "open": {
+          "title": "Open",
+          "type": "boolean",
+          "x-kn-order": 0
+        }
+      },
+      "required": [
+        "open"
+      ],
+      "type": "object"
+    },
+    "slots": [],
+    "testIds": {
+      "parts": [],
+      "root": "record-conflict-dialog"
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [
+        {
+          "action": "Moves to Edit, the More actions menu button and each editable field's button.",
+          "keys": "Tab"
+        },
+        {
+          "action": "On a field, opens its control; in the control, saves (Ctrl+Enter in a multi-line control).",
+          "keys": "Enter"
+        },
+        {
+          "action": "Cancels an inline edit or closes the menu.",
+          "keys": "Escape"
+        }
+      ],
+      "notes": "The display value is the h1; fields are a description list; More actions is a WAI-ARIA menu button; Delete confirms in an alertdialog.",
+      "pattern": "none"
+    },
+    "category": "data",
+    "codeExport": {
+      "module": "@kn/blocks",
+      "name": "RecordDetail"
+    },
+    "description": "One record's fields with inline edit, Edit and Delete, and the record actions a route offers. Its own h1 is the record's display value.",
+    "displayName": "Record detail",
+    "events": [],
+    "icon": "file",
+    "key": "kn.record-detail",
+    "placements": [
+      "route"
+    ],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "actions": {
+          "description": "Record action keys shown under More actions.",
+          "items": {
+            "type": "string",
+            "x-kn-ref": {
+              "by": "key",
+              "onDelete": "restrict",
+              "scope": "tenant",
+              "type": "components"
+            }
+          },
+          "title": "Record actions",
+          "type": "array",
+          "uniqueItems": true,
+          "x-kn-order": 3
+        },
+        "collection": {
+          "title": "Collection",
+          "type": "string",
+          "x-kn-bindable": true,
+          "x-kn-order": 0,
+          "x-kn-ref": {
+            "by": "key",
+            "onDelete": "restrict",
+            "scope": "tenant",
+            "type": "collections"
+          }
+        },
+        "id": {
+          "title": "Record id",
+          "type": "string",
+          "x-kn-bindable": true,
+          "x-kn-order": 1
+        },
+        "routes": {
+          "additionalProperties": false,
+          "description": "The names of the sibling list, detail, new and edit routes; the shell fills their `collection` and `id` parameters.",
+          "properties": {
+            "detail": {
+              "type": "string",
+              "x-kn-ref": {
+                "by": "key",
+                "onDelete": "restrict",
+                "scope": "tenant",
+                "type": "ui-routes"
+              }
+            },
+            "edit": {
+              "type": "string",
+              "x-kn-ref": {
+                "by": "key",
+                "onDelete": "restrict",
+                "scope": "tenant",
+                "type": "ui-routes"
+              }
+            },
+            "list": {
+              "type": "string",
+              "x-kn-ref": {
+                "by": "key",
+                "onDelete": "restrict",
+                "scope": "tenant",
+                "type": "ui-routes"
+              }
+            },
+            "new": {
+              "type": "string",
+              "x-kn-ref": {
+                "by": "key",
+                "onDelete": "restrict",
+                "scope": "tenant",
+                "type": "ui-routes"
+              }
+            }
+          },
+          "required": [
+            "list"
+          ],
+          "title": "Routes",
+          "type": "object",
+          "x-kn-order": 2
+        }
+      },
+      "required": [
+        "collection",
+        "id",
+        "routes"
+      ],
+      "type": "object"
+    },
+    "slots": [],
+    "testIds": {
+      "parts": [
+        {
+          "description": "The delete confirmation's confirm button.",
+          "id": "confirm-dialog-confirm"
+        },
+        {
+          "description": "The Delete item of the More actions menu.",
+          "id": "delete-button"
+        },
+        {
+          "description": "Opens the edit route; hidden when the caller may not edit.",
+          "id": "edit-button"
+        },
+        {
+          "description": "The load error, with Retry.",
+          "id": "error-message"
+        },
+        {
+          "description": "The list of fields.",
+          "id": "field-values"
+        },
+        {
+          "description": "A field's value with its inline edit button, or its control while editing.",
+          "id": "inline-field-{field}"
+        }
+      ],
+      "root": "record-detail"
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [
+        {
+          "action": "Moves through the controls in field order, then Save and Cancel.",
+          "keys": "Tab"
+        },
+        {
+          "action": "In a single-line input, submits.",
+          "keys": "Enter"
+        }
+      ],
+      "notes": "Every control has a visible label; its description and error are tied by aria-describedby and aria-invalid marks an error; the error summary is role=\"alert\" with links to the fields.",
+      "pattern": "form"
+    },
+    "category": "data",
+    "codeExport": {
+      "module": "@kn/blocks",
+      "name": "RecordForm"
+    },
+    "description": "Creates a record, or edits one with an id, from the collection's schema with client checks and server errors per field.",
+    "displayName": "Record form",
+    "events": [],
+    "icon": "pencil",
+    "key": "kn.record-form",
+    "placements": [
+      "route"
+    ],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "collection": {
+          "title": "Collection",
+          "type": "string",
+          "x-kn-bindable": true,
+          "x-kn-order": 0,
+          "x-kn-ref": {
+            "by": "key",
+            "onDelete": "restrict",
+            "scope": "tenant",
+            "type": "collections"
+          }
+        },
+        "fieldControls": {
+          "additionalProperties": {
+            "additionalProperties": false,
+            "properties": {
+              "filter": {
+                "additionalProperties": {
+                  "type": "string",
+                  "x-kn-bindable": true
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
+          "description": "Per field name: options of its control. `filter` narrows a reference's choices (field name to value, `eq`).",
+          "title": "Field controls",
+          "type": "object",
+          "x-kn-order": 3
+        },
+        "id": {
+          "description": "The record to edit; without it the form creates one.",
+          "title": "Record id",
+          "type": "string",
+          "x-kn-bindable": true,
+          "x-kn-order": 1
+        },
+        "routes": {
+          "additionalProperties": false,
+          "description": "The names of the sibling list, detail, new and edit routes; the shell fills their `collection` and `id` parameters.",
+          "properties": {
+            "detail": {
+              "type": "string",
+              "x-kn-ref": {
+                "by": "key",
+                "onDelete": "restrict",
+                "scope": "tenant",
+                "type": "ui-routes"
+              }
+            },
+            "edit": {
+              "type": "string",
+              "x-kn-ref": {
+                "by": "key",
+                "onDelete": "restrict",
+                "scope": "tenant",
+                "type": "ui-routes"
+              }
+            },
+            "list": {
+              "type": "string",
+              "x-kn-ref": {
+                "by": "key",
+                "onDelete": "restrict",
+                "scope": "tenant",
+                "type": "ui-routes"
+              }
+            },
+            "new": {
+              "type": "string",
+              "x-kn-ref": {
+                "by": "key",
+                "onDelete": "restrict",
+                "scope": "tenant",
+                "type": "ui-routes"
+              }
+            }
+          },
+          "required": [
+            "list"
+          ],
+          "title": "Routes",
+          "type": "object",
+          "x-kn-order": 2
+        }
+      },
+      "required": [
+        "collection",
+        "routes"
+      ],
+      "type": "object"
+    },
+    "slots": [],
+    "testIds": {
+      "parts": [
+        {
+          "description": "Leaves without saving.",
+          "id": "cancel-button"
+        },
+        {
+          "description": "The load error, with Retry.",
+          "id": "error-message"
+        },
+        {
+          "description": "A field's control.",
+          "id": "field-{field}"
+        },
+        {
+          "description": "The controls.",
+          "id": "form-fields"
+        },
+        {
+          "description": "Saves the record.",
+          "id": "save-button"
+        }
+      ],
+      "root": "record-form"
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [
+        {
+          "action": "Moves through search, filters, sortable headers, rows' links and actions, and the pager.",
+          "keys": "Tab"
+        },
+        {
+          "action": "On a header, sorts by its column; on a row's link, opens its record.",
+          "keys": "Enter"
+        }
+      ],
+      "notes": "The table is labelled by the collection's name; sorted headers carry aria-sort; the results region is aria-busy while it loads; the pager is a labelled nav.",
+      "pattern": "table"
+    },
+    "category": "data",
+    "codeExport": {
+      "module": "@kn/blocks",
+      "name": "RecordList"
+    },
+    "description": "A collection's records with server-side search, filters, sort, pagination and row actions. Its own h1 is the collection's name.",
+    "displayName": "Record list",
+    "events": [],
+    "icon": "table",
+    "key": "kn.record-list",
+    "placements": [
+      "route"
+    ],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "collection": {
+          "title": "Collection",
+          "type": "string",
+          "x-kn-bindable": true,
+          "x-kn-order": 0,
+          "x-kn-ref": {
+            "by": "key",
+            "onDelete": "restrict",
+            "scope": "tenant",
+            "type": "collections"
+          }
+        },
+        "columns": {
+          "description": "Field names; default the display field, then up to seven others without the audit fields.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Columns",
+          "type": "array",
+          "uniqueItems": true,
+          "x-kn-order": 2
+        },
+        "filters": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "control": {
+                "enum": [
+                  "select",
+                  "text",
+                  "toggle"
+                ]
+              },
+              "field": {
+                "type": "string"
+              },
+              "filterValue": {
+                "description": "The value the filter sends (any JSON value)."
+              },
+              "label": {
+                "type": "string"
+              },
+              "op": {
+                "description": "A query operator the field's type accepts.",
+                "type": "string"
+              },
+              "options": {
+                "description": "A select's options; the first is the default.",
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "filterValue": {
+                      "description": "The value this option sends; an option without one adds no filter."
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "value"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "whenOff": {
+                "description": "A toggle's value when off; on adds no filter."
+              }
+            },
+            "required": [
+              "control",
+              "field",
+              "label",
+              "op"
+            ],
+            "type": "object"
+          },
+          "title": "Filters",
+          "type": "array",
+          "x-kn-order": 3
+        },
+        "routes": {
+          "additionalProperties": false,
+          "description": "The names of the sibling list, detail, new and edit routes; the shell fills their `collection` and `id` parameters.",
+          "properties": {
+            "detail": {
+              "type": "string",
+              "x-kn-ref": {
+                "by": "key",
+                "onDelete": "restrict",
+                "scope": "tenant",
+                "type": "ui-routes"
+              }
+            },
+            "edit": {
+              "type": "string",
+              "x-kn-ref": {
+                "by": "key",
+                "onDelete": "restrict",
+                "scope": "tenant",
+                "type": "ui-routes"
+              }
+            },
+            "list": {
+              "type": "string",
+              "x-kn-ref": {
+                "by": "key",
+                "onDelete": "restrict",
+                "scope": "tenant",
+                "type": "ui-routes"
+              }
+            },
+            "new": {
+              "type": "string",
+              "x-kn-ref": {
+                "by": "key",
+                "onDelete": "restrict",
+                "scope": "tenant",
+                "type": "ui-routes"
+              }
+            }
+          },
+          "required": [
+            "list"
+          ],
+          "title": "Routes",
+          "type": "object",
+          "x-kn-order": 1
+        },
+        "rowActions": {
+          "items": {
+            "enum": [
+              "delete",
+              "edit"
+            ]
+          },
+          "title": "Row actions",
+          "type": "array",
+          "uniqueItems": true,
+          "x-kn-order": 4
+        }
+      },
+      "required": [
+        "collection",
+        "routes"
+      ],
+      "type": "object"
+    },
+    "slots": [],
+    "testIds": {
+      "parts": [
+        {
+          "description": "The delete confirmation's confirm button.",
+          "id": "confirm-dialog-confirm"
+        },
+        {
+          "description": "The table of records.",
+          "id": "data-table"
+        },
+        {
+          "description": "A row's delete action.",
+          "id": "delete-button-{index}"
+        },
+        {
+          "description": "A row's edit action.",
+          "id": "edit-button-{index}"
+        },
+        {
+          "description": "Shown when there are no records.",
+          "id": "empty-state"
+        },
+        {
+          "description": "The load error, with Retry.",
+          "id": "error-message"
+        },
+        {
+          "description": "A filter control.",
+          "id": "filter-{field}"
+        },
+        {
+          "description": "A column header; a button that sorts.",
+          "id": "header-{field}"
+        },
+        {
+          "description": "Opens the new route; hidden when the caller may not create.",
+          "id": "new-button"
+        },
+        {
+          "description": "The pager.",
+          "id": "pagination"
+        },
+        {
+          "description": "A row; a click opens the detail route.",
+          "id": "row-{index}"
+        },
+        {
+          "description": "Searches the display field.",
+          "id": "search-input"
+        }
+      ],
+      "root": "record-list"
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [
+        {
+          "action": "Follows the link.",
+          "keys": "Enter"
+        }
+      ],
+      "notes": "A native link with a real href.",
+      "pattern": "link"
+    },
+    "category": "data",
+    "codeExport": {
+      "module": "@kn/blocks",
+      "name": "RouteLink"
+    },
+    "description": "A link to a route by name; the shell builds its href.",
+    "displayName": "Route link",
+    "events": [
+      {
+        "description": "The link was followed.",
+        "name": "click",
+        "payloadSchema": null
+      }
+    ],
+    "icon": "link",
+    "key": "kn.route-link",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "params": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Params",
+          "type": "object",
+          "x-kn-bindable": true,
+          "x-kn-order": 1
+        },
+        "route": {
+          "title": "Route",
+          "type": "string",
+          "x-kn-order": 0,
+          "x-kn-ref": {
+            "by": "key",
+            "onDelete": "restrict",
+            "scope": "tenant",
+            "type": "ui-routes"
+          }
+        }
+      },
+      "required": [
+        "route"
+      ],
+      "type": "object"
+    },
+    "slots": [
+      {
+        "description": "The link's content.",
+        "multiple": true,
+        "name": "children"
+      }
+    ],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [
+        {
+          "action": "Searches after the debounce.",
+          "keys": "Typing"
+        },
+        {
+          "action": "Clears the text.",
+          "keys": "Escape"
+        }
+      ],
+      "notes": "A native search input named by its label.",
+      "pattern": "searchbox"
+    },
+    "category": "data",
+    "codeExport": {
+      "module": "@kn/blocks",
+      "name": "SearchBox"
+    },
+    "description": "A search input that reports its text once typing pauses.",
+    "displayName": "Search box",
+    "events": [
+      {
+        "description": "Typing paused; the trimmed text.",
+        "name": "search",
+        "payloadSchema": {
+          "type": "string"
+        }
+      }
+    ],
+    "icon": "search",
+    "key": "kn.search-box",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "debounceMs": {
+          "default": 300,
+          "minimum": 0,
+          "title": "Debounce (ms)",
+          "type": "integer",
+          "x-kn-order": 3
+        },
+        "initialValue": {
+          "title": "Initial value",
+          "type": "string",
+          "x-kn-order": 2
+        },
+        "label": {
+          "title": "Label",
+          "type": "string",
+          "x-kn-order": 0
+        },
+        "placeholder": {
+          "title": "Placeholder",
+          "type": "string",
+          "x-kn-order": 1
+        }
+      },
+      "required": [
+        "label"
+      ],
+      "type": "object"
+    },
+    "slots": [],
+    "testIds": {
+      "parts": [],
+      "root": "search-input"
+    },
+    "version": "1.0.0"
+  }
+]

@@ -1,13 +1,10 @@
 import type { Story, StoryDefault } from '@ladle/react';
 import { ErrorMessage } from './ErrorMessage.tsx';
 
-/**
- * Keyboard: Copy and Retry are buttons. ARIA: `role="alert"`, so it is announced when it appears.
- * The request id is shown and copyable (spec p1/11 C18).
- */
+/** Keyboard and ARIA notes: each component's descriptor `a11y` (Ladle's descriptor panel, spec p2/09 K6). */
 export default {
   title: 'ui/ErrorMessage',
-  meta: { a11y: 'role=alert; Copy and Retry buttons' },
+  meta: { components: ['kn.error-message'] },
 } satisfies StoryDefault;
 
 export const Default: Story = () => (
