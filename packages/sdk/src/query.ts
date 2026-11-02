@@ -4,6 +4,7 @@
  * `ApiClient.get`'s `query`; nothing else reaches the query string.
  */
 import type { FilterOperator } from './protocol.ts';
+import type { CollectionRecord, CollectionTypes } from './typed.ts';
 
 export type QueryPair = readonly [string, string];
 
@@ -49,6 +50,89 @@ export function pageParams(number: number, size?: number): QueryPair[] {
   const pairs: QueryPair[] = [['page[number]', String(number)]];
   if (size !== undefined) {
     pairs.push(['page[size]', String(size)]);
+  }
+  return pairs;
+}
+
+/** Fields available on a record, including JSON:API identity and audit relationships. */
+export type CollectionField<C extends string> =
+  CollectionRecord<C> extends {
+    attributes: infer A;
+    relationships: infer R;
+  }
+    ? Extract<keyof A | keyof R, string> | 'id'
+    : string;
+export type CollectionRelationship<C extends string> =
+  CollectionRecord<C> extends {
+    relationships: infer R;
+  }
+    ? Extract<keyof R, string>
+    : string;
+type Scalar = string | number | boolean;
+type FilterValue = Partial<Record<Exclude<FilterOperator, 'in'>, Scalar>> & { readonly in?: readonly Scalar[] };
+type Fieldsets<C extends string> = Readonly<Record<string, readonly string[]>> & {
+  readonly [K in keyof CollectionTypes | C]?: readonly CollectionField<K>[];
+};
+export interface CollectionQuery<C extends string = string> {
+  readonly filter?: Partial<Record<CollectionField<C>, FilterValue>>;
+  readonly sort?: readonly (CollectionField<C> | `-${CollectionField<C>}`)[];
+  readonly page?: { readonly number: number; readonly size?: number };
+  readonly fields?: Fieldsets<C>;
+  readonly include?: readonly (CollectionRelationship<C> | `${CollectionRelationship<C>}.${string}`)[];
+  readonly params?: Readonly<Record<string, Scalar>>;
+}
+
+/** Construct JSON:API query pairs; invalid grammar fails before a request is sent. */
+export function query<C extends string = string>(input: CollectionQuery<C> = {}): QueryPair[] {
+  const pairs: QueryPair[] = [];
+  const field = (value: string): void => {
+    if (!/^[a-zA-Z][a-zA-Z0-9_]*$/.test(value)) throw new TypeError(`Invalid field: ${value}`);
+  };
+  for (const [name, operations] of Object.entries(input.filter ?? {})) {
+    field(name);
+    for (const [operator, value] of Object.entries(operations ?? {})) {
+      if (!isFilterOperator(operator)) throw new TypeError(`Invalid filter operator: ${operator}`);
+      if (operator === 'in') {
+        if (!Array.isArray(value) || value.length === 0 || value.some((item) => String(item).includes(',')))
+          throw new TypeError('An in filter requires a nonempty array of values without commas');
+        pairs.push([`filter[${name}][in]`, value.join(',')]);
+      } else {
+        if (Array.isArray(value) || !['string', 'number', 'boolean'].includes(typeof value))
+          throw new TypeError(`Invalid value for ${operator}`);
+        pairs.push([`filter[${name}][${operator}]`, String(value)]);
+      }
+    }
+  }
+  if (input.sort !== undefined) {
+    if (input.sort.length === 0) throw new TypeError('Sort requires at least one field');
+    const seen = new Set<string>();
+    for (const key of input.sort) {
+      const name = key.startsWith('-') ? key.slice(1) : key;
+      field(name);
+      if (seen.has(name)) throw new TypeError(`Duplicate sort field: ${name}`);
+      seen.add(name);
+    }
+    pairs.push(['sort', input.sort.join(',')]);
+  }
+  if (input.page !== undefined) {
+    for (const value of [input.page.number, input.page.size]) {
+      if (value !== undefined && (!Number.isSafeInteger(value) || value <= 0))
+        throw new TypeError('Page number and size must be positive integers');
+    }
+    pairs.push(...pageParams(input.page.number, input.page.size));
+  }
+  for (const [type, names] of Object.entries(input.fields ?? {})) {
+    if (!/^[a-z][a-z0-9_-]*$/.test(type)) throw new TypeError(`Invalid collection: ${type}`);
+    for (const name of names ?? []) field(name);
+    pairs.push([`fields[${type}]`, (names ?? []).join(',')]);
+  }
+  if (input.include !== undefined && input.include.length > 0) {
+    for (const path of input.include) for (const segment of path.split('.')) field(segment);
+    pairs.push(['include', input.include.join(',')]);
+  }
+  for (const [name, value] of Object.entries(input.params ?? {})) {
+    if (!/[^a-z]/.test(name)) throw new TypeError(`Reserved query parameter: ${name}`);
+    pairs.push([name, String(value)]);
   }
   return pairs;
 }
