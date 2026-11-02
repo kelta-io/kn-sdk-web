@@ -35,7 +35,9 @@ with a read-only deploy key in its `KN_DEPLOY_KEYS`. Inside this workspace `@kn/
 - `@kn/sdk` exports `ResourceObject`, relationship identifiers, `CollectionTypes` and generated
   core record/create/update types. `@kn/sdk/codegen` exports the pure `generateTypes` function.
   Supply `{name, schema, schemaHash}` inputs; the generator does no I/O. Known core schema IDs
-  are omitted; a newer core contract requires an SDK upgrade. Read-only collections generate
+  are omitted; a newer core contract requires an SDK upgrade. Attribute requiredness controls
+  outer nullability; array items retain their schema's nulls (including enum/unknown JSON/protocol
+  projections). Read-only collections generate
   `never` writes. Descriptions and enum values are untrusted input and must stay escaped.
 - `scripts/vendor-protocol.sh <checkout> <ref>` refreshes protocol types, the generated type-name
   table and core config schemas, then runs `scripts/sdk-core-types.ts`. The core freshness test

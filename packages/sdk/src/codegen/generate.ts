@@ -103,13 +103,13 @@ export function generateTypes(inputs: readonly CollectionSchemaInput[], options:
     names.set(name, input.name);
     fields(input.schema);
   }
-  function valueType(schema: Schema): string {
+  function valueType(schema: Schema, attribute = true): string {
     if (schema['x-kn-schema-from'] !== undefined) {
       imports.add('JsonValue');
-      return 'NonNullable<JsonValue>';
+      return attribute ? 'NonNullable<JsonValue>' : 'JsonValue';
     }
     if (Array.isArray(schema.enum) && schema.enum.length > 0) {
-      const values = schema.enum.filter((value) => value !== null);
+      const values = attribute ? schema.enum.filter((value) => value !== null) : schema.enum;
       return values.length === 0 ? 'never' : values.map(literal).join(' | ');
     }
     if (typeof schema.$ref === 'string') {
@@ -122,17 +122,22 @@ export function generateTypes(inputs: readonly CollectionSchemaInput[], options:
         for (let i = 0; i < path.length; i += 2) {
           if (path[i] !== 'properties' || path[i + 1] === undefined) {
             imports.add('JsonValue');
-            return 'NonNullable<JsonValue>';
+            return attribute ? 'NonNullable<JsonValue>' : 'JsonValue';
           }
           properties.push(path[i + 1]?.replaceAll('~1', '/').replaceAll('~0', '~') ?? '');
         }
         imports.add(name);
-        return `NonNullable<${properties.reduce((type, property) => `NonNullable<${type}>[${literal(property)}]`, name)}>`;
+        const projected = properties.reduce((type, property) => `NonNullable<${type}>[${literal(property)}]`, name);
+        return attribute ? `NonNullable<${projected}>` : `Exclude<${projected}, undefined>`;
       }
       imports.add('JsonValue');
-      return 'NonNullable<JsonValue>';
+      return attribute ? 'NonNullable<JsonValue>' : 'JsonValue';
     }
     const types = Array.isArray(schema.type) ? schema.type.filter((type) => type !== 'null') : [schema.type];
+    if (Array.isArray(schema.type) && schema.type.includes('null')) {
+      if (types.length === 0) return attribute ? 'never' : 'null';
+      if (!attribute) return `${valueType({ ...schema, type: types }, false)} | null`;
+    }
     const type = types.length === 1 ? types[0] : undefined;
     switch (type) {
       case 'string':
@@ -143,12 +148,12 @@ export function generateTypes(inputs: readonly CollectionSchemaInput[], options:
       case 'boolean':
         return 'boolean';
       case 'null':
-        return 'null';
+        return attribute ? 'never' : 'null';
       case 'array':
-        return `(${valueType(object(schema.items))})[]`;
+        return `(${valueType(object(schema.items), false)})[]`;
       default:
         imports.add('JsonValue');
-        return 'NonNullable<JsonValue>';
+        return attribute ? 'NonNullable<JsonValue>' : 'JsonValue';
     }
   }
   const definitions: string[] = [];

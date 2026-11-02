@@ -110,4 +110,48 @@ describe('schema type generation', () => {
     expect(text).toContain('export type OrdersUpdate = never;');
     expect(text).not.toContain('Identifier');
   });
+
+  it('maps primitive fields, key references and arrays without removing item nulls', () => {
+    const text = generateTypes([
+      input({
+        required: ['key', 'count', 'enabled', 'items', 'jsonItems', 'enumItems', 'nulls'],
+        properties: {
+          key: { type: 'string', format: 'date', 'x-kn-ref': { type: 'users', by: 'key' } },
+          count: { type: 'integer' },
+          enabled: { type: 'boolean' },
+          items: { type: 'array', items: { type: ['string', 'null'] } },
+          jsonItems: { type: 'array', items: {} },
+          nulls: { type: 'array', items: { type: ['null'] } },
+          enumItems: { type: 'array', items: { type: ['string', 'null'], enum: ['open', null] } },
+        },
+      }),
+    ]);
+    expect(text).toContain('readonly key: string;');
+    expect(text).toContain('@format "date"');
+    expect(text).toContain('readonly count: number;');
+    expect(text).toContain('readonly enabled: boolean;');
+    expect(text).toContain('readonly items: (string | null)[];');
+    expect(text).toContain('readonly jsonItems: (JsonValue)[];');
+    expect(text).toContain('readonly nulls: (null)[];');
+    expect(text).toContain('readonly enumItems: ("open" | null)[];');
+  });
+
+  it('retains nullable protocol projections and dynamic/unknown JSON within arrays', () => {
+    const text = generateTypes(
+      [
+        input({
+          required: ['known', 'unknown', 'dynamic'],
+          properties: {
+            known: { type: 'array', items: { $ref: 'urn:test#/properties/value' } },
+            unknown: { type: 'array', items: { $ref: 'urn:unknown' } },
+            dynamic: { type: 'array', items: { 'x-kn-schema-from': { field: 'schema' } } },
+          },
+        }),
+      ],
+      { protocolTypes: { 'urn:test': 'ProtocolValue' } },
+    );
+    expect(text).toContain('readonly known: (Exclude<NonNullable<ProtocolValue>["value"], undefined>)[];');
+    expect(text).toContain('readonly unknown: (JsonValue)[];');
+    expect(text).toContain('readonly dynamic: (JsonValue)[];');
+  });
 });
