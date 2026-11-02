@@ -6,6 +6,8 @@
  * through unchanged.
  */
 
+import type { ErrorDocumentError } from '../protocol.ts';
+
 export type ApiErrorKind = 'http' | 'timeout' | 'network' | 'refused';
 
 /**
@@ -13,14 +15,10 @@ export type ApiErrorKind = 'http' | 'timeout' | 'network' | 'refused';
  * holds one of `pointer` (a body member), `parameter` (a query parameter; the field it names is
  * `meta.field`) or `header` (`Accept` on a `406`, `Content-Type` on a `415`).
  */
-export interface ApiErrorObject {
-  status?: string;
-  code?: string;
-  title?: string;
-  detail?: string;
-  source?: { pointer?: string; parameter?: string; header?: string };
-  meta?: Record<string, unknown>;
-}
+/** JSON:API members are optional for client-generated errors and partial upstream objects. */
+export type ApiErrorObject = Partial<Omit<ErrorDocumentError, 'meta'>> & {
+  meta?: Partial<ErrorDocumentError['meta']>;
+};
 
 export interface ApiErrorInit {
   kind: ApiErrorKind;
@@ -121,7 +119,8 @@ export function classifyError(error: unknown): ErrorClass {
   }
   switch (error.status) {
     case 400:
-      if (error.code === 'INVALID_QUERY') {
+      if (error.errors.some((item) => item.source?.header !== undefined)) return 'other';
+      if (error.code === 'INVALID_QUERY' || error.errors.some((item) => item.source?.parameter !== undefined)) {
         return 'invalid-query';
       }
       if (error.errors.some((e) => pointerField(e.source?.pointer) !== null)) {
@@ -131,6 +130,7 @@ export function classifyError(error: unknown): ErrorClass {
     case 401:
       return 'unauthorized';
     case 403:
+      if (error.code === 'CLIENT_ID_UNSUPPORTED') return 'other';
       return error.code === 'READ_ONLY_COLLECTION' ? 'read-only' : 'forbidden';
     case 404:
       return error.code === 'TENANT_NOT_FOUND' ? 'tenant-not-found' : 'not-found';

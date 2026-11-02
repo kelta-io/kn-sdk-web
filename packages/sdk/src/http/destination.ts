@@ -78,6 +78,9 @@ export function linkUrl(destination: Destination, link: unknown, query?: QueryPa
   if (typeof link !== 'string' || link.length === 0) {
     throw refused('Refused: a link must be a non-empty string');
   }
+  if (!link.startsWith('/') && !/^[a-z][a-z0-9+.-]*:\/\//i.test(link)) {
+    throw refused('Refused: a link must be path-absolute or an absolute URL');
+  }
   if (link.includes('#')) {
     throw refused('Refused: a link must not carry a fragment');
   }
