@@ -1,0 +1,125 @@
+/** K8 (spec p2/09 → Versions): component versions against the catalog at the latest `v*` tag. */
+import { describe, expect, it } from 'vitest';
+import { recordListDescriptor } from '../packages/blocks/src/descriptors/record-list.ts';
+import type { ComponentDescriptor } from '../packages/sdk/src/protocol.ts';
+import { buttonDescriptor } from '../packages/ui/src/descriptors/button.ts';
+import { checkAgainstLatestTag, versionProblems } from './catalog-versions.ts';
+
+function changed(
+  base: ComponentDescriptor,
+  version: string,
+  edit: (copy: ComponentDescriptor) => void,
+): ComponentDescriptor {
+  const copy = structuredClone(base);
+  copy.version = version;
+  edit(copy);
+  return copy;
+}
+
+const props = (descriptor: ComponentDescriptor): Record<string, Record<string, unknown>> =>
+  descriptor.propsSchema.properties as Record<string, Record<string, unknown>>;
+
+describe('component versions', () => {
+  it('a new entry starts at 1.0.0', () => {
+    expect(versionProblems([], [buttonDescriptor])).toEqual([]);
+    expect(versionProblems([], [changed(buttonDescriptor, '1.1.0', () => {})])).toEqual([
+      'kn.button: a new descriptor starts at 1.0.0, not 1.1.0',
+    ]);
+  });
+
+  it('an unchanged contract keeps its version; a description is not contract', () => {
+    const edited = changed(buttonDescriptor, '1.0.0', (copy) => {
+      copy.description = 'Another sentence.';
+    });
+    expect(versionProblems([buttonDescriptor], [edited])).toEqual([]);
+  });
+
+  it('a changed contract without a bump fails', () => {
+    const added = changed(buttonDescriptor, '1.0.0', (copy) => {
+      props(copy).tooltip = { type: 'string' };
+    });
+    expect(versionProblems([buttonDescriptor], [added])).toEqual([
+      'kn.button: propsSchema changed; raise version 1.0.0',
+    ]);
+    expect(versionProblems([buttonDescriptor], [{ ...added, version: '1.1.0' }])).toEqual([]);
+  });
+
+  it('a lower version fails', () => {
+    const released = changed(buttonDescriptor, '2.0.0', () => {});
+    expect(versionProblems([released], [buttonDescriptor])).toEqual([
+      'kn.button: version 1.0.0 is lower than the released 2.0.0',
+    ]);
+  });
+
+  it.each([
+    [
+      'a removed prop',
+      (copy: ComponentDescriptor) => {
+        delete props(copy).asChild;
+      },
+      'prop asChild removed',
+    ],
+    [
+      'a removed nested prop',
+      (copy: ComponentDescriptor) => {
+        delete (props(copy).routes as { properties: Record<string, unknown> }).properties.edit;
+      },
+      'prop routes.edit removed',
+    ],
+    [
+      'a removed event',
+      (copy: ComponentDescriptor) => {
+        copy.events = [];
+      },
+      'event click removed',
+    ],
+    [
+      'a removed slot',
+      (copy: ComponentDescriptor) => {
+        copy.slots = [];
+      },
+      'slot children removed',
+    ],
+    [
+      'a removed test-id part',
+      (copy: ComponentDescriptor) => {
+        copy.testIds.parts = copy.testIds.parts.filter((part) => part.id !== 'row-{index}');
+      },
+      'test-id part row-{index} removed',
+    ],
+    [
+      'a newly required prop',
+      (copy: ComponentDescriptor) => {
+        copy.propsSchema.required = [...(copy.propsSchema.required ?? []), 'disabled'];
+      },
+      'prop disabled newly required',
+    ],
+    [
+      'a narrowed enum',
+      (copy: ComponentDescriptor) => {
+        props(copy).variant = { ...props(copy).variant, enum: ['primary', 'secondary'] };
+      },
+      "prop variant's enum narrowed",
+    ],
+    [
+      'a narrowed type',
+      (copy: ComponentDescriptor) => {
+        props(copy).disabled = { ...props(copy).disabled, type: 'null' };
+      },
+      "prop disabled's type narrowed",
+    ],
+  ])('%s needs a higher major', (_, edit, reason) => {
+    const base = reason.includes('routes') || reason.includes('row-') ? recordListDescriptor : buttonDescriptor;
+    const minor = changed(base, '1.1.0', edit);
+    const problems = versionProblems([base], [minor]);
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain(reason);
+    expect(problems[0]).toContain('needs a higher major than 1.0.0');
+    expect(versionProblems([base], [{ ...minor, version: '2.0.0' }])).toEqual([]);
+  });
+
+  it('the committed catalogs agree with the latest release', { timeout: 120_000 }, () => {
+    const { problems } = checkAgainstLatestTag();
+    expect(problems).toEqual([]);
+  });
+});

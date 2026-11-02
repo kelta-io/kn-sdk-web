@@ -5,7 +5,20 @@
 | Unit and component | Vitest + Testing Library (jsdom) | `packages/*/src/**/*.test.{ts,tsx}` | `pnpm run test`, CI TypeScript job |
 | Stories under the shell CSP | Playwright over the story harness | `tests/browser/stories.spec.ts` | `scripts/browser.sh`, CI Browser job |
 | Visual baselines | Playwright `toHaveScreenshot` | `tests/browser/stories.spec.ts-snapshots/` | same |
+| Descriptors (spec p2/09) | Vitest + the TypeScript compiler API, ajv 2020 | `packages/{ui,blocks}/src/descriptors/descriptors.test.ts` (K1–K4, K6, through `scripts/descriptor-suite.tsx`), `scripts/catalog.test.ts` (K5), `scripts/catalog-versions.test.ts` (K8) | `pnpm run test` |
+| No descriptor in runtime code | Biome `noRestrictedImports`; `scripts/check-harness.ts` | `biome.json`; `tests/browser/harness.spec.ts` | `biome ci`, `pnpm run build`, Browser job |
 
+- **K3** builds a TypeScript program of the package's `src/index.ts` and compares each
+  descriptor with its component's props: every schema prop exists with a compatible type and the
+  same required-ness; every prop the package declares itself (not DOM attributes, `testId`,
+  `className`, `id`, `aria-*`) is a schema prop, an event's `on<Name>`, a slot, or listed as code
+  only (`codeOnly` in the package's test, with its reason).
+- **K4** renders every story of a file that names components (`meta.components`) and checks each
+  `data-testid` is a listed descriptor's root or part, or a literal the story or its providers
+  pass; a descriptor with a root must render it.
+- **K8** reads `catalog.json` at the latest `v*` tag (`git fetch --depth=1` of the tags when the
+  checkout has none, as CI's shallow one). A release without catalogs (v0.3.0) is an empty
+  baseline: every entry must be `1.0.0`.
 - **Blocks** run against `packages/blocks/src/testing/fakeServer.ts`: the real
   `createApiClient` over a fake `fetch` that answers spec 08's routes (list grammar, `ETag` /
   `If-Match`, the confirmation flow) and the schema and `field-types` reads. Stories use the same

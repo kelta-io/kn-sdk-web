@@ -3,14 +3,10 @@ import { useState } from 'react';
 import { Combobox, type ComboboxOption } from './Combobox.tsx';
 import { Label } from './form.tsx';
 
-/**
- * Keyboard: typing searches (300 ms debounce); Down opens the list; Up and Down move; Enter
- * chooses; Escape closes; emptying the text clears the value. ARIA: the WAI-ARIA combobox
- * pattern (`role="combobox"`, `aria-expanded`, `aria-activedescendant`, `listbox`, `option`).
- */
+/** Keyboard and ARIA notes: each component's descriptor `a11y` (Ladle's descriptor panel, spec p2/09 K6). */
 export default {
   title: 'ui/Combobox',
-  meta: { a11y: 'WAI-ARIA combobox with listbox; aria-activedescendant; Escape closes' },
+  meta: { components: ['kn.combobox'] },
 } satisfies StoryDefault;
 
 const PEOPLE: readonly ComboboxOption[] = [

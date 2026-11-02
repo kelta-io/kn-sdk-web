@@ -2,14 +2,10 @@ import type { Story, StoryDefault } from '@ladle/react';
 import { Label } from './form.tsx';
 import { Select } from './Select.tsx';
 
-/**
- * Keyboard: Space, Enter or the arrows open it; arrows move; Enter selects; Escape closes; typing
- * jumps. ARIA: a `combobox` trigger with a `listbox` of `option`s. Phase 1 pages use the native
- * select; this story keeps Radix Select's injected style under the CSP check.
- */
+/** Keyboard and ARIA notes: each component's descriptor `a11y` (Ladle's descriptor panel, spec p2/09 K6). */
 export default {
   title: 'ui/Select',
-  meta: { a11y: 'combobox trigger; listbox of options; labelled' },
+  meta: { components: ['kn.select'] },
 } satisfies StoryDefault;
 
 const OPTIONS = [

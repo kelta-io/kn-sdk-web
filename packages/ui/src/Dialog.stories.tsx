@@ -3,14 +3,10 @@ import { useState } from 'react';
 import { Button } from './Button.tsx';
 import { AlertDialog, Dialog } from './Dialog.tsx';
 
-/**
- * Keyboard: focus moves into the dialog and stays there; Escape closes; focus returns to the
- * opener. An alert dialog starts on Cancel. ARIA: `dialog` or `alertdialog`, `aria-modal`,
- * labelled by the title, described by the description.
- */
+/** Keyboard and ARIA notes: each component's descriptor `a11y` (Ladle's descriptor panel, spec p2/09 K6). */
 export default {
   title: 'ui/Dialog',
-  meta: { a11y: 'modal dialog and alertdialog; focus trapped; Escape closes; focus returns' },
+  meta: { components: ['kn.alert-dialog', 'kn.dialog'] },
 } satisfies StoryDefault;
 
 export const Default: Story = () => {

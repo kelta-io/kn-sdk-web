@@ -1,13 +1,10 @@
 import type { Story, StoryDefault } from '@ladle/react';
 import { ICON_NAMES, Icon } from './Icon.tsx';
 
-/**
- * Keyboard: not focusable. ARIA: decorative (`aria-hidden`) without a label; `role="img"` with
- * one. An unknown name renders the default icon (route rows name icons as data).
- */
+/** Keyboard and ARIA notes: each component's descriptor `a11y` (Ladle's descriptor panel, spec p2/09 K6). */
 export default {
   title: 'ui/Icon',
-  meta: { a11y: 'aria-hidden unless labelled' },
+  meta: { components: ['kn.icon'] },
 } satisfies StoryDefault;
 
 export const EveryIcon: Story = () => (

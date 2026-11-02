@@ -2,14 +2,10 @@ import type { Story, StoryDefault } from '@ladle/react';
 import { Button } from './Button.tsx';
 import { Avatar, Badge, Card, EmptyState, LiveRegion, Skeleton } from './display.tsx';
 
-/**
- * Keyboard: none of these take focus (an EmptyState's action is a button). ARIA: Card is a plain
- * region of content; Badge and Avatar are text (Avatar's initials are hidden behind its name);
- * Skeleton is decorative (the busy region carries `aria-busy`); LiveRegion is `role="status"`.
- */
+/** Keyboard and ARIA notes: each component's descriptor `a11y` (Ladle's descriptor panel, spec p2/09 K6). */
 export default {
   title: 'ui/Display',
-  meta: { a11y: 'plain content; decorative skeleton; status live region' },
+  meta: { components: ['kn.avatar', 'kn.badge', 'kn.card', 'kn.empty-state', 'kn.live-region', 'kn.skeleton'] },
 } satisfies StoryDefault;
 
 export const CardDefault: Story = () => (

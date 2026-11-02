@@ -14,7 +14,8 @@
       "!**/coverage",
       "!**/.ladle/build",
       "!**/pnpm-lock.yaml",
-      "!**/*.md"
+      "!**/*.md",
+      "!**/catalog.json"
     ]
   },
   "formatter": {
@@ -78,6 +79,33 @@
               "level": "error",
               "options": {
                 "noStrings": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "packages/ui/src/**",
+        "packages/blocks/src/**",
+        "!**/descriptors/**",
+        "!**/*.stories.tsx",
+        "!**/*.test.ts",
+        "!**/*.test.tsx"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**/descriptors", "**/descriptors/**", "@kn/*/descriptors"],
+                    "message": "Descriptors are admin-tool data: runtime code never imports them, so they add no byte to a page (spec p2/09 K7)."
+                  }
+                ]
               }
             }
           }

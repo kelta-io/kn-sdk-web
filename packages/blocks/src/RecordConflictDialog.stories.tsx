@@ -2,13 +2,10 @@ import type { Story, StoryDefault } from '@ladle/react';
 import { useState } from 'react';
 import { RecordConflictDialog } from './RecordConflictDialog.tsx';
 
-/**
- * Keyboard: focus moves into the dialog; Tab cycles Close, Keep editing and Reload latest;
- * Escape keeps editing. ARIA: `dialog`, labelled by its title and described by its text.
- */
+/** Keyboard and ARIA notes: each component's descriptor `a11y` (Ladle's descriptor panel, spec p2/09 K6). */
 export default {
   title: 'blocks/RecordConflictDialog',
-  meta: { a11y: 'dialog; Escape keeps editing' },
+  meta: { components: ['kn.record-conflict-dialog'] },
 } satisfies StoryDefault;
 
 export const Default: Story = () => {

@@ -6,17 +6,10 @@ import { type ControlValue, companionValues, toControlValue } from './fields.ts'
 import { TASK_RECORDS, TASKS, VENUE_RECORDS, VENUES } from './testing/fixtures.ts';
 import { FakeBlocks, sampleServer } from './testing/harness.tsx';
 
-/**
- * Keyboard: native inputs (number, date, date-time, text, textarea, tel, email, url); the
- * checkbox toggles with Space; a reference is a combobox: type to search, Down opens the list,
- * arrows move, Enter chooses, Escape closes; currency and geolocation are a group of two inputs
- * (Tab moves between them); rich text is a multi-line editor (Ctrl/Cmd+B, I, U) after a toolbar
- * of toggle buttons. ARIA: a visible label; the description and error are tied by
- * `aria-describedby`; `aria-invalid` and `aria-required` when they apply.
- */
+/** Keyboard and ARIA notes: each component's descriptor `a11y` (Ladle's descriptor panel, spec p2/09 K6). */
 export default {
   title: 'blocks/FieldControl',
-  meta: { a11y: 'native inputs with labels; combobox pattern for references; aria-describedby errors' },
+  meta: { components: ['kn.field-control'] },
 } satisfies StoryDefault;
 
 const RENDERERS: Readonly<Record<string, Parameters<typeof toControlValue>[0]>> = {

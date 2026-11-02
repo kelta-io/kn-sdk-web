@@ -1,0 +1,24 @@
+/** Spec p2/09 K1–K4, K6 for this package (the suite: `scripts/descriptor-suite.tsx`). */
+import { join } from 'node:path';
+import { describeDescriptors } from '../../../../scripts/descriptor-suite.tsx';
+import * as runtime from '../index.ts';
+import { DESCRIPTORS } from './index.ts';
+
+describeDescriptors({
+  module: '@kn/blocks',
+  entry: join(import.meta.dirname, '../index.ts'),
+  runtime,
+  descriptors: DESCRIPTORS,
+  stories: import.meta.glob<Record<string, unknown>>('../*.stories.tsx', { eager: true }),
+  storySources: import.meta.glob<string>('../*.stories.tsx', { eager: true, query: '?raw', import: 'default' }),
+  providerSources: Object.values(
+    import.meta.glob<string>('../testing/*.tsx', { eager: true, query: '?raw', import: 'default' }),
+  ),
+  codeOnly: {
+    'kn.blocks-provider': {
+      navigation: "The shell's router: href and navigate by route name.",
+      recordActions: 'Record action implementations by key: code the shell and its bundles register.',
+      fallbacks: "The shell's access-denied and not-found pages, rendered in place.",
+    },
+  },
+});

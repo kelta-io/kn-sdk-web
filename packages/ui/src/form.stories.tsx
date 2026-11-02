@@ -1,14 +1,10 @@
 import type { Story, StoryDefault } from '@ladle/react';
 import { Field, Input, Label, NativeSelect, Textarea } from './form.tsx';
 
-/**
- * Keyboard: native controls. ARIA: every control has a visible `label`; `Field` ties the
- * description and the error with `aria-describedby`, marks errors with `aria-invalid` and says
- * "required" in text.
- */
+/** Keyboard and ARIA notes: each component's descriptor `a11y` (Ladle's descriptor panel, spec p2/09 K6). */
 export default {
   title: 'ui/Form',
-  meta: { a11y: 'visible labels; aria-describedby description and error; aria-invalid; required in text' },
+  meta: { components: ['kn.field', 'kn.input', 'kn.label', 'kn.native-select', 'kn.textarea'] },
 } satisfies StoryDefault;
 
 export const TextInput: Story = () => (

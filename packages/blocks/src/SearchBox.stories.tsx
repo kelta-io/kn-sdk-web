@@ -2,13 +2,10 @@ import type { Story, StoryDefault } from '@ladle/react';
 import { useState } from 'react';
 import { SearchBox } from './SearchBox.tsx';
 
-/**
- * Keyboard: a native search input; Escape clears it. The search runs 300 ms after typing stops.
- * ARIA: named by its label; the results count is announced by the page.
- */
+/** Keyboard and ARIA notes: each component's descriptor `a11y` (Ladle's descriptor panel, spec p2/09 K6). */
 export default {
   title: 'blocks/SearchBox',
-  meta: { a11y: 'native search input with an accessible name; debounced' },
+  meta: { components: ['kn.search-box'] },
 } satisfies StoryDefault;
 
 export const Default: Story = () => {
