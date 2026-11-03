@@ -32,7 +32,7 @@ export interface FormulaEditorProps {
   readonly testId?: string;
 }
 
-/** Optional subentry: server checks are authoritative; WASM is loaded only for scalar preview. */
+/** Server checks are authoritative; WASM is loaded only for explicit scalar preview. */
 export function FormulaEditor({
   collectionId,
   fieldId,

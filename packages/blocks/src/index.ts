@@ -17,6 +17,7 @@ export {
 export { FieldControl, type FieldControlProps } from './FieldControl.tsx';
 export { FieldValue, type FieldValueProps } from './FieldValue.tsx';
 export { type ControlParts, type ControlValue, displayValue, RENDERERS, type Renderer } from './fields.ts';
+export { FormulaEditor, type FormulaEditorProps } from './formula/FormulaEditor.tsx';
 export { htmlText } from './html.ts';
 export { blocksMessages } from './messages.ts';
 export { RecordConflictDialog, type RecordConflictDialogProps } from './RecordConflictDialog.tsx';
