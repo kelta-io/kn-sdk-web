@@ -136,6 +136,11 @@ function RecordFormBody({ collection, routes, fieldControls, schema, loaded, rel
       ]),
     );
   const form = useForm<FormValues>({ defaultValues: valuesOf(loaded) });
+  const defaults = useMemo(
+    () => Object.fromEntries(schema.fields.map((field) => [field.name, field.default])),
+    [schema],
+  );
+  const recordValues = { ...defaults, ...loaded?.record.attributes, ...form.watch() };
   const create = useCreateRecord(collection);
   const update = useUpdateRecord(collection);
   const [summary, setSummary] = useState<readonly string[]>([]);
@@ -309,7 +314,7 @@ function RecordFormBody({ collection, routes, fieldControls, schema, loaded, rel
                   <FieldControl
                     id={controlId(field.name)}
                     field={field}
-                    recordValues={form.watch()}
+                    recordValues={recordValues}
                     value={control.value ?? null}
                     onChange={control.onChange}
                     onBlur={control.onBlur}

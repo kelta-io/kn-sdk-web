@@ -37,35 +37,7 @@
         }
       },
       "$id": "https://schemas.kelta.io/kn-protocol/schemas/metadata/picklist-options.v1.schema.json",
-      "$schema": "https://json-schema.org/draft/2020-12/schema",
       "additionalProperties": false,
-      "examples": [
-        {
-          "restricted": true,
-          "values": [
-            {
-              "label": "Open",
-              "value": "open"
-            },
-            {
-              "active": false,
-              "value": "retired"
-            }
-          ]
-        },
-        {
-          "global": "ticket_status"
-        },
-        {
-          "dependency": {
-            "field": "region",
-            "mapping": {
-              "EU": ["DE", "FR"]
-            }
-          },
-          "values": []
-        }
-      ],
       "oneOf": [
         {
           "not": {
@@ -151,6 +123,7 @@
   "$id": "https://schemas.kelta.io/kn-protocol/schemas/config/types/global-picklists.v1.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
+  "description": "Shared ordered picklist options, resolved by tenant natural key.",
   "properties": {
     "description": {
       "title": "description",
@@ -159,7 +132,6 @@
       "x-kn-order": 2
     },
     "displayName": {
-      "description": "Defaults to name.",
       "maxLength": 255,
       "title": "displayName",
       "type": "string",
@@ -173,7 +145,8 @@
       "type": "string",
       "x-kn-field-type": "STRING",
       "x-kn-immutable": true,
-      "x-kn-order": 0
+      "x-kn-order": 0,
+      "x-kn-unique": true
     },
     "restricted": {
       "default": true,
@@ -183,8 +156,7 @@
       "x-kn-order": 4
     },
     "values": {
-      "$ref": "https://schemas.kelta.io/kn-protocol/schemas/metadata/picklist-options.v1.schema.json#/$defs/values",
-      "description": "Options in display order; duplicate machine values rejected.",
+      "$ref": "https://schemas.kelta.io/kn-protocol/schemas/metadata/picklist-options.v1.schema.json#/properties/values",
       "title": "values",
       "x-kn-field-type": "JSON",
       "x-kn-order": 3

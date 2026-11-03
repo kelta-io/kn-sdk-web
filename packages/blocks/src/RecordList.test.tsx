@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { type FilterSpec, RecordList } from './RecordList.tsx';
 import { errorResponse } from './testing/fakeServer.ts';
-import { id, READINGS } from './testing/fixtures.ts';
+import { field, id, READINGS, TASK_RECORDS, TASKS } from './testing/fixtures.ts';
 import { ROUTES, sampleServer } from './testing/harness.tsx';
 import { renderBlock } from './testing/render.tsx';
 
@@ -337,4 +337,40 @@ describe('RecordList', () => {
     // The first column links to the record.
     expect(within(screen.getByTestId('row-0')).getByRole('link', { name: 'No' })).toBeInTheDocument();
   });
+});
+
+it('uses generated many-string operands for filters and leaves the column unsortable', async () => {
+  const tags = field('tags', 'MULTI_PICKLIST', {
+    picklist: { values: [{ value: 'a,b' }] },
+    operators: [
+      { name: 'eq', operand: 'string-array' },
+      { name: 'containsAll', operand: 'string-array' },
+    ],
+  });
+  const server = sampleServer({
+    collections: [
+      {
+        schema: { ...TASKS, fields: [...TASKS.fields, tags] },
+        records: TASK_RECORDS.map((record) => ({ ...record, attributes: { ...record.attributes, tags: ['a,b'] } })),
+      },
+    ],
+  });
+  renderBlock(
+    <RecordList
+      collection="tasks"
+      routes={ROUTES}
+      columns={['tags']}
+      filters={[{ field: 'tags', control: 'text', op: 'containsAll', label: 'Tags filter' }]}
+    />,
+    { server },
+  );
+  const header = await screen.findByTestId('header-tags');
+  expect(within(header).queryByRole('button')).not.toBeInTheDocument();
+  const input = screen.getByRole('textbox', { name: 'Tags filter' });
+  await userEvent.type(input, '[["a,b"]');
+  await waitFor(() => expect(lastList(server).get('filter[tags][containsAll]')).toBe('["a,b"]'));
+  await userEvent.clear(input);
+  await userEvent.type(input, 'oops');
+  expect(input).toHaveAttribute('aria-invalid', 'true');
+  expect(screen.getByRole('alert')).toHaveTextContent('JSON array of strings');
 });
