@@ -65,7 +65,7 @@ describe('Combobox', () => {
     const user = userEvent.setup();
     render(<Example onChange={() => {}} />);
     await user.type(screen.getByRole('combobox', { name: 'Owner' }), 'zzz');
-    expect(await screen.findByRole('status')).toHaveTextContent('No results');
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('No results'));
     expect(screen.getByRole('listbox')).toBeEmptyDOMElement();
   });
 
