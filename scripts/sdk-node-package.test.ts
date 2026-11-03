@@ -1,7 +1,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { isAbsolute, join } from 'node:path';
 import { expect, it } from 'vitest';
 
 const root = process.cwd();
@@ -139,6 +139,16 @@ it('packs and installs a Node SDK/CLI with declarations and no React peers', asy
     await writeFile(output, 'stale');
     expect(spawnSync(process.execPath, [cli, ...args, '--check'], { cwd: temporary }).status).toBe(1);
     expect(await readFile(output, 'utf8')).toBe('stale');
+    // A trusted candidate workflow retains exactly the archive installed above, only
+    // after every Node/CLI/NodeNext assertion succeeds. Ordinary test runs retain nothing.
+    const retained = process.env.KN_SDK_NODE_ARCHIVE_OUTPUT;
+    if (retained) {
+      expect(isAbsolute(retained)).toBe(true);
+      expect(process.env.KN_SDK_NODE_EXPECTED_COMMIT).toMatch(/^[a-f0-9]{40}$/);
+      expect(provenance.commit).toBe(process.env.KN_SDK_NODE_EXPECTED_COMMIT);
+      expect(provenance.dirty).toBe(false);
+      await copyFile(join(temporary, archive), retained);
+    }
   } finally {
     await rm(temporary, { recursive: true, force: true });
   }

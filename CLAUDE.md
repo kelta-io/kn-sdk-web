@@ -5,11 +5,12 @@ Read it first. This file adds what is specific to this repo. Specs: kn-dev
 `specs/p1/11-catalog-shell.md` (Catalog v0), `specs/p2/09-component-catalog.md` (descriptors and
 the generated catalog), and `specs/p2/10-sdk.md` (typed records and schema generation).
 
-**Security paths** (`.github/CODEOWNERS`, rule 10): `packages/sdk/src/http/**` (every token
-passes through it), every `package.json`, `pnpm-lock.yaml` and
-`.github/`. A PR touching one starts with `**Security path (rule 10): needs Craig's review; do
-not auto-merge.**`, never gets auto-merge, and is re-checked ~10 minutes after creation.
-Everything else auto-merges. Adding a dependency touches a manifest: put it in its own small PR.
+**Security paths** (`.github/CODEOWNERS`, shared rule 10): `packages/sdk/src/http/**`,
+every `package.json`, `pnpm-lock.yaml` and `.github/`. Preserve CODEOWNERS and required
+checks. The shared guide's Phase 2 exception and Craig's explicit green-CI merge authorization
+apply during Phase 2; otherwise these paths require human review. Never merge pending/failing
+checks or create releases before the Phase 2 gate.
+
 
 ## Package map
 
@@ -168,3 +169,12 @@ runs Node 24 against a real local HTTP server with neither React peer present, b
 built-ins in the core import graph, compiles a strict NodeNext consumer without DOM globals,
 and exercises the installed `kn-sdk-types` binary and no-write check mode. This is package
 validation, not the integrated Phase 2 gate. Git/Vite source consumers keep the existing exports.
+
+The main-only manual `node-candidate.yml` workflow verifies the selected full commit's current
+main ancestry and actual TypeScript/Browser CI checkouts, then builds from that exact clean
+source. Its installed-package test retains the same archive it installed only after all
+Node/PAT/ETag, CLI and strict NodeNext checks succeed. The private Actions artifact includes
+that archive, its checksum/clean provenance and source-CI proof. It is retained for 30 days;
+an expired artifact must be rebuilt/reverified, never replaced by a version-only npm package.
+No npm publication, Git tag or release is created. The workflow itself and integrated gate
+must be verified separately; adding the workflow is not candidate or Phase 2 completion.

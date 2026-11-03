@@ -1,0 +1,99 @@
+name: Private Node candidate
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_commit:
+        description: Full main-history commit with successful TypeScript and Browser CI
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  candidate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: kn-runner
+    timeout-minutes: 25
+    steps:
+      - name: Verify trusted exact source
+        id: source
+        timeout-minutes: 8
+        uses: kelta-io/kn-dev/.github/actions/verify-candidate-source@3646d40273c78311d3b70ba1541ea4c523987d08
+        with:
+          repository: ${{ github.repository }}
+          commit: ${{ inputs.source_commit }}
+          runtime: typescript-browser
+      - uses: actions/checkout@v7
+        timeout-minutes: 2
+        with:
+          ref: ${{ inputs.source_commit }}
+          persist-credentials: false
+      - name: Check exact clean checkout
+        timeout-minutes: 1
+        env:
+          SOURCE_COMMIT: ${{ inputs.source_commit }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_COMMIT"
+          test -z "$(git status --porcelain --untracked-files=all)"
+      - uses: actions/setup-node@v7
+        timeout-minutes: 5
+        with:
+          node-version-file: .node-version
+      - name: Install frozen dependencies
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          corepack enable
+          pnpm install --frozen-lockfile
+      - name: Prepare private artifact directory
+        id: artifact
+        timeout-minutes: 1
+        run: echo "directory=$(mktemp -d "$RUNNER_TEMP/kn-node-candidate.XXXXXXXX")" >> "$GITHUB_OUTPUT"
+      - name: Install-test and retain the exact archive
+        timeout-minutes: 3
+        env:
+          KN_SDK_NODE_EXPECTED_COMMIT: ${{ inputs.source_commit }}
+          KN_SDK_NODE_ARCHIVE_OUTPUT: ${{ steps.artifact.outputs.directory }}/sdk-node.tgz
+        run: pnpm exec vitest run scripts/sdk-node-package.test.ts
+      - name: Bind archive checksum and successful installed tests
+        timeout-minutes: 1
+        env:
+          SOURCE_COMMIT: ${{ inputs.source_commit }}
+          SOURCE_PROOF: ${{ steps.source.outputs.proof }}
+          NODE_OUTPUT: ${{ steps.artifact.outputs.directory }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_COMMIT"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          cp "$SOURCE_PROOF" "$NODE_OUTPUT/source-ci-proof.json"
+          node --input-type=module <<'JS'
+          import { readFile, writeFile } from 'node:fs/promises';
+          import { createHash } from 'node:crypto';
+          import assert from 'node:assert/strict';
+          const provenance = JSON.parse(await readFile('build/sdk-node/PROVENANCE.json', 'utf8'));
+          assert.equal(provenance.repository, 'kelta-io/kn-sdk-web');
+          assert.equal(provenance.commit, process.env.SOURCE_COMMIT);
+          assert.equal(provenance.dirty, false);
+          const archive = await readFile(process.env.NODE_OUTPUT + '/sdk-node.tgz');
+          const proof = {
+            ...provenance,
+            checksum: 'sha256:' + createHash('sha256').update(archive).digest('hex'),
+            archiveBytes: archive.length,
+            installedTests: ['Node HTTP/PAT/ETag', 'CLI generation/check', 'strict NodeNext without DOM or React'],
+            runId: process.env.GITHUB_RUN_ID,
+            runAttempt: process.env.GITHUB_RUN_ATTEMPT,
+          };
+          await writeFile(process.env.NODE_OUTPUT + '/node-proof.json', JSON.stringify(proof, null, 2) + '\n');
+          JS
+      - name: Retain private candidate and evidence
+        timeout-minutes: 2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: sdk-node-${{ inputs.source_commit }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ steps.artifact.outputs.directory }}/*
+          if-no-files-found: error
+          retention-days: 30
