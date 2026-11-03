@@ -199,13 +199,14 @@ export function generateTypes(inputs: readonly CollectionSchemaInput[], options:
         relation !== undefined &&
         input.schema.readOnly !== true &&
         property.readOnly !== true &&
-        property['x-kn-derived'] !== true
+        property['x-kn-derived'] !== true &&
+        !computed
       )
         imports.add('Identifier');
       const nullable = required.has(key) || (computed && explicitNull(property)) ? '' : ' | null';
       const member = `${docs(property)}  readonly ${key}: ${relation === undefined ? type + nullable : `ToOne<${literal(relation)}>`};`;
       (relation === undefined ? attributes : relationships).push(member);
-      if (property.readOnly === true || property['x-kn-derived'] === true) continue;
+      if (computed || property.readOnly === true || property['x-kn-derived'] === true) continue;
       const create = `${docs(property)}    readonly ${key}${required.has(key) ? '' : '?'}: ${type}${nullable};`;
       (relation === undefined ? createAttributes : createRelations).push(create);
       if (required.has(key)) {
