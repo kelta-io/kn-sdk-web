@@ -29,6 +29,7 @@
     "react-hook-form": "7.91.0"
   },
   "peerDependencies": {
+    "@kn/formula": "^0.4.0",
     "@kn/sdk": "^0.4.0",
     "@kn/ui": "^0.4.0",
     "@tanstack/react-query": "^5.104.0",
@@ -36,7 +37,13 @@
     "react-dom": "^19.2.0"
   },
   "devDependencies": {
+    "@kn/formula": "workspace:*",
     "@kn/sdk": "workspace:*",
     "@kn/ui": "workspace:*"
+  },
+  "peerDependenciesMeta": {
+    "@kn/formula": {
+      "optional": true
+    }
   }
 }

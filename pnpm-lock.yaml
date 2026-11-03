@@ -123,6 +123,9 @@ importers:
         specifier: 7.91.0
         version: 7.91.0(@types/react@19.2.18)(react@19.2.9)
     devDependencies:
+      '@kn/formula':
+        specifier: workspace:*
+        version: link:../formula
       '@kn/sdk':
         specifier: workspace:*
         version: link:../sdk

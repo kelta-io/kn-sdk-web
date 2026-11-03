@@ -90,6 +90,12 @@ with a read-only deploy key in its `KN_DEPLOY_KEYS`. Inside this workspace `@kn/
 
 ## Idioms
 
+- `@kn/blocks` declares `@kn/formula` as an optional peer for the Phase 2 formula-editor
+  integration. Keep formula initialization behind the editor's explicit lazy boundary; package
+  wiring must not fetch WASM or add React to the pure formula/SDK entries. The workspace dev
+  dependency uses the same engine package, not a second implementation. This dependency
+  foundation does not by itself implement or export the editor.
+
 - Shared UI refresh (`kn-dev/specs/ops/ui-refresh.md`): neutral canvas and indigo tokens in both themes; tables own their keyboard-scrollable region and sticky header. Keep appearance in primitives so module and block consumers inherit it. The shell can preview sibling sources with `KN_SHELL_LOCAL_SDK` before a release.
 
 - Strings in catalog JSX are message keys (`useT()`); Biome's `noJsxLiterals` refuses raw text
