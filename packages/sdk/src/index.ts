@@ -33,6 +33,7 @@ export {
 export {
   type CollectionCreate,
   type CollectionUpdate,
+  type RecordReadOptions,
   type RecordResult,
   records,
   type SelectedRecord,

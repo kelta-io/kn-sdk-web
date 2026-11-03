@@ -75,8 +75,12 @@ with a read-only deploy key in its `KN_DEPLOY_KEYS`. Inside this workspace `@kn/
 - The core `@kn/sdk` entry has no React or Node runtime dependency. Import context/hooks from
   `@kn/sdk/react`; React and TanStack Query are optional peers. `useCollectionDefinition` replaces
   `useCollectionSchema`. Blocks use this same React entry so providers share one context.
-- This is a source-only foundation, not completion of slice 10. Typed React bindings,
-  shell integration and acceptance remain. Hold tags/releases until Phase 2 is complete (shared guide).
+- React record hooks use `records()` with structured `CollectionQuery` inputs and generated
+  read/create/update types. Sparse reads have separate cache entries; mutations invalidate
+  record variants and list prefixes. Reads forward React Query cancellation to the HTTP client.
+  Record results retain status, Location and request ID alongside document/data/ETag.
+- This is a source-only foundation, not completion of slice 10. Protocol alias retirement,
+  shell source-pin integration and integrated acceptance remain. Hold tags/releases until Phase 2 is complete (shared guide).
 
 ## Idioms
 

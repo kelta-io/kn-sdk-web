@@ -39,15 +39,18 @@ export type SelectedRecord<C extends string, Q> = Q extends { readonly fields: i
       : RecordFor<C>
     : RecordFor<C>
   : RecordFor<C>;
-export interface RecordResult<D extends { readonly data: unknown }> {
+export interface RecordResult<D extends { readonly data: unknown }> extends Omit<ApiResponse<D>, 'data'> {
   readonly document: D;
   readonly data: D['data'];
   readonly etag: string | null;
 }
-type ReadOptions<C extends string> = Pick<CollectionQuery<C>, 'fields' | 'include'>;
+export type RecordReadOptions<C extends string> = Pick<CollectionQuery<C>, 'fields' | 'include'> & {
+  readonly signal?: AbortSignal;
+};
+type ReadOptions<C extends string> = RecordReadOptions<C>;
 type WriteOptions<C extends string> = Pick<CollectionQuery<C>, 'include'> & { readonly ifMatch?: string };
 function result<D extends { readonly data: unknown }>(response: ApiResponse<D>): RecordResult<D> {
-  return { document: response.data, data: response.data.data, etag: response.etag };
+  return { ...response, document: response.data, data: response.data.data };
 }
 function body(name: string, input: unknown, id?: string) {
   const write = input as UntypedWrite;
@@ -66,12 +69,18 @@ export function records<C extends string>(client: ApiClient, name: C) {
   if (!/^[a-z][a-z0-9_-]*$/.test(name)) throw new TypeError('Invalid collection name');
   const path = recordPath(name);
   return {
-    async list<const Q extends CollectionQuery<C> = CollectionQuery<C>>(options?: Q) {
-      return result(await client.get<CollectionDocument<SelectedRecord<C, Q>>>(path, { query: query<C>(options) }));
+    async list<const Q extends CollectionQuery<C> = CollectionQuery<C>>(
+      options?: Q,
+      request: { readonly signal?: AbortSignal } = {},
+    ) {
+      return result(
+        await client.get<CollectionDocument<SelectedRecord<C, Q>>>(path, { query: query<C>(options), ...request }),
+      );
     },
     async get<const Q extends ReadOptions<C> = ReadOptions<C>>(id: string, options?: Q) {
       return result(
         await client.get<ResourceDocument<SelectedRecord<C, Q>>>(recordPath(name, id), {
+          ...(options?.signal === undefined ? {} : { signal: options.signal }),
           query: query<C>({
             ...(options?.include === undefined ? {} : { include: options.include }),
             ...(options?.fields === undefined ? {} : { fields: options.fields }),

@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 import { createApiClient } from './http/client.ts';
 import {
   ApiProvider,
@@ -25,7 +25,7 @@ function reply(status: number, body: unknown, headers: Record<string, string> = 
   });
 }
 
-function setup(answer: (url: URL, init: RequestInit) => Response) {
+function setup(answer: (url: URL, init: RequestInit) => Response | Promise<Response>) {
   const calls: { url: URL; init: RequestInit }[] = [];
   const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new URL(String(input));
@@ -65,7 +65,7 @@ describe('hooks', () => {
 
   it('useRecords reads one page with the query', async () => {
     const { calls, wrapper } = setup(() => reply(200, list));
-    const { result } = renderHook(() => useRecords('things', [['sort', 'name']]), { wrapper });
+    const { result } = renderHook(() => useRecords('things', { sort: ['name'] }), { wrapper });
     await waitFor(() => expect(result.current.data?.data).toEqual([record]));
     expect(calls[0]?.url.pathname).toBe('/example/api/things');
     expect(calls[0]?.url.searchParams.get('sort')).toBe('name');
@@ -88,7 +88,7 @@ describe('hooks', () => {
 
   it('useRecords keeps meta.page and the links', async () => {
     const { wrapper } = setup(() => reply(200, list));
-    const { result } = renderHook(() => useRecords('things', []), { wrapper });
+    const { result } = renderHook(() => useRecords('things'), { wrapper });
     await waitFor(() => expect(result.current.data?.meta.page.total).toBe(1));
     expect(result.current.data?.links.first).toBe(self);
   });
@@ -168,5 +168,77 @@ describe('hooks', () => {
     expect(calls[0]?.url.search).toBe('');
     expect(new Headers(calls[0]?.init.headers).get('If-Match')).toBe('"v1"');
     expect(calls[1]?.url.searchParams.get('confirmDestructive')).toBe('true');
+  });
+});
+
+// Compile-only misuse checks: generated types must survive the hook boundary.
+function useTypeErrors() {
+  const create = useCreateRecord('components');
+  // @ts-expect-error Core catalogs cannot be created by callers.
+  create.mutate({});
+  const update = useUpdateRecord('invoices');
+  // @ts-expect-error Immutable number is absent from the update shape.
+  update.mutate({ id: 'i1', attributes: { number: 'changed' } });
+  const invoice = useCreateRecord('invoices');
+  // @ts-expect-error A relationship target must retain its generated collection type.
+  invoice.mutate({ attributes: { number: 'N-1' }, relationships: { account: { type: 'users', id: 'u1' } } });
+  // @ts-expect-error A generated query excludes unknown sort fields.
+  useRecords('invoices', { sort: ['unknown'] });
+  // @ts-expect-error A generated sparse fieldset excludes unknown fields.
+  useRecord('invoices', 'i1', { fields: { invoices: ['unknown'] } });
+}
+void useTypeErrors;
+
+describe('typed record hooks', () => {
+  it('narrows sparse list and record attributes and sends includes', async () => {
+    const invoice = { type: 'invoices', id: 'i1', attributes: { number: 'N-1' }, relationships: {} };
+    const { wrapper, calls } = setup((url) =>
+      reply(200, url.pathname.endsWith('/i1') ? { data: invoice } : { ...list, data: [invoice] }),
+    );
+    const { result } = renderHook(
+      () => ({
+        many: useRecords('invoices', { fields: { invoices: ['number'] }, include: ['account'] }),
+        one: useRecord('invoices', 'i1', { fields: { invoices: ['number'] } }),
+      }),
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.many.isSuccess && result.current.one.isSuccess).toBe(true));
+    expectTypeOf(result.current.many.data?.data[0]?.attributes).toEqualTypeOf<
+      { readonly number: string } | undefined
+    >();
+    expectTypeOf(result.current.one.data?.record.attributes).toEqualTypeOf<{ readonly number: string } | undefined>();
+    expect(result.current.one.data?.record.attributes).toEqual({ number: 'N-1' });
+    expect(calls[0]?.url.searchParams.get('include')).toBe('account');
+    expect(calls.every((call) => call.url.searchParams.get('fields[invoices]') === 'number')).toBe(true);
+  });
+
+  it('keeps full and sparse single-record cache entries separate', async () => {
+    const { wrapper, calls } = setup((url) =>
+      reply(200, { data: { ...record, attributes: url.searchParams.has('fields[things]') ? {} : record.attributes } }),
+    );
+    const { result } = renderHook(
+      () => ({ full: useRecord('things', 't1'), sparse: useRecord('things', 't1', { fields: { things: ['id'] } }) }),
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.full.isSuccess && result.current.sparse.isSuccess).toBe(true));
+    expect(calls).toHaveLength(2);
+    expect(result.current.full.data?.record.attributes).toEqual({ name: 'One' });
+    expect(result.current.sparse.data?.record.attributes).toEqual({});
+  });
+
+  it('cancels the underlying record request when React Query cancels', async () => {
+    const { wrapper, calls, queries } = setup(
+      (_url, init) =>
+        new Promise((_resolve, reject) => {
+          init.signal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')), {
+            once: true,
+          });
+        }),
+    );
+    renderHook(() => useRecords('things'), { wrapper });
+    await waitFor(() => expect(calls).toHaveLength(1));
+    await act(() => queries.cancelQueries({ queryKey: recordKeys.collection('example', 'things') }));
+    expect(calls[0]?.init.signal?.aborted).toBe(true);
+    expect(calls).toHaveLength(1);
   });
 });
