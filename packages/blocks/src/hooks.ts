@@ -1,5 +1,6 @@
 /** Data hooks the blocks share: renderer keys and reference labels. */
 import { type CollectionSchema, type CollectionSchemaField, fieldValue, type JsonApiResource } from '@kn/sdk';
+import type { FieldTypeEntry } from '@kn/sdk/react';
 import { collectionSchemaQuery, recordsQuery, useApi, useFieldTypes } from '@kn/sdk/react';
 import { useQueries } from '@tanstack/react-query';
 import { useCallback, useMemo } from 'react';
@@ -14,6 +15,8 @@ export interface Renderers {
   rendererOf(field: CollectionSchemaField): Renderer;
   /** The display's key: the entry's `formatter ?? renderer` (spec p2/05 D12). */
   formatterOf(field: CollectionSchemaField): Renderer;
+  /** Catalog storage semantics, independent of the logical key or renderer. */
+  storageTypeOf(field: CollectionSchemaField): FieldTypeEntry['storageType'];
   /** The suffixes of the entry's companions: the record serves each as `<field>_<suffix>`. */
   companionsOf(field: CollectionSchemaField): readonly string[];
 }
@@ -68,8 +71,9 @@ export function useRenderers(): Renderers {
       types?.get(field.type)?.companions.map((companion) => companion.suffix) ?? NO_COMPANIONS,
     [types],
   );
+  const storageTypeOf = useCallback((field: CollectionSchemaField) => types?.get(field.type)?.storageType, [types]);
   // A failed catalog read is not fatal: every field renders as text.
-  return { ready: !fieldTypes.isPending, rendererOf, formatterOf, companionsOf };
+  return { ready: !fieldTypes.isPending, rendererOf, formatterOf, companionsOf, storageTypeOf };
 }
 
 export interface ReferenceTarget {

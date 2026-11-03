@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { FieldValue } from './FieldValue.tsx';
 import { COMPUTED, COMPUTED_RECORD } from './testing/computed.ts';
 import { createFakeServer } from './testing/fakeServer.ts';
-import { FIELD_TYPES, TASK_RECORDS, TASKS, VENUE_RECORDS, VENUES } from './testing/fixtures.ts';
+import { FIELD_TYPES, field, TASK_RECORDS, TASKS, VENUE_RECORDS, VENUES } from './testing/fixtures.ts';
 import { FakeBlocks, sampleServer } from './testing/harness.tsx';
 
 /** Keyboard and ARIA notes: each component's descriptor `a11y` (Ladle's descriptor panel, spec p2/09 K6). */
@@ -105,6 +105,48 @@ export const ComputedValues: Story = () => {
               />
             </div>
           ))}
+      </div>
+    </FakeBlocks>
+  );
+};
+
+/** An exact DECIMAL wire string (spec p2/05 D9), including pennies beyond Number precision. */
+export const PreciseCurrency: Story = () => {
+  const [server] = useState(() =>
+    sampleServer({
+      fieldTypes: [
+        ...FIELD_TYPES,
+        {
+          key: 'TENANT_DECIMAL',
+          displayName: 'Decimal',
+          storageType: 'decimal',
+          renderer: 'text',
+          formatter: 'number',
+        },
+        {
+          key: 'TENANT_PERCENT',
+          displayName: 'Percent',
+          storageType: 'decimal',
+          renderer: 'text',
+          formatter: 'percent',
+        },
+      ],
+    }),
+  );
+  const fee = VENUES.fields.find((field) => field.name === 'fee');
+  return (
+    <FakeBlocks server={server}>
+      <div className="p-4">
+        <FieldValue field={field('amount', 'TENANT_DECIMAL')} value="1234567890123456.12" testId="precise-number" />
+        <FieldValue field={field('rate', 'TENANT_PERCENT')} value="1234567890123456.12" testId="precise-percent" />
+        {fee && (
+          <FieldValue
+            field={fee}
+            value="1234567890123456.12"
+            attributes={{ fee_currency_code: 'USD' }}
+            testId="precise-currency"
+          />
+        )}
       </div>
     </FakeBlocks>
   );

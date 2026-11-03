@@ -118,7 +118,7 @@ function controlId(name: string): string {
 function RecordFormBody({ collection, routes, fieldControls, schema, loaded, reload }: BodyProps): ReactNode {
   const t = useT();
   const { navigation, permissions } = useBlocks();
-  const { rendererOf, companionsOf } = useRenderers();
+  const { rendererOf, companionsOf, storageTypeOf } = useRenderers();
   const mode = loaded === null ? 'create' : 'update';
   const fields = useMemo(
     () => visibleFields(schema, permissions).filter((field) => isEditable(field, schema, permissions, mode)),
@@ -149,7 +149,7 @@ function RecordFormBody({ collection, routes, fieldControls, schema, loaded, rel
   const [reloading, setReloading] = useState(false);
 
   function check(field: CollectionSchemaField, renderer: Renderer, value: ControlValue): true | string {
-    const converted = fromControlValue(field, renderer, value, t);
+    const converted = fromControlValue(field, renderer, value, t, storageTypeOf(field));
     return converted.ok ? true : converted.error;
   }
 
@@ -158,7 +158,7 @@ function RecordFormBody({ collection, routes, fieldControls, schema, loaded, rel
     const dirty = form.formState.dirtyFields;
     const attributes: Record<string, unknown> = {};
     for (const field of fields) {
-      const converted = fromControlValue(field, rendererOf(field), values[field.name] ?? null, t);
+      const converted = fromControlValue(field, rendererOf(field), values[field.name] ?? null, t, storageTypeOf(field));
       if (!converted.ok) {
         continue;
       }

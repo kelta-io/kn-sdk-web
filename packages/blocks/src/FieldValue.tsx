@@ -2,6 +2,7 @@ import type { CollectionSchemaField, FormulaDiagnostic } from '@kn/sdk';
 import { cn, Icon, Skeleton, useT } from '@kn/ui';
 import { type ReactNode, useState } from 'react';
 import { RouteLink, useBlocks } from './context.tsx';
+import { formatDecimal, numericValue } from './decimal.ts';
 import { companionAttribute, geoPoint, type Renderer } from './fields.ts';
 import { type ReferenceTarget, useRenderers } from './hooks.ts';
 import { htmlText } from './html.ts';
@@ -30,37 +31,40 @@ function isEmpty(value: unknown): boolean {
 }
 
 function formatNumber(value: unknown): string {
-  const number = typeof value === 'number' ? value : Number(value);
-  return Number.isFinite(number) ? new Intl.NumberFormat().format(number) : String(value);
-}
-
-function numberOf(value: unknown): number {
-  return typeof value === 'number' ? value : Number(value);
+  const number = numericValue(value);
+  return typeof number === 'string' || Number.isFinite(number)
+    ? formatDecimal(new Intl.NumberFormat(), number)
+    : String(value);
 }
 
 const TWO_DECIMALS = { minimumFractionDigits: 2, maximumFractionDigits: 2 } as const;
 
 /** An amount with 2 decimals; with a code, the locale's currency format for it (spec p2/05 C15). */
 export function formatCurrency(value: unknown, code: unknown, locale?: string): string {
-  const number = numberOf(value);
-  if (!Number.isFinite(number)) {
+  const number = numericValue(value);
+  if (typeof number === 'number' && !Number.isFinite(number)) {
     return String(value);
   }
   if (typeof code === 'string' && code !== '') {
     try {
-      return new Intl.NumberFormat(locale, { style: 'currency', currency: code, ...TWO_DECIMALS }).format(number);
+      return formatDecimal(
+        new Intl.NumberFormat(locale, { style: 'currency', currency: code, ...TWO_DECIMALS }),
+        number,
+      );
     } catch {
       // An unknown code: the amount and the code as written.
-      return `${new Intl.NumberFormat(locale, TWO_DECIMALS).format(number)} ${code}`;
+      return `${formatDecimal(new Intl.NumberFormat(locale, TWO_DECIMALS), number)} ${code}`;
     }
   }
-  return new Intl.NumberFormat(locale, TWO_DECIMALS).format(number);
+  return formatDecimal(new Intl.NumberFormat(locale, TWO_DECIMALS), number);
 }
 
 /** The value with 2 decimals and `%` (spec p2/05 R17). */
 export function formatPercent(value: unknown, locale?: string): string {
-  const number = numberOf(value);
-  return Number.isFinite(number) ? `${new Intl.NumberFormat(locale, TWO_DECIMALS).format(number)}%` : String(value);
+  const number = numericValue(value);
+  return typeof number === 'string' || Number.isFinite(number)
+    ? `${formatDecimal(new Intl.NumberFormat(locale, TWO_DECIMALS), number)}%`
+    : String(value);
 }
 
 /** A link target for a `url` value: only `http(s)` and `ftp` (the `URL` type's schemes); else none. */

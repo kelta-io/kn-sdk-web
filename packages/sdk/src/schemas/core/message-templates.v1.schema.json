@@ -1,0 +1,232 @@
+{
+  "$defs": {
+    "definition-schema.v1": {
+      "$defs": {
+        "count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "schema": {
+          "additionalProperties": false,
+          "patternProperties": {
+            "^x-kn-": true
+          },
+          "properties": {
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "$ref": "#/$defs/schema"
+                }
+              ]
+            },
+            "const": true,
+            "description": {
+              "type": "string"
+            },
+            "enum": {
+              "minItems": 1,
+              "type": "array"
+            },
+            "examples": {
+              "type": "array"
+            },
+            "exclusiveMaximum": {
+              "type": "number"
+            },
+            "exclusiveMinimum": {
+              "type": "number"
+            },
+            "format": {
+              "enum": ["uri", "email", "hostname", "ipv4", "ipv6", "cidr"]
+            },
+            "items": {
+              "$ref": "#/$defs/schema"
+            },
+            "maxItems": {
+              "$ref": "#/$defs/count"
+            },
+            "maxLength": {
+              "$ref": "#/$defs/count"
+            },
+            "maximum": {
+              "type": "number"
+            },
+            "minItems": {
+              "$ref": "#/$defs/count"
+            },
+            "minLength": {
+              "$ref": "#/$defs/count"
+            },
+            "minimum": {
+              "type": "number"
+            },
+            "multipleOf": {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "pattern": {
+              "description": "A pattern in kn's regex syntax (fancy-regex, spec p1/03 Q16; backtracking capped by `metadata.validation.regex-backtrack-limit`). As JSON Schema says, it matches anywhere in the string unless anchored.",
+              "type": "string"
+            },
+            "properties": {
+              "additionalProperties": {
+                "$ref": "#/$defs/schema"
+              },
+              "type": "object"
+            },
+            "required": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array",
+              "uniqueItems": true
+            },
+            "title": {
+              "type": "string"
+            },
+            "type": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/typeName"
+                },
+                {
+                  "items": {
+                    "$ref": "#/$defs/typeName"
+                  },
+                  "minItems": 1,
+                  "type": "array",
+                  "uniqueItems": true
+                }
+              ]
+            },
+            "uniqueItems": {
+              "type": "boolean"
+            },
+            "x-kn-check": {
+              "description": "A value check beyond JSON Schema (see the schema description).",
+              "oneOf": [
+                {
+                  "enum": [
+                    "tier-code",
+                    "time-zone",
+                    "formula-time-zone",
+                    "log-filter",
+                    "core-profile",
+                    "response-header-profiles",
+                    "oidc-clients",
+                    "at-most-inherited"
+                  ]
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "atLeast": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "name": {
+                      "const": "window-of"
+                    },
+                    "sibling": {
+                      "pattern": "^[a-z][a-z0-9-]*$",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["name", "sibling"],
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "typeName": {
+          "enum": ["null", "boolean", "integer", "number", "string", "array", "object"]
+        }
+      },
+      "$id": "https://schemas.kelta.io/kn-protocol/schemas/settings/definition-schema.v1.schema.json",
+      "$ref": "#/$defs/schema",
+      "description": "The JSON Schema 2020-12 subset a setting definition's `schema` may use (spec p1/04 → Definition contract, Q11): `type` (one type or a type array, where `null` may appear), `enum`, `const`, the numeric bounds, `multipleOf`, the string lengths, `pattern`, `format` (`uri`, `email`, `hostname`, `ipv4`, `ipv6`, and the kn format `cidr`), `items`, the array bounds, `uniqueItems`, `properties`, `required`, `additionalProperties`, the annotations `title`, `description`, `examples`, and `x-kn-` annotations. `x-kn-check` names a value check beyond JSON Schema that the server runs after the schema passes (build 2026-11-01): `tier-code` (a string naming a `tier` row, any case; code `enum`), `time-zone` (an IANA time zone; code `format`), `log-filter` (a `tracing` filter directive list; code `format`), `core-profile` (a string naming a profile the core package ships, exact case; code `enum`; spec p1/06 C8), `response-header-profiles` (an object of profiles whose header names are HTTP tokens and none of `Set-Cookie`, `Content-Type`, `Content-Length`, `Transfer-Encoding`, `Location`, `Kn-*`, `Access-Control-*`, any case; code `format`; spec p1/10 Security headers), `oidc-clients` (an `identity.clients` value, spec p1/09a → Clients: a `clientId` used twice, code `unique`; a member the client's rule needs and lacks: `redirectUris` for `exact` and `origin-tenant-callback`, `postLogoutRedirectUris` for the post-logout `exact`, `tokenEndpointAuthMethods` on a confidential client, `openid` in `scopes`, `refreshTokens` with `refreshTokenCookie`, code `required`; a value the client's type refuses: `requirePkce` false or `tokenEndpointAuthMethods` on a public client, `refreshTokenCookie` on a confidential one, code `enum`; `accessTokenTtlSeconds` above 3600 with `refreshTokens`, code `maxValue`; a redirect or post-logout URI that is not absolute, not `https` (`http` only on `localhost`, `*.localhost`, `127.0.0.1` or `[::1]`), or holds a fragment, userinfo, `*`, an upper-case scheme or host, an explicit default port, a trailing-dot host, a backslash, an encoded slash or dot, or a dot segment, code `format`; one error per problem, at the member), `at-most-inherited` (an integer that, at tenant scope or narrower, is at most the value the context would get without it: its tier's, else the platform's, else the default; a platform or tier value is free; code `maxValue`; spec p1/09b finding 19), or `{\"name\": \"window-of\", \"sibling\": <last key segment>, \"atLeast\": <integer>}` (an integer at most the sibling key's effective value and at least `atLeast`, or the sibling's value when smaller; codes `maxValue`, `minValue`). Other `x-kn-` annotations are hints for the editor. Every other keyword (`$ref`, `$defs`, `allOf`, `anyOf`, `oneOf`, `not`, `if`, `patternProperties`, …) is refused, so the generic editor can render every setting. A failing value is answered with one field error per failing keyword (keyword → constraint code: `type` → `type`, or `nullable` for a null value; `enum`, `const` → `enum`; `minimum`, `exclusiveMinimum` → `minValue`; `maximum`, `exclusiveMaximum` → `maxValue`; every other keyword → its own name). Formula time zones use x-kn-check formula-time-zone: UTC, fixed offsets or an IANA name from the formula engine pinned tzdb; unknown names and invalid offsets fail format validation.",
+      "title": "Setting definition schema subset v1"
+    }
+  },
+  "$id": "https://schemas.kelta.io/kn-protocol/schemas/config/types/message-templates.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Tenant email templates; packaged defaults may be overridden with version history.",
+  "properties": {
+    "description": {
+      "maxLength": 2000,
+      "title": "description",
+      "type": "string",
+      "x-kn-field-type": "TEXT",
+      "x-kn-order": 3
+    },
+    "html": {
+      "maxLength": 524288,
+      "minLength": 1,
+      "title": "html",
+      "type": "string",
+      "x-kn-field-type": "TEXT",
+      "x-kn-order": 5
+    },
+    "key": {
+      "maxLength": 100,
+      "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$",
+      "title": "key",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 0
+    },
+    "locale": {
+      "description": "Authored spelling is retained; variants of a key are unique ignoring locale case.",
+      "maxLength": 35,
+      "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
+      "title": "locale",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 1
+    },
+    "name": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "name",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 2
+    },
+    "subject": {
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "subject",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 4
+    },
+    "text": {
+      "maxLength": 524288,
+      "title": "text",
+      "type": "string",
+      "x-kn-field-type": "TEXT",
+      "x-kn-order": 6
+    },
+    "variables": {
+      "$ref": "https://schemas.kelta.io/kn-protocol/schemas/settings/definition-schema.v1.schema.json",
+      "description": "Object JSON Schema, at most 256KiB compact UTF-8 JSON; x-kn-secret variables cannot appear in subjects. tenant and recipient are reserved render context roots.",
+      "title": "variables",
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 7
+    }
+  },
+  "required": ["key", "locale", "name", "subject", "html", "variables"],
+  "title": "Message templates",
+  "type": "object",
+  "x-kn-display-field": "name",
+  "x-kn-natural-key": ["key", "locale"],
+  "x-kn-natural-key-separator": ":",
+  "x-kn-package": "core",
+  "x-kn-type": "message-templates"
+}

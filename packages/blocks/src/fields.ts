@@ -10,7 +10,9 @@ import {
   type JsonApiResource,
   type PrincipalPermissions,
 } from '@kn/sdk';
+import type { FieldTypeEntry } from '@kn/sdk/react';
 import type { Translate } from '@kn/ui';
+import { decimalWireValue } from './decimal.ts';
 
 /** The four audit attributes every user collection serves (spec p1/08 R7). */
 export const AUDIT_FIELDS: readonly string[] = ['createdAt', 'createdBy', 'updatedAt', 'updatedBy'];
@@ -257,6 +259,7 @@ export function fromControlValue(
   renderer: Renderer,
   control: ControlValue,
   t: Translate,
+  storageType?: FieldTypeEntry['storageType'],
 ): Converted {
   const label = fieldLabel(field);
   const fail = (key: string, vars: Readonly<Record<string, string | number>> = {}): Converted => ({
@@ -300,7 +303,13 @@ export function fromControlValue(
       if (!Number.isFinite(number)) {
         return fail('blocks.check.number');
       }
-      return range(number) ?? { ok: true, value: number, companions };
+      return (
+        range(number) ?? {
+          ok: true,
+          value: storageType === 'decimal' ? decimalWireValue(amount, number) : number,
+          companions,
+        }
+      );
     }
     const latitude = (control.latitude ?? '').trim();
     const longitude = (control.longitude ?? '').trim();
@@ -336,7 +345,9 @@ export function fromControlValue(
       if (renderer === 'integer' && !Number.isInteger(number)) {
         return fail('blocks.check.integer');
       }
-      return range(number) ?? { ok: true, value: number };
+      return (
+        range(number) ?? { ok: true, value: storageType === 'decimal' ? decimalWireValue(text.trim(), number) : number }
+      );
     }
     case 'datetime': {
       const date = new Date(text);

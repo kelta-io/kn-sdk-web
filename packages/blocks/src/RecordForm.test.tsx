@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { RecordForm } from './RecordForm.tsx';
 import { errorResponse, jsonResponse } from './testing/fakeServer.ts';
-import { id } from './testing/fixtures.ts';
+import { FIELD_TYPES, id, VENUE_RECORDS, VENUES } from './testing/fixtures.ts';
 import { ROUTES, sampleServer } from './testing/harness.tsx';
 import { renderBlock } from './testing/render.tsx';
 
@@ -254,5 +254,64 @@ describe('RecordForm', () => {
     expect(requests(server, 'PATCH')[0]?.body).toEqual({
       data: { type: 'venues', id: id(201), attributes: { fee: 1234.5, fee_currency_code: 'USD' } },
     });
+  });
+});
+
+describe('decimal storage precision through real form writes', () => {
+  const amount = '1234567890123456.12';
+  function exactServer(storageType: 'decimal' | 'float' = 'decimal') {
+    return sampleServer({
+      collections: [
+        {
+          schema: VENUES,
+          records: VENUE_RECORDS.map((record) => ({ ...record, attributes: { ...record.attributes, fee: amount } })),
+        },
+      ],
+      fieldTypes: FIELD_TYPES.map((type) => (type.key === 'CURRENCY' ? { ...type, storageType } : type)),
+    });
+  }
+  it('omits an untouched exact amount when only the label changes', async () => {
+    const user = userEvent.setup();
+    const server = exactServer();
+    const { navigate } = renderBlock(<RecordForm collection="venues" id={id(201)} routes={ROUTES} />, { server });
+    const name = await screen.findByTestId('field-name');
+    expect(screen.getByTestId('field-fee')).toHaveValue(amount);
+    await user.clear(name);
+    await user.type(name, 'Renamed venue');
+    await user.click(screen.getByTestId('save-button'));
+    await waitFor(() => expect(navigate).toHaveBeenCalled());
+    expect(requests(server, 'PATCH')[0]?.body).toEqual({
+      data: { type: 'venues', id: id(201), attributes: { name: 'Renamed venue' } },
+    });
+  });
+  it('keeps every penny on a companion-only edit and an explicit amount edit', async () => {
+    const user = userEvent.setup();
+    const server = exactServer();
+    const { navigate } = renderBlock(<RecordForm collection="venues" id={id(201)} routes={ROUTES} />, { server });
+    const code = await screen.findByTestId('field-fee-currency_code');
+    await user.clear(code);
+    await user.type(code, 'USD');
+    await user.click(screen.getByTestId('save-button'));
+    await waitFor(() => expect(navigate).toHaveBeenCalledTimes(1));
+    expect(requests(server, 'PATCH')[0]?.body).toMatchObject({
+      data: { attributes: { fee: amount, fee_currency_code: 'USD' } },
+    });
+    const input = screen.getByTestId('field-fee');
+    await user.clear(input);
+    await user.type(input, '1234567890123456.13');
+    await user.click(screen.getByTestId('save-button'));
+    await waitFor(() => expect(navigate).toHaveBeenCalledTimes(2));
+    expect(requests(server, 'PATCH')[1]?.body).toMatchObject({ data: { attributes: { fee: '1234567890123456.13' } } });
+  });
+  it('uses numeric wire values for a FLOAT catalog entry with the same currency renderer', async () => {
+    const user = userEvent.setup();
+    const server = exactServer('float');
+    const { navigate } = renderBlock(<RecordForm collection="venues" id={id(201)} routes={ROUTES} />, { server });
+    const input = await screen.findByTestId('field-fee');
+    await user.clear(input);
+    await user.type(input, '12.5');
+    await user.click(screen.getByTestId('save-button'));
+    await waitFor(() => expect(navigate).toHaveBeenCalled());
+    expect(requests(server, 'PATCH')[0]?.body).toMatchObject({ data: { attributes: { fee: 12.5 } } });
   });
 });

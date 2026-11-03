@@ -95,3 +95,11 @@ For an unsaved collection, omit `FormulaEditor.collectionId`: expression/result 
 editable, Check/Preview remain disabled with an explanation, and no check request is sent.
 The parent must validate the prospective collection through its normal atomic save; the editor
 does not fabricate an existing collection or provision hidden metadata.
+
+DECIMAL storage values keep their exact decimal wire strings through amount and companion edits;
+`useRenderers().storageTypeOf` reads the catalog rather than inferring storage from a renderer or
+a logical field-type key. Decimal controls use a text input with a decimal keyboard so the browser
+does not round the typed coefficient. FLOAT-backed controls continue to send numbers. Currency
+formatting passes decimal strings directly to modern Intl; an engine lacking exact string support
+shows the exact source amount with its currency code instead of rounding it. Number and percent
+formatters use the same exact-string path for tenant DECIMAL types. Editing an unrelated field omits the amount.

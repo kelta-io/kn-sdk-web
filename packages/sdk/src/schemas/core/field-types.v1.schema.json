@@ -10,19 +10,27 @@
       "title": "active",
       "type": "boolean",
       "x-kn-field-type": "BOOLEAN",
-      "x-kn-order": 15
+      "x-kn-order": 16
     },
     "aliases": {
       "description": "Input names accepted for this key.",
       "title": "aliases",
       "x-kn-field-type": "JSON",
-      "x-kn-order": 9
+      "x-kn-order": 10
     },
     "companions": {
       "description": "Extra columns a field of the type stores beside its value, each served as <field>_<suffix>.",
       "title": "companions",
       "x-kn-field-type": "JSON",
-      "x-kn-order": 6
+      "x-kn-order": 7
+    },
+    "computed": {
+      "default": false,
+      "description": "Logical computed type without physical storage.",
+      "title": "computed",
+      "type": "boolean",
+      "x-kn-field-type": "BOOLEAN",
+      "x-kn-order": 3
     },
     "description": {
       "description": "What the type is for.",
@@ -46,7 +54,7 @@
       "title": "formatter",
       "type": "string",
       "x-kn-field-type": "STRING",
-      "x-kn-order": 12
+      "x-kn-order": 13
     },
     "key": {
       "description": "The catalog key a field's type names.",
@@ -62,7 +70,7 @@
       "description": "Masking default.",
       "title": "masking",
       "x-kn-field-type": "JSON",
-      "x-kn-order": 13
+      "x-kn-order": 14
     },
     "relationship": {
       "description": "The relationship of a reference entry.",
@@ -70,7 +78,7 @@
       "title": "relationship",
       "type": "string",
       "x-kn-field-type": "STRING",
-      "x-kn-order": 10
+      "x-kn-order": 11
     },
     "renderer": {
       "description": "UI control key.",
@@ -78,13 +86,13 @@
       "title": "renderer",
       "type": "string",
       "x-kn-field-type": "STRING",
-      "x-kn-order": 11
+      "x-kn-order": 12
     },
     "schema": {
       "description": "On a json type: a JSON Schema every value meets.",
       "title": "schema",
       "x-kn-field-type": "JSON",
-      "x-kn-order": 8
+      "x-kn-order": 9
     },
     "search": {
       "description": "Search behavior.",
@@ -92,13 +100,13 @@
       "title": "search",
       "type": "string",
       "x-kn-field-type": "STRING",
-      "x-kn-order": 14
+      "x-kn-order": 15
     },
     "storageConfig": {
       "description": "Storage parameters: maxLength, bits, precision, scale, dimension, many.",
       "title": "storageConfig",
       "x-kn-field-type": "JSON",
-      "x-kn-order": 4
+      "x-kn-order": 5
     },
     "storageType": {
       "description": "The storage type the field type is built on.",
@@ -120,7 +128,7 @@
       "title": "storageType",
       "type": "string",
       "x-kn-field-type": "STRING",
-      "x-kn-order": 3
+      "x-kn-order": 4
     },
     "unique": {
       "default": false,
@@ -128,16 +136,16 @@
       "title": "unique",
       "type": "boolean",
       "x-kn-field-type": "BOOLEAN",
-      "x-kn-order": 7
+      "x-kn-order": 8
     },
     "validation": {
       "description": "Type rules every value meets, under the field's own: pattern, minLength, maxLength, minValue, maxValue.",
       "title": "validation",
       "x-kn-field-type": "JSON",
-      "x-kn-order": 5
+      "x-kn-order": 6
     }
   },
-  "required": ["key", "displayName", "storageType"],
+  "required": ["key", "displayName"],
   "title": "Field Types",
   "type": "object",
   "x-kn-display-field": "displayName",

@@ -232,7 +232,7 @@ interface InlineFieldProps {
  */
 function InlineField({ collection, field, record, etag, references, reload }: InlineFieldProps): ReactNode {
   const t = useT();
-  const { rendererOf, companionsOf } = useRenderers();
+  const { rendererOf, companionsOf, storageTypeOf } = useRenderers();
   const renderer = rendererOf(field);
   const update = useUpdateRecord(collection);
   const [editing, setEditing] = useState(false);
@@ -257,7 +257,7 @@ function InlineField({ collection, field, record, etag, references, reload }: In
     if (saving.current || conflict) {
       return;
     }
-    const converted = fromControlValue(field, renderer, value, t);
+    const converted = fromControlValue(field, renderer, value, t, storageTypeOf(field));
     if (!converted.ok) {
       setError(converted.error);
       return;

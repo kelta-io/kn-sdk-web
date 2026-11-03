@@ -33,6 +33,7 @@ export interface FakeFieldType {
   readonly displayName: string;
   readonly renderer: string;
   readonly formatter?: string;
+  readonly storageType?: import('@kn/sdk').FieldTypesAttributes['storageType'];
   readonly companions?: ReadonlyArray<{ readonly suffix: string; readonly displayName: string }>;
 }
 

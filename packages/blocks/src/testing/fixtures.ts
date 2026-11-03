@@ -20,6 +20,7 @@ export const FIELD_TYPES: readonly FakeFieldType[] = [
   // Phase 2's (spec p2/05 → The entries of this slice).
   {
     key: 'CURRENCY',
+    storageType: 'decimal',
     displayName: 'Currency',
     renderer: 'currency',
     companions: [{ suffix: 'currency_code', displayName: 'Currency Code' }],

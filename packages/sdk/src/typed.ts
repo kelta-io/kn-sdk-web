@@ -1,4 +1,5 @@
 /** JSON:API record types shared by the client and schema generator (spec p2/10). */
+import type { RecordResource } from './protocol.ts';
 export type JsonValue = null | boolean | number | string | readonly JsonValue[] | { readonly [key: string]: JsonValue };
 export interface Identifier<T extends string = string> {
   readonly type: T;
@@ -15,6 +16,8 @@ export interface ResourceObject<
   A extends object = Readonly<Record<string, JsonValue>>,
   R extends object = Readonly<Record<string, ToOne | ToMany>>,
 > extends Identifier<T> {
+  /** Resource metadata is the generated wire contract, including per-field formula diagnostics. */
+  readonly meta?: RecordResource['meta'];
   readonly attributes: A;
   readonly relationships: R;
   readonly links?: Readonly<Record<string, string | null>>;

@@ -1,5 +1,26 @@
 {
   "$defs": {
+    "formula.v1": {
+      "$id": "https://schemas.kelta.io/kn-protocol/schemas/metadata/formula.v1.schema.json",
+      "additionalProperties": false,
+      "properties": {
+        "expression": {
+          "description": "Nonblank expression. Compilation uses tenant budgets, exact-case collection fields and the shared formula engine; dependencies are compiler-derived, record-local restrict-delete graph edges.",
+          "maxLength": 1048576,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "returnType": {
+          "description": "Immutable after create. Results may be null. Formula fields have no stored column, default, required, index, unique key or companions.",
+          "enum": ["TEXT", "NUMBER", "BOOLEAN"],
+          "type": "string"
+        }
+      },
+      "required": ["expression", "returnType"],
+      "title": "Formula field definition v1",
+      "type": "object"
+    },
     "picklist-options.v1": {
       "$defs": {
         "option": {
@@ -138,7 +159,7 @@
       "title": "autoNumberSequenceName",
       "type": "string",
       "x-kn-field-type": "STRING",
-      "x-kn-order": 15
+      "x-kn-order": 16
     },
     "cascadeDelete": {
       "default": false,
@@ -147,7 +168,7 @@
       "type": "boolean",
       "x-kn-derived": true,
       "x-kn-field-type": "BOOLEAN",
-      "x-kn-order": 19
+      "x-kn-order": 20
     },
     "collectionId": {
       "description": "Collection this row belongs to.",
@@ -171,13 +192,13 @@
       "type": "string",
       "x-kn-field-type": "STRING",
       "x-kn-immutable": true,
-      "x-kn-order": 25
+      "x-kn-order": 26
     },
     "constraints": {
       "description": "JSON validation constraints for the field.",
       "title": "constraints",
       "x-kn-field-type": "JSON",
-      "x-kn-order": 12
+      "x-kn-order": 13
     },
     "defaultValue": {
       "description": "Value applied when none is supplied.",
@@ -191,7 +212,7 @@
       "title": "description",
       "type": "string",
       "x-kn-field-type": "STRING",
-      "x-kn-order": 13
+      "x-kn-order": 14
     },
     "displayName": {
       "description": "Label shown in the UI instead of the raw name.",
@@ -228,7 +249,14 @@
       "description": "JSON type-specific settings (currency code, formula, rollup, masking).",
       "title": "fieldTypeConfig",
       "x-kn-field-type": "JSON",
-      "x-kn-order": 14
+      "x-kn-order": 15
+    },
+    "formula": {
+      "$ref": "https://schemas.kelta.io/kn-protocol/schemas/metadata/formula.v1.schema.json",
+      "description": "Nonblank formula source and immutable logical return type; never a stored output.",
+      "title": "formula",
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 12
     },
     "immutable": {
       "default": false,
@@ -236,7 +264,7 @@
       "title": "immutable",
       "type": "boolean",
       "x-kn-field-type": "BOOLEAN",
-      "x-kn-order": 24
+      "x-kn-order": 25
     },
     "indexed": {
       "default": false,
@@ -253,7 +281,7 @@
       "title": "inverseName",
       "type": "string",
       "x-kn-field-type": "STRING",
-      "x-kn-order": 18
+      "x-kn-order": 19
     },
     "name": {
       "description": "API name of the field, as it appears in JSON:API attributes.",
@@ -275,7 +303,7 @@
       "title": "referenceCollectionId",
       "type": "string",
       "x-kn-field-type": "LOOKUP",
-      "x-kn-order": 20,
+      "x-kn-order": 21,
       "x-kn-ref": {
         "by": "id",
         "onDelete": "restrict",
@@ -298,7 +326,7 @@
       "title": "relationshipName",
       "type": "string",
       "x-kn-field-type": "STRING",
-      "x-kn-order": 17
+      "x-kn-order": 18
     },
     "relationshipType": {
       "description": "LOOKUP (nullable, set null on delete) or MASTER_DETAIL (required, cascade).",
@@ -307,7 +335,7 @@
       "type": "string",
       "x-kn-derived": true,
       "x-kn-field-type": "STRING",
-      "x-kn-order": 16
+      "x-kn-order": 17
     },
     "required": {
       "default": false,
@@ -323,7 +351,7 @@
       "title": "searchable",
       "type": "boolean",
       "x-kn-field-type": "BOOLEAN",
-      "x-kn-order": 23
+      "x-kn-order": 24
     },
     "systemMaintained": {
       "default": false,
@@ -331,7 +359,7 @@
       "title": "systemMaintained",
       "type": "boolean",
       "x-kn-field-type": "BOOLEAN",
-      "x-kn-order": 22
+      "x-kn-order": 23
     },
     "trackHistory": {
       "default": false,
@@ -339,7 +367,7 @@
       "title": "trackHistory",
       "type": "boolean",
       "x-kn-field-type": "BOOLEAN",
-      "x-kn-order": 21
+      "x-kn-order": 22
     },
     "uniqueConstraint": {
       "default": false,

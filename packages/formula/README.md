@@ -27,3 +27,10 @@ The browser requires the approved shell CSP `script-src 'self' 'wasm-unsafe-eval
 `wasm/manifest.json` records the exact Core source, toolchain, engine/tzdb versions and asset hashes; `conformance.json` records that artifact's Core workflow WASM proof. The external candidate verifier compares these Git blobs to the trusted Core main-push artifact. SDK tests independently run the shipped bytes through Node and the browser under CSP. Do not regenerate or strip assets after proving them.
 
 Run `pnpm run build:formula-node` after facade changes and commit the generated Node entry/declarations. `pnpm run check:formula-node` verifies byte freshness; installed-package tests pack and install the actual package without React and check NodeNext declarations and exact asset hashes.
+
+The current intermediate SDK consumer still ships the previously verified Core
+`e2cbc5b9aab5fa5e4451c18304d67b11332e58ee` artifact recorded in the manifest. It does not
+claim the final Phase 2 WASM cohort. After the installed component catalog reaches its
+coherent Core main source, a separate refresh must compare all six committed WASM assets
+and proofs against that exact source's successful main-push native and WASM workflows
+using the strict candidate verifier before final candidate acceptance.
