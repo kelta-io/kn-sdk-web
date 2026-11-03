@@ -1,0 +1,14 @@
+{
+  "generator": "scripts/formula-node-package.ts",
+  "typescript": "5.9.3",
+  "coreSource": "e2cbc5b9aab5fa5e4451c18304d67b11332e58ee",
+  "sources": {
+    "src/diagnostics.ts": "eae2336c819e17cc4dfa21039214498a05ba2bdf7552b73f101927ccd240997b",
+    "src/engine.ts": "bd24315099c782400e0f11811af0bdd79f370eb8508064cc728dd232b9d89091",
+    "src/index.ts": "940b9871c35d83bcac78bc780523e501501f166f577466db57c26a820ff8aad1",
+    "src/node.ts": "a0111ded37d4e00974d51b37c1d510167b46239aaee455a19a6feb1b992f722e",
+    "src/transport.ts": "48292480992de4bfd77d80f3277a1c89925c105c706e8fe366d77e8d865590f2",
+    "src/types.ts": "7b64be809a8515c425df84528858895855571ae940105fb05c4aebda4e575bba",
+    "scripts/formula-node-package.ts": "5d5c80d834d332652b0eaea6f02b0da3aef89fb3f889a8d0c47032b1da637a20"
+  }
+}

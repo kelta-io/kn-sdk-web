@@ -13,6 +13,7 @@ export default defineConfig({
   build: {
     outDir: fileURLToPath(new URL('../build/harness', import.meta.url)),
     emptyOutDir: true,
+    rollupOptions: { input: { catalog: `${root}index.html`, formula: `${root}formula.html` } },
     // No inline modulepreload polyfill or data: assets: everything is a file under 'self'.
     modulePreload: { polyfill: false },
     assetsInlineLimit: 0,

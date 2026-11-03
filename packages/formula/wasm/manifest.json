@@ -1,0 +1,15 @@
+{
+  "sourceCommit": "e2cbc5b9aab5fa5e4451c18304d67b11332e58ee",
+  "engineVersion": "1.0.0",
+  "tzdbVersion": "2026e",
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "wasmBindgen": "wasm-bindgen 0.2.130",
+  "files": {
+    "core_formula_wasm.d.ts": "4659bd3d297ce0626a63c46a5d42757e731c5dfdab94a1ffc58b8b9331551a6c",
+    "core_formula_wasm.js": "7aabd218a1a4338b9915b601c673679c9f29835b2305187f3368ad9ed4f0a691",
+    "core_formula_wasm_bg.wasm": "f7b90031e045663819d7f52291246a732c417d9ce92d340b6c43ed7012552310",
+    "core_formula_wasm_bg.wasm.d.ts": "8c02eab23e4709f7055974b8dcc94b05ea768df1f1c08bd161d2825e8aa4bec2"
+  },
+  "wasmBytes": 2581441,
+  "totalVectors": 365
+}

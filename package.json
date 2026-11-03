@@ -20,7 +20,9 @@
     "harness": "vite --config harness/vite.config.ts",
     "catalog": "node scripts/catalog.ts",
     "catalog:versions": "node scripts/catalog-versions.ts",
-    "build:sdk-node": "node scripts/sdk-node-package.ts"
+    "build:sdk-node": "node scripts/sdk-node-package.ts",
+    "build:formula-node": "node scripts/formula-node-package.ts --write",
+    "check:formula-node": "node scripts/formula-node-package.ts --check"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
@@ -46,7 +48,8 @@
     "tailwindcss": "4.3.3",
     "typescript": "5.9.3",
     "vite": "8.3.5",
-    "vitest": "5.0.5"
+    "vitest": "5.0.5",
+    "@kn/formula": "workspace:*"
   },
   "pnpm": {
     "onlyBuiltDependencies": []
