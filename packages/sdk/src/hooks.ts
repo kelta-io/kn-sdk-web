@@ -110,7 +110,7 @@ export function collectionSchemaQuery(client: ApiClient, name: string) {
 }
 
 /** `GET /api/collection-definitions/<name>`'s attributes: fields, display field, read-only flag, checks. */
-export function useCollectionSchema(
+export function useCollectionDefinition(
   name: string,
   options: { readonly enabled?: boolean } = {},
 ): UseQueryResult<CollectionSchema> {

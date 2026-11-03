@@ -2,18 +2,19 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { ApiProvider, useApi } from './context.tsx';
+import { createApiClient } from './http/client.ts';
 import {
+  ApiProvider,
   recordKeys,
-  useCollectionSchema,
+  useApi,
+  useCollectionDefinition,
   useCreateRecord,
   useDeleteRecord,
   useFieldTypes,
   useRecord,
   useRecords,
   useUpdateRecord,
-} from './hooks.ts';
-import { createApiClient } from './http/client.ts';
+} from './react.ts';
 
 const ORIGIN = 'https://app.example.com';
 
@@ -92,7 +93,7 @@ describe('hooks', () => {
     expect(result.current.data?.links.first).toBe(self);
   });
 
-  it('useCollectionSchema reads the collection-definitions resource', async () => {
+  it('useCollectionDefinition reads the collection-definitions resource', async () => {
     const { calls, wrapper } = setup(() =>
       reply(200, {
         data: {
@@ -107,7 +108,7 @@ describe('hooks', () => {
         },
       }),
     );
-    const { result } = renderHook(() => useCollectionSchema('things'), { wrapper });
+    const { result } = renderHook(() => useCollectionDefinition('things'), { wrapper });
     await waitFor(() => expect(result.current.data?.name).toBe('things'));
     expect(calls[0]?.url.pathname).toBe('/example/api/collection-definitions/things');
   });

@@ -72,8 +72,11 @@ with a read-only deploy key in its `KN_DEPLOY_KEYS`. Inside this workspace `@kn/
   relationships; writes control data.type/id and wrap linkage. Pass If-Match for conditional
   writes and confirmDestructive for destructive deletes. Pages follow checked links, capped at
   MAX_PAGES. Keyset reads support identity `id` as well as unique attribute keys.
-- This is a source-only foundation, not completion of slice 10. The React entry-point split,
-  consumer integration and acceptance remain. Hold tags/releases until Phase 2 is complete (shared guide).
+- The core `@kn/sdk` entry has no React or Node runtime dependency. Import context/hooks from
+  `@kn/sdk/react`; React and TanStack Query are optional peers. `useCollectionDefinition` replaces
+  `useCollectionSchema`. Blocks use this same React entry so providers share one context.
+- This is a source-only foundation, not completion of slice 10. Typed React bindings,
+  shell integration and acceptance remain. Hold tags/releases until Phase 2 is complete (shared guide).
 
 ## Idioms
 

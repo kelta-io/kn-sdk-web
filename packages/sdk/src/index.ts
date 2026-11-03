@@ -1,23 +1,4 @@
-export { ApiProvider, type ApiProviderProps, useApi } from './context.tsx';
 export * from './generated/core.ts';
-export {
-  collectionSchemaQuery,
-  type DeleteRecordInput,
-  type FieldTypeCompanion,
-  type FieldTypeEntry,
-  type RecordWithEtag,
-  recordKeys,
-  recordsQuery,
-  type UpdateRecordInput,
-  type UseRecordsOptions,
-  useCollectionSchema,
-  useCreateRecord,
-  useDeleteRecord,
-  useFieldTypes,
-  useRecord,
-  useRecords,
-  useUpdateRecord,
-} from './hooks.ts';
 export * from './http/index.ts';
 export {
   fieldValue,

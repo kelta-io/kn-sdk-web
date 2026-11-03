@@ -1,13 +1,5 @@
-import {
-  type CollectionSchemaField,
-  filterParam,
-  type JsonApiListDocument,
-  type QueryPair,
-  recordPath,
-  useApi,
-  useCollectionSchema,
-  useRecord,
-} from '@kn/sdk';
+import { type CollectionSchemaField, filterParam, type JsonApiListDocument, type QueryPair, recordPath } from '@kn/sdk';
+import { useApi, useCollectionDefinition, useRecord } from '@kn/sdk/react';
 import {
   Checkbox,
   Combobox,
@@ -378,7 +370,7 @@ function ReferenceControl({
   const client = useApi();
   const { rendererOf } = useRenderers();
   const target = field.reference?.target ?? '';
-  const schema = useCollectionSchema(target, { enabled: target !== '' });
+  const schema = useCollectionDefinition(target, { enabled: target !== '' });
   const selected = useRecord(target, value ?? '', { enabled: target !== '' && value !== null });
   const targetSchema = schema.data;
   const selectedLabel =

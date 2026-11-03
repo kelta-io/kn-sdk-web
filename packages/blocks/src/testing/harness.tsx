@@ -1,5 +1,6 @@
 /** Providers around a block in the stories and tests: React Query, the fake API, `BlocksProvider`. */
-import { ApiProvider, type PrincipalPermissions } from '@kn/sdk';
+import type { PrincipalPermissions } from '@kn/sdk';
+import { ApiProvider } from '@kn/sdk/react';
 import { EmptyState, useT } from '@kn/ui';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { type ReactNode, useState } from 'react';
