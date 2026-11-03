@@ -13,7 +13,10 @@ describe('bundled core records', () => {
     expect(() =>
       execFileSync(process.execPath, ['scripts/sdk-core-types.ts', '--check'], { cwd: process.cwd(), stdio: 'pipe' }),
     ).not.toThrow();
-    expect(CORE_SCHEMA_IDS).toHaveLength(13);
+    expect(CORE_SCHEMA_IDS).toHaveLength(14);
+    expect(CORE_SCHEMA_IDS).toContain(
+      'https://schemas.kelta.io/kn-protocol/schemas/config/types/message-templates.v1.schema.json',
+    );
     expect(readOnly).toBe(true);
     expect(registered).toBeUndefined();
     expect(components).toBeUndefined();
