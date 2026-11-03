@@ -161,7 +161,9 @@ scripts/vendor-protocol.sh   # refresh packages/sdk/src/protocol.ts from kn-prot
 
 ## Releases
 
-Bump the three packages' `version` (they move together in Phase 1), merge, tag `vX.Y.Z` on the
+Bump all four packages' `version` and their first-party peer ranges together for this
+milestone. Preserve independent component descriptor versions unless their contracts change.
+Merge the prepared source, pass its milestone integration, then tag `vX.Y.Z` on the
 merge commit (never move a tag). kn-shell then bumps its three git dependencies to the tag
 (a reviewed PR: its manifest is a security path) and regenerates its `catalog/components.json`
 from the two `catalog.json` files (spec p2/09 → Releases and skew). The tag's `catalog.json` files
