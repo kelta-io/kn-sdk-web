@@ -12,15 +12,13 @@
   "https://schemas.kelta.io/kn-protocol/schemas/metadata/collection-schema.v1.schema.json": "CollectionSchema",
   "https://schemas.kelta.io/kn-protocol/schemas/realtime/realtime-client-message.v1.schema.json": "RealtimeClientMessage",
   "https://schemas.kelta.io/kn-protocol/schemas/realtime/realtime-server-message.v1.schema.json": "RealtimeServerMessage",
+  "https://schemas.kelta.io/kn-protocol/schemas/settings/admin-setting-value.v1.schema.json": "AdminSettingValue",
   "https://schemas.kelta.io/kn-protocol/schemas/settings/effective-setting.v1.schema.json": "EffectiveSetting",
   "https://schemas.kelta.io/kn-protocol/schemas/settings/quota-usage.v1.schema.json": "QuotaUsage",
-  "https://schemas.kelta.io/kn-protocol/schemas/settings/setting-value.v1.schema.json": "SettingValue",
   "https://schemas.kelta.io/kn-protocol/schemas/settings/tier.v1.schema.json": "Tier",
   "https://schemas.kelta.io/kn-protocol/schemas/ui/component.v1.schema.json": "ComponentDescriptor",
   "https://schemas.kelta.io/kn-protocol/schemas/ui/shell-config.v1.schema.json": "ShellConfig",
   "https://schemas.kelta.io/kn-protocol/schemas/ui/ui-bundle-manifest.v1.schema.json": "UiBundleManifest",
   "https://schemas.kelta.io/kn-protocol/schemas/ui/ui-manifest.v1.schema.json": "UiManifest",
-  "https://schemas.kelta.io/kn-protocol/schemas/ui/ui-route-target.v1.schema.json": "UiRouteTarget",
-  "https://schemas.kelta.io/kn-protocol/schemas/ui/ui-route.v1.schema.json": "UiRoute",
-  "https://schemas.kelta.io/kn-protocol/schemas/ui/ui-setup-category.v1.schema.json": "UiSetupCategory"
+  "https://schemas.kelta.io/kn-protocol/schemas/ui/ui-route-target.v1.schema.json": "UiRouteTarget"
 }

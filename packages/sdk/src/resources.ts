@@ -8,14 +8,14 @@ import type { ApiClient, RequestOptions } from './http/client.ts';
 import { ApiError } from './http/errors.ts';
 import { findIncluded, type JsonApiDocument, recordPath } from './jsonapi.ts';
 import type {
+  AdminSettingValue,
+  AdminSettingValueResource,
   CollectionSchema,
   CollectionSchemaResource,
   PrincipalPermissions,
   PrincipalPermissionsResource,
   PrincipalResource,
   RecordResource,
-  SettingValue,
-  SettingValueResource,
 } from './protocol.ts';
 
 type Signal = Pick<RequestOptions, 'signal'>;
@@ -66,7 +66,7 @@ export async function fetchCollectionDefinition(
   return response.data.data.attributes;
 }
 
-export type SettingScope = SettingValue['scope'];
+export type SettingScope = AdminSettingValue['scope'];
 
 export interface NewSettingValue {
   readonly key: string;
@@ -81,14 +81,14 @@ export async function createSettingValue(
   client: ApiClient,
   value: NewSettingValue,
   options: Signal = {},
-): Promise<SettingValueResource> {
+): Promise<AdminSettingValueResource> {
   const attributes = {
     key: value.key,
     scope: value.scope,
     ...(value.tier === undefined ? {} : { tier: value.tier }),
     value: value.value,
   };
-  const response = await client.post<JsonApiDocument<SettingValueResource>>(
+  const response = await client.post<JsonApiDocument<AdminSettingValueResource>>(
     '/api/admin/setting-values',
     { data: { type: 'setting-values', attributes } },
     signalOf(options),
@@ -102,8 +102,8 @@ export async function updateSettingValue(
   id: string,
   value: unknown,
   options: Signal = {},
-): Promise<SettingValueResource> {
-  const response = await client.patch<JsonApiDocument<SettingValueResource>>(
+): Promise<AdminSettingValueResource> {
+  const response = await client.patch<JsonApiDocument<AdminSettingValueResource>>(
     `/api/admin/setting-values/${encodeURIComponent(id)}`,
     { data: { type: 'setting-values', id, attributes: { value } } },
     signalOf(options),
