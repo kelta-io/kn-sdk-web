@@ -28,9 +28,11 @@ The browser requires the approved shell CSP `script-src 'self' 'wasm-unsafe-eval
 
 Run `pnpm run build:formula-node` after facade changes and commit the generated Node entry/declarations. `pnpm run check:formula-node` verifies byte freshness; installed-package tests pack and install the actual package without React and check NodeNext declarations and exact asset hashes.
 
-The current intermediate SDK consumer still ships the previously verified Core
-`e2cbc5b9aab5fa5e4451c18304d67b11332e58ee` artifact recorded in the manifest. It does not
-claim the final Phase 2 WASM cohort. After the installed component catalog reaches its
-coherent Core main source, a separate refresh must compare all six committed WASM assets
-and proofs against that exact source's successful main-push native and WASM workflows
-using the strict candidate verifier before final candidate acceptance.
+The committed WASM cohort comes from coherent Core main
+`c2822a14c2fd00a645e62150ee7d2a8de6f7f3f1`: native main workflow `41657705063` and
+WASM main workflow `41657704483`, artifact `13240337819`. The strict candidate reader
+verified exact main ancestry, actual checkout and successful attempt, artifact origin and
+timestamps, the closed seven-file producer bundle, hashes and all 365 fixed vectors before
+copying its six package assets/proofs. The private producer `package.json` is excluded.
+The candidate verifier must also compare all six committed SDK Git blobs to this artifact;
+this source refresh alone does not establish the complete Phase 2 deployed gate.
