@@ -18,10 +18,11 @@ const LIMITS = { maxExpressionBytes: 65536, maxNesting: 512, maxEvaluationSteps:
 function Example({
   mode = 'default',
 }: {
-  mode?: 'default' | 'empty' | 'disabled' | 'existing' | 'invalid' | 'error' | 'loading';
+  mode?: 'default' | 'empty' | 'disabled' | 'existing' | 'invalid' | 'error' | 'loading' | 'runtime-error';
 }) {
   const [value, setValue] = useState<FormulaDefinition>({
-    expression: mode === 'empty' ? '' : mode === 'invalid' ? 'Amount +' : 'Amount + 1',
+    expression:
+      mode === 'empty' ? '' : mode === 'invalid' ? 'Amount +' : mode === 'runtime-error' ? '1 / 0' : 'Amount + 1',
     returnType: 'NUMBER',
   });
   const [server] = useState(() =>
@@ -41,13 +42,21 @@ function Example({
                 valid: mode !== 'invalid',
                 inferredType: 'NUMBER',
                 nullable: false,
-                fieldRefs: ['Amount'],
+                fieldRefs: mode === 'runtime-error' ? [] : ['Amount'],
                 diagnostics:
                   mode === 'invalid' ? [{ code: 'SYNTAX', message: 'Expected an operand', position: 8 }] : [],
                 environment: ENV,
                 limits: LIMITS,
                 engineVersion: '1.0.0',
                 tzdbVersion: '2026e',
+                ...(mode === 'invalid'
+                  ? {}
+                  : {
+                      preview:
+                        mode === 'runtime-error'
+                          ? { value: null, error: { code: 'DIVISION_BY_ZERO', message: 'Division by zero' } }
+                          : { value: '9007199254740994' },
+                    }),
               },
             },
           },
@@ -78,3 +87,5 @@ export const Existing: Story = () => <Example mode="existing" />;
 export const Invalid: Story = () => <Example mode="invalid" />;
 export const ServiceError: Story = () => <Example mode="error" />;
 export const Loading: Story = () => <Example mode="loading" />;
+
+export const RuntimeError: Story = () => <Example mode="runtime-error" />;

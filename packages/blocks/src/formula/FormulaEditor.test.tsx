@@ -1,3 +1,4 @@
+import { FormulaError } from '@kn/formula';
 import type { FormulaDefinition, FormulaEnvironmentFieldSchema } from '@kn/sdk';
 import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -14,7 +15,17 @@ const runtime = vi.hoisted(() => ({
   dispose: vi.fn(),
   programDispose: vi.fn(),
 }));
-vi.mock('@kn/formula', () => ({ initializeFormula: runtime.initialize, FormulaError: class extends Error {} }));
+vi.mock('@kn/formula', () => ({
+  initializeFormula: runtime.initialize,
+  FormulaError: class extends Error {
+    constructor(readonly diagnostic: { code: string; message: string; position?: number }) {
+      super(diagnostic.message);
+    }
+    toJSON() {
+      return this.diagnostic;
+    }
+  },
+}));
 
 const SCHEMA: FormulaEnvironmentFieldSchema = { Amount: { type: 'NUMBER', nullable: false } };
 const VALUES = { Amount: '9007199254740993' };
@@ -30,6 +41,7 @@ const ATTRS = {
   limits: LIMITS,
   engineVersion: '1.0.0',
   tzdbVersion: '2026e',
+  preview: { value: '9007199254740994' },
 };
 
 function answer(attributes: object = ATTRS) {
@@ -51,6 +63,24 @@ function Host({ fieldId, computedFields }: { fieldId?: string; computedFields?: 
       fieldSchema={SCHEMA}
       sampleValues={VALUES}
     />
+  );
+}
+
+function Toggle() {
+  const [disabled, setDisabled] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setDisabled(true)}>
+        Disable editor
+      </button>
+      <FormulaEditor
+        collectionId="collection-1"
+        value={{ expression: 'Amount + 1', returnType: 'NUMBER' }}
+        onChange={() => {}}
+        fieldSchema={SCHEMA}
+        disabled={disabled}
+      />
+    </>
   );
 }
 
@@ -209,5 +239,77 @@ describe('FormulaEditor', () => {
     await screen.findByText('Preview is unavailable');
     expect(runtime.evaluate).not.toHaveBeenCalled();
     expect(runtime.dispose).toHaveBeenCalledOnce();
+  });
+
+  it.each(['stale classification', 'missing server preview'])(
+    'refuses an unauthoritative local result: %s',
+    async (kind) => {
+      const attrs = { ...ATTRS, preview: kind === 'stale classification' ? { value: 42 } : undefined };
+      const server = createFakeServer({ collections: [], fieldTypes: [], intercept: () => answer(attrs) });
+      const user = userEvent.setup();
+      renderBlock(<Host />, { server });
+      await user.click(screen.getByRole('button', { name: 'Check formula' }));
+      await screen.findByText('Formula is valid');
+      await user.click(screen.getByRole('button', { name: 'Preview' }));
+      await screen.findByText('Preview is unavailable');
+      expect(screen.queryByTestId('formula-preview')).not.toBeInTheDocument();
+      expect(runtime.programDispose).toHaveBeenCalledOnce();
+      expect(runtime.dispose).toHaveBeenCalledOnce();
+    },
+  );
+
+  it('preserves typed null and its matching runtime diagnostic without displaying an error sentinel', async () => {
+    const diagnostic = { code: 'DIVISION_BY_ZERO' as const, message: 'Division by zero', position: 7 };
+    runtime.evaluate.mockImplementation(() => {
+      throw new FormulaError(diagnostic);
+    });
+    const server = createFakeServer({
+      collections: [],
+      fieldTypes: [],
+      intercept: () => answer({ ...ATTRS, preview: { value: null, error: diagnostic } }),
+    });
+    const user = userEvent.setup();
+    renderBlock(<Host />, { server });
+    await user.click(screen.getByRole('button', { name: 'Check formula' }));
+    await screen.findByText('Formula is valid');
+    await user.click(screen.getByRole('button', { name: 'Preview' }));
+    const preview = await screen.findByTestId('formula-preview');
+    expect(preview.querySelector('output')).toHaveTextContent('null');
+    expect(preview).toHaveTextContent('Division by zero');
+    expect(preview).not.toHaveTextContent('#ERROR');
+    expect(runtime.programDispose).toHaveBeenCalledOnce();
+    expect(runtime.dispose).toHaveBeenCalledOnce();
+  });
+
+  it('disables an error retry when the editor is subsequently disabled', async () => {
+    const server = createFakeServer({
+      collections: [],
+      fieldTypes: [],
+      intercept: () => errorResponse(503, 'UNAVAILABLE', 'Unavailable'),
+    });
+    const user = userEvent.setup();
+    renderBlock(<Toggle />, { server });
+    await user.click(screen.getByRole('button', { name: 'Check formula' }));
+    const retry = await screen.findByRole('button', { name: /retry|try again/i });
+    await user.click(screen.getByRole('button', { name: 'Disable editor' }));
+    expect(retry).toBeDisabled();
+    await user.click(retry);
+    expect(server.requests).toHaveLength(1);
+  });
+  it.each([
+    { ...ATTRS, valid: 'true' },
+    { ...ATTRS, diagnostics: null },
+    { ...ATTRS, environment: null },
+    { ...ATTRS, preview: { value: { secret: 'not scalar' } } },
+  ])('keeps malformed check responses out of the render and preview paths', async (attrs) => {
+    const server = createFakeServer({ collections: [], fieldTypes: [], intercept: () => answer(attrs) });
+    const user = userEvent.setup();
+    renderBlock(<Host />, { server });
+    await user.click(screen.getByRole('button', { name: 'Check formula' }));
+    await screen.findByRole('alert');
+    expect(screen.queryByTestId('formula-check-result')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Preview' })).toBeDisabled();
+    expect(screen.getByRole('textbox', { name: /expression/i })).toHaveValue('Amount + 1');
+    expect(runtime.initialize).not.toHaveBeenCalled();
   });
 });

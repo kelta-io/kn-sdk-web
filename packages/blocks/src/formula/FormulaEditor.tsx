@@ -11,6 +11,7 @@ import { useApi } from '@kn/sdk/react';
 import { Button, ErrorMessage, Field, NativeSelect, Textarea, useT } from '@kn/ui';
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { BlockError } from '../BlockError.tsx';
+import { isCheck } from './check-response.ts';
 
 type Check = FormulaCheckRequestResponse['data']['attributes'];
 type Preview = NonNullable<Check['preview']>;
@@ -97,6 +98,7 @@ export function FormulaEditor({
   }
 
   async function validate() {
+    if (disabled || busy !== null || !value.expression.trim()) return;
     const snapshot = inputs.current;
     const request = ++generation.current;
     setBusy('check');
@@ -122,7 +124,12 @@ export function FormulaEditor({
       });
       if (request !== generation.current) return;
       const resource = answer.data as FormulaCheckRequestResponse['data'];
-      if (answer.status !== 201 || resource.type !== 'formula-checks' || !resource.id) {
+      if (
+        answer.status !== 201 ||
+        resource.type !== 'formula-checks' ||
+        !resource.id ||
+        !isCheck(resource.attributes)
+      ) {
         throw new Error('Invalid formula check resource');
       }
       setCheck(resource.attributes);
@@ -134,7 +141,7 @@ export function FormulaEditor({
   }
 
   async function evaluate() {
-    if (!check?.valid) return;
+    if (disabled || busy !== null || !check?.valid) return;
     const snapshot = inputs.current;
     const request = ++generation.current;
     setBusy('preview');
@@ -157,21 +164,34 @@ export function FormulaEditor({
         throw new Error('Formula metadata changed');
       }
       const program = engine.compile(snapshot.expression, snapshot.fieldSchema);
+      let candidate: Preview;
       try {
         const result = engine.evaluate(program, snapshot.sampleValues, check.environment);
         if (result !== null && !['string', 'number', 'boolean'].includes(typeof result)) {
           throw new Error('Formula preview must be scalar');
         }
-        if (request === generation.current) setPreview({ value: result as Preview['value'] });
+        candidate = { value: result as Preview['value'] };
       } catch (failure) {
         if (failure instanceof formula.FormulaError && request === generation.current) {
-          setPreview({ value: null, error: failure.toJSON() });
+          candidate = { value: null, error: failure.toJSON() };
         } else {
           throw failure;
         }
       } finally {
         program.dispose();
       }
+      // Caller metadata can be stale or omit a computed classification. Never present a
+      // local result that disagrees with Core's checked dependency graph and sample input.
+      if (
+        !check.preview ||
+        !Object.is(candidate.value, check.preview.value) ||
+        candidate.error?.code !== check.preview.error?.code ||
+        candidate.error?.message !== check.preview.error?.message ||
+        candidate.error?.position !== check.preview.error?.position
+      ) {
+        throw new Error('Formula preview disagrees with authoritative check');
+      }
+      if (request === generation.current) setPreview(candidate);
     } catch {
       if (request === generation.current) setPreviewUnavailable(true);
     } finally {
@@ -234,7 +254,11 @@ export function FormulaEditor({
           {t(busy === 'preview' ? 'blocks.formula.previewing' : 'blocks.formula.preview')}
         </Button>
       </div>
-      {error !== null ? <BlockError error={error} onRetry={() => void validate()} what="collection" /> : null}
+      {error !== null ? (
+        <fieldset disabled={disabled || busy !== null} className="min-w-0">
+          <BlockError error={error} onRetry={() => void validate()} what="collection" />
+        </fieldset>
+      ) : null}
       {check ? (
         <div data-testid="formula-check-result" className="flex flex-col gap-2 text-sm" aria-live="polite">
           <p>{t(check.valid ? 'blocks.formula.valid' : 'blocks.formula.invalid')}</p>

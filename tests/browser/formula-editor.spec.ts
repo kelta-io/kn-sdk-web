@@ -63,3 +63,17 @@ test('pending and disabled states prevent another check or premature preview', a
   await expect(page.getByRole('textbox', { name: /expression/i })).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Check formula' })).toBeDisabled();
 });
+
+test('real WASM runtime errors remain typed null with the authoritative diagnostic', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('/?story=blocks-formula-editor--runtime-error');
+  await page.getByRole('button', { name: 'Check formula' }).click();
+  await expect(page.getByTestId('formula-check-result')).toContainText('Formula is valid');
+  await page.getByRole('button', { name: 'Preview', exact: true }).click();
+  const preview = page.getByTestId('formula-preview');
+  await expect(preview.locator('output')).toHaveText('No value (null)');
+  await expect(preview).toContainText('Division by zero');
+  await expect(preview).not.toContainText('#ERROR');
+  expect(errors).toEqual([]);
+});

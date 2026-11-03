@@ -66,10 +66,12 @@ invalidates previous checks and ignores pending responses from an older context.
 **Preview** initializes `@kn/formula` lazily, using the check's explicit time, tenant zone,
 limits, engine version and tzdb version. Exact decimal results remain strings. Supply
 `computedFields` from collection metadata: previews referencing those fields use Core's
-checked dependency graph rather than trusting supplied computed values. Unavailable or
+checked dependency graph rather than trusting supplied computed values. Every local preview
+also must match the authoritative server result and diagnostic; absent or stale computed
+classification cannot make a forged computed sample appear as a valid preview. Unavailable or
 mismatched engines leave the draft editable. The blocks package requires the matching formula
 peer, but mounting or checking the editor does not fetch WASM.
 
-The descriptor and seven stories cover the public component. Browser checks exercise the
+The descriptor and eight stories cover the public component. Browser checks exercise the
 real shipped WASM under the shell CSP and Trusted Types and verify its manifest hash. This
 shared editor does not complete the shell's field setup integration or the full slice gate.
