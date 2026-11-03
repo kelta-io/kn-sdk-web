@@ -7,7 +7,7 @@ export const fieldControlDescriptor: ComponentDescriptor = {
   description: "The input for one field, picked by its field type's renderer.",
   category: 'data',
   icon: 'pencil',
-  version: '1.1.0',
+  version: '1.2.0',
   placements: [],
   codeExport: {
     module: '@kn/blocks',
@@ -21,6 +21,12 @@ export const fieldControlDescriptor: ComponentDescriptor = {
         title: 'Current record values',
         description: 'Values used by picklist dependency whitelists.',
         'x-kn-order': 7,
+      },
+      diagnostic: {
+        type: 'object',
+        title: 'Formula diagnostic',
+        description: 'The generated resource meta.formulaErrors entry for this field, only when its value is present.',
+        'x-kn-order': 8,
       },
       field: {
         type: 'object',

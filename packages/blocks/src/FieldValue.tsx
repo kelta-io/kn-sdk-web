@@ -1,4 +1,4 @@
-import type { CollectionSchemaField } from '@kn/sdk';
+import type { CollectionSchemaField, FormulaDiagnostic } from '@kn/sdk';
 import { cn, Icon, Skeleton, useT } from '@kn/ui';
 import { type ReactNode, useState } from 'react';
 import { RouteLink, useBlocks } from './context.tsx';
@@ -11,6 +11,8 @@ export interface FieldValueProps {
   readonly field: CollectionSchemaField;
   /** The attribute as the record API serves it. */
   readonly value: unknown;
+  /** Resource-level formulaErrors entry for this field; never inferred from the value. */
+  readonly diagnostic?: FormulaDiagnostic | undefined;
   /** A reference's target, with its display value; without it a reference shows its id. */
   readonly reference?: ReferenceTarget | undefined;
   /** False inside another control (a button): the reference is not a link. */
@@ -97,6 +99,7 @@ function formatDateTime(value: unknown): string {
 export function FieldValue({
   field,
   value,
+  diagnostic,
   reference,
   linkReference = true,
   testId,
@@ -108,6 +111,35 @@ export function FieldValue({
   const { ready, formatterOf, companionsOf } = useRenderers();
   const { navigation } = useBlocks();
   const renderer: Renderer = formatterOf(field);
+  if (field.computed) {
+    // Sparse/denied-source suppression removes the attribute AND its diagnostic. Never show
+    // an orphan diagnostic supplied separately from an absent attribute.
+    if (value === null && diagnostic) {
+      return (
+        <span data-testid={testId} className={cn('inline-flex flex-col', className)}>
+          <span>{t('blocks.formula.null')}</span>
+          <span role="status" className="block whitespace-normal text-danger">
+            {t('blocks.value.computedError', {
+              field: field.displayName ?? field.name,
+              code: diagnostic.code,
+              message: diagnostic.message,
+            })}
+          </span>
+        </span>
+      );
+    }
+    return (
+      <span data-testid={testId} className={cn(field.returnType === 'NUMBER' && 'tabular-nums', className)}>
+        {value === null || value === undefined
+          ? t('blocks.value.empty')
+          : field.returnType === 'BOOLEAN'
+            ? value === true
+              ? t('blocks.value.yes')
+              : t('blocks.value.no')
+            : String(value)}
+      </span>
+    );
+  }
   if (!ready) {
     return <Skeleton className="inline-block h-4 w-24 align-middle" />;
   }

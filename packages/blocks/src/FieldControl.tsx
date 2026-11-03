@@ -1,4 +1,11 @@
-import { type CollectionSchemaField, filterParam, type JsonApiListDocument, type QueryPair, recordPath } from '@kn/sdk';
+import {
+  type CollectionSchemaField,
+  type FormulaDiagnostic,
+  filterParam,
+  type JsonApiListDocument,
+  type QueryPair,
+  recordPath,
+} from '@kn/sdk';
 import { useApi, useCollectionDefinition, useRecord } from '@kn/sdk/react';
 import {
   Checkbox,
@@ -12,6 +19,7 @@ import {
   useT,
 } from '@kn/ui';
 import { type FocusEvent, lazy, type ReactNode, Suspense, useCallback, useEffect } from 'react';
+import { FieldValue } from './FieldValue.tsx';
 import {
   AMOUNT,
   type ControlParts,
@@ -38,6 +46,7 @@ export interface FieldControlProps {
    * reference, parts for `currency` (the amount and each companion) and `geolocation`.
    */
   readonly value: ControlValue;
+  readonly diagnostic?: FormulaDiagnostic | undefined;
   readonly onChange: (value: ControlValue) => void;
   readonly onBlur?: (() => void) | undefined;
   /** The control's id; the label, description and error point at it. */
@@ -65,6 +74,7 @@ export function FieldControl({
   field,
   recordValues = {},
   value,
+  diagnostic,
   onChange,
   onBlur,
   id,
@@ -76,10 +86,26 @@ export function FieldControl({
   const { ready, rendererOf } = useRenderers();
   const renderer = rendererOf(field);
   useEffect(() => {
-    if (focusOnMount && ready) {
+    if (focusOnMount && ready && !field.computed && !field.readOnly) {
       document.getElementById(id)?.focus();
     }
-  }, [focusOnMount, ready, id]);
+  }, [focusOnMount, ready, id, field.computed, field.readOnly]);
+  if (field.computed) {
+    return (
+      <Field id={id} label={fieldLabel(field)} description={field.description} error={error}>
+        {(aria) => (
+          <fieldset
+            className="m-0 min-w-0 border-0 p-0"
+            id={aria.id}
+            aria-describedby={aria['aria-describedby']}
+            aria-labelledby={`${aria.id}-label`}
+          >
+            <FieldValue field={field} value={value} diagnostic={diagnostic} testId={`field-${field.name}`} />
+          </fieldset>
+        )}
+      </Field>
+    );
+  }
   if (!ready) {
     // The control's kind comes from the field-types catalog; no wrong control flashes first.
     return <Skeleton className="h-9 w-full" />;
@@ -99,10 +125,12 @@ export function FieldControl({
           renderer={renderer}
           field={field}
           value={value}
-          onChange={onChange}
+          onChange={(next) => {
+            if (!field.readOnly) onChange(next);
+          }}
           onBlur={onBlur}
           filter={filter}
-          disabled={disabled}
+          disabled={disabled || field.readOnly === true}
         />
       )}
     </Field>

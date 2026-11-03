@@ -180,3 +180,67 @@ it('picklist annotations preserve machine string and native string-array record/
   expect(text).toContain('readonly tags?: (string)[];');
   expect(text).not.toContain('"open" |');
 });
+
+it('generates exact computed NUMBER anyOf reads and excludes every computed write', () => {
+  // Core87 core-metadata/src/schema.rs: exact dynamic computed NUMBER wire shape.
+  const numericPattern = '^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]*[1-9])?$';
+  expect(new RegExp(numericPattern).test('9007199254740993.0000000000001')).toBe(true);
+  expect(new RegExp(numericPattern).test('1.20')).toBe(false);
+  const result = generateTypes([
+    input({
+      required: ['exact', 'computedText', 'computedBoolean', 'markerOnly', 'ordinary'],
+      properties: {
+        label: { type: 'string' },
+        ordinary: { type: ['string', 'null'] },
+        markerOnly: { type: ['boolean', 'null'], 'x-kn-computed': true },
+        computedText: {
+          type: ['string', 'null'],
+          readOnly: true,
+          'x-kn-computed': true,
+          'x-kn-formula-return-type': 'TEXT',
+        },
+        computedBoolean: {
+          type: ['boolean', 'null'],
+          readOnly: true,
+          'x-kn-computed': true,
+          'x-kn-formula-return-type': 'BOOLEAN',
+        },
+        exact: {
+          readOnly: true,
+          'x-kn-computed': true,
+          'x-kn-numeric-string': true,
+          'x-kn-formula-return-type': 'NUMBER',
+          'x-kn-operators': [],
+          'x-kn-order': 1,
+          'x-kn-field-type': 'FORMULA',
+          anyOf: [{ type: 'number' }, { type: 'string', pattern: numericPattern }, { type: 'null' }],
+        },
+        values: { type: 'array', items: { anyOf: [{ type: 'number' }, { type: 'string' }, { type: 'null' }] } },
+      },
+    }),
+  ]);
+  expect(result).toContain('readonly exact: number | string | null;');
+  expect(result).toContain('readonly computedText: string | null;');
+  expect(result).toContain('readonly computedBoolean: boolean | null;');
+  expect(result).toContain('readonly ordinary: string;');
+  expect(result).toContain('readonly markerOnly: boolean | null;');
+  expect(result).toContain('readonly values: (number | string | null)[] | null;');
+  const create = result.split('export interface OrdersCreate')[1]?.split('export interface OrdersUpdate')[0];
+  const update = result.split('export interface OrdersUpdate')[1]?.split('declare module')[0];
+  expect(create).not.toContain('exact');
+  expect(create).not.toContain('markerOnly');
+  expect(update).not.toContain('markerOnly');
+  expect(create).not.toContain('computedText');
+  expect(create).not.toContain('computedBoolean');
+  expect(update).not.toContain('computedText');
+  expect(update).not.toContain('computedBoolean');
+  expect(update).not.toContain('exact');
+  expect(create).toContain('readonly label?: string | null;');
+  expect(create).toContain('readonly ordinary: string;');
+  expect(update).toContain('readonly ordinary?: string;');
+  const parsed = ts.transpileModule(result, {
+    compilerOptions: { module: ts.ModuleKind.ESNext },
+    reportDiagnostics: true,
+  });
+  expect(parsed.diagnostics).toEqual([]);
+});

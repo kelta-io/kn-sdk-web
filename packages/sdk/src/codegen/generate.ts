@@ -80,6 +80,16 @@ function target(schema: Schema): string | undefined {
   return reference.by === 'id' && typeof reference.type === 'string' ? reference.type : undefined;
 }
 
+/** Computed values may be present and explicitly null even when the property is required. */
+function explicitNull(schema: Schema): boolean {
+  return (
+    schema.type === 'null' ||
+    (Array.isArray(schema.type) && schema.type.includes('null')) ||
+    (Array.isArray(schema.enum) && schema.enum.includes(null)) ||
+    (Array.isArray(schema.anyOf) && schema.anyOf.some((branch) => explicitNull(object(branch))))
+  );
+}
+
 export function generateTypes(inputs: readonly CollectionSchemaInput[], options: GenerateTypesOptions = {}): string {
   const knownCore = new Set(options.coreSchemaIds ?? CORE_SCHEMA_IDS);
   const protocols: Readonly<Record<string, string>> = options.protocolTypes ?? typeNames;
@@ -107,6 +117,15 @@ export function generateTypes(inputs: readonly CollectionSchemaInput[], options:
     if (schema['x-kn-schema-from'] !== undefined) {
       imports.add('JsonValue');
       return attribute ? 'NonNullable<JsonValue>' : 'JsonValue';
+    }
+    if (Array.isArray(schema.anyOf) && schema.anyOf.length > 0) {
+      // Preserve branch wire types (not inferred renderer types), including exact decimal
+      // strings. Outer attribute nullability continues to follow collection requiredness;
+      // nested/array schemas retain their explicit null branch.
+      const alternatives = [...new Set(schema.anyOf.map((branch) => valueType(object(branch), attribute)))].filter(
+        (type) => type !== 'never',
+      );
+      return alternatives.length ? alternatives.join(' | ') : 'never';
     }
     if (Array.isArray(schema.enum) && schema.enum.length > 0) {
       const values = attribute ? schema.enum.filter((value) => value !== null) : schema.enum;
@@ -174,18 +193,20 @@ export function generateTypes(inputs: readonly CollectionSchemaInput[], options:
       requiredRelations = false;
     for (const [key, property] of properties) {
       const relation = target(property);
-      const type = relation === undefined ? valueType(property) : `Identifier<${literal(relation)}>`;
+      const computed = property['x-kn-computed'] === true;
+      const type = relation === undefined ? valueType(property, !computed) : `Identifier<${literal(relation)}>`;
       if (
         relation !== undefined &&
         input.schema.readOnly !== true &&
         property.readOnly !== true &&
-        property['x-kn-derived'] !== true
+        property['x-kn-derived'] !== true &&
+        !computed
       )
         imports.add('Identifier');
-      const nullable = required.has(key) ? '' : ' | null';
+      const nullable = required.has(key) || (computed && explicitNull(property)) ? '' : ' | null';
       const member = `${docs(property)}  readonly ${key}: ${relation === undefined ? type + nullable : `ToOne<${literal(relation)}>`};`;
       (relation === undefined ? attributes : relationships).push(member);
-      if (property.readOnly === true || property['x-kn-derived'] === true) continue;
+      if (computed || property.readOnly === true || property['x-kn-derived'] === true) continue;
       const create = `${docs(property)}    readonly ${key}${required.has(key) ? '' : '?'}: ${type}${nullable};`;
       (relation === undefined ? createAttributes : createRelations).push(create);
       if (required.has(key)) {

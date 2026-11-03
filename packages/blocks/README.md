@@ -75,3 +75,23 @@ peer, but mounting or checking the editor does not fetch WASM.
 The descriptor and eight stories cover the public component. Browser checks exercise the
 real shipped WASM under the shell CSP and Trusted Types and verify its manifest hash. This
 shared editor does not complete the shell's field setup integration or the full slice gate.
+
+## Computed record values (p2/16)
+
+`computed`, `readOnly` and `returnType` in the generated collection descriptor drive shared
+rendering and editing; no field-type key selects this behavior. Computed scalar values come
+from Core, with exact decimal strings displayed verbatim. `FieldValue` accepts the generated
+optional `FormulaDiagnostic` as `diagnostic`; list/detail pass each resource's
+`meta.formulaErrors[field.name]`. Runtime errors display typed null plus an accessible diagnostic,
+while ordinary null has no diagnostic. An absent/suppressed attribute never exposes an orphan
+error. Reading a record never imports or initializes the WASM engine.
+
+Computed/read-only fields have no controls in record forms or inline editors and never enter
+writes. A standalone `FieldControl` renders computed fields as labelled static values; ordinary
+read-only composite fields retain their original disabled control/parts representation. Query affordances
+honor descriptor metadata: computed fields cannot be list search/filter/sort targets.
+
+For an unsaved collection, omit `FormulaEditor.collectionId`: expression/result type remain
+editable, Check/Preview remain disabled with an explanation, and no check request is sent.
+The parent must validate the prospective collection through its normal atomic save; the editor
+does not fabricate an existing collection or provision hidden metadata.

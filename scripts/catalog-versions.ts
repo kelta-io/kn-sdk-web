@@ -176,40 +176,82 @@ export function versionProblems(
 
 const root = `${join(import.meta.dirname, '..')}/`;
 
-function git(args: readonly string[]): string {
-  return execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 60_000 });
+function git(args: readonly string[], directory = root): string {
+  return execFileSync('git', args, {
+    cwd: directory,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+    timeout: 60_000,
+  });
 }
 
 /** The latest `v*` tag, fetching the tags first when none is local (a shallow CI checkout). */
-export function latestTag(): string | null {
+export function latestTag(directory = root): string | null {
   const list = (): string[] =>
-    git(['tag', '--list', 'v*', '--sort=-v:refname'])
+    git(['tag', '--list', 'v*', '--sort=-v:refname'], directory)
       .split('\n')
       .filter((tag) => /^v\d+\.\d+\.\d+$/.test(tag));
   let tags = list();
   if (tags.length === 0) {
-    git(['fetch', '--quiet', '--depth=1', 'origin', '+refs/tags/v*:refs/tags/v*']);
+    git(['fetch', '--quiet', '--depth=1', 'origin', '+refs/tags/v*:refs/tags/v*'], directory);
     tags = list();
   }
   return tags[0] ?? null;
 }
 
 /** A package's catalog at `tag`; empty when the tag has none (catalogs start after v0.3.0). */
-export function catalogAt(tag: string, path: string): ComponentDescriptor[] {
-  try {
-    return JSON.parse(git(['show', `${tag}:${path}`])) as ComponentDescriptor[];
-  } catch {
-    return [];
-  }
+export function catalogAt(tag: string, path: string, directory = root): ComponentDescriptor[] {
+  // Missing catalog at an existing old commit is legitimate; missing history/invalid JSON is
+  // not proof of an empty baseline and must never silently bypass version checks.
+  git(['cat-file', '-e', `${tag}^{commit}`], directory);
+  if (!git(['ls-tree', '--name-only', tag, '--', path], directory).trim()) return [];
+  const value: unknown = JSON.parse(git(['show', `${tag}:${path}`], directory));
+  if (!Array.isArray(value)) throw new Error(`Invalid historical catalog at ${tag}:${path}`);
+  return value as ComponentDescriptor[];
 }
 
-/** Every package's problems against the latest tag. */
-export function checkAgainstLatestTag(): { readonly tag: string | null; readonly problems: string[] } {
-  const tag = latestTag();
-  const problems = CATALOGS.flatMap((catalog) => {
-    const current = JSON.parse(readFileSync(`${root}${catalog.path}`, 'utf8')) as ComponentDescriptor[];
-    return versionProblems(tag === null ? [] : catalogAt(tag, catalog.path), current);
-  });
+/** Released entries retain K8's release baseline. Unreleased entries must begin1.0.0 and
+ * obey the SAME comparator at every public first-parent transition and in the working tree. */
+export function checkAgainstLatestTag(directory = root): { readonly tag: string | null; readonly problems: string[] } {
+  const tag = latestTag(directory);
+  const problems: string[] = [];
+  for (const catalog of CATALOGS) {
+    const current = JSON.parse(readFileSync(join(directory, catalog.path), 'utf8')) as ComponentDescriptor[];
+    const released = tag === null ? [] : catalogAt(tag, catalog.path, directory);
+    const releasedKeys = new Set(released.map((entry) => entry.key));
+    problems.push(
+      ...versionProblems(
+        released,
+        current.filter((entry) => releasedKeys.has(entry.key)),
+      ),
+    );
+    const unreleased = new Set(current.filter((entry) => !releasedKeys.has(entry.key)).map((entry) => entry.key));
+    if (!unreleased.size) continue;
+    if (git(['rev-parse', '--is-shallow-repository'], directory).trim() === 'true') {
+      git(['fetch', '--quiet', '--unshallow', 'origin'], directory);
+      if (git(['rev-parse', '--is-shallow-repository'], directory).trim() !== 'false') {
+        throw new Error('Complete catalog introduction history is required');
+      }
+    }
+    const commits = git(['rev-list', '--first-parent', '--reverse', 'HEAD', '--', catalog.path], directory)
+      .trim()
+      .split('\n')
+      .filter(Boolean);
+    const previous = new Map<string, ComponentDescriptor>();
+    for (const commit of commits) {
+      for (const entry of catalogAt(commit, catalog.path, directory)) {
+        if (!unreleased.has(entry.key)) continue;
+        const before = previous.get(entry.key);
+        problems.push(...versionProblems(before ? [before] : [], [entry]).map((problem) => `${commit}: ${problem}`));
+        previous.set(entry.key, entry);
+      }
+    }
+    for (const entry of current) {
+      if (!unreleased.has(entry.key)) continue;
+      const before = previous.get(entry.key);
+      problems.push(...versionProblems(before ? [before] : [], [entry]));
+    }
+  }
   return { tag, problems };
 }
 

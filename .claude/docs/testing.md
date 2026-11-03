@@ -17,8 +17,11 @@
   `data-testid` is a listed descriptor's root or part, or a literal the story or its providers
   pass; a descriptor with a root must render it.
 - **K8** reads `catalog.json` at the latest `v*` tag (`git fetch --depth=1` of the tags when the
-  checkout has none, as CI's shallow one). A release without catalogs (v0.3.0) is an empty
-  baseline: every entry must be `1.0.0`.
+  checkout has none, as CI's shallow one). A release without catalogs is an empty released baseline. Unreleased entries must begin
+  at1.0.0 in actual first-parent catalog history and obey semver on every later public transition
+  and working-tree edit. Missing/shallow history is fetched explicitly or fails closed. Temporary
+  Git-repository canaries cover introduction, no-bump/breaking changes, synthetic merges and
+  shallow/missing ancestry; no real release/tag is created.
 - **Blocks** run against `packages/blocks/src/testing/fakeServer.ts`: the real
   `createApiClient` over a fake `fetch` that answers spec 08's routes (list grammar, `ETag` /
   `If-Match`, the confirmation flow) and the schema and `field-types` reads. Stories use the same

@@ -3,7 +3,9 @@ import type { Story, StoryDefault } from '@ladle/react';
 import { useState } from 'react';
 import { FieldControl } from './FieldControl.tsx';
 import { type ControlValue, companionValues, toControlValue } from './fields.ts';
-import { TASK_RECORDS, TASKS, VENUE_RECORDS, VENUES } from './testing/fixtures.ts';
+import { COMPUTED, COMPUTED_RECORD } from './testing/computed.ts';
+import { createFakeServer } from './testing/fakeServer.ts';
+import { FIELD_TYPES, TASK_RECORDS, TASKS, VENUE_RECORDS, VENUES } from './testing/fixtures.ts';
 import { FakeBlocks, sampleServer } from './testing/harness.tsx';
 
 /** Keyboard and ARIA notes: each component's descriptor `a11y` (Ladle's descriptor panel, spec p2/09 K6). */
@@ -168,3 +170,34 @@ export const Picklists: Story = () => <PicklistState />;
 export const PicklistEmpty: Story = () => <PicklistState empty />;
 export const PicklistDisabled: Story = () => <PicklistState disabled />;
 export const PicklistWithErrors: Story = () => <PicklistState error />;
+
+export const ComputedValues: Story = () => {
+  const [server] = useState(() =>
+    createFakeServer({ collections: [{ schema: COMPUTED, records: [COMPUTED_RECORD] }], fieldTypes: FIELD_TYPES }),
+  );
+  return (
+    <FakeBlocks server={server}>
+      <div className="flex flex-col gap-4 p-4">
+        {COMPUTED.fields
+          .filter((field) => field.computed)
+          .map((field) => (
+            <div key={field.name}>
+              <FieldControl
+                field={field}
+                value={
+                  COMPUTED_RECORD.attributes[field.name] === false
+                    ? false
+                    : typeof COMPUTED_RECORD.attributes[field.name] === 'string'
+                      ? String(COMPUTED_RECORD.attributes[field.name])
+                      : null
+                }
+                diagnostic={COMPUTED_RECORD.meta?.formulaErrors?.[field.name]}
+                id={`computed-${field.name}`}
+                onChange={() => {}}
+              />
+            </div>
+          ))}
+      </div>
+    </FakeBlocks>
+  );
+};

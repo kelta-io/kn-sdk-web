@@ -263,3 +263,39 @@ it('global option writes invalidate resolved definition metadata only in the cur
   expect(queries.getQueryState(current)?.isInvalidated).toBe(true);
   expect(queries.getQueryState(other)?.isInvalidated).toBe(false);
 });
+
+it('field catalog storage and multiplicity do not follow custom display formatters', async () => {
+  const { wrapper } = setup(() =>
+    reply(200, {
+      data: [
+        {
+          type: 'field-types',
+          id: 'MONEY_TEXT',
+          attributes: {
+            key: 'MONEY_TEXT',
+            renderer: 'text',
+            formatter: 'phone',
+            storageType: 'decimal',
+            storageConfig: { many: false },
+          },
+        },
+        {
+          type: 'field-types',
+          id: 'SET',
+          attributes: { key: 'SET', renderer: 'text', storageType: 'uuid', storageConfig: { many: true } },
+        },
+        { type: 'field-types', id: 'OLD', attributes: { key: 'OLD', renderer: 'number' } },
+        { type: 'field-types', id: 'BAD', attributes: { key: 'BAD', renderer: 'number', storageType: 'invented' } },
+      ],
+      links: { next: null },
+    }),
+  );
+  const { result } = renderHook(() => useFieldTypes(), { wrapper });
+  await waitFor(() => expect(result.current.data?.get('MONEY_TEXT')?.storageType).toBe('decimal'));
+  expect(result.current.data?.get('MONEY_TEXT')?.formatter).toBe('phone');
+  expect(result.current.data?.get('MONEY_TEXT')?.many).toBe(false);
+  expect(result.current.data?.get('SET')?.many).toBe(true);
+  expect(result.current.data?.get('OLD')?.storageType).toBeUndefined();
+  expect(result.current.data?.get('OLD')?.many).toBeUndefined();
+  expect(result.current.data?.get('BAD')?.storageType).toBeUndefined();
+});

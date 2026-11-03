@@ -20,6 +20,10 @@ export interface Renderers {
 
 const NO_COMPANIONS: readonly string[] = [];
 
+function computedRenderer(field: CollectionSchemaField): Renderer {
+  return field.returnType === 'BOOLEAN' ? 'checkbox' : field.returnType === 'NUMBER' ? 'number' : 'text';
+}
+
 function known(field: CollectionSchemaField, key: string | null | undefined): Renderer {
   if (isRenderer(key)) {
     return key;
@@ -41,11 +45,16 @@ export function useRenderers(): Renderers {
   const types = fieldTypes.data;
   const rendererOf = useCallback(
     (field: CollectionSchemaField): Renderer =>
-      types === undefined ? 'text' : known(field, types.get(field.type)?.renderer),
+      field.computed
+        ? computedRenderer(field)
+        : types === undefined
+          ? 'text'
+          : known(field, types.get(field.type)?.renderer),
     [types],
   );
   const formatterOf = useCallback(
     (field: CollectionSchemaField): Renderer => {
+      if (field.computed) return computedRenderer(field);
       if (types === undefined) {
         return 'text';
       }

@@ -188,6 +188,12 @@
     "propsSchema": {
       "additionalProperties": false,
       "properties": {
+        "diagnostic": {
+          "description": "The generated resource meta.formulaErrors entry for this field, only when its value is present.",
+          "title": "Formula diagnostic",
+          "type": "object",
+          "x-kn-order": 8
+        },
         "disabled": {
           "default": false,
           "title": "Disabled",
@@ -258,7 +264,7 @@
       ],
       "root": null
     },
-    "version": "1.1.0"
+    "version": "1.2.0"
   },
   {
     "a11y": {
@@ -290,6 +296,12 @@
           "title": "Attributes",
           "type": "object",
           "x-kn-order": 4
+        },
+        "diagnostic": {
+          "description": "The generated resource meta.formulaErrors entry for this field, only when its value is present.",
+          "title": "Formula diagnostic",
+          "type": "object",
+          "x-kn-order": 8
         },
         "field": {
           "description": "The field as the collection schema serves it (`GET /api/collection-definitions/{name}`).",
@@ -352,7 +364,7 @@
       "parts": [],
       "root": null
     },
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   {
     "a11y": {
@@ -469,7 +481,6 @@
         }
       },
       "required": [
-        "collectionId",
         "value",
         "fieldSchema"
       ],
@@ -501,7 +512,7 @@
       ],
       "root": "formula-editor"
     },
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   {
     "a11y": {
