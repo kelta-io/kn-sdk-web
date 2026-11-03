@@ -101,4 +101,5 @@ DECIMAL storage values keep their exact decimal wire strings through amount and 
 a logical field-type key. Decimal controls use a text input with a decimal keyboard so the browser
 does not round the typed coefficient. FLOAT-backed controls continue to send numbers. Currency
 formatting passes decimal strings directly to modern Intl; an engine lacking exact string support
-shows the exact source amount instead of rounding it. Editing an unrelated field omits the amount.
+shows the exact source amount with its currency code instead of rounding it. Number and percent
+formatters use the same exact-string path for tenant DECIMAL types. Editing an unrelated field omits the amount.

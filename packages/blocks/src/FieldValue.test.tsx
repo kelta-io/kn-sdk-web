@@ -220,3 +220,34 @@ it('formats exact decimal currency strings without rounding pennies', () => {
   expect(formatCurrency('-1234567890123456.12', null, 'en-US')).toBe('-1,234,567,890,123,456.12');
   expect(formatCurrency('1234567890123456.12', 'invalid', 'en-US')).toBe('1,234,567,890,123,456.12 invalid');
 });
+
+it('keeps noncomputed tenant decimal strings exact with number and percent formatters', async () => {
+  const server = createFakeServer({
+    collections: [],
+    fieldTypes: [
+      {
+        key: 'TENANT_NUMBER',
+        displayName: 'Exact number',
+        storageType: 'decimal',
+        renderer: 'text',
+        formatter: 'number',
+      },
+      {
+        key: 'TENANT_PERCENT',
+        displayName: 'Exact percent',
+        storageType: 'decimal',
+        renderer: 'text',
+        formatter: 'percent',
+      },
+    ],
+  });
+  renderBlock(
+    <>
+      <FieldValue field={field('amount', 'TENANT_NUMBER')} value="1234567890123456.12" testId="exact-number" />
+      <FieldValue field={field('rate', 'TENANT_PERCENT')} value="1234567890123456.12" testId="exact-percent" />
+    </>,
+    { server },
+  );
+  await vi.waitFor(() => expect(screen.getByTestId('exact-number')).toHaveTextContent('1,234,567,890,123,456.12'));
+  expect(screen.getByTestId('exact-percent')).toHaveTextContent('1,234,567,890,123,456.12%');
+});

@@ -22,13 +22,24 @@ export function decimalWireValue(text: string, number: number): string | number 
     : text;
 }
 
+/** Keep numeric decimal strings intact before any binary number conversion. */
+export function numericValue(value: unknown): number | string {
+  return typeof value === 'string' && /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(value)
+    ? value
+    : typeof value === 'number'
+      ? value
+      : Number(value);
+}
+
 // TS's Intl declaration predates the ECMA-402 exact decimal-string overload. Probe that capability;
 // older engines fall back to the exact input rather than silently rounding it through Number.
 const exactIntl = new Intl.NumberFormat('en-US', { useGrouping: false, maximumFractionDigits: 2 });
 const acceptsExactDecimal =
   (exactIntl.format as (value: number | string) => string)('1234567890123456.12') === '1234567890123456.12';
 export function formatDecimal(formatter: Intl.NumberFormat, value: number | string): string {
-  return typeof value === 'string' && !acceptsExactDecimal
-    ? value
-    : (formatter.format as (value: number | string) => string)(value);
+  if (typeof value === 'string' && !acceptsExactDecimal) {
+    const options = formatter.resolvedOptions();
+    return options.style === 'currency' && options.currency ? `${value} ${options.currency}` : value;
+  }
+  return (formatter.format as (value: number | string) => string)(value);
 }
