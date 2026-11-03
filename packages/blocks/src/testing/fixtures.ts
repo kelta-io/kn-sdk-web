@@ -4,6 +4,8 @@ import { FAKE_SLUG, type FakeFieldType } from './fakeServer.ts';
 
 /** Phase 1's field types and their renderer keys (spec p1/11 → Field controls and values). */
 export const FIELD_TYPES: readonly FakeFieldType[] = [
+  { key: 'PICKLIST', displayName: 'Picklist', renderer: 'picklist' },
+  { key: 'MULTI_PICKLIST', displayName: 'Multi-picklist', renderer: 'multi_picklist' },
   { key: 'STRING', displayName: 'Text', renderer: 'text' },
   { key: 'TEXT', displayName: 'Long text', renderer: 'textarea' },
   { key: 'INTEGER', displayName: 'Integer', renderer: 'integer' },

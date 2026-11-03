@@ -1,4 +1,153 @@
 {
+  "$defs": {
+    "picklist-options.v1": {
+      "$defs": {
+        "option": {
+          "additionalProperties": false,
+          "properties": {
+            "active": {
+              "default": true,
+              "type": "boolean"
+            },
+            "color": {
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "type": "string"
+            },
+            "label": {
+              "description": "Defaults to value.",
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            },
+            "value": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": ["value"],
+          "type": "object"
+        },
+        "values": {
+          "description": "Display order. Machine values must be unique by exact case-sensitive equality; no normalization.",
+          "items": {
+            "$ref": "#/$defs/option"
+          },
+          "type": "array"
+        }
+      },
+      "$id": "https://schemas.kelta.io/kn-protocol/schemas/metadata/picklist-options.v1.schema.json",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "restricted": true,
+          "values": [
+            {
+              "label": "Open",
+              "value": "open"
+            },
+            {
+              "active": false,
+              "value": "retired"
+            }
+          ]
+        },
+        {
+          "global": "ticket_status"
+        },
+        {
+          "dependency": {
+            "field": "region",
+            "mapping": {
+              "EU": ["DE", "FR"]
+            }
+          },
+          "values": []
+        }
+      ],
+      "oneOf": [
+        {
+          "not": {
+            "required": ["global"]
+          },
+          "required": ["values"]
+        },
+        {
+          "not": {
+            "anyOf": [
+              {
+                "required": ["values"]
+              },
+              {
+                "required": ["restricted"]
+              }
+            ]
+          },
+          "required": ["global"]
+        }
+      ],
+      "properties": {
+        "dependency": {
+          "additionalProperties": false,
+          "description": "Controller is an active scalar PICKLIST of this collection; chains allowed, cycles forbidden. Keys/items exist in their sources, including inactive values. Missing controller or mapping allows no nonempty dependent choice.",
+          "properties": {
+            "field": {
+              "pattern": "^[a-zA-Z][a-zA-Z0-9_]*$",
+              "type": "string",
+              "x-kn-ref": {
+                "by": "key",
+                "onDelete": "restrict",
+                "scope": "tenant",
+                "type": "fields",
+                "within": {
+                  "attribute": "collectionId"
+                }
+              }
+            },
+            "mapping": {
+              "additionalProperties": {
+                "items": {
+                  "maxLength": 255,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array",
+                "uniqueItems": true
+              },
+              "type": "object"
+            }
+          },
+          "required": ["field", "mapping"],
+          "type": "object"
+        },
+        "global": {
+          "maxLength": 100,
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "type": "string",
+          "x-kn-ref": {
+            "by": "key",
+            "onDelete": "restrict",
+            "scope": "tenant",
+            "type": "global-picklists"
+          }
+        },
+        "restricted": {
+          "default": true,
+          "type": "boolean"
+        },
+        "values": {
+          "description": "Display order. Machine values must be unique by exact case-sensitive equality; no normalization.",
+          "items": {
+            "$ref": "#/$defs/option"
+          },
+          "type": "array"
+        }
+      },
+      "title": "Field picklist options v1",
+      "type": "object"
+    }
+  },
   "$id": "https://schemas.kelta.io/kn-protocol/schemas/config/types/fields.v1.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
@@ -141,6 +290,13 @@
       "type": "string",
       "x-kn-field-type": "STRING",
       "x-kn-order": 1
+    },
+    "picklist": {
+      "$ref": "https://schemas.kelta.io/kn-protocol/schemas/metadata/picklist-options.v1.schema.json",
+      "description": "Field-owned options or a shared global source, with optional dependency.",
+      "title": "picklist",
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 26
     },
     "referenceCollectionId": {
       "description": "Id of the collection a relationship field points at.",

@@ -228,8 +228,14 @@
           "type": "string",
           "x-kn-order": 2
         },
+        "recordValues": {
+          "description": "Values used by picklist dependency whitelists.",
+          "title": "Current record values",
+          "type": "object",
+          "x-kn-order": 7
+        },
         "value": {
-          "description": "The control's value: text, a boolean, a reference's id or null, or parts.",
+          "description": "The control's value: text, a boolean, a reference's id or null, string arrays, or parts.",
           "title": "Value",
           "x-kn-bindable": true,
           "x-kn-order": 1
@@ -252,7 +258,7 @@
       ],
       "root": null
     },
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   {
     "a11y": {

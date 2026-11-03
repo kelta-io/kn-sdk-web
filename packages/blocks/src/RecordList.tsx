@@ -128,6 +128,7 @@ function filterCriteria(
   filters: readonly FilterSpec[],
   state: FilterState,
   text: Readonly<Record<string, string>>,
+  schema: CollectionSchema,
 ): NonNullable<CollectionQuery['filter']> {
   const found: NonNullable<CollectionQuery['filter']> = {};
   for (const filter of filters) {
@@ -151,6 +152,14 @@ function filterCriteria(
         break;
     }
     if (value !== undefined) {
+      const stringArray =
+        schema.fields.find((field) => field.name === filter.field)?.operators?.find((operator) => operator.name === op)
+          ?.operand === 'string-array';
+      if (stringArray) {
+        const parsed = stringArrayOperand(String(value));
+        if (parsed !== null) found[filter.field] = { ...found[filter.field], [op]: parsed };
+        continue;
+      }
       const previous = found[filter.field];
       found[filter.field] = {
         ...previous,
@@ -227,7 +236,7 @@ function RecordListBody({
     if (search !== null && searchText !== '') {
       filter[search.field] = { [search.op]: searchText };
     }
-    for (const [field, operations] of Object.entries(filterCriteria(filters, filterState, filterText))) {
+    for (const [field, operations] of Object.entries(filterCriteria(filters, filterState, filterText, schema))) {
       filter[field] = { ...filter[field], ...operations };
     }
     return {
@@ -235,7 +244,7 @@ function RecordListBody({
       ...(sort === null ? {} : { sort: [sort.desc ? `-${sort.field}` : sort.field] }),
       page: { number: page },
     };
-  }, [search, searchText, filters, filterState, filterText, sort, page]);
+  }, [search, searchText, filters, filterState, filterText, sort, page, schema]);
 
   const list = useRecords(collection, query, { keepPrevious: true });
   const records = list.data?.data ?? [];
@@ -269,7 +278,8 @@ function RecordListBody({
     navigation.navigate(routes.detail, { collection, id: record.id });
   }
 
-  const filtered = searchText !== '' || Object.keys(filterCriteria(filters, filterState, filterText)).length > 0;
+  const filtered =
+    searchText !== '' || Object.keys(filterCriteria(filters, filterState, filterText, schema)).length > 0;
   const hasActions = canEdit || canDelete;
 
   return (
@@ -300,6 +310,11 @@ function RecordListBody({
             <FilterControl
               key={filter.field}
               filter={filter}
+              stringArray={
+                schema.fields
+                  .find((field) => field.name === filter.field)
+                  ?.operators?.find((operator) => operator.name === filter.op)?.operand === 'string-array'
+              }
               value={filterState[filter.field] ?? ''}
               onChange={(value) => {
                 setFilterState((state) => ({ ...state, [filter.field]: value }));
@@ -460,6 +475,7 @@ function RecordListBody({
 }
 
 interface FilterControlProps {
+  readonly stringArray: boolean;
   readonly filter: FilterSpec;
   readonly value: string | boolean;
   readonly onChange: (value: string | boolean) => void;
@@ -467,12 +483,12 @@ interface FilterControlProps {
 }
 
 /** A list filter: a debounced text input, a native select or a switch, with test id `filter-<field>`. */
-function FilterControl({ filter, value, onChange, onText }: FilterControlProps): ReactNode {
+function FilterControl({ filter, value, onChange, onText, stringArray }: FilterControlProps): ReactNode {
   const id = `filter-control-${filter.field}`;
   const testId = `filter-${filter.field}`;
   switch (filter.control) {
     case 'text':
-      return <TextFilter id={id} testId={testId} label={filter.label} onText={onText} />;
+      return <TextFilter stringArray={stringArray} id={id} testId={testId} label={filter.label} onText={onText} />;
     case 'select':
       return (
         <div className="flex flex-col gap-1.5">
@@ -506,23 +522,27 @@ function FilterControl({ filter, value, onChange, onText }: FilterControlProps):
 }
 
 function TextFilter({
+  stringArray,
   id,
   testId,
   label,
   onText,
 }: {
+  readonly stringArray: boolean;
   readonly id: string;
   readonly testId: string;
   readonly label: string;
   readonly onText: (value: string) => void;
 }): ReactNode {
+  const t = useT();
   const [text, setText] = useState('');
+  const invalid = stringArray && text.trim() !== '' && stringArrayOperand(text) === null;
   const reported = useRef('');
   const callback = useRef(onText);
   callback.current = onText;
   useEffect(() => {
     const trimmed = text.trim();
-    if (trimmed === reported.current) {
+    if (invalid || trimmed === reported.current) {
       return;
     }
     const timer = setTimeout(() => {
@@ -530,11 +550,23 @@ function TextFilter({
       callback.current(trimmed);
     }, 300);
     return () => clearTimeout(timer);
-  }, [text]);
+  }, [text, invalid]);
   return (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={id}>{label}</Label>
-      <Input id={id} testId={testId} value={text} onChange={(event) => setText(event.target.value)} />
+      <Input
+        id={id}
+        testId={testId}
+        value={text}
+        aria-invalid={invalid || undefined}
+        aria-describedby={invalid ? `${id}-error` : undefined}
+        onChange={(event) => setText(event.target.value)}
+      />
+      {invalid ? (
+        <span id={`${id}-error`} role="alert">
+          {t('blocks.filter.stringArray')}
+        </span>
+      ) : null}
     </div>
   );
 }
@@ -572,4 +604,14 @@ function Pagination({ page, pages, count, clampedSize, onPage }: PaginationProps
       </div>
     </nav>
   );
+}
+
+/** JSON preserves exact machine values, including commas and Unicode. */
+function stringArrayOperand(text: string): readonly string[] | null {
+  try {
+    const value: unknown = JSON.parse(text);
+    return Array.isArray(value) && value.every((item) => typeof item === 'string') ? value : null;
+  } catch {
+    return null;
+  }
 }

@@ -2,6 +2,10 @@ import type { Messages } from '@kn/ui';
 
 /** `@kn/blocks`' English messages. The shell merges `{...uiMessages, ...blocksMessages, ...shellMessages}`. */
 export const blocksMessages: Messages = {
+  'blocks.filter.stringArray': 'Enter a JSON array of strings',
+  'blocks.picklist.empty': 'Select a value',
+  'blocks.picklist.freeValue': 'New value',
+  'blocks.picklist.add': 'Add',
   'blocks.list.new': 'New',
   'blocks.list.search': 'Search {collection}',
   'blocks.list.searchPlaceholder': 'Search',

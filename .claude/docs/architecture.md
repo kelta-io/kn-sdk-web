@@ -94,3 +94,20 @@ The client is the only code that holds a token. A change under `http/` is a secu
 - i18n is a small message function: `createTranslate`, `I18nProvider`, `useT`, plurals through
   `Intl.PluralRules`. Each package exports its English messages (`uiMessages`,
   `blocksMessages`); the shell merges them.
+
+### Picklists (p2/15)
+
+Collection descriptors carry resolved `picklist.values`, restriction, dependency and generated
+operator/operand metadata. Controls offer active choices in server order, retain historical
+inactive labels, and filter dependencies using the current form record. They never silently
+clear dependent business data. Multi controls hold and submit native ordered string arrays;
+unrestricted additions preserve exact strings, including commas. `FieldValue` resolves labels
+through the same options and displays unknown strings verbatim. Setup-list permission is not
+needed to render a record field. The server remains authoritative for membership/dependencies.
+
+Structured SDK queries accept string arrays for `containsAny`/`containsAll` and multi `eq`/`neq`,
+encoded as JSON arrays. Scalar equality remains literal, and `in` retains its separate CSV
+contract. List filter controls use generated operand metadata instead of splitting picklist
+machine values. Invalid JSON array input is indicated locally while retaining the previous
+valid query. Type generation continues deriving multi record/write types from `type: array`
+and `items: {type: string}`; picklist labels are annotations, never enum-narrowed record values.

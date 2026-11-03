@@ -24,11 +24,14 @@ import {
   toControlValue,
 } from './fields.ts';
 import { useRenderers } from './hooks.ts';
+import { PicklistControl } from './PicklistControl.tsx';
 
 // Lexical loads only where a rich-text field is edited.
 const RichTextEditor = lazy(async () => ({ default: (await import('./RichTextEditor.tsx')).RichTextEditor }));
 
 export interface FieldControlProps {
+  /** Current record values, used by metadata dependency whitelists. */
+  readonly recordValues?: Readonly<Record<string, unknown>> | undefined;
   readonly field: CollectionSchemaField;
   /**
    * The control's value (`toControlValue`): text, a boolean for a checkbox, an id or null for a
@@ -60,6 +63,7 @@ const REFERENCE_OPTIONS = 10;
  */
 export function FieldControl({
   field,
+  recordValues = {},
   value,
   onChange,
   onBlur,
@@ -91,6 +95,7 @@ export function FieldControl({
       {(aria) => (
         <Control
           aria={aria}
+          recordValues={recordValues}
           renderer={renderer}
           field={field}
           value={value}
@@ -105,6 +110,7 @@ export function FieldControl({
 }
 
 interface ControlProps {
+  readonly recordValues: Readonly<Record<string, unknown>>;
   readonly aria: FieldAria;
   readonly renderer: Renderer;
   readonly field: CollectionSchemaField;
@@ -115,11 +121,35 @@ interface ControlProps {
   readonly disabled: boolean;
 }
 
-function Control({ aria, renderer, field, value, onChange, onBlur, filter, disabled }: ControlProps): ReactNode {
+function Control({
+  aria,
+  renderer,
+  field,
+  recordValues,
+  value,
+  onChange,
+  onBlur,
+  filter,
+  disabled,
+}: ControlProps): ReactNode {
   const testId = `field-${field.name}`;
   const text = typeof value === 'string' ? value : '';
   const blur = onBlur === undefined ? {} : { onBlur };
   switch (renderer) {
+    case 'picklist':
+    case 'multi_picklist':
+      return (
+        <PicklistControl
+          field={field}
+          aria={aria}
+          value={value}
+          many={renderer === 'multi_picklist'}
+          onChange={onChange}
+          onBlur={onBlur}
+          disabled={disabled}
+          recordValues={recordValues}
+        />
+      );
     case 'currency':
     case 'geolocation':
       return (

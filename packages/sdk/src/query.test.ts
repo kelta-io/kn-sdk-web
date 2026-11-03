@@ -27,7 +27,7 @@ describe('list grammar builders', () => {
   });
 
   it("knows spec p1/08's short operators only", () => {
-    expect(FILTER_OPERATORS).toHaveLength(15);
+    expect(FILTER_OPERATORS).toHaveLength(17);
     expect(isFilterOperator('icontains')).toBe(true);
     expect(isFilterOperator('starts_with')).toBe(false);
     expect(isFilterOperator('between')).toBe(false);
@@ -92,5 +92,18 @@ describe('typed collection queries', () => {
     // @ts-expect-error in requires an array.
     const invalid: CollectionQuery<'ui-routes'> = { filter: { name: { in: 'x' } } };
     expect(invalid).toBeDefined();
+  });
+});
+
+describe('many-string query operands', () => {
+  it('encodes ordered equality and membership as JSON without splitting machine strings', () => {
+    expect(query({ filter: { tags: { eq: ['z', 'a,b', '自由'], containsAny: [], containsAll: ['a,b'] } } })).toEqual([
+      ['filter[tags][eq]', '["z","a,b","自由"]'],
+      ['filter[tags][containsAny]', '[]'],
+      ['filter[tags][containsAll]', '["a,b"]'],
+    ]);
+    expect(filterParam('tags', 'neq', ['a,b'])).toEqual(['filter[tags][neq]', '["a,b"]']);
+    expect(query({ filter: { state: { eq: 'a,b' } } })).toEqual([['filter[state][eq]', 'a,b']]);
+    expect(() => query({ filter: { tags: { containsAny: [3] as unknown as string[] } } })).toThrow(TypeError);
   });
 });

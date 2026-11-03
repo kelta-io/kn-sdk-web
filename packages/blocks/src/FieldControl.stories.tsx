@@ -111,3 +111,60 @@ export const ExtendedTypes: Story = () => {
     </FakeBlocks>
   );
 };
+
+function PicklistState({
+  disabled = false,
+  empty = false,
+  error = false,
+}: {
+  disabled?: boolean;
+  empty?: boolean;
+  error?: boolean;
+}) {
+  const [server] = useState(() => sampleServer());
+  const [scalar, setScalar] = useState<ControlValue>(empty ? null : 'old');
+  const [multi, setMulti] = useState<ControlValue>(empty ? [] : ['old']);
+  const values = [
+    { value: 'open', label: 'Open' },
+    { value: 'closed', label: 'Closed' },
+    { value: 'old', label: 'Retired historical value', active: false },
+  ];
+  const definition = {
+    name: 'state',
+    displayName: 'State',
+    type: 'PICKLIST',
+    required: false,
+    unique: false,
+    immutable: false,
+    isRelationship: false,
+    description: null,
+    systemMaintained: false,
+    picklist: { values },
+  };
+  return (
+    <FakeBlocks server={server}>
+      <div className="flex max-w-lg flex-col gap-4">
+        <FieldControl
+          field={definition}
+          id="picklist-state"
+          value={scalar}
+          onChange={setScalar}
+          disabled={disabled}
+          error={error ? 'Choose an active option' : undefined}
+        />
+        <FieldControl
+          field={{ ...definition, name: 'tags', displayName: 'Tags', type: 'MULTI_PICKLIST' }}
+          id="picklist-tags"
+          value={multi}
+          onChange={setMulti}
+          disabled={disabled}
+          error={error ? 'Check the controlling field' : undefined}
+        />
+      </div>
+    </FakeBlocks>
+  );
+}
+export const Picklists: Story = () => <PicklistState />;
+export const PicklistEmpty: Story = () => <PicklistState empty />;
+export const PicklistDisabled: Story = () => <PicklistState disabled />;
+export const PicklistWithErrors: Story = () => <PicklistState error />;

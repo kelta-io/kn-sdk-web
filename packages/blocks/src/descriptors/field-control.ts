@@ -7,7 +7,7 @@ export const fieldControlDescriptor: ComponentDescriptor = {
   description: "The input for one field, picked by its field type's renderer.",
   category: 'data',
   icon: 'pencil',
-  version: '1.0.0',
+  version: '1.1.0',
   placements: [],
   codeExport: {
     module: '@kn/blocks',
@@ -16,6 +16,12 @@ export const fieldControlDescriptor: ComponentDescriptor = {
   propsSchema: {
     type: 'object',
     properties: {
+      recordValues: {
+        type: 'object',
+        title: 'Current record values',
+        description: 'Values used by picklist dependency whitelists.',
+        'x-kn-order': 7,
+      },
       field: {
         type: 'object',
         title: 'Field',
@@ -24,7 +30,7 @@ export const fieldControlDescriptor: ComponentDescriptor = {
       },
       value: {
         title: 'Value',
-        description: "The control's value: text, a boolean, a reference's id or null, or parts.",
+        description: "The control's value: text, a boolean, a reference's id or null, string arrays, or parts.",
         'x-kn-bindable': true,
         'x-kn-order': 1,
       },
