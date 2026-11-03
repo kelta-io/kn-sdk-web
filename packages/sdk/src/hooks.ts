@@ -14,26 +14,32 @@ import {
 } from '@tanstack/react-query';
 import { useApi } from './context.tsx';
 import type { ApiClient, ApiResponse } from './http/client.ts';
-import type { QueryParams } from './http/destination.ts';
-import {
-  type JsonApiDocument,
-  type JsonApiListDocument,
-  type RecordWrite,
-  recordPath,
-  resourceBody,
-} from './jsonapi.ts';
+import type { JsonApiDocument, JsonApiListDocument, RecordWrite } from './jsonapi.ts';
 import { fetchAllByKey } from './pages.ts';
 import type { CollectionSchema, RecordResource } from './protocol.ts';
+import { type CollectionQuery, query as queryParams } from './query.ts';
+import {
+  type CollectionCreate,
+  type CollectionUpdate,
+  type RecordReadOptions,
+  records,
+  type SelectedRecord,
+} from './records.ts';
 import { fetchCollectionDefinition } from './resources.ts';
+import type { CollectionTypes } from './typed.ts';
 
-type RecordDocument = JsonApiDocument<RecordResource>;
-type RecordListDocument = JsonApiListDocument<RecordResource>;
+type HookRecord<C extends string, Q = unknown> = C extends keyof CollectionTypes
+  ? SelectedRecord<C, Q>
+  : RecordResource;
+type RecordDocument<C extends string = string> = JsonApiDocument<HookRecord<C>>;
+type RecordListDocument<C extends string, Q> = JsonApiListDocument<HookRecord<C, Q>>;
+type CreateInput<C extends string> = C extends keyof CollectionTypes ? CollectionCreate<C> : RecordWrite;
 
 /** Query keys, so a page can invalidate what a block reads. Every key starts with the slug. */
 export const recordKeys = {
   all: (slug: string): QueryKey => ['kn', slug],
   collection: (slug: string, collection: string): QueryKey => ['kn', slug, 'records', collection],
-  list: (slug: string, collection: string, query: QueryParams): QueryKey => [
+  list: (slug: string, collection: string, query: readonly (readonly [string, string])[]): QueryKey => [
     'kn',
     slug,
     'records',
@@ -41,7 +47,10 @@ export const recordKeys = {
     'list',
     query,
   ],
-  one: (slug: string, collection: string, id: string): QueryKey => ['kn', slug, 'records', collection, 'one', id],
+  one: (slug: string, collection: string, id: string, query: readonly (readonly [string, string])[] = []): QueryKey =>
+    query.length === 0
+      ? ['kn', slug, 'records', collection, 'one', id]
+      : ['kn', slug, 'records', collection, 'one', id, query],
   schema: (slug: string, collection: string): QueryKey => ['kn', slug, 'schema', collection],
   fieldTypes: (slug: string): QueryKey => ['kn', slug, 'field-types'],
 };
@@ -53,21 +62,25 @@ export interface UseRecordsOptions {
 }
 
 /** The query of one page of a collection, for `useQueries` (reference labels, stats). */
-export function recordsQuery(client: ApiClient, collection: string, query: QueryParams) {
+export function recordsQuery<C extends string, const Q extends CollectionQuery<C> = CollectionQuery<C>>(
+  client: ApiClient,
+  collection: C,
+  query?: Q,
+) {
   return queryOptions({
-    queryKey: recordKeys.list(client.slug, collection, query),
+    queryKey: recordKeys.list(client.slug, collection, queryParams<C>(query)),
     queryFn: async ({ signal }) =>
-      (await client.get<RecordListDocument>(recordPath(collection), { query, signal })).data,
+      (await records(client, collection).list(query, { signal })).document as unknown as RecordListDocument<C, Q>,
     retry: false,
   });
 }
 
 /** One page of a collection: `GET /api/<collection>?…` (spec p1/08 list grammar). */
-export function useRecords(
-  collection: string,
-  query: QueryParams,
+export function useRecords<C extends string, const Q extends CollectionQuery<C> = CollectionQuery<C>>(
+  collection: C,
+  query?: Q,
   options: UseRecordsOptions = {},
-): UseQueryResult<RecordListDocument> {
+): UseQueryResult<RecordListDocument<C, Q>> {
   const client = useApi();
   return useQuery({
     ...recordsQuery(client, collection, query),
@@ -76,23 +89,34 @@ export function useRecords(
   });
 }
 
-export interface RecordWithEtag {
-  readonly record: RecordResource;
+export interface RecordWithEtag<C extends string = string, Q = unknown> {
+  readonly record: HookRecord<C, Q>;
   readonly etag: string | null;
 }
 
 /** One record and its `ETag` (sent back as `If-Match` on writes). */
-export function useRecord(
-  collection: string,
+export function useRecord<
+  C extends string,
+  const Q extends Omit<RecordReadOptions<C>, 'signal'> = Omit<RecordReadOptions<C>, 'signal'>,
+>(
+  collection: C,
   id: string,
-  options: { readonly enabled?: boolean } = {},
-): UseQueryResult<RecordWithEtag> {
+  options: Q & { readonly enabled?: boolean } = {} as Q,
+): UseQueryResult<RecordWithEtag<C, Q>> {
   const client = useApi();
   return useQuery({
-    queryKey: recordKeys.one(client.slug, collection, id),
+    queryKey: recordKeys.one(
+      client.slug,
+      collection,
+      id,
+      queryParams<C>({
+        ...(options.fields === undefined ? {} : { fields: options.fields }),
+        ...(options.include === undefined ? {} : { include: options.include }),
+      }),
+    ),
     queryFn: async ({ signal }) => {
-      const response = await client.get<RecordDocument>(recordPath(collection, id), { signal });
-      return { record: response.data.data, etag: response.etag };
+      const response = await records(client, collection).get(id, { ...options, signal });
+      return { record: response.data as unknown as HookRecord<C, Q>, etag: response.etag };
     },
     retry: false,
     enabled: options.enabled ?? true,
@@ -179,39 +203,44 @@ export function useFieldTypes(): UseQueryResult<ReadonlyMap<string, FieldTypeEnt
 }
 
 /** `POST /api/<collection>` (`201`, `Location` = the record's `links.self`). Build the write with `recordWrite`. */
-export function useCreateRecord(
-  collection: string,
-): UseMutationResult<ApiResponse<RecordDocument>, Error, RecordWrite> {
+export function useCreateRecord<C extends string>(
+  collection: C,
+): UseMutationResult<ApiResponse<RecordDocument<C>>, Error, CreateInput<C>> {
   const client = useApi();
   const queries = useQueryClient();
   return useMutation({
-    mutationFn: (write) => client.post<RecordDocument>(recordPath(collection), resourceBody(collection, write)),
+    mutationFn: async (write) => {
+      const response = await records(client, collection).create(write as CollectionCreate<C>);
+      return { ...response, data: response.document as unknown as RecordDocument<C> };
+    },
     onSuccess: () => queries.invalidateQueries({ queryKey: recordKeys.collection(client.slug, collection) }),
   });
 }
 
-export interface UpdateRecordInput extends RecordWrite {
-  readonly id: string;
-  readonly ifMatch?: string | null;
-}
+export type UpdateRecordInput<C extends string = string> = (C extends keyof CollectionTypes
+  ? CollectionUpdate<C>
+  : RecordWrite) & { readonly id: string; readonly ifMatch?: string | null };
 
-export function useUpdateRecord(collection: string): UseMutationResult<RecordWithEtag, Error, UpdateRecordInput> {
+export function useUpdateRecord<C extends string>(
+  collection: C,
+): UseMutationResult<RecordWithEtag<C>, Error, UpdateRecordInput<C>> {
   const client = useApi();
   const queries = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, ifMatch, ...write }) => {
-      const response = await client.patch<RecordDocument>(
-        recordPath(collection, id),
-        resourceBody(collection, write, id),
-        ifMatch === undefined || ifMatch === null ? {} : { ifMatch },
+      const response = await records(client, collection).update(
+        id,
+        write as CollectionUpdate<C>,
+        ifMatch == null ? {} : { ifMatch },
       );
-      return { record: response.data.data, etag: response.etag };
+      return { record: response.data as unknown as HookRecord<C>, etag: response.etag };
     },
     onSuccess: async (result, { id }) => {
       queries.setQueryData(recordKeys.one(client.slug, collection, id), result);
-      await queries.invalidateQueries({
-        queryKey: [...recordKeys.collection(client.slug, collection), 'list'],
-      });
+      await Promise.all([
+        queries.invalidateQueries({ queryKey: recordKeys.one(client.slug, collection, id) }),
+        queries.invalidateQueries({ queryKey: [...recordKeys.collection(client.slug, collection), 'list'] }),
+      ]);
     },
   });
 }
@@ -223,14 +252,14 @@ export interface DeleteRecordInput {
   readonly confirmDestructive?: boolean;
 }
 
-export function useDeleteRecord(collection: string): UseMutationResult<ApiResponse<unknown>, Error, DeleteRecordInput> {
+export function useDeleteRecord(collection: string): UseMutationResult<void, Error, DeleteRecordInput> {
   const client = useApi();
   const queries = useQueryClient();
   return useMutation({
     mutationFn: ({ id, ifMatch, confirmDestructive }) =>
-      client.delete(recordPath(collection, id), {
+      records(client, collection).delete(id, {
         ...(ifMatch === undefined || ifMatch === null ? {} : { ifMatch }),
-        ...(confirmDestructive === true ? { query: { confirmDestructive: 'true' } } : {}),
+        ...(confirmDestructive === true ? { confirmDestructive: true } : {}),
       }),
     // The one-record query stays: the detail that deleted it is still mounted, and removing it
     // there would refetch a 404 before the page navigates away.

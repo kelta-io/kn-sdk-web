@@ -1,11 +1,5 @@
 /** Data hooks the blocks share: renderer keys and reference labels. */
-import {
-  type CollectionSchema,
-  type CollectionSchemaField,
-  fieldValue,
-  filterParam,
-  type JsonApiResource,
-} from '@kn/sdk';
+import { type CollectionSchema, type CollectionSchemaField, fieldValue, type JsonApiResource } from '@kn/sdk';
 import { collectionSchemaQuery, recordsQuery, useApi, useFieldTypes } from '@kn/sdk/react';
 import { useQueries } from '@tanstack/react-query';
 import { useCallback, useMemo } from 'react';
@@ -111,10 +105,10 @@ export function useReferenceLabels(
   });
   const pages = useQueries({
     queries: references.map((reference) =>
-      recordsQuery(client, reference.target, [
-        filterParam('id', 'in', reference.ids),
-        ['page[size]', String(reference.ids.length)],
-      ]),
+      recordsQuery(client, reference.target, {
+        filter: { id: { in: reference.ids } },
+        page: { number: 1, size: reference.ids.length },
+      }),
     ),
   });
   return useMemo(() => {

@@ -1,13 +1,10 @@
 import {
+  type CollectionQuery,
   type CollectionSchema,
   type FilterOperator,
   fieldValue,
-  filterParam,
   isFilterOperator,
   type JsonApiResource,
-  pageParams,
-  type QueryPair,
-  sortParam,
 } from '@kn/sdk';
 import { useCollectionDefinition, useDeleteRecord, useRecords } from '@kn/sdk/react';
 import {
@@ -127,33 +124,50 @@ function operatorOf(filter: FilterSpec): FilterOperator | null {
 }
 
 /** The query pairs of the filters' current values. */
-function filterPairs(
+function filterCriteria(
   filters: readonly FilterSpec[],
   state: FilterState,
   text: Readonly<Record<string, string>>,
-): QueryPair[] {
-  return filters.flatMap((filter): QueryPair[] => {
+): NonNullable<CollectionQuery['filter']> {
+  const found: NonNullable<CollectionQuery['filter']> = {};
+  for (const filter of filters) {
     const op = operatorOf(filter);
-    if (op === null) {
-      return [];
-    }
+    if (op === null) continue;
+    let value: string | number | boolean | undefined;
     switch (filter.control) {
       case 'text': {
-        const value = text[filter.field] ?? '';
-        return value === '' ? [] : [filterParam(filter.field, op, value)];
+        value = text[filter.field] || undefined;
+        break;
       }
       case 'select': {
         const chosen = filter.options?.find((option) => option.value === state[filter.field]);
-        return chosen?.filterValue === undefined ? [] : [filterParam(filter.field, op, chosen.filterValue)];
+        value = chosen?.filterValue;
+        break;
       }
       case 'toggle':
-        return state[filter.field] === true || filter.whenOff === undefined
-          ? []
-          : [filterParam(filter.field, op, filter.whenOff)];
+        value = state[filter.field] === true ? undefined : filter.whenOff;
+        break;
       default:
-        return [];
+        break;
     }
-  });
+    if (value !== undefined) {
+      const previous = found[filter.field];
+      found[filter.field] = {
+        ...previous,
+        [op]:
+          op === 'in'
+            ? [
+                ...(previous?.in ?? []),
+                ...String(value)
+                  .split(',')
+                  .map((item) => item.trim())
+                  .filter(Boolean),
+              ]
+            : value,
+      };
+    }
+  }
+  return found;
 }
 
 interface Sort {
@@ -208,18 +222,19 @@ function RecordListBody({
   const [page, setPage] = useState(1);
   const [deleting, setDeleting] = useState<Deleting | null>(null);
 
-  const query = useMemo(() => {
-    const pairs: QueryPair[] = [];
+  const query = useMemo<CollectionQuery>(() => {
+    const filter: NonNullable<CollectionQuery['filter']> = {};
     if (search !== null && searchText !== '') {
-      pairs.push(filterParam(search.field, search.op, searchText));
+      filter[search.field] = { [search.op]: searchText };
     }
-    pairs.push(...filterPairs(filters, filterState, filterText));
-    if (sort !== null) {
-      pairs.push(sortParam(sort.field, sort.desc));
+    for (const [field, operations] of Object.entries(filterCriteria(filters, filterState, filterText))) {
+      filter[field] = { ...filter[field], ...operations };
     }
-    // No `page[size]`: the server's default is the `query.page-size.default` setting.
-    pairs.push(...pageParams(page));
-    return pairs;
+    return {
+      filter,
+      ...(sort === null ? {} : { sort: [sort.desc ? `-${sort.field}` : sort.field] }),
+      page: { number: page },
+    };
   }, [search, searchText, filters, filterState, filterText, sort, page]);
 
   const list = useRecords(collection, query, { keepPrevious: true });
@@ -254,7 +269,7 @@ function RecordListBody({
     navigation.navigate(routes.detail, { collection, id: record.id });
   }
 
-  const filtered = searchText !== '' || filterPairs(filters, filterState, filterText).length > 0;
+  const filtered = searchText !== '' || Object.keys(filterCriteria(filters, filterState, filterText)).length > 0;
   const hasActions = canEdit || canDelete;
 
   return (

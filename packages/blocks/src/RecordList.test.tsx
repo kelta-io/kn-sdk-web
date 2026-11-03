@@ -156,6 +156,32 @@ describe('RecordList', () => {
     expect(screen.getByLabelText('Title')).toBe(screen.getByTestId('filter-title'));
   });
 
+  it('keeps configured filter precedence over search and supports comma-separated in controls', async () => {
+    const user = userEvent.setup();
+    const { server, unmount } = renderBlock(
+      <RecordList
+        collection="tasks"
+        routes={ROUTES}
+        filters={[{ field: 'title', control: 'text', op: 'icontains', label: 'Title' }]}
+      />,
+    );
+    await screen.findByTestId('data-table');
+    await user.type(screen.getByTestId('search-input'), 'release');
+    await user.type(screen.getByTestId('filter-title'), 'access');
+    await waitFor(() => expect(lastList(server).get('filter[title][icontains]')).toBe('access'));
+    unmount();
+    const second = renderBlock(
+      <RecordList
+        collection="tasks"
+        routes={ROUTES}
+        filters={[{ field: 'title', control: 'text', op: 'in', label: 'Titles' }]}
+      />,
+    );
+    await screen.findByTestId('data-table');
+    await user.type(screen.getByTestId('filter-title'), 'One, Two');
+    await waitFor(() => expect(lastList(second.server).get('filter[title][in]')).toBe('One,Two'));
+  });
+
   it('leaves out a filter with an unknown operator, with a warning', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const { server } = renderBlock(
