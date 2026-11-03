@@ -108,6 +108,15 @@ export function generateTypes(inputs: readonly CollectionSchemaInput[], options:
       imports.add('JsonValue');
       return attribute ? 'NonNullable<JsonValue>' : 'JsonValue';
     }
+    if (Array.isArray(schema.anyOf) && schema.anyOf.length > 0) {
+      // Preserve branch wire types (not inferred renderer types), including exact decimal
+      // strings. Outer attribute nullability continues to follow collection requiredness;
+      // nested/array schemas retain their explicit null branch.
+      const alternatives = [...new Set(schema.anyOf.map((branch) => valueType(object(branch), attribute)))].filter(
+        (type) => type !== 'never',
+      );
+      return alternatives.length ? alternatives.join(' | ') : 'never';
+    }
     if (Array.isArray(schema.enum) && schema.enum.length > 0) {
       const values = attribute ? schema.enum.filter((value) => value !== null) : schema.enum;
       return values.length === 0 ? 'never' : values.map(literal).join(' | ');

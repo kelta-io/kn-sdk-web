@@ -3,12 +3,13 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { FieldControl } from './FieldControl.tsx';
 import { FieldValue } from './FieldValue.tsx';
+import { toControlValue } from './fields.ts';
 import { RecordDetail } from './RecordDetail.tsx';
 import { RecordForm } from './RecordForm.tsx';
 import { RecordList } from './RecordList.tsx';
 import { COMPUTED, COMPUTED_RECORD } from './testing/computed.ts';
 import { createFakeServer } from './testing/fakeServer.ts';
-import { FIELD_TYPES } from './testing/fixtures.ts';
+import { FIELD_TYPES, field } from './testing/fixtures.ts';
 import { ROUTES } from './testing/harness.tsx';
 import { renderBlock } from './testing/render.tsx';
 
@@ -101,4 +102,36 @@ describe('metadata computed fields', () => {
       data: { type: 'computations', id: 'sample-computed', attributes: { label: 'Changed label' } },
     });
   });
+});
+
+it('ordinary read-only currency and geolocation retain disabled composite control semantics', async () => {
+  const changed = vi.fn();
+  renderBlock(
+    <>
+      <FieldControl
+        field={field('fee', 'CURRENCY', { readOnly: true })}
+        value={toControlValue('currency', '12.30', { currency_code: 'USD' })}
+        onChange={changed}
+        id="readonly-fee"
+      />
+      <FieldControl
+        field={field('location', 'GEOLOCATION', { readOnly: true })}
+        value={toControlValue('geolocation', { latitude: 1.25, longitude: -2.5 })}
+        onChange={changed}
+        id="readonly-location"
+      />
+    </>,
+  );
+  const fee = await screen.findByTestId('field-fee');
+  expect(fee).toHaveValue(12.3);
+  expect(fee).toBeDisabled();
+  expect(screen.getByTestId('field-fee-currency_code')).toHaveValue('USD');
+  expect(screen.getByTestId('field-fee-currency_code')).toBeDisabled();
+  expect(screen.getByTestId('field-location-latitude')).toHaveValue(1.25);
+  expect(screen.getByTestId('field-location-longitude')).toHaveValue(-2.5);
+  expect(screen.getByTestId('field-location-latitude')).toBeDisabled();
+  const user = userEvent.setup();
+  await user.type(fee, '99');
+  expect(changed).not.toHaveBeenCalled();
+  expect(document.body).not.toHaveTextContent('[object Object]');
 });

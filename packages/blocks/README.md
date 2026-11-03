@@ -87,7 +87,8 @@ while ordinary null has no diagnostic. An absent/suppressed attribute never expo
 error. Reading a record never imports or initializes the WASM engine.
 
 Computed/read-only fields have no controls in record forms or inline editors and never enter
-writes. A standalone `FieldControl` renders them as labelled static values. Query affordances
+writes. A standalone `FieldControl` renders computed fields as labelled static values; ordinary
+read-only composite fields retain their original disabled control/parts representation. Query affordances
 honor descriptor metadata: computed fields cannot be list search/filter/sort targets.
 
 For an unsaved collection, omit `FormulaEditor.collectionId`: expression/result type remain

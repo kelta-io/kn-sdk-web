@@ -90,7 +90,7 @@ export function FieldControl({
       document.getElementById(id)?.focus();
     }
   }, [focusOnMount, ready, id, field.computed, field.readOnly]);
-  if (field.computed || field.readOnly) {
+  if (field.computed) {
     return (
       <Field id={id} label={fieldLabel(field)} description={field.description} error={error}>
         {(aria) => (
@@ -125,10 +125,12 @@ export function FieldControl({
           renderer={renderer}
           field={field}
           value={value}
-          onChange={onChange}
+          onChange={(next) => {
+            if (!field.readOnly) onChange(next);
+          }}
           onBlur={onBlur}
           filter={filter}
-          disabled={disabled}
+          disabled={disabled || field.readOnly === true}
         />
       )}
     </Field>

@@ -180,3 +180,40 @@ it('picklist annotations preserve machine string and native string-array record/
   expect(text).toContain('readonly tags?: (string)[];');
   expect(text).not.toContain('"open" |');
 });
+
+it('generates exact computed NUMBER anyOf reads and excludes every computed write', () => {
+  // Core87 core-metadata/src/schema.rs: exact dynamic computed NUMBER wire shape.
+  const numericPattern = '^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]*[1-9])?$';
+  expect(new RegExp(numericPattern).test('9007199254740993.0000000000001')).toBe(true);
+  expect(new RegExp(numericPattern).test('1.20')).toBe(false);
+  const result = generateTypes([
+    input({
+      properties: {
+        label: { type: 'string' },
+        exact: {
+          readOnly: true,
+          'x-kn-computed': true,
+          'x-kn-numeric-string': true,
+          'x-kn-formula-return-type': 'NUMBER',
+          'x-kn-operators': [],
+          'x-kn-order': 1,
+          'x-kn-field-type': 'FORMULA',
+          anyOf: [{ type: 'number' }, { type: 'string', pattern: numericPattern }, { type: 'null' }],
+        },
+        values: { type: 'array', items: { anyOf: [{ type: 'number' }, { type: 'string' }, { type: 'null' }] } },
+      },
+    }),
+  ]);
+  expect(result).toContain('readonly exact: number | string | null;');
+  expect(result).toContain('readonly values: (number | string | null)[] | null;');
+  const create = result.split('export interface OrdersCreate')[1]?.split('export interface OrdersUpdate')[0];
+  const update = result.split('export interface OrdersUpdate')[1]?.split('declare module')[0];
+  expect(create).not.toContain('exact');
+  expect(update).not.toContain('exact');
+  expect(create).toContain('readonly label?: string | null;');
+  const parsed = ts.transpileModule(result, {
+    compilerOptions: { module: ts.ModuleKind.ESNext },
+    reportDiagnostics: true,
+  });
+  expect(parsed.diagnostics).toEqual([]);
+});

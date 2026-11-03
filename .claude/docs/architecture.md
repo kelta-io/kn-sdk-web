@@ -130,3 +130,7 @@ inline edit exclude computed/read-only values; list query affordances exclude un
 computed targets. The `useFieldTypes` facade also retains checked generated `storageType` and
 `storageConfig.many` independently of renderer/formatter, so schema consumers never infer logical
 storage from presentation. Missing legacy metadata remains undefined.
+
+Schema code generation preserves anyOf branch unions (including exact computed decimal
+number/string/null reads and nested nullable arrays). Generated readOnly computed properties
+stay absent from create/update types; the actual Core87 dynamic property is a regression fixture.
