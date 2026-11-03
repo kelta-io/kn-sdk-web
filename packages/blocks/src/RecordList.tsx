@@ -8,10 +8,8 @@ import {
   pageParams,
   type QueryPair,
   sortParam,
-  useCollectionSchema,
-  useDeleteRecord,
-  useRecords,
 } from '@kn/sdk';
+import { useCollectionDefinition, useDeleteRecord, useRecords } from '@kn/sdk/react';
 import {
   Button,
   EmptyState,
@@ -82,7 +80,7 @@ export interface RecordListProps {
  */
 export function RecordList(props: RecordListProps): ReactNode {
   const t = useT();
-  const schema = useCollectionSchema(props.collection);
+  const schema = useCollectionDefinition(props.collection);
   const renderers = useRenderers();
   if (schema.isError) {
     return (

@@ -7,11 +7,8 @@ import {
   isApiError,
   type JsonApiResource,
   recordWrite,
-  useCollectionSchema,
-  useDeleteRecord,
-  useRecord,
-  useUpdateRecord,
 } from '@kn/sdk';
+import { useCollectionDefinition, useDeleteRecord, useRecord, useUpdateRecord } from '@kn/sdk/react';
 import { Button, Icon, Menu, type MenuItem, Page, PageHeader, Skeleton, toast, useT, VisuallyHidden } from '@kn/ui';
 import { type KeyboardEvent, type ReactNode, useMemo, useRef, useState } from 'react';
 import { BlockError } from './BlockError.tsx';
@@ -49,7 +46,7 @@ export interface RecordDetailProps {
  */
 export function RecordDetail({ collection, id, routes, actions = [] }: RecordDetailProps): ReactNode {
   const t = useT();
-  const schema = useCollectionSchema(collection);
+  const schema = useCollectionDefinition(collection);
   const record = useRecord(collection, id);
   const renderers = useRenderers();
   if (schema.isError || record.isError) {

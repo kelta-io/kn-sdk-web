@@ -5,14 +5,16 @@ import {
   fieldErrors,
   fieldValue,
   isApiError,
-  type RecordWithEtag,
   type RecordWrite,
   recordWrite,
-  useCollectionSchema,
+} from '@kn/sdk';
+import {
+  type RecordWithEtag,
+  useCollectionDefinition,
   useCreateRecord,
   useRecord,
   useUpdateRecord,
-} from '@kn/sdk';
+} from '@kn/sdk/react';
 import { Button, ErrorMessage, Page, PageHeader, Skeleton, toast, useT, VisuallyHidden } from '@kn/ui';
 import { type MouseEvent, type ReactNode, useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
@@ -56,7 +58,7 @@ export interface RecordFormProps {
  */
 export function RecordForm({ collection, id, routes, fieldControls }: RecordFormProps): ReactNode {
   const t = useT();
-  const schema = useCollectionSchema(collection);
+  const schema = useCollectionDefinition(collection);
   const record = useRecord(collection, id ?? '', { enabled: id !== undefined });
   const renderers = useRenderers();
   if (schema.isError || record.isError) {

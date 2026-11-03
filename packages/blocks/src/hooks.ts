@@ -2,14 +2,11 @@
 import {
   type CollectionSchema,
   type CollectionSchemaField,
-  collectionSchemaQuery,
   fieldValue,
   filterParam,
   type JsonApiResource,
-  recordsQuery,
-  useApi,
-  useFieldTypes,
 } from '@kn/sdk';
+import { collectionSchemaQuery, recordsQuery, useApi, useFieldTypes } from '@kn/sdk/react';
 import { useQueries } from '@tanstack/react-query';
 import { useCallback, useMemo } from 'react';
 import { displayValue, isRenderer, type Renderer } from './fields.ts';
