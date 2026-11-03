@@ -242,3 +242,24 @@ describe('typed record hooks', () => {
     expect(calls).toHaveLength(1);
   });
 });
+
+it('global option writes invalidate resolved definition metadata only in the current tenant', async () => {
+  const updated = {
+    type: 'global-picklists',
+    id: 'g1',
+    attributes: { name: 'status', values: [{ value: 'open', label: 'Available' }] },
+    relationships: {},
+    links: { self: '/example/api/global-picklists/g1' },
+  };
+  const { wrapper, queries } = setup(() => reply(200, { data: updated }));
+  const current = recordKeys.schema('example', 'tickets');
+  const other = recordKeys.schema('other', 'tickets');
+  queries.setQueryData(current, { fields: [] });
+  queries.setQueryData(other, { fields: [] });
+  const { result } = renderHook(() => useUpdateRecord('global-picklists'), { wrapper });
+  await act(() =>
+    result.current.mutateAsync({ id: 'g1', attributes: { values: [{ value: 'open', label: 'Available' }] } }),
+  );
+  expect(queries.getQueryState(current)?.isInvalidated).toBe(true);
+  expect(queries.getQueryState(other)?.isInvalidated).toBe(false);
+});

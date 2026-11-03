@@ -8,7 +8,9 @@ import { FieldControl } from './FieldControl.tsx';
 import { FieldValue } from './FieldValue.tsx';
 import { type ControlValue, fromControlValue, toControlValue } from './fields.ts';
 import { blocksMessages } from './messages.ts';
-import { field } from './testing/fixtures.ts';
+import { RecordForm } from './RecordForm.tsx';
+import { field, TASK_RECORDS, TASKS } from './testing/fixtures.ts';
+import { ROUTES, sampleServer } from './testing/harness.tsx';
 import { renderBlock } from './testing/render.tsx';
 
 const options = [
@@ -104,4 +106,34 @@ it('displays inactive labels and unknown unrestricted strings; multi conversion 
     ok: true,
     value: ['FR', 'DE'],
   });
+});
+
+it('dependent forms read controller defaults and stored values even when the controller is not editable', async () => {
+  const region = field('region', 'PICKLIST', {
+    systemMaintained: true,
+    default: 'EU',
+    picklist: { values: [{ value: 'EU' }, { value: 'NA' }] },
+  });
+  const country = field('country', 'PICKLIST', {
+    picklist: { values: options, dependency: { field: 'region', mapping: { EU: ['DE', 'FR'], NA: ['US'] } } },
+  });
+  const server = sampleServer({
+    collections: [
+      {
+        schema: { ...TASKS, fields: [...TASKS.fields, region, country] },
+        records: TASK_RECORDS.map((record) => ({
+          ...record,
+          attributes: { ...record.attributes, region: 'NA', country: 'US' },
+        })),
+      },
+    ],
+  });
+  const created = renderBlock(<RecordForm collection="tasks" routes={ROUTES} />, { server });
+  expect(await screen.findByRole('option', { name: 'Germany' })).toBeInTheDocument();
+  expect(screen.queryByRole('option', { name: 'United States' })).not.toBeInTheDocument();
+  expect(screen.queryByTestId('field-region')).not.toBeInTheDocument();
+  created.unmount();
+  renderBlock(<RecordForm collection="tasks" id={TASK_RECORDS[0]?.id} routes={ROUTES} />, { server });
+  expect(await screen.findByRole('option', { name: 'United States' })).toBeInTheDocument();
+  expect(screen.queryByRole('option', { name: 'Germany' })).not.toBeInTheDocument();
 });

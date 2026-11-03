@@ -576,10 +576,30 @@
             "x-kn-immutable": {
               "const": true
             },
+            "x-kn-operators": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "operand": {
+                    "enum": ["value", "boolean", "string", "string-array", "values"]
+                  }
+                },
+                "required": ["name", "operand"],
+                "type": "object"
+              },
+              "type": "array"
+            },
             "x-kn-order": {
               "description": "The field's position in its definition, from 0.",
               "minimum": 0,
               "type": "integer"
+            },
+            "x-kn-picklist": {
+              "description": "Resolved ordered source options, restriction and optional dependency (p2/15).",
+              "type": "object"
             },
             "x-kn-ref": {
               "$ref": "#/$defs/ref"
@@ -657,8 +677,22 @@
               "$ref": "#/$defs/typeName"
             },
             "within": {
-              "const": "self",
-              "description": "`self`: the value is the last part of the target's natural key and the referencing item is the rest. The target type's natural key has two parts, the first a reference to the referencing type, so the target's key is `<referencing item's key><separator><value>` (a collection naming one of its own fields)."
+              "description": "self scopes the target to this item. {attribute} resolves the owning item reference attribute to the first natural-key part of the target, never splitting composed keys. Only by:key, scope:tenant. Package validation checks the attribute reference target.",
+              "oneOf": [
+                {
+                  "const": "self"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "attribute": {
+                      "$ref": "#/$defs/propertyName"
+                    }
+                  },
+                  "required": ["attribute"],
+                  "type": "object"
+                }
+              ]
             }
           },
           "required": ["type", "by", "scope", "onDelete"],

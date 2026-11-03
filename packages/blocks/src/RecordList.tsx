@@ -345,15 +345,21 @@ function RecordListBody({
             <Table testId="data-table" aria-label={label} className="min-w-[48rem]">
               <TableHead>
                 <tr>
-                  {shown.map((field) => (
-                    <SortHeader
-                      key={field.name}
-                      testId={`header-${field.name}`}
-                      label={field.displayName ?? field.name}
-                      direction={sort?.field === field.name ? (sort.desc ? 'descending' : 'ascending') : 'none'}
-                      onSort={() => onSort(field.name)}
-                    />
-                  ))}
+                  {shown.map((field) =>
+                    field.operators?.some((operator) => operator.operand === 'string-array') ? (
+                      <TableHeaderCell key={field.name} testId={`header-${field.name}`}>
+                        {field.displayName ?? field.name}
+                      </TableHeaderCell>
+                    ) : (
+                      <SortHeader
+                        key={field.name}
+                        testId={`header-${field.name}`}
+                        label={field.displayName ?? field.name}
+                        direction={sort?.field === field.name ? (sort.desc ? 'descending' : 'ascending') : 'none'}
+                        onSort={() => onSort(field.name)}
+                      />
+                    ),
+                  )}
                   {hasActions ? (
                     <TableHeaderCell>
                       <VisuallyHidden>{t('blocks.list.actions')}</VisuallyHidden>

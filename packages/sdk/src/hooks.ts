@@ -51,6 +51,7 @@ export const recordKeys = {
     query.length === 0
       ? ['kn', slug, 'records', collection, 'one', id]
       : ['kn', slug, 'records', collection, 'one', id, query],
+  schemas: (slug: string): QueryKey => ['kn', slug, 'schema'],
   schema: (slug: string, collection: string): QueryKey => ['kn', slug, 'schema', collection],
   fieldTypes: (slug: string): QueryKey => ['kn', slug, 'field-types'],
 };
@@ -213,7 +214,11 @@ export function useCreateRecord<C extends string>(
       const response = await records(client, collection).create(write as CollectionCreate<C>);
       return { ...response, data: response.document as unknown as RecordDocument<C> };
     },
-    onSuccess: () => queries.invalidateQueries({ queryKey: recordKeys.collection(client.slug, collection) }),
+    onSuccess: async () => {
+      await queries.invalidateQueries({ queryKey: recordKeys.collection(client.slug, collection) });
+      if (collection === 'global-picklists')
+        await queries.invalidateQueries({ queryKey: recordKeys.schemas(client.slug) });
+    },
   });
 }
 
@@ -240,6 +245,9 @@ export function useUpdateRecord<C extends string>(
       await Promise.all([
         queries.invalidateQueries({ queryKey: recordKeys.one(client.slug, collection, id) }),
         queries.invalidateQueries({ queryKey: [...recordKeys.collection(client.slug, collection), 'list'] }),
+        ...(collection === 'global-picklists'
+          ? [queries.invalidateQueries({ queryKey: recordKeys.schemas(client.slug) })]
+          : []),
       ]);
     },
   });
@@ -265,6 +273,8 @@ export function useDeleteRecord(collection: string): UseMutationResult<void, Err
     // there would refetch a 404 before the page navigates away.
     onSuccess: async () => {
       await queries.invalidateQueries({ queryKey: [...recordKeys.collection(client.slug, collection), 'list'] });
+      if (collection === 'global-picklists')
+        await queries.invalidateQueries({ queryKey: recordKeys.schemas(client.slug) });
     },
   });
 }
