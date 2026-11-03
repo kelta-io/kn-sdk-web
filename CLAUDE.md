@@ -66,7 +66,7 @@ with a read-only deploy key in its `KN_DEPLOY_KEYS`. Inside this workspace `@kn/
   `--base-url https://host/slug --out <file>` (PAT from `KN_TOKEN`, or `--token-env NAME`).
   `--check` never writes output and exits 1 for stale/missing types. Exit 2 is invalid usage
   or a missing token, checked before any request. Node 24 runs erasable TypeScript; publication
-  still needs built JS/kn-cli, since Node does not strip TypeScript under node_modules.
+  uses built JS/kn-cli, since Node does not strip TypeScript under node_modules.
 - `records(client, name)` exposes typed list/get/create/update/delete, page iteration and
   keyset reads for generated and unknown collections. Sparse fieldsets narrow attributes and
   relationships; writes control data.type/id and wrap linkage. Pass If-Match for conditional
@@ -154,3 +154,17 @@ are K8's baseline for the next release.
 ## Enterprise density
 
 The shared UI defaults to a compact enterprise workbench: 13px working text, 32px controls/data rows, 28px secondary actions, full-width work areas and restrained corners. CSS dimension tokens in @kn/ui own density; coarse-pointer devices receive larger controls. Preserve labels, visible focus, keyboard access and metadata-driven navigation. See kn-dev/specs/ops/ui-refresh.md.
+
+## Node SDK candidates (Phase 2)
+
+`pnpm run build:sdk-node` builds a local, private package under `build/sdk-node`, without tags,
+publishing or a release. It bundles core/React/codegen/CLI entry points as ESM and emits real
+TypeScript declarations; React and TanStack stay external optional peers. Build staging is
+separate from the last successful candidate. `PROVENANCE.json` records the source commit and
+whether source inputs are dirty. Final candidate validation must use clean, pinned source.
+
+`npm pack ./build/sdk-node` makes an installable candidate. The installed-package regression
+runs Node 24 against a real local HTTP server with neither React peer present, blocks Node
+built-ins in the core import graph, compiles a strict NodeNext consumer without DOM globals,
+and exercises the installed `kn-sdk-types` binary and no-write check mode. This is package
+validation, not the integrated Phase 2 gate. Git/Vite source consumers keep the existing exports.

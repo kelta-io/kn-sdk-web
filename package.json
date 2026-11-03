@@ -19,7 +19,8 @@
     "ladle": "ladle serve",
     "harness": "vite --config harness/vite.config.ts",
     "catalog": "node scripts/catalog.ts",
-    "catalog:versions": "node scripts/catalog-versions.ts"
+    "catalog:versions": "node scripts/catalog-versions.ts",
+    "build:sdk-node": "node scripts/sdk-node-package.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",

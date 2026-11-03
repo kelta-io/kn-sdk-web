@@ -10,3 +10,11 @@ accepts only `application/vnd.api+json`, reads reference fields from `relationsh
 the resource forms of `/api/me`, `collection-definitions`, `setting-values` and `_revert`.
 
 Agent guide and commands: [`CLAUDE.md`](CLAUDE.md).
+
+### Node SDK candidate
+
+Run `pnpm run build:sdk-node` to build the SDK's JavaScript, declarations and `kn-sdk-types`
+command under `build/sdk-node`. `npm pack ./build/sdk-node` creates a local installable archive.
+The core entry works without React; hooks require the optional React/TanStack peers. The
+package includes source provenance and is private: this command does not publish or release.
+Use clean source commits for candidate integration. Phase 2 tags/releases remain on hold.
