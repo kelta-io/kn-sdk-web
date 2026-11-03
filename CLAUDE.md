@@ -90,8 +90,10 @@ with a read-only deploy key in its `KN_DEPLOY_KEYS`. Inside this workspace `@kn/
 
 ## Idioms
 
-- `@kn/blocks` declares `@kn/formula` as an optional peer for the Phase 2 formula-editor
-  integration. Keep formula initialization behind the editor's explicit lazy boundary; package
+- `@kn/blocks` declares `@kn/formula` as a peer for the Phase 2 formula-editor
+  integration. The source-exported editor needs its types during consumer builds, so this UI
+  dependency is explicit; the pure `@kn/sdk` entry remains independent. Keep formula
+  initialization behind the editor's explicit lazy boundary; package
   wiring must not fetch WASM or add React to the pure formula/SDK entries. The workspace dev
   dependency uses the same engine package, not a second implementation. This dependency
   foundation does not by itself implement or export the editor.

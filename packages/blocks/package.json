@@ -40,10 +40,5 @@
     "@kn/formula": "workspace:*",
     "@kn/sdk": "workspace:*",
     "@kn/ui": "workspace:*"
-  },
-  "peerDependenciesMeta": {
-    "@kn/formula": {
-      "optional": true
-    }
   }
 }
