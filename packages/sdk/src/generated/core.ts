@@ -3,7 +3,8 @@
  * collections: 7a554da2fee77b9c6e7197e11b198af2f02c1dd5f2ad1718f666c0e18c88b971
  * components: a2b5c8bb82d411b85c37be83653fae7bd1dc0f5cd984a4821cf704a28913c25d
  * field-types: 0d3b4cbd2c2db7ec117ceb424e98081027d8e1be13e80c577b7381ac20432987
- * fields: 2b2ddf4b805215861bd7363ed9ce182df2bcc447df41e6913e1717b35419719d
+ * fields: 00e7d2f611407889874bdb22d3f726bd5f9d17925525e67df1b0ad77910448f1
+ * global-picklists: b108b073b5d441c516e1923bb1232f6cad912becdda1fe8738638ce2ef94a8d5
  * permissions: a919b32023613b7fe9c801f81c9fbb37932295661f17ed1936c0c3452983c86c
  * profile-field-permissions: 898b9341827b789f52dba8b9fc39f06f88046fa3c5fac4a2469ab679cb22c475
  * profile-object-permissions: 89f357745d61fb0ce29e510a5e0d373efe523d70e1c686b55aa04b9aeca07e8f
@@ -13,7 +14,7 @@
  * ui-routes: b0d6fa10608e472953ccf4e9aeaa798e0bce8c517ea2b3a7323fc26a2b8ea999
  * ui-setup-categories: 236d16243561a23422b91cf87fb6650c5a0ab175e942657047d54dc72b37bfd1
  */
-import type { ComponentDescriptor, Identifier, JsonValue, ResourceObject, ToOne, UiRouteTarget } from '@kn/sdk';
+import type { ComponentDescriptor, Identifier, JsonValue, PicklistOptions, ResourceObject, ToOne, UiRouteTarget } from '@kn/sdk';
 
 export interface CollectionsAttributes {
   /**
@@ -789,6 +790,11 @@ export interface FieldsAttributes {
    * @maxLength 63
    */
   readonly columnName: string | null;
+  /**
+   * picklist
+   * Field-owned options or a shared global source, with optional dependency.
+   */
+  readonly picklist: NonNullable<PicklistOptions> | null;
   readonly createdAt: string;
   readonly updatedAt: string;
 }
@@ -919,6 +925,11 @@ export interface FieldsCreate {
    * @default false
    */
     readonly immutable?: boolean | null;
+  /**
+   * picklist
+   * Field-owned options or a shared global source, with optional dependency.
+   */
+    readonly picklist?: NonNullable<PicklistOptions> | null;
   };
   readonly relationships: {
   /**
@@ -1043,6 +1054,11 @@ export interface FieldsUpdate {
    * @default false
    */
     readonly immutable?: boolean | null;
+  /**
+   * picklist
+   * Field-owned options or a shared global source, with optional dependency.
+   */
+    readonly picklist?: NonNullable<PicklistOptions> | null;
   };
   readonly relationships?: {
   /**
@@ -1051,6 +1067,102 @@ export interface FieldsUpdate {
    */
     readonly referenceCollectionId?: Identifier<"collections"> | null;
   };
+}
+
+export interface GlobalPicklistsAttributes {
+  /**
+   * name
+   * @x-kn-immutable true
+   * @maxLength 100
+   */
+  readonly name: string;
+  /**
+   * displayName
+   * Defaults to name.
+   * @maxLength 255
+   */
+  readonly displayName: string | null;
+  /**
+   * description
+   */
+  readonly description: string | null;
+  /**
+   * values
+   * Options in display order; duplicate machine values rejected.
+   */
+  readonly values: NonNullable<JsonValue>;
+  /**
+   * restricted
+   * @default true
+   */
+  readonly restricted: boolean | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface GlobalPicklistsRelationships {
+  readonly createdBy: ToOne<'users'>;
+  readonly updatedBy: ToOne<'users'>;
+}
+
+export type GlobalPicklistsRecord = ResourceObject<"global-picklists", GlobalPicklistsAttributes, GlobalPicklistsRelationships>;
+
+export interface GlobalPicklistsCreate {
+  readonly attributes: {
+  /**
+   * name
+   * @x-kn-immutable true
+   * @maxLength 100
+   */
+    readonly name: string;
+  /**
+   * displayName
+   * Defaults to name.
+   * @maxLength 255
+   */
+    readonly displayName?: string | null;
+  /**
+   * description
+   */
+    readonly description?: string | null;
+  /**
+   * values
+   * Options in display order; duplicate machine values rejected.
+   */
+    readonly values: NonNullable<JsonValue>;
+  /**
+   * restricted
+   * @default true
+   */
+    readonly restricted?: boolean | null;
+  };
+  readonly relationships?: Readonly<Record<string, never>>;
+}
+
+export interface GlobalPicklistsUpdate {
+  readonly attributes?: {
+  /**
+   * displayName
+   * Defaults to name.
+   * @maxLength 255
+   */
+    readonly displayName?: string | null;
+  /**
+   * description
+   */
+    readonly description?: string | null;
+  /**
+   * values
+   * Options in display order; duplicate machine values rejected.
+   */
+    readonly values?: NonNullable<JsonValue>;
+  /**
+   * restricted
+   * @default true
+   */
+    readonly restricted?: boolean | null;
+  };
+  readonly relationships?: Readonly<Record<string, never>>;
 }
 
 export interface PermissionsAttributes {
@@ -1626,6 +1738,7 @@ declare module '@kn/sdk' {
     "components": { record: ComponentsRecord; create: ComponentsCreate; update: ComponentsUpdate };
     "field-types": { record: FieldTypesRecord; create: FieldTypesCreate; update: FieldTypesUpdate };
     "fields": { record: FieldsRecord; create: FieldsCreate; update: FieldsUpdate };
+    "global-picklists": { record: GlobalPicklistsRecord; create: GlobalPicklistsCreate; update: GlobalPicklistsUpdate };
     "permissions": { record: PermissionsRecord; create: PermissionsCreate; update: PermissionsUpdate };
     "profile-field-permissions": { record: ProfileFieldPermissionsRecord; create: ProfileFieldPermissionsCreate; update: ProfileFieldPermissionsUpdate };
     "profile-object-permissions": { record: ProfileObjectPermissionsRecord; create: ProfileObjectPermissionsCreate; update: ProfileObjectPermissionsUpdate };
@@ -1637,4 +1750,4 @@ declare module '@kn/sdk' {
   }
 }
 
-export const CORE_SCHEMA_IDS: readonly string[] = ["https://schemas.kelta.io/kn-protocol/schemas/config/types/collections.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/components.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/field-types.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/fields.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/permissions.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/profile-field-permissions.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/profile-object-permissions.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/profile-system-permissions.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/profiles.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/setting-values.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/ui-routes.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/ui-setup-categories.v1.schema.json"];
+export const CORE_SCHEMA_IDS: readonly string[] = ["https://schemas.kelta.io/kn-protocol/schemas/config/types/collections.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/components.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/field-types.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/fields.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/global-picklists.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/permissions.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/profile-field-permissions.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/profile-object-permissions.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/profile-system-permissions.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/profiles.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/setting-values.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/ui-routes.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/ui-setup-categories.v1.schema.json"];

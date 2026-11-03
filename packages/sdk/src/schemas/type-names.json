@@ -10,6 +10,7 @@
   "https://schemas.kelta.io/kn-protocol/schemas/jsonapi/document.schema.json": "JsonApiDocument",
   "https://schemas.kelta.io/kn-protocol/schemas/jsonapi/error-document.schema.json": "ErrorDocument",
   "https://schemas.kelta.io/kn-protocol/schemas/metadata/collection-schema.v1.schema.json": "CollectionSchema",
+  "https://schemas.kelta.io/kn-protocol/schemas/metadata/picklist-options.v1.schema.json": "PicklistOptions",
   "https://schemas.kelta.io/kn-protocol/schemas/realtime/realtime-client-message.v1.schema.json": "RealtimeClientMessage",
   "https://schemas.kelta.io/kn-protocol/schemas/realtime/realtime-server-message.v1.schema.json": "RealtimeServerMessage",
   "https://schemas.kelta.io/kn-protocol/schemas/settings/admin-setting-value.v1.schema.json": "AdminSettingValue",

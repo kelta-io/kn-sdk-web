@@ -18,6 +18,8 @@ export const FILTER_OPERATORS: readonly FilterOperator[] = [
   'lte',
   'isnull',
   'contains',
+  'containsAny',
+  'containsAll',
   'starts',
   'ends',
   'icontains',
@@ -37,7 +39,10 @@ export function filterParam(
   op: FilterOperator,
   value: string | number | boolean | readonly string[],
 ): QueryPair {
-  return [`filter[${field}][${op}]`, Array.isArray(value) ? value.join(',') : String(value)];
+  return [
+    `filter[${field}][${op}]`,
+    Array.isArray(value) ? (op === 'in' ? value.join(',') : JSON.stringify(value)) : String(value),
+  ];
 }
 
 /** `sort=<field>`, or `sort=-<field>` when `desc`. */
@@ -69,7 +74,15 @@ export type CollectionRelationship<C extends string> =
     ? Extract<keyof R, string>
     : string;
 type Scalar = string | number | boolean;
-type FilterValue = Partial<Record<Exclude<FilterOperator, 'in'>, Scalar>> & { readonly in?: readonly Scalar[] };
+type FilterValue = Partial<
+  Record<Exclude<FilterOperator, 'in' | 'eq' | 'neq' | 'containsAny' | 'containsAll'>, Scalar>
+> & {
+  readonly in?: readonly Scalar[];
+  readonly eq?: Scalar | readonly string[];
+  readonly neq?: Scalar | readonly string[];
+  readonly containsAny?: readonly string[];
+  readonly containsAll?: readonly string[];
+};
 type Fieldsets<C extends string> = Readonly<Record<string, readonly string[]>> & {
   readonly [K in keyof CollectionTypes | C]?: readonly CollectionField<K>[];
 };
@@ -96,6 +109,14 @@ export function query<C extends string = string>(input: CollectionQuery<C> = {})
         if (!Array.isArray(value) || value.length === 0 || value.some((item) => String(item).includes(',')))
           throw new TypeError('An in filter requires a nonempty array of values without commas');
         pairs.push([`filter[${name}][in]`, value.join(',')]);
+      } else if (
+        operator === 'containsAny' ||
+        operator === 'containsAll' ||
+        ((operator === 'eq' || operator === 'neq') && Array.isArray(value))
+      ) {
+        if (!Array.isArray(value) || value.some((item) => typeof item !== 'string'))
+          throw new TypeError(`Invalid string array for ${operator}`);
+        pairs.push([`filter[${name}][${operator}]`, JSON.stringify(value)]);
       } else {
         if (Array.isArray(value) || !['string', 'number', 'boolean'].includes(typeof value))
           throw new TypeError(`Invalid value for ${operator}`);

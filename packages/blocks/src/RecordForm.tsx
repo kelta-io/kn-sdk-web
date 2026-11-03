@@ -309,6 +309,7 @@ function RecordFormBody({ collection, routes, fieldControls, schema, loaded, rel
                   <FieldControl
                     id={controlId(field.name)}
                     field={field}
+                    recordValues={form.watch()}
                     value={control.value ?? null}
                     onChange={control.onChange}
                     onBlur={control.onBlur}

@@ -155,3 +155,28 @@ describe('schema type generation', () => {
     expect(text).toContain('readonly dynamic: (JsonValue)[];');
   });
 });
+
+it('picklist annotations preserve machine string and native string-array record/write types', () => {
+  const text = generateTypes([
+    input({
+      required: ['state', 'tags'],
+      properties: {
+        state: {
+          type: 'string',
+          'x-kn-picklist': {
+            values: [
+              { value: 'open', label: 'Open' },
+              { value: 'old', active: false },
+            ],
+            restricted: false,
+          },
+        },
+        tags: { type: 'array', items: { type: 'string' }, 'x-kn-picklist': { values: [{ value: 'open' }] } },
+      },
+    }),
+  ]);
+  expect(text).toContain('readonly state: string;');
+  expect(text).toContain('readonly tags: (string)[];');
+  expect(text).toContain('readonly tags?: (string)[];');
+  expect(text).not.toContain('"open" |');
+});

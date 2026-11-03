@@ -101,6 +101,8 @@ export function listColumns(
 
 /** The renderer keys (spec p1/11 → Field controls and values; spec p2/05 → UI contract). */
 export const RENDERERS = [
+  'picklist',
+  'multi_picklist',
   'text',
   'textarea',
   'integer',
@@ -134,13 +136,13 @@ export type ControlParts = Readonly<Record<string, string>>;
  * What a control holds: text for most renderers, a boolean for `checkbox`, an id or null for
  * `reference`, parts for `currency` and `geolocation`.
  */
-export type ControlValue = string | boolean | null | ControlParts;
+export type ControlValue = string | boolean | null | readonly string[] | ControlParts;
 
 /** The part of a `currency` control holding the amount; a companion suffix never starts with `$`. */
 export const AMOUNT = '$amount';
 
 export function isControlParts(value: ControlValue | undefined): value is ControlParts {
-  return typeof value === 'object' && value !== null;
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 /** The attribute a companion is served as (spec p2/05 → Companion contract). */
@@ -193,6 +195,8 @@ export function toControlValue(
   companions: Readonly<Record<string, unknown>> = {},
 ): ControlValue {
   switch (renderer) {
+    case 'multi_picklist':
+      return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
     case 'currency':
       return {
         [AMOUNT]: asText(value),
@@ -241,6 +245,10 @@ export function fromControlValue(
     ok: false,
     error: t(key, { field: label, ...vars }),
   });
+  if (renderer === 'multi_picklist') {
+    const values = Array.isArray(control) ? control : [];
+    return field.required && values.length === 0 ? fail('blocks.check.required') : { ok: true, value: values };
+  }
   if (renderer === 'checkbox') {
     return { ok: true, value: control === true };
   }

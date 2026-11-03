@@ -119,6 +119,17 @@ export function FieldValue({
     );
   }
   switch (renderer) {
+    case 'picklist':
+    case 'multi_picklist': {
+      const values = Array.isArray(value) ? value : [value];
+      return (
+        <span data-testid={testId} className={className}>
+          {values
+            .map((value) => field.picklist?.values?.find((option) => option.value === value)?.label ?? String(value))
+            .join(', ')}
+        </span>
+      );
+    }
     case 'checkbox':
       return (
         <span data-testid={testId} className={className}>

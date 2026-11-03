@@ -340,6 +340,7 @@ function InlineField({ collection, field, record, etag, references, reload }: In
     // biome-ignore lint/a11y/noStaticElementInteractions: keys bubble from the field's control
     <div data-testid={testId} onKeyDown={onKeyDown}>
       <FieldControl
+        recordValues={record.attributes}
         id={`inline-${field.name}`}
         field={field}
         value={value}
