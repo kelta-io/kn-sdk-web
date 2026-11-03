@@ -80,6 +80,16 @@ function target(schema: Schema): string | undefined {
   return reference.by === 'id' && typeof reference.type === 'string' ? reference.type : undefined;
 }
 
+/** Computed values may be present and explicitly null even when the property is required. */
+function explicitNull(schema: Schema): boolean {
+  return (
+    schema.type === 'null' ||
+    (Array.isArray(schema.type) && schema.type.includes('null')) ||
+    (Array.isArray(schema.enum) && schema.enum.includes(null)) ||
+    (Array.isArray(schema.anyOf) && schema.anyOf.some((branch) => explicitNull(object(branch))))
+  );
+}
+
 export function generateTypes(inputs: readonly CollectionSchemaInput[], options: GenerateTypesOptions = {}): string {
   const knownCore = new Set(options.coreSchemaIds ?? CORE_SCHEMA_IDS);
   const protocols: Readonly<Record<string, string>> = options.protocolTypes ?? typeNames;
@@ -183,7 +193,8 @@ export function generateTypes(inputs: readonly CollectionSchemaInput[], options:
       requiredRelations = false;
     for (const [key, property] of properties) {
       const relation = target(property);
-      const type = relation === undefined ? valueType(property) : `Identifier<${literal(relation)}>`;
+      const computed = property['x-kn-computed'] === true;
+      const type = relation === undefined ? valueType(property, !computed) : `Identifier<${literal(relation)}>`;
       if (
         relation !== undefined &&
         input.schema.readOnly !== true &&
@@ -191,7 +202,7 @@ export function generateTypes(inputs: readonly CollectionSchemaInput[], options:
         property['x-kn-derived'] !== true
       )
         imports.add('Identifier');
-      const nullable = required.has(key) ? '' : ' | null';
+      const nullable = required.has(key) || (computed && explicitNull(property)) ? '' : ' | null';
       const member = `${docs(property)}  readonly ${key}: ${relation === undefined ? type + nullable : `ToOne<${literal(relation)}>`};`;
       (relation === undefined ? attributes : relationships).push(member);
       if (property.readOnly === true || property['x-kn-derived'] === true) continue;

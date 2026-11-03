@@ -188,8 +188,22 @@ it('generates exact computed NUMBER anyOf reads and excludes every computed writ
   expect(new RegExp(numericPattern).test('1.20')).toBe(false);
   const result = generateTypes([
     input({
+      required: ['exact', 'computedText', 'computedBoolean', 'ordinary'],
       properties: {
         label: { type: 'string' },
+        ordinary: { type: ['string', 'null'] },
+        computedText: {
+          type: ['string', 'null'],
+          readOnly: true,
+          'x-kn-computed': true,
+          'x-kn-formula-return-type': 'TEXT',
+        },
+        computedBoolean: {
+          type: ['boolean', 'null'],
+          readOnly: true,
+          'x-kn-computed': true,
+          'x-kn-formula-return-type': 'BOOLEAN',
+        },
         exact: {
           readOnly: true,
           'x-kn-computed': true,
@@ -205,12 +219,21 @@ it('generates exact computed NUMBER anyOf reads and excludes every computed writ
     }),
   ]);
   expect(result).toContain('readonly exact: number | string | null;');
+  expect(result).toContain('readonly computedText: string | null;');
+  expect(result).toContain('readonly computedBoolean: boolean | null;');
+  expect(result).toContain('readonly ordinary: string;');
   expect(result).toContain('readonly values: (number | string | null)[] | null;');
   const create = result.split('export interface OrdersCreate')[1]?.split('export interface OrdersUpdate')[0];
   const update = result.split('export interface OrdersUpdate')[1]?.split('declare module')[0];
   expect(create).not.toContain('exact');
+  expect(create).not.toContain('computedText');
+  expect(create).not.toContain('computedBoolean');
+  expect(update).not.toContain('computedText');
+  expect(update).not.toContain('computedBoolean');
   expect(update).not.toContain('exact');
   expect(create).toContain('readonly label?: string | null;');
+  expect(create).toContain('readonly ordinary: string;');
+  expect(update).toContain('readonly ordinary?: string;');
   const parsed = ts.transpileModule(result, {
     compilerOptions: { module: ts.ModuleKind.ESNext },
     reportDiagnostics: true,

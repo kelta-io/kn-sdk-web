@@ -134,3 +134,7 @@ storage from presentation. Missing legacy metadata remains undefined.
 Schema code generation preserves anyOf branch unions (including exact computed decimal
 number/string/null reads and nested nullable arrays). Generated readOnly computed properties
 stay absent from create/update types; the actual Core87 dynamic property is a regression fixture.
+
+For computed read attributes, required means present: an explicit null branch remains in the
+read type even for required NUMBER/TEXT/BOOLEAN results. Ordinary attribute/write nullability
+semantics stay unchanged.
