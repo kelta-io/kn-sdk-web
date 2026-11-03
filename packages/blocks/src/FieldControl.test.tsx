@@ -139,8 +139,9 @@ describe('FieldControl', () => {
       <Controlled name="fee" initial={toControlValue('currency', 12.5, { currency_code: 'EUR' })} onChange={changes} />,
     );
     const amount = await screen.findByTestId('field-fee');
-    expect(amount).toHaveAttribute('step', '0.01');
-    expect(amount).toHaveValue(12.5);
+    expect(amount).toHaveAttribute('type', 'text');
+    expect(amount).toHaveAttribute('inputmode', 'decimal');
+    expect(amount).toHaveValue('12.5');
     expect(amount).toHaveAccessibleName(/^Fee/);
     // The code input is bound to the entry's companion suffix, not to the type key.
     const code = screen.getByTestId('field-fee-currency_code');

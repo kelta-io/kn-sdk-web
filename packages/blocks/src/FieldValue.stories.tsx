@@ -109,3 +109,23 @@ export const ComputedValues: Story = () => {
     </FakeBlocks>
   );
 };
+
+/** An exact DECIMAL wire string (spec p2/05 D9), including pennies beyond Number precision. */
+export const PreciseCurrency: Story = () => {
+  const [server] = useState(() => sampleServer());
+  const fee = VENUES.fields.find((field) => field.name === 'fee');
+  return (
+    <FakeBlocks server={server}>
+      <div className="p-4">
+        {fee && (
+          <FieldValue
+            field={fee}
+            value="1234567890123456.12"
+            attributes={{ fee_currency_code: 'USD' }}
+            testId="precise-currency"
+          />
+        )}
+      </div>
+    </FakeBlocks>
+  );
+};

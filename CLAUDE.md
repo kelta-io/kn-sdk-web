@@ -45,6 +45,10 @@ with a read-only deploy key in its `KN_DEPLOY_KEYS`. Inside this workspace `@kn/
   table and core config schemas, then runs `scripts/sdk-core-types.ts`. The core freshness test
   regenerates those types. Keep their generated formatting: the Biome override disables only
   formatting/import organization; lint and TypeScript still check the output.
+- `ResourceObject<T,A,R>` retains optional resource `meta` through the generated
+  `RecordResource['meta']` contract, including `formulaErrors` and generated diagnostics.
+  Bundled/generated/custom records, sparse selections and included resources share this type;
+  it is distinct from document paging metadata and does not make metadata writable.
 - `ref(type, id)`, `includedIndex(document)` and `related(document, resource, name)`
   resolve relationship linkage within a document without fetching. The index is nested by type
   then ID; missing/null or incomplete linkage resolves to undefined. To-many linkage preserves

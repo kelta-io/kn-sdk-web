@@ -38,3 +38,8 @@ test('unsaved collection formula editor edits without dispatch or WASM', async (
   await expect(page.getByText('Save the collection before checking or previewing this expression.')).toBeVisible();
   expect(requests).toEqual([]);
 });
+
+test('decimal currency strings keep pennies in the pinned browser Intl implementation', async ({ page }) => {
+  await page.goto('/?story=blocks-field-value--precise-currency');
+  await expect(page.getByTestId('precise-currency')).toHaveText('$1,234,567,890,123,456.12');
+});

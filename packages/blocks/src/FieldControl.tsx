@@ -161,6 +161,8 @@ function Control({
   disabled,
 }: ControlProps): ReactNode {
   const testId = `field-${field.name}`;
+  const { storageTypeOf } = useRenderers();
+  const decimal = storageTypeOf(field) === 'decimal';
   const text = typeof value === 'string' ? value : '';
   const blur = onBlur === undefined ? {} : { onBlur };
   switch (renderer) {
@@ -248,7 +250,9 @@ function Control({
           {...aria}
           {...blur}
           testId={testId}
-          {...inputType(renderer)}
+          {...(decimal && ['number', 'percent', 'integer'].includes(renderer)
+            ? { type: 'text', inputMode: 'decimal' as const }
+            : inputType(renderer))}
           value={text}
           onChange={(event) => onChange(event.target.value)}
           disabled={disabled}
@@ -312,7 +316,7 @@ interface Part {
  */
 function PartsControl({ aria, renderer, field, value, onChange, onBlur, disabled }: PartsControlProps): ReactNode {
   const t = useT();
-  const { companionsOf } = useRenderers();
+  const { companionsOf, storageTypeOf } = useRenderers();
   const parts: ControlParts = isControlParts(value)
     ? value
     : (toControlValue(
@@ -326,7 +330,10 @@ function PartsControl({ aria, renderer, field, value, onChange, onBlur, disabled
           {
             key: AMOUNT,
             labelKey: 'blocks.currency.amount',
-            input: { type: 'number', step: '0.01', inputMode: 'decimal' },
+            input:
+              storageTypeOf(field) === 'decimal'
+                ? { type: 'text', inputMode: 'decimal' }
+                : { type: 'number', step: '0.01', inputMode: 'decimal' },
             className: 'min-w-0 flex-1',
           },
           ...Object.keys(parts)

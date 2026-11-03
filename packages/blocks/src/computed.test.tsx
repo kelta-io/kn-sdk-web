@@ -110,7 +110,7 @@ it('ordinary read-only currency and geolocation retain disabled composite contro
     <>
       <FieldControl
         field={field('fee', 'CURRENCY', { readOnly: true })}
-        value={toControlValue('currency', '12.30', { currency_code: 'USD' })}
+        value={toControlValue('currency', '1234567890123456.12', { currency_code: 'USD' })}
         onChange={changed}
         id="readonly-fee"
       />
@@ -123,7 +123,7 @@ it('ordinary read-only currency and geolocation retain disabled composite contro
     </>,
   );
   const fee = await screen.findByTestId('field-fee');
-  expect(fee).toHaveValue(12.3);
+  expect(fee).toHaveValue('1234567890123456.12');
   expect(fee).toBeDisabled();
   expect(screen.getByTestId('field-fee-currency_code')).toHaveValue('USD');
   expect(screen.getByTestId('field-fee-currency_code')).toBeDisabled();

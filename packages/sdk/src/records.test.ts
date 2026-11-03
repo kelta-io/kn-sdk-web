@@ -1,13 +1,15 @@
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
+import type { ComponentsRecord } from './generated/core.ts';
 import { type ApiClient, createApiClient } from './http/client.ts';
 import { ref } from './jsonapi.ts';
 import { MAX_PAGES } from './pages.ts';
+import type { FormulaDiagnostic, FormulaDiagnosticErrors } from './protocol.ts';
 import { records } from './records.ts';
 import type { Identifier, ResourceObject, ToOne } from './typed.ts';
 
 type Invoice = ResourceObject<
   'invoices',
-  { readonly number: string; readonly status: 'open' | 'paid' },
+  { readonly number: string; readonly status: 'open' | 'paid'; readonly total: number | string | null },
   { readonly account: ToOne<'accounts'> }
 >;
 interface InvoiceCreate {
@@ -26,7 +28,8 @@ declare module '@kn/sdk' {
 const invoice: Invoice = {
   type: 'invoices',
   id: 'a',
-  attributes: { number: 'N-1', status: 'open' },
+  attributes: { number: 'N-1', status: 'open', total: null },
+  meta: { formulaErrors: { total: { code: 'DIVISION_BY_ZERO', message: 'Division by zero' } } },
   relationships: { account: { data: ref('accounts', 'account-1') } },
 };
 function page(data: readonly Invoice[], next: string | null = null) {
@@ -75,6 +78,32 @@ describe('typed record client', () => {
     expectTypeOf(one.data.attributes).toEqualTypeOf<{ readonly status: 'open' | 'paid' }>();
     expect(calls[0]?.url.pathname).toBe('/acme/api/invoices/a%2Fb%3Fc');
     expect(one.document.data.id).toBe('a');
+  });
+  it('retains generated resource diagnostics through typed get/list/sparse responses', async () => {
+    const get = fixture(() => ({ data: invoice, included: [invoice] }));
+    const single = await records(get.client, 'invoices').get('a', { fields: { invoices: ['total'] } });
+    expectTypeOf(single.data.meta?.formulaErrors).toEqualTypeOf<FormulaDiagnosticErrors | undefined>();
+    expectTypeOf(single.data.meta?.formulaErrors?.total).toEqualTypeOf<FormulaDiagnostic | undefined>();
+    expectTypeOf(single.data.attributes).toEqualTypeOf<{ readonly total: number | string | null }>();
+    expect(single.data.attributes.total).toBeNull();
+    expect(single.data.meta?.formulaErrors?.total?.code).toBe('DIVISION_BY_ZERO');
+    expect(single.document.data.meta).toBe(single.data.meta);
+    expect(single.document.included?.[0]?.meta?.formulaErrors?.total?.code).toBe('DIVISION_BY_ZERO');
+    const list = fixture(() => page([invoice]));
+    const many = await records(list.client, 'invoices').list({ fields: { invoices: ['total'] } });
+    expect(many.data[0]?.meta?.formulaErrors?.total?.message).toBe('Division by zero');
+    expect(many.document.meta.page.total).toBe(1);
+    // This same generated meta contract exists on bundled generated Core records.
+    const known = (value: ComponentsRecord): FormulaDiagnostic | undefined => value.meta?.formulaErrors?.computedLabel;
+    expectTypeOf(known).returns.toEqualTypeOf<FormulaDiagnostic | undefined>();
+  });
+  it('unknown collection metadata is optional and stays on its resource', async () => {
+    const { client } = fixture(() => ({ data: { ...invoice, type: 'custom-values' } }));
+    const result = await records(client, 'custom-values').get('a');
+    expectTypeOf(result.data.meta?.formulaErrors).toEqualTypeOf<FormulaDiagnosticErrors | undefined>();
+    expect(result.data.meta?.formulaErrors?.total?.code).toBe('DIVISION_BY_ZERO');
+    const missing = fixture(() => ({ data: { type: 'custom-values', id: 'a', attributes: {}, relationships: {} } }));
+    expect((await records(missing.client, 'custom-values').get('a')).data.meta).toBeUndefined();
   });
   it('writes controlled type/ID and relationship linkage, preserving If-Match', async () => {
     const { client, calls } = fixture();
@@ -170,6 +199,19 @@ async function typeErrors(client: ApiClient) {
     // @ts-expect-error Relationship targets retain their collection type.
     relationships: { account: ref('users', 'a') },
   });
+  await records(client, 'invoices').update('a', {
+    attributes: { status: 'paid' },
+    // @ts-expect-error Resource metadata is a response contract, never a writable envelope.
+    meta: { formulaErrors: {} },
+  });
+  const invalid: FormulaDiagnosticErrors = {
+    total: {
+      // @ts-expect-error Diagnostic codes come from the generated closed protocol enum.
+      code: '#ERROR',
+      message: 'Not a typed diagnostic',
+    },
+  };
+  void invalid;
   // @ts-expect-error Known collection fields exclude arbitrary names.
   await records(client, 'invoices').list({ fields: { invoices: ['unknown'] } });
 }
