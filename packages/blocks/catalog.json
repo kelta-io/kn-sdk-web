@@ -358,6 +358,155 @@
     "a11y": {
       "keyboard": [
         {
+          "action": "Moves through the expression, result type, Check formula and Preview controls.",
+          "keys": "Tab"
+        },
+        {
+          "action": "Activates a diagnostic and focuses its UTF-16 position in the expression.",
+          "keys": "Enter or Space"
+        }
+      ],
+      "notes": "Controls have explicit labels. Busy and validation/preview results are announced. Diagnostics describe the expression. No record is fetched; preview environment comes from the server check.",
+      "pattern": "form"
+    },
+    "category": "data",
+    "codeExport": {
+      "module": "@kn/blocks",
+      "name": "FormulaEditor"
+    },
+    "description": "A controlled computed-field expression editor with server checks and explicit bounded previews.",
+    "displayName": "Formula editor",
+    "events": [
+      {
+        "description": "The edited expression and declared result type.",
+        "name": "change",
+        "payloadSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "expression": {
+              "type": "string"
+            },
+            "returnType": {
+              "enum": [
+                "TEXT",
+                "NUMBER",
+                "BOOLEAN"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "expression",
+            "returnType"
+          ],
+          "type": "object"
+        }
+      }
+    ],
+    "icon": "pencil",
+    "key": "kn.formula-editor",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "collectionId": {
+          "title": "Collection ID",
+          "type": "string",
+          "x-kn-order": 0
+        },
+        "computedFields": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Computed field names",
+          "type": "array",
+          "x-kn-order": 5
+        },
+        "disabled": {
+          "default": false,
+          "title": "Disabled",
+          "type": "boolean",
+          "x-kn-order": 6
+        },
+        "fieldId": {
+          "title": "Existing field ID",
+          "type": "string",
+          "x-kn-order": 1
+        },
+        "fieldSchema": {
+          "title": "Current logical field schema",
+          "type": "object",
+          "x-kn-order": 3
+        },
+        "sampleValues": {
+          "title": "Explicit sample attributes",
+          "type": "object",
+          "x-kn-order": 4
+        },
+        "value": {
+          "additionalProperties": false,
+          "properties": {
+            "expression": {
+              "type": "string"
+            },
+            "returnType": {
+              "enum": [
+                "TEXT",
+                "NUMBER",
+                "BOOLEAN"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "expression",
+            "returnType"
+          ],
+          "title": "Formula",
+          "type": "object",
+          "x-kn-order": 2
+        }
+      },
+      "required": [
+        "collectionId",
+        "value",
+        "fieldSchema"
+      ],
+      "type": "object"
+    },
+    "slots": [],
+    "testIds": {
+      "parts": [
+        {
+          "description": "A failed check or unavailable preview.",
+          "id": "error-message"
+        },
+        {
+          "description": "Server validity, diagnostics and explicit preview environment.",
+          "id": "formula-check-result"
+        },
+        {
+          "description": "The controlled expression input.",
+          "id": "formula-expression"
+        },
+        {
+          "description": "A scalar value or typed-null diagnostic.",
+          "id": "formula-preview"
+        },
+        {
+          "description": "The declared result type, locked for existing fields.",
+          "id": "formula-return-type"
+        }
+      ],
+      "root": "formula-editor"
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [
+        {
           "action": "Cycles Close, Keep editing and Reload latest.",
           "keys": "Tab"
         },

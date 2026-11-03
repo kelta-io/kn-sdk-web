@@ -22,8 +22,12 @@ button?.addEventListener('click', async () => {
     } finally {
       engine.dispose();
     }
-  } catch {
-    result.textContent = 'failed';
+  } catch (error) {
+    // Fixed public fixtures only: preserve the cause when the artifact proof fails.
+    result.textContent = JSON.stringify({
+      passed: false,
+      error: error instanceof Error ? `${error.name}: ${error.message}` : 'Unknown proof failure',
+    });
   }
 });
 

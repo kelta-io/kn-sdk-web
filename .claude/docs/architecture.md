@@ -111,3 +111,15 @@ contract. List filter controls use generated operand metadata instead of splitti
 machine values. Invalid JSON array input is indicated locally while retaining the previous
 valid query. Type generation continues deriving multi record/write types from `type: array`
 and `items: {type: string}`; picklist labels are annotations, never enum-narrowed record values.
+
+### Formula editor (p2/16)
+
+`@kn/blocks` exports `FormulaEditor` over generated protocol definitions and the normal
+`records()` client. The host supplies immutable collection field metadata, sample values and
+computed names. Checking is server-authoritative; scalar preview alone lazily imports the
+`@kn/formula` peer. Computed dependencies use the checked server preview. The editor owns no
+record fetch, ambient clock or field save. See the blocks README for the public contract.
+
+The multi-page browser harness uses strict entry signatures so loading a lazy shared module
+from the standalone formula proof cannot execute the catalog app's mount code. Both entries
+keep the same CSP, external scripts and exact WASM artifact verification.

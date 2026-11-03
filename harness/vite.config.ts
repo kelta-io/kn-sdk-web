@@ -13,7 +13,12 @@ export default defineConfig({
   build: {
     outDir: fileURLToPath(new URL('../build/harness', import.meta.url)),
     emptyOutDir: true,
-    rollupOptions: { input: { catalog: `${root}index.html`, formula: `${root}formula.html` } },
+    rolldownOptions: {
+      input: { catalog: `${root}index.html`, formula: `${root}formula.html` },
+      // The standalone proof must never execute the catalog app while loading a shared
+      // lazy dependency. Strict entry signatures give each HTML entry its own facade.
+      preserveEntrySignatures: 'strict',
+    },
     // No inline modulepreload polyfill or data: assets: everything is a file under 'self'.
     modulePreload: { polyfill: false },
     assetsInlineLimit: 0,

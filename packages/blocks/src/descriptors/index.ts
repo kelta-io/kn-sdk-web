@@ -7,6 +7,7 @@ import { blocksProviderDescriptor } from './blocks-provider.ts';
 import { confirmDialogDescriptor } from './confirm-dialog.ts';
 import { fieldControlDescriptor } from './field-control.ts';
 import { fieldValueDescriptor } from './field-value.ts';
+import { formulaEditorDescriptor } from './formula-editor.ts';
 import { recordConflictDialogDescriptor } from './record-conflict-dialog.ts';
 import { recordDetailDescriptor } from './record-detail.ts';
 import { recordFormDescriptor } from './record-form.ts';
@@ -19,6 +20,7 @@ export {
   confirmDialogDescriptor,
   fieldControlDescriptor,
   fieldValueDescriptor,
+  formulaEditorDescriptor,
   recordConflictDialogDescriptor,
   recordDetailDescriptor,
   recordFormDescriptor,
@@ -33,6 +35,7 @@ export const DESCRIPTORS: readonly ComponentDescriptor[] = [
   confirmDialogDescriptor,
   fieldControlDescriptor,
   fieldValueDescriptor,
+  formulaEditorDescriptor,
   recordConflictDialogDescriptor,
   recordDetailDescriptor,
   recordFormDescriptor,

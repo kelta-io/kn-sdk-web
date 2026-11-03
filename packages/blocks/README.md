@@ -49,3 +49,29 @@ of the client setting `ui.map.image-url`, a URL template with `{lat}`, `{lng}`, 
 a value and every placeholder it names has one, and falls back to the coordinates when the image
 fails to load (the CSP's `edge.image-origins` does not list its origin). The settings come from
 `BlocksProvider`'s `settings` (`/api/me/settings` by key).
+
+## Formula metadata editor (p2/16)
+
+`FormulaEditor` edits a controlled `{expression, returnType}` definition inside the normal
+API and translation providers. Pass the collection ID, current immutable `fieldSchema`, and
+`onChange`; for an existing field, also pass `fieldId` to lock its return type. Saving the
+field remains the parent's job and always runs Core's authoritative validation.
+
+**Check formula** posts the current definition and optional caller-supplied `sampleValues`
+to `/api/formula-checks` through the shared JSON:API client. Invalid definitions show ordered
+diagnostics with expression focus positions; errors preserve the draft. Samples never trigger
+a record fetch. Update metadata and samples by replacing their immutable snapshots, which
+invalidates previous checks and ignores pending responses from an older context.
+
+**Preview** initializes `@kn/formula` lazily, using the check's explicit time, tenant zone,
+limits, engine version and tzdb version. Exact decimal results remain strings. Supply
+`computedFields` from collection metadata: previews referencing those fields use Core's
+checked dependency graph rather than trusting supplied computed values. Every local preview
+also must match the authoritative server result and diagnostic; absent or stale computed
+classification cannot make a forged computed sample appear as a valid preview. Unavailable or
+mismatched engines leave the draft editable. The blocks package requires the matching formula
+peer, but mounting or checking the editor does not fetch WASM.
+
+The descriptor and eight stories cover the public component. Browser checks exercise the
+real shipped WASM under the shell CSP and Trusted Types and verify its manifest hash. This
+shared editor does not complete the shell's field setup integration or the full slice gate.

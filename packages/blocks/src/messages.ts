@@ -2,6 +2,22 @@ import type { Messages } from '@kn/ui';
 
 /** `@kn/blocks`' English messages. The shell merges `{...uiMessages, ...blocksMessages, ...shellMessages}`. */
 export const blocksMessages: Messages = {
+  'blocks.formula.expression': 'Expression',
+  'blocks.formula.returnType': 'Result type',
+  'blocks.formula.type.TEXT': 'Text',
+  'blocks.formula.type.NUMBER': 'Number',
+  'blocks.formula.type.BOOLEAN': 'Boolean',
+  'blocks.formula.check': 'Check formula',
+  'blocks.formula.checking': 'Checking formula…',
+  'blocks.formula.preview': 'Preview',
+  'blocks.formula.previewing': 'Preparing preview…',
+  'blocks.formula.valid': 'Formula is valid',
+  'blocks.formula.invalid': 'Correct the formula before saving',
+  'blocks.formula.position': '(character {position})',
+  'blocks.formula.environment': 'Preview time: {now} · Time zone: {tz}',
+  'blocks.formula.null': 'No value (null)',
+  'blocks.formula.unavailable': 'Preview is unavailable',
+  'blocks.formula.reload': 'Check the formula again or reload to use the current engine.',
   'blocks.filter.stringArray': 'Enter a JSON array of strings',
   'blocks.picklist.empty': 'Select a value',
   'blocks.picklist.freeValue': 'New value',
