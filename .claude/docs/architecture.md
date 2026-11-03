@@ -123,3 +123,10 @@ record fetch, ambient clock or field save. See the blocks README for the public 
 The multi-page browser harness uses strict entry signatures so loading a lazy shared module
 from the standalone formula proof cannot execute the catalog app's mount code. Both entries
 keep the same CSP, external scripts and exact WASM artifact verification.
+
+Computed values use generated collection `computed/readOnly/returnType` and generated resource
+`meta.formulaErrors`; shared field rendering never evaluates formulas or loads WASM. Forms and
+inline edit exclude computed/read-only values; list query affordances exclude unsupported
+computed targets. The `useFieldTypes` facade also retains checked generated `storageType` and
+`storageConfig.many` independently of renderer/formatter, so schema consumers never infer logical
+storage from presentation. Missing legacy metadata remains undefined.

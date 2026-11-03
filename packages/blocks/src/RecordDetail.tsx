@@ -182,6 +182,7 @@ function RecordDetailBody({ collection, routes, actions, schema, record, etag, r
                     value={fieldValue(record, field.name)}
                     reference={referenceOf(references, field, record)}
                     attributes={record.attributes}
+                    diagnostic={record.meta?.formulaErrors?.[field.name]}
                     map
                   />
                 </div>
@@ -325,6 +326,7 @@ function InlineField({ collection, field, record, etag, references, reload }: In
             reference={referenceOf(references, field, record)}
             linkReference={false}
             attributes={record.attributes}
+            diagnostic={record.meta?.formulaErrors?.[field.name]}
             map
           />
           <Icon

@@ -19,7 +19,7 @@ const EMPTY_VALUES: Readonly<Record<string, never>> = Object.freeze({});
 const NO_COMPUTED: readonly string[] = Object.freeze([]);
 
 export interface FormulaEditorProps {
-  readonly collectionId: string;
+  readonly collectionId?: string;
   readonly fieldId?: string;
   readonly value: FormulaDefinition;
   readonly onChange: (value: FormulaDefinition) => void;
@@ -98,7 +98,7 @@ export function FormulaEditor({
   }
 
   async function validate() {
-    if (disabled || busy !== null || !value.expression.trim()) return;
+    if (!collectionId || disabled || busy !== null || !value.expression.trim()) return;
     const snapshot = inputs.current;
     const request = ++generation.current;
     setBusy('check');
@@ -110,7 +110,7 @@ export function FormulaEditor({
       type: 'formula-checks',
       attributes: { expression: snapshot.expression, returnType: snapshot.returnType, values: snapshot.sampleValues },
       relationships: {
-        collectionId: { data: { type: 'collections', id: snapshot.collectionId } },
+        collectionId: { data: { type: 'collections', id: collectionId } },
         ...(snapshot.fieldId === undefined ? {} : { fieldId: { data: { type: 'fields', id: snapshot.fieldId } } }),
       },
     } satisfies FormulaCheckRequest['data'];
@@ -141,7 +141,7 @@ export function FormulaEditor({
   }
 
   async function evaluate() {
-    if (disabled || busy !== null || !check?.valid) return;
+    if (!collectionId || disabled || busy !== null || !check?.valid) return;
     const snapshot = inputs.current;
     const request = ++generation.current;
     setBusy('preview');
@@ -235,11 +235,12 @@ export function FormulaEditor({
           </NativeSelect>
         )}
       </Field>
+      {!collectionId ? <p className="text-sm text-muted-fg">{t('blocks.formula.saveCollectionFirst')}</p> : null}
       <div className="flex flex-wrap items-center gap-2">
         <Button
           type="button"
           size="sm"
-          disabled={disabled || busy !== null || !value.expression.trim()}
+          disabled={!collectionId || disabled || busy !== null || !value.expression.trim()}
           onClick={() => void validate()}
         >
           {t(busy === 'check' ? 'blocks.formula.checking' : 'blocks.formula.check')}
@@ -248,7 +249,7 @@ export function FormulaEditor({
           type="button"
           size="sm"
           variant="secondary"
-          disabled={disabled || busy !== null || !check?.valid}
+          disabled={!collectionId || disabled || busy !== null || !check?.valid}
           onClick={() => void evaluate()}
         >
           {t(busy === 'preview' ? 'blocks.formula.previewing' : 'blocks.formula.preview')}

@@ -13,6 +13,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { useApi } from './context.tsx';
+import type { FieldTypesAttributes } from './generated/core.ts';
 import type { ApiClient, ApiResponse } from './http/client.ts';
 import type { JsonApiDocument, JsonApiListDocument, RecordWrite } from './jsonapi.ts';
 import { fetchAllByKey } from './pages.ts';
@@ -26,6 +27,7 @@ import {
   type SelectedRecord,
 } from './records.ts';
 import { fetchCollectionDefinition } from './resources.ts';
+import fieldTypeSchema from './schemas/core/field-types.v1.schema.json' with { type: 'json' };
 import type { CollectionTypes } from './typed.ts';
 
 type HookRecord<C extends string, Q = unknown> = C extends keyof CollectionTypes
@@ -149,7 +151,16 @@ export interface FieldTypeCompanion {
   readonly displayName: string;
 }
 
+function storageType(value: unknown): FieldTypesAttributes['storageType'] | undefined {
+  return typeof value === 'string' && (fieldTypeSchema.properties.storageType.enum as readonly string[]).includes(value)
+    ? (value as FieldTypesAttributes['storageType'])
+    : undefined;
+}
+
 export interface FieldTypeEntry {
+  /** Logical storage semantics from the public catalog, independent of display formatter. */
+  readonly storageType?: FieldTypesAttributes['storageType'];
+  readonly many?: boolean;
   readonly key: string;
   readonly displayName: string;
   /** The control's key (and the display's, without a `formatter`). */
@@ -186,7 +197,13 @@ export function useFieldTypes(): UseQueryResult<ReadonlyMap<string, FieldTypeEnt
       for (const row of rows) {
         const a = row.attributes;
         if (typeof a.key === 'string') {
+          const storage = storageType(a.storageType);
+          const config = a.storageConfig;
           entries.set(a.key, {
+            ...(storage === undefined ? {} : { storageType: storage }),
+            ...(typeof config === 'object' && config !== null && !Array.isArray(config)
+              ? { many: (config as Record<string, unknown>).many === true }
+              : {}),
             key: a.key,
             displayName: typeof a.displayName === 'string' ? a.displayName : a.key,
             renderer: typeof a.renderer === 'string' ? a.renderer : null,

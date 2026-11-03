@@ -7,7 +7,7 @@ export const fieldValueDescriptor: ComponentDescriptor = {
   description: "Shows one field's value by its field type's formatter.",
   category: 'data',
   icon: 'file',
-  version: '1.0.0',
+  version: '1.1.0',
   placements: [],
   codeExport: {
     module: '@kn/blocks',
@@ -16,6 +16,12 @@ export const fieldValueDescriptor: ComponentDescriptor = {
   propsSchema: {
     type: 'object',
     properties: {
+      diagnostic: {
+        type: 'object',
+        title: 'Formula diagnostic',
+        description: 'The generated resource meta.formulaErrors entry for this field, only when its value is present.',
+        'x-kn-order': 8,
+      },
       field: {
         type: 'object',
         title: 'Field',

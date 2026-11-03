@@ -18,7 +18,16 @@ const LIMITS = { maxExpressionBytes: 65536, maxNesting: 512, maxEvaluationSteps:
 function Example({
   mode = 'default',
 }: {
-  mode?: 'default' | 'empty' | 'disabled' | 'existing' | 'invalid' | 'error' | 'loading' | 'runtime-error';
+  mode?:
+    | 'default'
+    | 'empty'
+    | 'disabled'
+    | 'existing'
+    | 'invalid'
+    | 'error'
+    | 'loading'
+    | 'runtime-error'
+    | 'collection-draft';
 }) {
   const [value, setValue] = useState<FormulaDefinition>({
     expression:
@@ -68,7 +77,7 @@ function Example({
   return (
     <FakeBlocks server={server}>
       <FormulaEditor
-        collectionId="story-collection"
+        {...(mode === 'collection-draft' ? {} : { collectionId: 'story-collection' })}
         {...(mode === 'existing' ? { fieldId: 'story-field' } : {})}
         value={value}
         onChange={setValue}
@@ -89,3 +98,5 @@ export const ServiceError: Story = () => <Example mode="error" />;
 export const Loading: Story = () => <Example mode="loading" />;
 
 export const RuntimeError: Story = () => <Example mode="runtime-error" />;
+
+export const CollectionDraft: Story = () => <Example mode="collection-draft" />;

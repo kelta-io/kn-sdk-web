@@ -81,6 +81,8 @@ export const blocksMessages: Messages = {
   'blocks.richText.underline': 'Underline',
   'blocks.richText.bulletList': 'Bulleted list',
   'blocks.richText.numberedList': 'Numbered list',
+  'blocks.value.computedError': '{field}: {message} ({code})',
+  'blocks.formula.saveCollectionFirst': 'Save the collection before checking or previewing this expression.',
   'blocks.value.empty': '—',
   'blocks.value.yes': 'Yes',
   'blocks.value.no': 'No',

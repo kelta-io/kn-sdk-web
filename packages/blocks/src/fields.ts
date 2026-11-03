@@ -78,9 +78,27 @@ export function isEditable(
 ): boolean {
   return (
     !field.systemMaintained &&
+    !field.computed &&
+    !field.readOnly &&
     !schema.readOnly &&
     !(mode === 'update' && field.immutable) &&
     fieldVisibility(permissions, schema.name, field.name) === 'VISIBLE'
+  );
+}
+
+/** Query support comes from the current descriptor, never a field-type key. */
+export function isQueryable(field: CollectionSchemaField | undefined, operator?: string): boolean {
+  return (
+    !field?.computed &&
+    (field?.operators === undefined ||
+      (operator === undefined ? field.operators.length > 0 : field.operators.some((value) => value.name === operator)))
+  );
+}
+export function isSortable(field: CollectionSchemaField | undefined): boolean {
+  return (
+    field !== undefined &&
+    isQueryable(field) &&
+    !field?.operators?.some((operator) => operator.operand === 'string-array')
   );
 }
 

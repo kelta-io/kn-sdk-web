@@ -35,7 +35,7 @@ import { BlockError } from './BlockError.tsx';
 import { ConfirmDialog } from './ConfirmDialog.tsx';
 import { RouteLink, type RouteNames, useBlocks } from './context.tsx';
 import { FieldValue } from './FieldValue.tsx';
-import { collectionLabel, displayValue, listColumns, objectPermission } from './fields.ts';
+import { collectionLabel, displayValue, isQueryable, isSortable, listColumns, objectPermission } from './fields.ts';
 import { useReferenceLabels, useRenderers } from './hooks.ts';
 import { SearchBox } from './SearchBox.tsx';
 
@@ -133,6 +133,13 @@ function filterCriteria(
   const found: NonNullable<CollectionQuery['filter']> = {};
   for (const filter of filters) {
     const op = operatorOf(filter);
+    if (
+      !isQueryable(
+        schema.fields.find((field) => field.name === filter.field),
+        op ?? undefined,
+      )
+    )
+      continue;
     if (op === null) continue;
     let value: string | number | boolean | undefined;
     switch (filter.control) {
@@ -218,13 +225,21 @@ function RecordListBody({
     () =>
       schema.displayField === null
         ? { field: 'id', op: 'eq' }
-        : displayField !== undefined && ['text', 'textarea'].includes(rendererOf(displayField))
+        : isQueryable(displayField, 'icontains') &&
+            displayField !== undefined &&
+            ['text', 'textarea'].includes(rendererOf(displayField))
           ? { field: displayField.name, op: 'icontains' }
           : null,
     [schema.displayField, displayField, rendererOf],
   );
 
   const [searchText, setSearchText] = useState('');
+  const activeFilters = filters.filter((filter) =>
+    isQueryable(
+      schema.fields.find((field) => field.name === filter.field),
+      filter.op,
+    ),
+  );
   const [filterState, setFilterState] = useState<FilterState>(() => initialFilters(filters));
   const [filterText, setFilterText] = useState<Readonly<Record<string, string>>>({});
   const [sort, setSort] = useState<Sort | null>(null);
@@ -241,7 +256,9 @@ function RecordListBody({
     }
     return {
       filter,
-      ...(sort === null ? {} : { sort: [sort.desc ? `-${sort.field}` : sort.field] }),
+      ...(sort === null || !isSortable(schema.fields.find((field) => field.name === sort.field))
+        ? {}
+        : { sort: [sort.desc ? `-${sort.field}` : sort.field] }),
       page: { number: page },
     };
   }, [search, searchText, filters, filterState, filterText, sort, page, schema]);
@@ -297,7 +314,7 @@ function RecordListBody({
           ) : undefined
         }
       />
-      {search === null && filters.length === 0 ? null : (
+      {search === null && activeFilters.length === 0 ? null : (
         <Toolbar label={t('blocks.list.filters')} className="flex flex-wrap items-end gap-3">
           {search === null ? null : (
             <SearchBox
@@ -306,7 +323,7 @@ function RecordListBody({
               onSearch={changed(setSearchText)}
             />
           )}
-          {filters.map((filter) => (
+          {activeFilters.map((filter) => (
             <FilterControl
               key={filter.field}
               filter={filter}
@@ -346,7 +363,7 @@ function RecordListBody({
               <TableHead>
                 <tr>
                   {shown.map((field) =>
-                    field.operators?.some((operator) => operator.operand === 'string-array') ? (
+                    !isSortable(field) ? (
                       <TableHeaderCell key={field.name} testId={`header-${field.name}`}>
                         {field.displayName ?? field.name}
                       </TableHeaderCell>
@@ -388,6 +405,7 @@ function RecordListBody({
                             reference={target}
                             linkReference={column !== 0}
                             attributes={record.attributes}
+                            diagnostic={record.meta?.formulaErrors?.[field.name]}
                             className="inline-block max-w-80 truncate whitespace-nowrap align-middle"
                           />
                         );

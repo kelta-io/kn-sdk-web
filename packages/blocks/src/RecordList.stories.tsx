@@ -1,7 +1,9 @@
 import type { Story, StoryDefault } from '@ladle/react';
 import { useState } from 'react';
 import { RecordList } from './RecordList.tsx';
-import { errorResponse } from './testing/fakeServer.ts';
+import { COMPUTED, COMPUTED_RECORD } from './testing/computed.ts';
+import { createFakeServer, errorResponse } from './testing/fakeServer.ts';
+import { FIELD_TYPES } from './testing/fixtures.ts';
 import { FakeBlocks, ROUTES, sampleServer } from './testing/harness.tsx';
 
 /** Keyboard and ARIA notes: each component's descriptor `a11y` (Ladle's descriptor panel, spec p2/09 K6). */
@@ -70,6 +72,17 @@ export const LoadError: Story = () => {
   return (
     <FakeBlocks server={server}>
       <RecordList collection="tasks" routes={ROUTES} />
+    </FakeBlocks>
+  );
+};
+
+export const ComputedValues: Story = () => {
+  const [server] = useState(() =>
+    createFakeServer({ collections: [{ schema: COMPUTED, records: [COMPUTED_RECORD] }], fieldTypes: FIELD_TYPES }),
+  );
+  return (
+    <FakeBlocks server={server}>
+      <RecordList collection="computations" routes={ROUTES} />
     </FakeBlocks>
   );
 };

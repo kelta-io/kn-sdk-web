@@ -313,3 +313,22 @@ describe('FormulaEditor', () => {
     expect(runtime.initialize).not.toHaveBeenCalled();
   });
 });
+
+function Draft() {
+  const [value, setValue] = useState<FormulaDefinition>({ expression: '', returnType: 'NUMBER' });
+  return <FormulaEditor value={value} onChange={setValue} fieldSchema={SCHEMA} />;
+}
+
+it('edits a collection draft without dispatching checks or loading preview before collection save', async () => {
+  const source = createFakeServer({ collections: [], fieldTypes: [], intercept: () => answer() });
+  const user = userEvent.setup();
+  renderBlock(<Draft />, { server: source });
+  await user.type(screen.getByRole('textbox', { name: /expression/i }), 'Amount + 2');
+  expect(screen.getByRole('textbox', { name: /expression/i })).toHaveValue('Amount + 2');
+  expect(screen.getByRole('combobox', { name: /result type/i })).not.toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Check formula' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Preview' })).toBeDisabled();
+  expect(screen.getByText('Save the collection before checking or previewing this expression.')).toBeInTheDocument();
+  expect(source.requests).toHaveLength(0);
+  expect(runtime.initialize).not.toHaveBeenCalled();
+});
