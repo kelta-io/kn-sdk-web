@@ -14,6 +14,9 @@ importers:
       '@biomejs/biome':
         specifier: 2.6.3
         version: 2.6.3
+      '@kn/formula':
+        specifier: workspace:*
+        version: link:packages/formula
       '@ladle/react':
         specifier: 5.1.1
         version: 5.1.1(@types/node@24.19.2)(@types/react@19.2.18)(jiti@2.7.0)(lightningcss@1.33.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(typescript@5.9.3)
@@ -126,6 +129,8 @@ importers:
       '@kn/ui':
         specifier: workspace:*
         version: link:../ui
+
+  packages/formula: {}
 
   packages/sdk:
     dependencies:

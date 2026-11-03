@@ -1,0 +1,27 @@
+{
+  "diagnostics": [],
+  "failureCount": 0,
+  "files": [
+    {
+      "file": "java-unit.vectors.json",
+      "passed": 44,
+      "total": 44
+    },
+    {
+      "file": "probes.vectors.json",
+      "passed": 91,
+      "total": 91
+    },
+    {
+      "file": "shared-parity.vectors.json",
+      "passed": 92,
+      "total": 92
+    },
+    {
+      "file": "ts-unit.vectors.json",
+      "passed": 138,
+      "total": 138
+    }
+  ],
+  "passed": true
+}

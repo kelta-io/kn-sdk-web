@@ -15,7 +15,9 @@
       "!**/.ladle/build",
       "!**/pnpm-lock.yaml",
       "!**/*.md",
-      "!**/catalog.json"
+      "!**/catalog.json",
+      "!packages/formula/wasm",
+      "!packages/formula/node"
     ]
   },
   "formatter": {

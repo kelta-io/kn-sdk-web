@@ -1,0 +1,24 @@
+{
+  "name": "@kn/formula",
+  "version": "0.4.0",
+  "license": "MIT",
+  "type": "module",
+  "description": "One exact, bounded Kelta formula engine for Node 24 and browsers.",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./node/types/src/node.d.ts",
+      "node": "./node/index.js",
+      "default": "./src/index.ts"
+    }
+  },
+  "files": [
+    "src",
+    "node",
+    "wasm",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=24"
+  }
+}
