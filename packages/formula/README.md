@@ -37,5 +37,8 @@ timestamps, the closed seven-file producer bundle, hashes and all 365 fixed vect
 copying its six package assets/proofs. The private producer `package.json` is excluded.
 The fresh producer emitted identical engine/glue/conformance bytes for this metadata/authz-only
 Core changes; the new source manifest is copied from that producer, never hand-relabeled.
+The Private Node candidate needs successful TypeScript and Browser jobs on its exact main commit;
+if a push's change detection skips them (observed for the Core 6292987 refresh merge), land a
+follow-up change so a full CI run exists for the commit the candidate names.
 The candidate verifier must also compare all six committed SDK Git blobs to this artifact;
 this source refresh alone does not establish the complete Phase 2 deployed gate.
