@@ -29,9 +29,9 @@ The browser requires the approved shell CSP `script-src 'self' 'wasm-unsafe-eval
 Run `pnpm run build:formula-node` after facade changes and commit the generated Node entry/declarations. `pnpm run check:formula-node` verifies byte freshness; installed-package tests pack and install the actual package without React and check NodeNext declarations and exact asset hashes.
 
 The committed WASM cohort comes from coherent Core main
-`4970ac4bbabed6e16631aac14dc1ed0b91921486`: native main workflow `41778807317`
-(successful attempt2:786 passed,one existing skip) and WASM main workflow `41778806998`,
-artifact `13297609536`. The strict candidate reader
+`629298708a5619702430f1fce7fb16bf26d7bb7f`: native main workflow `41802369303`
+(successful) and WASM main workflow `41802368533`,
+artifact `13308028304`. The strict candidate reader
 verified exact main ancestry, actual checkout and successful attempt, artifact origin and
 timestamps, the closed seven-file producer bundle, hashes and all 365 fixed vectors before
 copying its six package assets/proofs. The private producer `package.json` is excluded.
