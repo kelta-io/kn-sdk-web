@@ -29,12 +29,13 @@ The browser requires the approved shell CSP `script-src 'self' 'wasm-unsafe-eval
 Run `pnpm run build:formula-node` after facade changes and commit the generated Node entry/declarations. `pnpm run check:formula-node` verifies byte freshness; installed-package tests pack and install the actual package without React and check NodeNext declarations and exact asset hashes.
 
 The committed WASM cohort comes from coherent Core main
-`d2ebd74dae63396c60cca68ff50c13fea65b3f89`: native main workflow `41759582079` and
-WASM main workflow `41759581279`, artifact `13289622957`. The strict candidate reader
+`4970ac4bbabed6e16631aac14dc1ed0b91921486`: native main workflow `41778807317`
+(successful attempt2:786 passed,one existing skip) and WASM main workflow `41778806998`,
+artifact `13297609536`. The strict candidate reader
 verified exact main ancestry, actual checkout and successful attempt, artifact origin and
 timestamps, the closed seven-file producer bundle, hashes and all 365 fixed vectors before
 copying its six package assets/proofs. The private producer `package.json` is excluded.
 The fresh producer emitted identical engine/glue/conformance bytes for this metadata/authz-only
-Core change; the new source manifest is copied from that producer, never hand-relabeled.
+Core changes; the new source manifest is copied from that producer, never hand-relabeled.
 The candidate verifier must also compare all six committed SDK Git blobs to this artifact;
 this source refresh alone does not establish the complete Phase 2 deployed gate.
