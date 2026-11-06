@@ -326,6 +326,113 @@ describe('RecordList', () => {
     expect(await screen.findByTestId('fallback-not-found-collection')).toBeInTheDocument();
   });
 
+  it('sorts by defaultSort until the user sorts, and marks the header', async () => {
+    const user = userEvent.setup();
+    const { server } = renderBlock(<RecordList collection="tasks" routes={ROUTES} defaultSort="-title" />);
+    await screen.findByTestId('data-table');
+    expect(lastList(server).get('sort')).toBe('-title');
+    expect(screen.getByTestId('header-title')).toHaveAttribute('aria-sort', 'descending');
+    await user.click(within(screen.getByTestId('header-title')).getByRole('button'));
+    await waitFor(() => expect(lastList(server).get('sort')).toBe('title'));
+    await user.click(within(screen.getByTestId('header-estimate')).getByRole('button'));
+    await waitFor(() => expect(lastList(server).get('sort')).toBe('estimate'));
+    expect(screen.getByTestId('header-title')).toHaveAttribute('aria-sort', 'none');
+  });
+
+  it('leaves out a defaultSort on a field it cannot sort', async () => {
+    const { server } = renderBlock(<RecordList collection="tasks" routes={ROUTES} defaultSort="-nothing" />);
+    await screen.findByTestId('data-table');
+    expect(lastList(server).has('sort')).toBe(false);
+  });
+
+  it('sends fixedFilters on every request and shows no control for them', async () => {
+    const user = userEvent.setup();
+    const { server } = renderBlock(
+      <RecordList
+        collection="tasks"
+        routes={ROUTES}
+        fixedFilters={[
+          { field: 'done', op: 'eq', value: false },
+          { field: 'title', op: 'in', value: ['Write the release notes', 'Other'] },
+        ]}
+      />,
+    );
+    await screen.findByTestId('data-table');
+    expect(lastList(server).get('filter[done][eq]')).toBe('false');
+    expect(lastList(server).get('filter[title][in]')).toBe('Write the release notes,Other');
+    expect(screen.queryByTestId('filter-done')).not.toBeInTheDocument();
+    await user.click(within(screen.getByTestId('header-title')).getByRole('button'));
+    await waitFor(() => expect(lastList(server).get('sort')).toBe('title'));
+    expect(listRequests(server).every((request) => request.url.searchParams.get('filter[done][eq]') === 'false')).toBe(
+      true,
+    );
+  });
+
+  it('keeps a fixed filter over a user filter on the same field and operator', async () => {
+    const user = userEvent.setup();
+    const filters: FilterSpec[] = [
+      { field: 'title', control: 'text', op: 'icontains', label: 'Title' },
+      { field: 'notes', control: 'text', op: 'icontains', label: 'Notes' },
+    ];
+    const { server } = renderBlock(
+      <RecordList
+        collection="tasks"
+        routes={ROUTES}
+        filters={filters}
+        fixedFilters={[{ field: 'title', op: 'icontains', value: 'release' }]}
+      />,
+    );
+    await user.type(await screen.findByTestId('filter-title'), 'other');
+    await user.type(screen.getByTestId('filter-notes'), 'later');
+    await waitFor(() => expect(lastList(server).get('filter[notes][icontains]')).toBe('later'));
+    expect(lastList(server).get('filter[title][icontains]')).toBe('release');
+  });
+
+  it('says no records yet, not no match, when only a fixed filter applies', async () => {
+    renderBlock(
+      <RecordList collection="readings" routes={ROUTES} fixedFilters={[{ field: 'id', op: 'eq', value: 'x' }]} />,
+    );
+    expect(await screen.findByTestId('empty-state')).toHaveTextContent('No records yet');
+  });
+
+  it.each([
+    ['an unknown operator', { field: 'done', op: 'nope', value: false }],
+    ['a scalar on a list operator', { field: 'title', op: 'in', value: 'a' }],
+    ['a list on a scalar operator', { field: 'title', op: 'eq', value: ['a'] }],
+    ['an empty in list', { field: 'title', op: 'in', value: [] }],
+    ['an in value with a comma', { field: 'title', op: 'in', value: ['a,b'] }],
+  ])('requests nothing when a fixed filter has %s', async (_name, filter) => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { server } = renderBlock(<RecordList collection="tasks" routes={ROUTES} fixedFilters={[filter]} />);
+    expect(await screen.findByTestId('list-misconfigured')).toBeInTheDocument();
+    expect(screen.queryByTestId('data-table')).not.toBeInTheDocument();
+    expect(listRequests(server)).toHaveLength(0);
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
+  it('requests nothing when a fixed filter uses an operator the field refuses', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const state = field('state', 'STRING', { operators: [{ name: 'eq', operand: 'string' }] });
+    const server = sampleServer({
+      collections: [{ schema: { ...TASKS, fields: [...TASKS.fields, state] }, records: TASK_RECORDS }],
+    });
+    renderBlock(
+      <RecordList collection="tasks" routes={ROUTES} fixedFilters={[{ field: 'state', op: 'gt', value: 'a' }]} />,
+      { server },
+    );
+    expect(await screen.findByTestId('list-misconfigured')).toBeInTheDocument();
+    expect(listRequests(server)).toHaveLength(0);
+    warn.mockRestore();
+  });
+
+  it('heads the page with title when given, and labels the table by the collection', async () => {
+    renderBlock(<RecordList collection="tasks" routes={ROUTES} title="Open work" />);
+    await screen.findByTestId('data-table');
+    expect(screen.getByRole('heading', { level: 1, name: 'Open work' })).toBeInTheDocument();
+    expect(screen.getByRole('table', { name: 'Tasks' })).toBeInTheDocument();
+  });
+
   it('keeps the given column order and skips unknown names', async () => {
     renderBlock(<RecordList collection="tasks" routes={ROUTES} columns={['done', 'missing', 'createdAt']} />);
     const table = await screen.findByTestId('data-table');

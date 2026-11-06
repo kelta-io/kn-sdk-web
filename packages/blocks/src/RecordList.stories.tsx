@@ -42,6 +42,30 @@ export const Default: Story = () => {
   );
 };
 
+export const FixedView: Story = () => {
+  const [server] = useState(() => sampleServer());
+  return (
+    <FakeBlocks server={server}>
+      <RecordList
+        collection="tasks"
+        routes={ROUTES}
+        title="Open tasks"
+        defaultSort="-title"
+        fixedFilters={[{ field: 'done', op: 'eq', value: false }]}
+      />
+    </FakeBlocks>
+  );
+};
+
+export const Misconfigured: Story = () => {
+  const [server] = useState(() => sampleServer());
+  return (
+    <FakeBlocks server={server}>
+      <RecordList collection="tasks" routes={ROUTES} fixedFilters={[{ field: 'done', op: 'unknown', value: false }]} />
+    </FakeBlocks>
+  );
+};
+
 export const Empty: Story = () => {
   const [server] = useState(() => sampleServer());
   return (

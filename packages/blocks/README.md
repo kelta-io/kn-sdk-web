@@ -4,6 +4,20 @@ Kelta Next's record blocks (spec kn-dev `specs/p1/11-catalog-shell.md`): `Record
 `RecordDetail`, `RecordForm`, `FieldValue`, `FieldControl` and their dialogs. Render them inside
 `BlocksProvider`, `ApiProvider` (`@kn/sdk`), `QueryClientProvider` and `I18nProvider` (`@kn/ui`).
 
+## Record list
+
+`RecordList`'s route-data props beyond the collection, `routes`, `columns`, `filters` and
+`rowActions` (spec kn-dev `specs/p2/11-security-audit-log.md` → Pages):
+
+- `defaultSort`: one field, `-` first for descending, used until the user sorts. The header shows
+  it. A field the list cannot sort is left out.
+- `fixedFilters`: `{field, op, value}` pairs sent with every request and never shown; a user's
+  filter or search on the same field and operator cannot replace one. One that cannot be sent as
+  written (unknown operator, an operator the field refuses, a value the operator cannot take)
+  shows `list-misconfigured` and requests nothing, so the list never shows more than the route
+  asks for.
+- `title`: the `h1`, for two lists of one collection; default the collection's name.
+
 ## Field renderers
 
 A field's look is data: its type's `field-types` entry names it.

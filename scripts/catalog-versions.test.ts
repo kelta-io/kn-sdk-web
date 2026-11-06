@@ -44,6 +44,19 @@ describe('component versions', () => {
     expect(versionProblems([buttonDescriptor], [{ ...added, version: '1.1.0' }])).toEqual([]);
   });
 
+  it('a required member of a new prop is not a breaking change; of an existing prop it is', () => {
+    const added = changed(buttonDescriptor, '1.1.0', (copy) => {
+      props(copy).tooltip = { type: 'object', properties: { text: { type: 'string' } }, required: ['text'] };
+    });
+    expect(versionProblems([buttonDescriptor], [added])).toEqual([]);
+    const released = changed(added, '1.1.0', (copy) => {
+      delete props(copy).tooltip?.required;
+    });
+    expect(versionProblems([released], [changed(added, '1.2.0', () => {})])[0]).toContain(
+      'prop tooltip.text newly required',
+    );
+  });
+
   it('a lower version fails', () => {
     const released = changed(buttonDescriptor, '2.0.0', () => {});
     expect(versionProblems([released], [buttonDescriptor])).toEqual([
@@ -109,7 +122,8 @@ describe('component versions', () => {
       "prop disabled's type narrowed",
     ],
   ])('%s needs a higher major', (_, edit, reason) => {
-    const base = reason.includes('routes') || reason.includes('row-') ? recordListDescriptor : buttonDescriptor;
+    const descriptor = reason.includes('routes') || reason.includes('row-') ? recordListDescriptor : buttonDescriptor;
+    const base = changed(descriptor, '1.0.0', () => {});
     const minor = changed(base, '1.1.0', edit);
     const problems = versionProblems([base], [minor]);
     expect(problems).toHaveLength(1);

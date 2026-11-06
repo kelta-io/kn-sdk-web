@@ -907,7 +907,7 @@
       "module": "@kn/blocks",
       "name": "RecordList"
     },
-    "description": "A collection's records with server-side search, filters, sort, pagination and row actions. Its own h1 is the collection's name.",
+    "description": "A collection's records with server-side search, filters, sort, pagination and row actions. Its own h1 is its title, else the collection's name.",
     "displayName": "Record list",
     "events": [],
     "icon": "table",
@@ -939,6 +939,13 @@
           "type": "array",
           "uniqueItems": true,
           "x-kn-order": 2
+        },
+        "defaultSort": {
+          "description": "One field, `-` first for descending; used until the user sorts.",
+          "pattern": "^-?[a-zA-Z][a-zA-Z0-9_]*$",
+          "title": "Default sort",
+          "type": "string",
+          "x-kn-order": 5
         },
         "filters": {
           "items": {
@@ -1003,6 +1010,33 @@
           "type": "array",
           "x-kn-order": 3
         },
+        "fixedFilters": {
+          "description": "Filters always sent and never shown; one that cannot be sent leaves the list's records unread.",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "field": {
+                "type": "string"
+              },
+              "op": {
+                "description": "A query operator the field's type accepts.",
+                "type": "string"
+              },
+              "value": {
+                "description": "A scalar, or a list of strings for a list operator."
+              }
+            },
+            "required": [
+              "field",
+              "op",
+              "value"
+            ],
+            "type": "object"
+          },
+          "title": "Fixed filters",
+          "type": "array",
+          "x-kn-order": 6
+        },
         "routes": {
           "additionalProperties": false,
           "description": "The names of the sibling list, detail, new and edit routes; the shell fills their `collection` and `id` parameters.",
@@ -1062,6 +1096,12 @@
           "type": "array",
           "uniqueItems": true,
           "x-kn-order": 4
+        },
+        "title": {
+          "description": "The page's heading; default the collection's name.",
+          "title": "Title",
+          "type": "string",
+          "x-kn-order": 7
         }
       },
       "required": [
@@ -1106,6 +1146,10 @@
           "id": "header-{field}"
         },
         {
+          "description": "Shown instead of the list when a fixed filter cannot be sent.",
+          "id": "list-misconfigured"
+        },
+        {
           "description": "Opens the new route; hidden when the caller may not create.",
           "id": "new-button"
         },
@@ -1124,7 +1168,7 @@
       ],
       "root": "record-list"
     },
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   {
     "a11y": {
