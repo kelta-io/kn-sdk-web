@@ -115,7 +115,9 @@ export function breakingChanges(before: ComponentDescriptor, after: ComponentDes
   }
   const oldRequired = requiredByPath(before.propsSchema);
   for (const path of requiredByPath(after.propsSchema)) {
-    if (!oldRequired.has(path)) {
+    // A member of a prop that is itself new breaks nothing: no existing value holds that prop.
+    const parent = path.includes('.') ? path.slice(0, path.lastIndexOf('.')) : null;
+    if (!oldRequired.has(path) && (parent === null || oldProps.has(parent))) {
       found.push(`prop ${path} newly required`);
     }
   }

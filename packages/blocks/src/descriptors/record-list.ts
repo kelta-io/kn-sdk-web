@@ -1,14 +1,14 @@
 import type { ComponentDescriptor } from '@kn/sdk';
 
-/** `kn.record-list`: A collection's records with server-side search, filters, sort, pagination and row actions. Its own h1 is the collection's name. */
+/** `kn.record-list`: A collection's records with server-side search, filters, sort, pagination and row actions. Its own h1 is its title, else the collection's name. */
 export const recordListDescriptor: ComponentDescriptor = {
   key: 'kn.record-list',
   displayName: 'Record list',
   description:
-    "A collection's records with server-side search, filters, sort, pagination and row actions. Its own h1 is the collection's name.",
+    "A collection's records with server-side search, filters, sort, pagination and row actions. Its own h1 is its title, else the collection's name.",
   category: 'data',
   icon: 'table',
-  version: '1.0.0',
+  version: '1.1.0',
   placements: ['route'],
   codeExport: {
     module: '@kn/blocks',
@@ -146,6 +146,42 @@ export const recordListDescriptor: ComponentDescriptor = {
         uniqueItems: true,
         'x-kn-order': 4,
       },
+      defaultSort: {
+        type: 'string',
+        title: 'Default sort',
+        description: 'One field, `-` first for descending; used until the user sorts.',
+        pattern: '^-?[a-zA-Z][a-zA-Z0-9_]*$',
+        'x-kn-order': 5,
+      },
+      fixedFilters: {
+        type: 'array',
+        title: 'Fixed filters',
+        description: "Filters always sent and never shown; one that cannot be sent leaves the list's records unread.",
+        items: {
+          type: 'object',
+          properties: {
+            field: {
+              type: 'string',
+            },
+            op: {
+              type: 'string',
+              description: "A query operator the field's type accepts.",
+            },
+            value: {
+              description: 'A scalar, or a list of strings for a list operator.',
+            },
+          },
+          additionalProperties: false,
+          required: ['field', 'op', 'value'],
+        },
+        'x-kn-order': 6,
+      },
+      title: {
+        type: 'string',
+        title: 'Title',
+        description: "The page's heading; default the collection's name.",
+        'x-kn-order': 7,
+      },
     },
     additionalProperties: false,
     required: ['collection', 'routes'],
@@ -186,6 +222,10 @@ export const recordListDescriptor: ComponentDescriptor = {
       {
         id: 'header-{field}',
         description: 'A column header; a button that sorts.',
+      },
+      {
+        id: 'list-misconfigured',
+        description: 'Shown instead of the list when a fixed filter cannot be sent.',
       },
       {
         id: 'new-button',

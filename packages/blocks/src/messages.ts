@@ -32,6 +32,7 @@ export const blocksMessages: Messages = {
   'blocks.list.edit': 'Edit {name}',
   'blocks.list.delete': 'Delete {name}',
   'blocks.list.loading': 'Loading records',
+  'blocks.list.misconfigured': 'This list is not set up correctly',
   'blocks.pagination.label': 'Pagination',
   'blocks.pagination.previous': 'Previous',
   'blocks.pagination.next': 'Next',

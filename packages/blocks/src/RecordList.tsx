@@ -1,6 +1,7 @@
 import {
   type CollectionQuery,
   type CollectionSchema,
+  type CollectionSchemaField,
   type FilterOperator,
   fieldValue,
   isFilterOperator,
@@ -10,6 +11,7 @@ import { useCollectionDefinition, useDeleteRecord, useRecords } from '@kn/sdk/re
 import {
   Button,
   EmptyState,
+  ErrorMessage,
   Icon,
   Input,
   Label,
@@ -59,21 +61,37 @@ export interface FilterSpec {
   readonly whenOff?: string | undefined;
 }
 
+/** A filter always sent and never shown (route `params.fixedFilters`). */
+export interface FixedFilter {
+  readonly field: string;
+  /** A spec p1/08 operator the field's type accepts. */
+  readonly op: string;
+  /** A list for `in`, `containsAny`, `containsAll` and a string-array operand; else a scalar. */
+  readonly value: string | number | boolean | readonly string[];
+}
+
 export interface RecordListProps {
   readonly collection: string;
   readonly routes: RouteNames;
+  /** The `h1`; default the collection's name. For two lists of one collection. */
+  readonly title?: string | undefined;
   /** Field names; default the display field, then up to seven others without the audit fields. */
   readonly columns?: readonly string[] | undefined;
   readonly filters?: readonly FilterSpec[] | undefined;
   readonly rowActions?: ReadonlyArray<'edit' | 'delete'> | undefined;
+  /** A `sort` value of one field (`occurredAt`, `-occurredAt`), used until the user sorts. */
+  readonly defaultSort?: string | undefined;
+  /** Sent with every request; a user's filter or search cannot replace one. */
+  readonly fixedFilters?: readonly FixedFilter[] | undefined;
 }
 
 /**
  * A collection's records (spec p1/11 → Record list): server-side search, filters, sort and
- * pagination, row actions, the confirmation flow on delete. Its own `h1` is the collection's
- * name. Test ids: `record-list`, `data-table`, `row-<i>`, `header-<field>`, `filter-<field>`,
+ * pagination, row actions, the confirmation flow on delete. Its own `h1` is `title`, else the
+ * collection's name. A fixed filter that cannot be sent shows `list-misconfigured` and requests
+ * nothing: the list never widens past what the route asks for. Test ids: `record-list`, `data-table`, `row-<i>`, `header-<field>`, `filter-<field>`,
  * `search-input`, `pagination`, `empty-state`, `new-button`, `edit-button-<i>`,
- * `delete-button-<i>`, `confirm-dialog-confirm`.
+ * `delete-button-<i>`, `confirm-dialog-confirm`, `list-misconfigured`.
  */
 export function RecordList(props: RecordListProps): ReactNode {
   const t = useT();
@@ -95,7 +113,15 @@ export function RecordList(props: RecordListProps): ReactNode {
       </Page>
     );
   }
-  return <RecordListBody key={props.collection} {...props} schema={schema.data} />;
+  const fixed = fixedCriteria(props.fixedFilters ?? NO_FIXED_FILTERS, schema.data);
+  if (fixed === null) {
+    return (
+      <Page testId="record-list">
+        <ErrorMessage testId="list-misconfigured" title={t('blocks.list.misconfigured')} />
+      </Page>
+    );
+  }
+  return <RecordListBody key={props.collection} {...props} schema={schema.data} fixed={fixed} />;
 }
 
 type FilterState = Readonly<Record<string, string | boolean>>;
@@ -186,12 +212,50 @@ function filterCriteria(
   return found;
 }
 
+type Criteria = NonNullable<CollectionQuery['filter']>;
+
+/** The operand a fixed filter sends, or null when the operator cannot take its value. */
+function fixedOperand(filter: FixedFilter, field: CollectionSchemaField | undefined): FixedFilter['value'] | null {
+  const operand = field?.operators?.find((operator) => operator.name === filter.op)?.operand;
+  const list = ['in', 'containsAny', 'containsAll'].includes(filter.op) || operand === 'string-array';
+  if (typeof filter.value === 'string' || typeof filter.value === 'number' || typeof filter.value === 'boolean') {
+    return list ? null : filter.value;
+  }
+  const usable =
+    list && filter.value.length > 0 && (filter.op !== 'in' || filter.value.every((item) => !item.includes(',')));
+  return usable ? filter.value : null;
+}
+
+/** The query pairs of the fixed filters; null when one cannot be sent as the route wrote it. */
+function fixedCriteria(filters: readonly FixedFilter[], schema: CollectionSchema): Criteria | null {
+  const found: Criteria = {};
+  for (const filter of filters) {
+    const field = schema.fields.find((candidate) => candidate.name === filter.field);
+    const operand = isFilterOperator(filter.op) && isQueryable(field, filter.op) ? fixedOperand(filter, field) : null;
+    if (operand === null) {
+      console.warn(`@kn/blocks: fixed filter on '${filter.field}' cannot be sent; the list stays empty`);
+      return null;
+    }
+    found[filter.field] = { ...found[filter.field], [filter.op]: operand };
+  }
+  return found;
+}
+
 interface Sort {
   readonly field: string;
   readonly desc: boolean;
 }
 
+/** A `sort` value as the list's sort state. */
+function parseSort(value: string | undefined): Sort | null {
+  if (value === undefined) {
+    return null;
+  }
+  return value.startsWith('-') ? { field: value.slice(1), desc: true } : { field: value, desc: false };
+}
+
 const NO_FILTERS: readonly FilterSpec[] = [];
+const NO_FIXED_FILTERS: readonly FixedFilter[] = [];
 const NO_ACTIONS: ReadonlyArray<'edit' | 'delete'> = [];
 
 interface Deleting {
@@ -201,11 +265,14 @@ interface Deleting {
 function RecordListBody({
   collection,
   routes,
+  title,
   columns,
   filters = NO_FILTERS,
   rowActions = NO_ACTIONS,
+  defaultSort,
   schema,
-}: RecordListProps & { readonly schema: CollectionSchema }): ReactNode {
+  fixed,
+}: RecordListProps & { readonly schema: CollectionSchema; readonly fixed: Criteria }): ReactNode {
   const t = useT();
   const { navigation, permissions } = useBlocks();
   const { rendererOf } = useRenderers();
@@ -242,7 +309,7 @@ function RecordListBody({
   );
   const [filterState, setFilterState] = useState<FilterState>(() => initialFilters(filters));
   const [filterText, setFilterText] = useState<Readonly<Record<string, string>>>({});
-  const [sort, setSort] = useState<Sort | null>(null);
+  const [sort, setSort] = useState<Sort | null>(() => parseSort(defaultSort));
   const [page, setPage] = useState(1);
   const [deleting, setDeleting] = useState<Deleting | null>(null);
 
@@ -254,6 +321,10 @@ function RecordListBody({
     for (const [field, operations] of Object.entries(filterCriteria(filters, filterState, filterText, schema))) {
       filter[field] = { ...filter[field], ...operations };
     }
+    // Last: a fixed filter wins over the user's on the same field and operator.
+    for (const [field, operations] of Object.entries(fixed)) {
+      filter[field] = { ...filter[field], ...operations };
+    }
     return {
       filter,
       ...(sort === null || !isSortable(schema.fields.find((field) => field.name === sort.field))
@@ -261,7 +332,7 @@ function RecordListBody({
         : { sort: [sort.desc ? `-${sort.field}` : sort.field] }),
       page: { number: page },
     };
-  }, [search, searchText, filters, filterState, filterText, sort, page, schema]);
+  }, [search, searchText, filters, filterState, filterText, fixed, sort, page, schema]);
 
   const list = useRecords(collection, query, { keepPrevious: true });
   const records = list.data?.data ?? [];
@@ -302,7 +373,7 @@ function RecordListBody({
   return (
     <Page testId="record-list">
       <PageHeader
-        title={label}
+        title={title ?? label}
         actions={
           canCreate && newRoute !== undefined ? (
             <Button asChild testId="new-button">
