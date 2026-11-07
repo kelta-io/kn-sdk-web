@@ -7,13 +7,14 @@
  * tree the moment authorization is uncertain.
  */
 import type { FormulaEnvironment } from '@kn/formula';
-import type { ViewDefinitionComponentNode, ViewDefinitionNode, ViewDefinitionTextNode } from '@kn/sdk';
-import { useApi } from '@kn/sdk/react';
+import type { ApiClient, ViewDefinitionComponentNode, ViewDefinitionNode, ViewDefinitionTextNode } from '@kn/sdk';
+import { ApiProvider, useApi } from '@kn/sdk/react';
 import { Button, Dialog, ErrorMessage, Skeleton, type ToastTone, toast, useT } from '@kn/ui';
 import {
   Component,
   createContext,
   type ErrorInfo,
+  type MouseEvent,
   type ReactNode,
   useContext,
   useLayoutEffect,
@@ -22,10 +23,16 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
-import { useBlocks } from '../context.tsx';
+import { BlocksProvider, useBlocks } from '../context.tsx';
 import type { RecordFormControls } from '../RecordForm.tsx';
 import { compatible, contractProblems, isBinding } from './check.ts';
-import { type ActionFailureCode, type ToastSeverity, type ViewAdapters, ViewController } from './controller.ts';
+import {
+  type ActionFailureCode,
+  type InertAction,
+  type ToastSeverity,
+  type ViewAdapters,
+  ViewController,
+} from './controller.ts';
 import { type FormulaLoader, loadSharedFormula } from './formula.ts';
 import {
   createViewRegistry,
@@ -58,6 +65,59 @@ export interface ViewRuntimeProps {
   readonly registry?: ViewRegistry | undefined;
   readonly loadFormula?: FormulaLoader | undefined;
   readonly formulaEnvironment?: (() => FormulaEnvironment) | undefined;
+  /**
+   * Preview (spec p2/35 R15): reads are the viewer's own, and nothing else leaves the page.
+   * `navigate`, `submitForm` and `invoke` are inert, a block's own write is refused by its client,
+   * and a link or a block's navigation stays here. Each one reports through `onInert`.
+   */
+  readonly preview?: ViewPreview | undefined;
+}
+
+export interface ViewPreview {
+  onInert(action: InertAction): void;
+}
+
+/** A client that reads and refuses every write, so no block can mutate from a preview. */
+function readOnlyClient(client: ApiClient, onInert: ViewPreview['onInert']): ApiClient {
+  const refuse = (): Promise<never> => {
+    onInert('submitForm');
+    return Promise.reject(new Error('a preview does not write'));
+  };
+  return { slug: client.slug, get: client.get, getLink: client.getLink, post: refuse, patch: refuse, delete: refuse };
+}
+
+/** Keeps a block's writes, navigation and links inside a preview. */
+function PreviewScope({
+  preview,
+  children,
+}: {
+  readonly preview: ViewPreview;
+  readonly children: ReactNode;
+}): ReactNode {
+  const client = useApi();
+  const blocks = useBlocks();
+  const inner = useMemo(() => readOnlyClient(client, preview.onInert), [client, preview]);
+  const navigation = useMemo(
+    () => ({ ...blocks.navigation, navigate: () => preview.onInert('navigate') }),
+    [blocks.navigation, preview],
+  );
+  const stayHere = (event: MouseEvent<HTMLDivElement>) => {
+    if (event.target instanceof Element && event.target.closest('a[href]') !== null) {
+      event.preventDefault();
+      event.stopPropagation();
+      preview.onInert('navigate');
+    }
+  };
+  return (
+    <ApiProvider client={inner}>
+      <BlocksProvider {...blocks} navigation={navigation}>
+        {/* A click bubbles from the link or button it belongs to: the keyboard path is that element. */}
+        <div className="contents" onClickCapture={stayHere}>
+          {children}
+        </div>
+      </BlocksProvider>
+    </ApiProvider>
+  );
 }
 
 const DEFAULT_REGISTRY = createViewRegistry();
@@ -494,7 +554,9 @@ function ControlErrors(): ReactNode {
 }
 
 function MountedView(props: ViewRuntimeProps): ReactNode {
-  const client = useApi();
+  const api = useApi();
+  const { preview } = props;
+  const [client] = useState(() => (preview === undefined ? api : readOnlyClient(api, preview.onInert)));
   const { navigation } = useBlocks();
   const latest = useRef({ navigation, message: props.message });
   useLayoutEffect(() => {
@@ -510,6 +572,7 @@ function MountedView(props: ViewRuntimeProps): ReactNode {
         loadFormula: props.loadFormula ?? loadSharedFormula,
         formulaEnvironment: props.formulaEnvironment ?? defaultEnvironment,
         adapters: props.adapters,
+        inert: preview?.onInert,
       }),
   );
   useLayoutEffect(() => {
@@ -528,7 +591,7 @@ function MountedView(props: ViewRuntimeProps): ReactNode {
     }),
     [controller, props.registry, props.setupRoute, props.drafts],
   );
-  return (
+  const tree = (
     <Runtime.Provider value={context}>
       <div data-testid="view-runtime" className="contents">
         <ControlErrors />
@@ -536,6 +599,7 @@ function MountedView(props: ViewRuntimeProps): ReactNode {
       </div>
     </Runtime.Provider>
   );
+  return preview === undefined ? tree : <PreviewScope preview={preview}>{tree}</PreviewScope>;
 }
 
 /**

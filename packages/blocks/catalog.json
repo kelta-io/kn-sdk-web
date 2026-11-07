@@ -580,6 +580,49 @@
   },
   {
     "a11y": {
+      "keyboard": [],
+      "notes": "Every control is labelled by its schema title; errors are tied by aria-describedby.",
+      "pattern": "none"
+    },
+    "category": "data",
+    "codeExport": {
+      "module": "@kn/blocks",
+      "name": "JsonSchemaForm"
+    },
+    "description": "A form generated from a JSON Schema and the x-kn vocabulary; the server stays the validator.",
+    "displayName": "JSON Schema form",
+    "events": [],
+    "icon": "list",
+    "key": "kn.json-schema-form",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "disabled": {
+          "title": "Disabled",
+          "type": "boolean",
+          "x-kn-order": 1
+        },
+        "idPrefix": {
+          "title": "Id prefix",
+          "type": "string",
+          "x-kn-order": 0
+        }
+      },
+      "required": [
+        "idPrefix"
+      ],
+      "type": "object"
+    },
+    "slots": [],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
       "keyboard": [
         {
           "action": "Moves through each item's fields and its move, indent, outdent and remove buttons.",

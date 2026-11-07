@@ -30,6 +30,12 @@ export {
 export { type ControlParts, type ControlValue, displayValue, RENDERERS, type Renderer } from './fields.ts';
 export { FormulaEditor, type FormulaEditorProps } from './formula/FormulaEditor.tsx';
 export { htmlText } from './html.ts';
+export {
+  type FormField,
+  type FormSchema,
+  JsonSchemaForm,
+  type JsonSchemaFormProps,
+} from './JsonSchemaForm.tsx';
 export { MenuTree, type MenuTreeProps } from './MenuTree.tsx';
 export { blocksMessages } from './messages.ts';
 export { RecordConflictDialog, type RecordConflictDialogProps } from './RecordConflictDialog.tsx';

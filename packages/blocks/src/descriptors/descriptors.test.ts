@@ -15,6 +15,13 @@ describeDescriptors({
     import.meta.glob<string>('../testing/*.tsx', { eager: true, query: '?raw', import: 'default' }),
   ),
   codeOnly: {
+    'kn.json-schema-form': {
+      schema: 'Setup code passes the schema it generates a form from; a view has no use for one.',
+      value: "The caller's state, never metadata.",
+      onChange: "The caller's state, never metadata.",
+      errors: "The server's diagnostics by pointer, at run time.",
+      renderField: 'A function: custom controls for setup code.',
+    },
     'kn.record-form': {
       controls: "A view host's submit and draft hooks: functions, never metadata.",
     },

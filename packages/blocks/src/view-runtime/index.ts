@@ -7,7 +7,7 @@ export {
   type ViewComponentContract,
   type ViewProblem,
 } from './check.ts';
-export type { ActionFailure, ToastSeverity, ViewAdapter, ViewAdapters } from './controller.ts';
+export type { ActionFailure, InertAction, ToastSeverity, ViewAdapter, ViewAdapters } from './controller.ts';
 export type { FormulaLoader } from './formula.ts';
 export {
   createViewRegistry,
@@ -24,4 +24,4 @@ export {
   type ViewUpgradePreview,
   type ViewUpgrader,
 } from './upgrade.ts';
-export { type ViewDraftPort, ViewRuntime, type ViewRuntimeProps } from './ViewRuntime.tsx';
+export { type ViewDraftPort, type ViewPreview, ViewRuntime, type ViewRuntimeProps } from './ViewRuntime.tsx';
