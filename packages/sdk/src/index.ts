@@ -51,6 +51,15 @@ export {
   type SettingScope,
   updateSettingValue,
 } from './resources.ts';
+export {
+  fetchSearchIndexes,
+  fetchSearchReindex,
+  isReindexFinished,
+  type SearchIndexes,
+  type SearchOptions,
+  search,
+  startSearchReindex,
+} from './search.ts';
 export type {
   AnyResource,
   CollectionDocument,
