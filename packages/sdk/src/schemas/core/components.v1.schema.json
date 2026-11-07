@@ -86,8 +86,8 @@
           "type": "object"
         },
         "placement": {
-          "description": "`route`: a `ui-routes` target of kind `component` (a page). `record-action`: a key in `kn.record-detail`'s `actions` prop (a record action). `view`: a node of a `ui-views` definition (kn-dev spec p2/29): only components safe as declarative nodes, never a provider, a hook or a router-only component.",
-          "enum": ["route", "record-action", "view"]
+          "description": "`route`: a `ui-routes` target of kind `component` (a page). `record-action`: a key in `kn.record-detail`'s `actions` prop (a record action). `view`: a node of a `ui-views` definition (kn-dev spec p2/29): only components safe as declarative nodes, never a provider, a hook or a router-only component. `slot`: a `ui-slot-assignments` target of kind `component` (kn-dev spec p2/34 C2), opted into per component; it receives no token and no action power beyond its descriptor.",
+          "enum": ["route", "record-action", "view", "slot"]
         },
         "prop": {
           "additionalProperties": false,
@@ -610,6 +610,19 @@
             },
             "x-kn-schema-from": {
               "$ref": "#/$defs/schemaFrom"
+            },
+            "x-kn-sidecar": {
+              "additionalProperties": false,
+              "description": "P2/20 sidecar annotation for resolved authored string values only. Always externalize strings including empty; null is not a string. Never changes08 logical validation. Owner emits matching x-kn-sidecar; codec validates declaration after schema-from/branch resolution.",
+              "properties": {
+                "extension": {
+                  "maxLength": 12,
+                  "pattern": "^[a-z0-9]{1,12}$",
+                  "type": "string"
+                }
+              },
+              "required": ["extension"],
+              "type": "object"
             },
             "x-kn-unique": {
               "const": true

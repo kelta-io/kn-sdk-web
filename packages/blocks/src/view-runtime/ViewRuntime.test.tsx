@@ -676,15 +676,21 @@ describe('faults', () => {
     expect([...registry.keys()].sort()).toEqual([...VIEW_COMPONENT_KEYS].sort());
     expect([...registry.keys()].sort()).toEqual(
       [
+        'kn.action-button',
         'kn.button',
         'kn.favorite-toggle',
         'kn.grid',
         'kn.menu-tree',
         'kn.page',
         'kn.page-header',
+        'kn.record-control',
         'kn.record-detail',
+        'kn.record-field',
         'kn.record-form',
+        'kn.record-header',
         'kn.record-list',
+        'kn.record-section',
+        'kn.related-list',
         'kn.section',
         'kn.stack',
         'kn.table',

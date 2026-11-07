@@ -8,7 +8,7 @@ export const recordListDescriptor: ComponentDescriptor = {
     "A collection's records with server-side search, filters, sort, pagination and row actions. Its own h1 is its title, else the collection's name.",
   category: 'data',
   icon: 'table',
-  version: '1.2.0',
+  version: '1.3.0',
   placements: ['route', 'view'],
   codeExport: {
     module: '@kn/blocks',
@@ -181,6 +181,12 @@ export const recordListDescriptor: ComponentDescriptor = {
         title: 'Title',
         description: "The page's heading; default the collection's name.",
         'x-kn-order': 7,
+      },
+      slots: {
+        type: 'boolean',
+        title: 'Slot assignments',
+        description: "A route asks for its area's slot assignments (the shell reads it); default false.",
+        'x-kn-order': 8,
       },
     },
     additionalProperties: false,

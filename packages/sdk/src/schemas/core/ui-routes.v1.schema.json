@@ -132,7 +132,7 @@
           "additionalProperties": {
             "$ref": "#/$defs/value"
           },
-          "description": "The component's props. The record blocks take `collection`, `id`, `routes` (the sibling list, detail, new and edit route names), `columns`, `filters`, `rowActions`, `actions` and `fieldControls`; the setup hub takes `stats`.",
+          "description": "The component's props. The record blocks take `collection`, `id`, `routes` (the sibling list, detail, new and edit route names), `columns`, `filters`, `rowActions`, `actions` and `fieldControls`; the setup hub takes `stats`. `slots: true` asks the shell to render the slot assignments of the route's area on this page (kn-dev spec p2/34 R19).",
           "type": "object"
         },
         "ref": {

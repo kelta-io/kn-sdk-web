@@ -100,8 +100,8 @@
   },
   "$defs": {
     "placement": {
-      "description": "`route`: a `ui-routes` target of kind `component` (a page). `record-action`: a key in `kn.record-detail`'s `actions` prop (a record action). `view`: a node of a `ui-views` definition (kn-dev spec p2/29): only components safe as declarative nodes, never a provider, a hook or a router-only component.",
-      "enum": ["route", "record-action", "view"]
+      "description": "`route`: a `ui-routes` target of kind `component` (a page). `record-action`: a key in `kn.record-detail`'s `actions` prop (a record action). `view`: a node of a `ui-views` definition (kn-dev spec p2/29): only components safe as declarative nodes, never a provider, a hook or a router-only component. `slot`: a `ui-slot-assignments` target of kind `component` (kn-dev spec p2/34 C2), opted into per component; it receives no token and no action power beyond its descriptor.",
+      "enum": ["route", "record-action", "view", "slot"]
     },
     "codeExport": {
       "type": "object",

@@ -8,7 +8,7 @@ export const recordDetailDescriptor: ComponentDescriptor = {
     "One record's fields with inline edit, Edit and Delete, and the record actions a route offers. Its own h1 is the record's display value.",
   category: 'data',
   icon: 'file',
-  version: '1.1.0',
+  version: '1.2.0',
   placements: ['route', 'view'],
   codeExport: {
     module: '@kn/blocks',
@@ -98,12 +98,39 @@ export const recordDetailDescriptor: ComponentDescriptor = {
         uniqueItems: true,
         'x-kn-order': 3,
       },
+      slots: {
+        type: 'boolean',
+        title: 'Slot assignments',
+        description: "A route asks for its area's slot assignments (the shell reads it); default false.",
+        'x-kn-order': 4,
+      },
     },
     additionalProperties: false,
-    required: ['collection', 'id', 'routes'],
+    required: ['collection', 'id'],
   },
   events: [],
-  slots: [],
+  slots: [
+    {
+      name: 'body',
+      description: "Replaces the field list and related lists. Its blocks read this block's record.",
+      multiple: true,
+    },
+    {
+      name: 'header',
+      description: 'Replaces the title; Edit and More actions stay beside it.',
+      multiple: true,
+    },
+    {
+      name: 'rail',
+      description: 'A column beside the body, shown only when something in it shows.',
+      multiple: true,
+    },
+    {
+      name: 'tabs',
+      description: 'Each record section in it is a tab after the body.',
+      multiple: true,
+    },
+  ],
   testIds: {
     root: 'record-detail',
     parts: [
@@ -130,6 +157,14 @@ export const recordDetailDescriptor: ComponentDescriptor = {
       {
         id: 'inline-field-{field}',
         description: "A field's value with its inline edit button, or its control while editing.",
+      },
+      {
+        id: 'record-rail',
+        description: 'The column of rail items.',
+      },
+      {
+        id: 'record-tabs',
+        description: 'The tabs, when the page has any besides the body.',
       },
     ],
   },

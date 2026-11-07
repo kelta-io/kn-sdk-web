@@ -1,6 +1,79 @@
 [
   {
     "a11y": {
+      "keyboard": [
+        {
+          "action": "Follows the link.",
+          "keys": "Enter"
+        }
+      ],
+      "notes": "A native link with a real href, styled as a button.",
+      "pattern": "link"
+    },
+    "category": "actions",
+    "codeExport": {
+      "module": "@kn/blocks",
+      "name": "ActionButton"
+    },
+    "description": "A button that opens a route by name and does nothing else. In a record page's actions slot it joins More actions.",
+    "displayName": "Action button",
+    "events": [],
+    "icon": "link",
+    "key": "kn.action-button",
+    "placements": [
+      "view",
+      "slot"
+    ],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "icon": {
+          "title": "Icon",
+          "type": "string",
+          "x-kn-order": 1
+        },
+        "label": {
+          "maxLength": 200,
+          "title": "Label",
+          "type": "string",
+          "x-kn-order": 0
+        },
+        "params": {
+          "additionalProperties": {
+            "type": "string",
+            "x-kn-bindable": true
+          },
+          "title": "Route parameters",
+          "type": "object",
+          "x-kn-order": 3
+        },
+        "route": {
+          "title": "Route",
+          "type": "string",
+          "x-kn-order": 2,
+          "x-kn-ref": {
+            "by": "key",
+            "onDelete": "restrict",
+            "scope": "tenant",
+            "type": "ui-routes"
+          }
+        }
+      },
+      "required": [
+        "label",
+        "route"
+      ],
+      "type": "object"
+    },
+    "slots": [],
+    "testIds": {
+      "parts": [],
+      "root": "action-button"
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
       "keyboard": [],
       "notes": "Renders nothing of its own. Navigation, record actions and fallbacks are code only.",
       "pattern": "none"
@@ -763,6 +836,99 @@
     "a11y": {
       "keyboard": [
         {
+          "action": "Moves to the control.",
+          "keys": "Tab"
+        }
+      ],
+      "notes": "The field's control keeps its visible label, description and error.",
+      "pattern": "form"
+    },
+    "category": "data",
+    "codeExport": {
+      "module": "@kn/blocks",
+      "name": "RecordControl"
+    },
+    "description": "One field's control in a record form view, with the form's checks and server errors.",
+    "displayName": "Record control",
+    "events": [],
+    "icon": "pencil",
+    "key": "kn.record-control",
+    "placements": [
+      "view"
+    ],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "description": "The field's name in the form's collection.",
+          "title": "Field",
+          "type": "string",
+          "x-kn-order": 0
+        },
+        "help": {
+          "maxLength": 500,
+          "title": "Help",
+          "type": "string",
+          "x-kn-order": 2
+        },
+        "label": {
+          "description": "Replaces the field's name on this page.",
+          "maxLength": 200,
+          "title": "Label",
+          "type": "string",
+          "x-kn-order": 1
+        },
+        "readOnly": {
+          "description": "Shows the value without a control. It can only narrow what the caller may do.",
+          "title": "Read only",
+          "type": "boolean",
+          "x-kn-order": 4
+        },
+        "required": {
+          "description": "Adds a client check; the server keeps its own rules.",
+          "title": "Required",
+          "type": "boolean",
+          "x-kn-order": 5
+        },
+        "span": {
+          "default": 1,
+          "description": "Columns of its section the field takes; never more than the section has.",
+          "maximum": 4,
+          "minimum": 1,
+          "title": "Span",
+          "type": "integer",
+          "x-kn-order": 3
+        }
+      },
+      "required": [
+        "field"
+      ],
+      "type": "object"
+    },
+    "slots": [],
+    "testIds": {
+      "parts": [
+        {
+          "description": "The field's control.",
+          "id": "field-{field}"
+        },
+        {
+          "description": "The placeholder of a field the collection does not have.",
+          "id": "record-control-unknown"
+        },
+        {
+          "description": "The control or read-only value.",
+          "id": "record-control-{field}"
+        }
+      ],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [
+        {
           "action": "Moves to Edit, the More actions menu button and each editable field's button.",
           "keys": "Tab"
         },
@@ -876,16 +1042,42 @@
           "title": "Routes",
           "type": "object",
           "x-kn-order": 2
+        },
+        "slots": {
+          "description": "A route asks for its area's slot assignments (the shell reads it); default false.",
+          "title": "Slot assignments",
+          "type": "boolean",
+          "x-kn-order": 4
         }
       },
       "required": [
         "collection",
-        "id",
-        "routes"
+        "id"
       ],
       "type": "object"
     },
-    "slots": [],
+    "slots": [
+      {
+        "description": "Replaces the field list and related lists. Its blocks read this block's record.",
+        "multiple": true,
+        "name": "body"
+      },
+      {
+        "description": "Replaces the title; Edit and More actions stay beside it.",
+        "multiple": true,
+        "name": "header"
+      },
+      {
+        "description": "A column beside the body, shown only when something in it shows.",
+        "multiple": true,
+        "name": "rail"
+      },
+      {
+        "description": "Each record section in it is a tab after the body.",
+        "multiple": true,
+        "name": "tabs"
+      }
+    ],
     "testIds": {
       "parts": [
         {
@@ -911,11 +1103,116 @@
         {
           "description": "A field's value with its inline edit button, or its control while editing.",
           "id": "inline-field-{field}"
+        },
+        {
+          "description": "The column of rail items.",
+          "id": "record-rail"
+        },
+        {
+          "description": "The tabs, when the page has any besides the body.",
+          "id": "record-tabs"
         }
       ],
       "root": "record-detail"
     },
-    "version": "1.1.0"
+    "version": "1.2.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [
+        {
+          "action": "On the value, opens its control; in the control, saves (Ctrl+Enter in a multi-line control).",
+          "keys": "Enter"
+        },
+        {
+          "action": "Cancels an inline edit.",
+          "keys": "Escape"
+        }
+      ],
+      "notes": "A description list of one term and its value.",
+      "pattern": "none"
+    },
+    "category": "data",
+    "codeExport": {
+      "module": "@kn/blocks",
+      "name": "RecordField"
+    },
+    "description": "One field of the page's record, with its formatter and inline edit. A field the caller may not read renders nothing.",
+    "displayName": "Record field",
+    "events": [],
+    "icon": "file",
+    "key": "kn.record-field",
+    "placements": [
+      "view"
+    ],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "description": "The field's name in the record's collection.",
+          "title": "Field",
+          "type": "string",
+          "x-kn-order": 0
+        },
+        "help": {
+          "maxLength": 500,
+          "title": "Help",
+          "type": "string",
+          "x-kn-order": 2
+        },
+        "label": {
+          "description": "Replaces the field's name on this page.",
+          "maxLength": 200,
+          "title": "Label",
+          "type": "string",
+          "x-kn-order": 1
+        },
+        "readOnly": {
+          "description": "Removes inline edit. It can only narrow what the caller may do.",
+          "title": "Read only",
+          "type": "boolean",
+          "x-kn-order": 4
+        },
+        "required": {
+          "description": "Adds a client check to inline edit; the server keeps its own rules.",
+          "title": "Required",
+          "type": "boolean",
+          "x-kn-order": 5
+        },
+        "span": {
+          "default": 1,
+          "description": "Columns of its section the field takes; never more than the section has.",
+          "maximum": 4,
+          "minimum": 1,
+          "title": "Span",
+          "type": "integer",
+          "x-kn-order": 3
+        }
+      },
+      "required": [
+        "field"
+      ],
+      "type": "object"
+    },
+    "slots": [],
+    "testIds": {
+      "parts": [
+        {
+          "description": "The value with its inline edit button, or its control while editing.",
+          "id": "inline-field-{field}"
+        },
+        {
+          "description": "The placeholder of a field the collection does not have.",
+          "id": "record-field-unknown"
+        },
+        {
+          "description": "The label and value.",
+          "id": "record-field-{field}"
+        }
+      ],
+      "root": null
+    },
+    "version": "1.0.0"
   },
   {
     "a11y": {
@@ -1034,15 +1331,26 @@
           "title": "Routes",
           "type": "object",
           "x-kn-order": 2
+        },
+        "slots": {
+          "description": "A route asks for its area's slot assignments (the shell reads it); default false.",
+          "title": "Slot assignments",
+          "type": "boolean",
+          "x-kn-order": 4
         }
       },
       "required": [
-        "collection",
-        "routes"
+        "collection"
       ],
       "type": "object"
     },
-    "slots": [],
+    "slots": [
+      {
+        "description": "Replaces the flat fields: record sections holding record controls.",
+        "multiple": true,
+        "name": "sections"
+      }
+    ],
     "testIds": {
       "parts": [
         {
@@ -1068,7 +1376,66 @@
       ],
       "root": "record-form"
     },
-    "version": "1.1.0"
+    "version": "1.2.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [],
+      "notes": "The title is the h1; the avatar is an image named by the title.",
+      "pattern": "none"
+    },
+    "category": "data",
+    "codeExport": {
+      "module": "@kn/blocks",
+      "name": "RecordHeader"
+    },
+    "description": "The page's h1 from chosen fields, with an avatar and meta values.",
+    "displayName": "Record header",
+    "events": [],
+    "icon": "file",
+    "key": "kn.record-header",
+    "placements": [
+      "view"
+    ],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "avatarField": {
+          "description": "A field holding an image URL.",
+          "title": "Avatar field",
+          "type": "string",
+          "x-kn-order": 1
+        },
+        "metaFields": {
+          "description": "Shown under the title; an empty one drops.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Meta fields",
+          "type": "array",
+          "uniqueItems": true,
+          "x-kn-order": 2
+        },
+        "titleFields": {
+          "description": "Joined by a space into the h1; without a value, the display value.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Title fields",
+          "type": "array",
+          "uniqueItems": true,
+          "x-kn-order": 0
+        }
+      },
+      "required": [],
+      "type": "object"
+    },
+    "slots": [],
+    "testIds": {
+      "parts": [],
+      "root": "record-header"
+    },
+    "version": "1.0.0"
   },
   {
     "a11y": {
@@ -1281,6 +1648,12 @@
           "uniqueItems": true,
           "x-kn-order": 4
         },
+        "slots": {
+          "description": "A route asks for its area's slot assignments (the shell reads it); default false.",
+          "title": "Slot assignments",
+          "type": "boolean",
+          "x-kn-order": 8
+        },
         "title": {
           "description": "The page's heading; default the collection's name.",
           "title": "Title",
@@ -1352,7 +1725,263 @@
       ],
       "root": "record-list"
     },
-    "version": "1.2.0"
+    "version": "1.3.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [],
+      "pattern": "none"
+    },
+    "category": "providers",
+    "codeExport": {
+      "module": "@kn/blocks",
+      "name": "RecordPageProvider"
+    },
+    "description": "Gives the record blocks under a host route its route names, record actions and slot items.",
+    "displayName": "Record page provider",
+    "events": [
+      {
+        "description": "The user chose a tab; its name.",
+        "name": "tabChange",
+        "payloadSchema": {
+          "type": "string"
+        }
+      }
+    ],
+    "icon": "box",
+    "key": "kn.record-page-provider",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "actions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Record actions",
+          "type": "array",
+          "x-kn-order": 1
+        },
+        "routes": {
+          "description": "The route names of the page: list, detail, new and edit.",
+          "title": "Routes",
+          "type": "object",
+          "x-kn-order": 0
+        },
+        "tab": {
+          "description": "The value of `?tab=`.",
+          "title": "Open tab",
+          "type": "string",
+          "x-kn-order": 2
+        }
+      },
+      "required": [],
+      "type": "object"
+    },
+    "slots": [
+      {
+        "description": "The page.",
+        "multiple": true,
+        "name": "children"
+      },
+      {
+        "description": "Slot items of the record rail.",
+        "multiple": true,
+        "name": "rail"
+      },
+      {
+        "description": "Slot items after the form fields.",
+        "multiple": true,
+        "name": "sections"
+      },
+      {
+        "description": "Slot items of the list's toolbar.",
+        "multiple": true,
+        "name": "toolbar"
+      }
+    ],
+    "testIds": {
+      "parts": [],
+      "root": null
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [
+        {
+          "action": "On the collapse button, collapses or expands the section.",
+          "keys": "Enter"
+        }
+      ],
+      "notes": "A section labelled by its h2. The collapse button has aria-expanded.",
+      "pattern": "none"
+    },
+    "category": "data",
+    "codeExport": {
+      "module": "@kn/blocks",
+      "name": "RecordSection"
+    },
+    "description": "A titled, collapsible grid of fields and blocks on a record page or form. It shows nothing when no child shows.",
+    "displayName": "Record section",
+    "events": [],
+    "icon": "list",
+    "key": "kn.record-section",
+    "placements": [
+      "view"
+    ],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "collapsed": {
+          "default": false,
+          "description": "The state until the user changes it; the browser then keeps theirs.",
+          "title": "Collapsed",
+          "type": "boolean",
+          "x-kn-order": 2
+        },
+        "columns": {
+          "default": 2,
+          "description": "A phone shows one.",
+          "maximum": 4,
+          "minimum": 1,
+          "title": "Columns",
+          "type": "integer",
+          "x-kn-order": 1
+        },
+        "title": {
+          "maxLength": 200,
+          "title": "Title",
+          "type": "string",
+          "x-kn-order": 0
+        }
+      },
+      "required": [],
+      "type": "object"
+    },
+    "slots": [
+      {
+        "description": "Record fields, record controls and other blocks.",
+        "multiple": true,
+        "name": "children"
+      }
+    ],
+    "testIds": {
+      "parts": [],
+      "root": "record-section"
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [
+        {
+          "action": "Moves to each record link and the full list link.",
+          "keys": "Tab"
+        }
+      ],
+      "notes": "A section labelled by its h2 with a native table.",
+      "pattern": "none"
+    },
+    "category": "data",
+    "codeExport": {
+      "module": "@kn/blocks",
+      "name": "RelatedList"
+    },
+    "description": "The child records that reference the page's record, under the child's own authorization. It links to the full list when more rows exist.",
+    "displayName": "Related list",
+    "events": [],
+    "icon": "list",
+    "key": "kn.related-list",
+    "placements": [
+      "view"
+    ],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "collection": {
+          "title": "Collection",
+          "type": "string",
+          "x-kn-order": 0,
+          "x-kn-ref": {
+            "by": "key",
+            "onDelete": "restrict",
+            "scope": "tenant",
+            "type": "collections"
+          }
+        },
+        "columns": {
+          "description": "Field names; default the display field and up to seven others.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Columns",
+          "type": "array",
+          "uniqueItems": true,
+          "x-kn-order": 2
+        },
+        "field": {
+          "description": "The child's reference to this record's collection.",
+          "title": "Reference field",
+          "type": "string",
+          "x-kn-order": 1
+        },
+        "limit": {
+          "default": 5,
+          "maximum": 200,
+          "minimum": 1,
+          "title": "Rows",
+          "type": "integer",
+          "x-kn-order": 5
+        },
+        "sortDirection": {
+          "default": "asc",
+          "enum": [
+            "asc",
+            "desc"
+          ],
+          "title": "Sort direction",
+          "type": "string",
+          "x-kn-order": 4
+        },
+        "sortField": {
+          "title": "Sort field",
+          "type": "string",
+          "x-kn-order": 3
+        },
+        "title": {
+          "description": "Default the child collection's name.",
+          "maxLength": 200,
+          "title": "Title",
+          "type": "string",
+          "x-kn-order": 6
+        }
+      },
+      "required": [
+        "collection",
+        "field"
+      ],
+      "type": "object"
+    },
+    "slots": [],
+    "testIds": {
+      "parts": [
+        {
+          "description": "The load error, with Retry.",
+          "id": "error-message"
+        },
+        {
+          "description": "Opens the full list when more rows exist.",
+          "id": "related-more"
+        },
+        {
+          "description": "One child record.",
+          "id": "related-row-{index}"
+        }
+      ],
+      "root": "related-list"
+    },
+    "version": "1.0.0"
   },
   {
     "a11y": {

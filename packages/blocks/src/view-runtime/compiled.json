@@ -1,6 +1,40 @@
 [
   {
     "bundle": null,
+    "events": [],
+    "key": "kn.action-button",
+    "props": {
+      "additionalProperties": false,
+      "properties": {
+        "icon": {
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 200,
+          "type": "string"
+        },
+        "params": {
+          "additionalProperties": {
+            "type": "string",
+            "x-kn-bindable": true
+          },
+          "type": "object"
+        },
+        "route": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "route"
+      ],
+      "type": "object"
+    },
+    "slots": [],
+    "version": "1.0.0"
+  },
+  {
+    "bundle": null,
     "events": [
       "click"
     ],
@@ -162,6 +196,45 @@
   {
     "bundle": null,
     "events": [],
+    "key": "kn.record-control",
+    "props": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "type": "string"
+        },
+        "help": {
+          "maxLength": 500,
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 200,
+          "type": "string"
+        },
+        "readOnly": {
+          "type": "boolean"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "span": {
+          "default": 1,
+          "maximum": 4,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "field"
+      ],
+      "type": "object"
+    },
+    "slots": [],
+    "version": "1.0.0"
+  },
+  {
+    "bundle": null,
+    "events": [],
     "key": "kn.record-detail",
     "props": {
       "additionalProperties": false,
@@ -200,17 +273,75 @@
             "list"
           ],
           "type": "object"
+        },
+        "slots": {
+          "type": "boolean"
         }
       },
       "required": [
         "collection",
-        "id",
-        "routes"
+        "id"
+      ],
+      "type": "object"
+    },
+    "slots": [
+      {
+        "multiple": true,
+        "name": "body"
+      },
+      {
+        "multiple": true,
+        "name": "header"
+      },
+      {
+        "multiple": true,
+        "name": "rail"
+      },
+      {
+        "multiple": true,
+        "name": "tabs"
+      }
+    ],
+    "version": "1.2.0"
+  },
+  {
+    "bundle": null,
+    "events": [],
+    "key": "kn.record-field",
+    "props": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "type": "string"
+        },
+        "help": {
+          "maxLength": 500,
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 200,
+          "type": "string"
+        },
+        "readOnly": {
+          "type": "boolean"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "span": {
+          "default": 1,
+          "maximum": 4,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "field"
       ],
       "type": "object"
     },
     "slots": [],
-    "version": "1.1.0"
+    "version": "1.0.0"
   },
   {
     "bundle": null,
@@ -263,16 +394,52 @@
             "list"
           ],
           "type": "object"
+        },
+        "slots": {
+          "type": "boolean"
         }
       },
       "required": [
-        "collection",
-        "routes"
+        "collection"
       ],
       "type": "object"
     },
+    "slots": [
+      {
+        "multiple": true,
+        "name": "sections"
+      }
+    ],
+    "version": "1.2.0"
+  },
+  {
+    "bundle": null,
+    "events": [],
+    "key": "kn.record-header",
+    "props": {
+      "additionalProperties": false,
+      "properties": {
+        "avatarField": {
+          "type": "string"
+        },
+        "metaFields": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "titleFields": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [],
+      "type": "object"
+    },
     "slots": [],
-    "version": "1.1.0"
+    "version": "1.0.0"
   },
   {
     "bundle": null,
@@ -399,6 +566,9 @@
           },
           "type": "array"
         },
+        "slots": {
+          "type": "boolean"
+        },
         "title": {
           "type": "string"
         }
@@ -410,7 +580,90 @@
       "type": "object"
     },
     "slots": [],
-    "version": "1.2.0"
+    "version": "1.3.0"
+  },
+  {
+    "bundle": null,
+    "events": [],
+    "key": "kn.record-section",
+    "props": {
+      "additionalProperties": false,
+      "properties": {
+        "collapsed": {
+          "default": false,
+          "type": "boolean"
+        },
+        "columns": {
+          "default": 2,
+          "maximum": 4,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "title": {
+          "maxLength": 200,
+          "type": "string"
+        }
+      },
+      "required": [],
+      "type": "object"
+    },
+    "slots": [
+      {
+        "multiple": true,
+        "name": "children"
+      }
+    ],
+    "version": "1.0.0"
+  },
+  {
+    "bundle": null,
+    "events": [],
+    "key": "kn.related-list",
+    "props": {
+      "additionalProperties": false,
+      "properties": {
+        "collection": {
+          "type": "string"
+        },
+        "columns": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "field": {
+          "type": "string"
+        },
+        "limit": {
+          "default": 5,
+          "maximum": 200,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "sortDirection": {
+          "default": "asc",
+          "enum": [
+            "asc",
+            "desc"
+          ],
+          "type": "string"
+        },
+        "sortField": {
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 200,
+          "type": "string"
+        }
+      },
+      "required": [
+        "collection",
+        "field"
+      ],
+      "type": "object"
+    },
+    "slots": [],
+    "version": "1.0.0"
   },
   {
     "bundle": null,

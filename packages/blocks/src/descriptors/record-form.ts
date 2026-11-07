@@ -8,7 +8,7 @@ export const recordFormDescriptor: ComponentDescriptor = {
     "Creates a record, or edits one with an id, from the collection's schema with client checks and server errors per field.",
   category: 'data',
   icon: 'pencil',
-  version: '1.1.0',
+  version: '1.2.0',
   placements: ['route', 'view'],
   codeExport: {
     module: '@kn/blocks',
@@ -103,12 +103,24 @@ export const recordFormDescriptor: ComponentDescriptor = {
         },
         'x-kn-order': 3,
       },
+      slots: {
+        type: 'boolean',
+        title: 'Slot assignments',
+        description: "A route asks for its area's slot assignments (the shell reads it); default false.",
+        'x-kn-order': 4,
+      },
     },
     additionalProperties: false,
-    required: ['collection', 'routes'],
+    required: ['collection'],
   },
   events: [],
-  slots: [],
+  slots: [
+    {
+      name: 'sections',
+      description: 'Replaces the flat fields: record sections holding record controls.',
+      multiple: true,
+    },
+  ],
   testIds: {
     root: 'record-form',
     parts: [

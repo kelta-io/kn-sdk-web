@@ -40,6 +40,7 @@ import { FavoriteToggle } from './FavoriteToggle.tsx';
 import { FieldValue } from './FieldValue.tsx';
 import { collectionLabel, displayValue, isQueryable, isSortable, listColumns, objectPermission } from './fields.ts';
 import { useReferenceLabels, useRenderers } from './hooks.ts';
+import { useRecordPage } from './record-page.tsx';
 import { SearchBox } from './SearchBox.tsx';
 
 export interface FilterOption {
@@ -82,6 +83,8 @@ export interface RecordListProps {
   readonly rowActions?: ReadonlyArray<'edit' | 'delete'> | undefined;
   /** A `sort` value of one field (`occurredAt`, `-occurredAt`), used until the user sorts. */
   readonly defaultSort?: string | undefined;
+  /** The shell reads it: a route asking for its slot assignments (spec p2/34 R19). */
+  readonly slots?: boolean | undefined;
   /** Sent with every request; a user's filter or search cannot replace one. */
   readonly fixedFilters?: readonly FixedFilter[] | undefined;
 }
@@ -301,6 +304,7 @@ function RecordListBody({
     [schema.displayField, displayField, rendererOf],
   );
 
+  const { toolbar } = useRecordPage();
   const [searchText, setSearchText] = useState('');
   const activeFilters = filters.filter((filter) =>
     isQueryable(
@@ -389,7 +393,7 @@ function RecordListBody({
           </>
         }
       />
-      {search === null && activeFilters.length === 0 ? null : (
+      {search === null && activeFilters.length === 0 && toolbar === undefined ? null : (
         <Toolbar label={t('blocks.list.filters')} className="flex flex-wrap items-end gap-3">
           {search === null ? null : (
             <SearchBox
@@ -418,6 +422,7 @@ function RecordListBody({
               }}
             />
           ))}
+          {toolbar === undefined ? null : <div className="ml-auto flex flex-wrap items-center gap-2">{toolbar}</div>}
         </Toolbar>
       )}
       {list.isError ? (

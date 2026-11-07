@@ -35,6 +35,7 @@ import {
 } from './fields.ts';
 import { useRenderers } from './hooks.ts';
 import { RecordConflictDialog } from './RecordConflictDialog.tsx';
+import { RecordFormContext, RecordPageChildren, useRecordPage } from './record-page.tsx';
 
 /** Per field, options for its control (Phase 1: a reference's `filter`; spec p1/11, finding 20). */
 export type FieldControlOptions = Readonly<
@@ -54,9 +55,14 @@ export interface RecordFormProps {
   readonly collection: string;
   /** The record to edit; without it the form creates one. */
   readonly id?: string | undefined;
-  readonly routes: RouteNames;
+  /** The sibling routes; default the host route's (`RecordPageProvider`). */
+  readonly routes?: RouteNames | undefined;
   readonly fieldControls?: FieldControlOptions | undefined;
   readonly controls?: RecordFormControls | undefined;
+  /** The shell reads it: a route asking for its slot assignments (spec p2/34 R19). */
+  readonly slots?: boolean | undefined;
+  /** Replaces the flat fields: `kn.record-section` and `kn.record-control` (spec p2/34 R11). */
+  readonly sections?: ReactNode;
 }
 
 /**
@@ -64,10 +70,11 @@ export interface RecordFormProps {
  * (`form-fields`, `field-<name>`), client checks from the field definition, server errors at
  * their fields and the rest in a summary (`role="alert"`, linking to the fields), `save-button`
  * and `cancel-button`. Create `POST`s, edit `PATCH`es the changed fields with `If-Match`; `409`
- * `STALE_WRITE` opens `record-conflict-dialog`.
+ * `STALE_WRITE` opens `record-conflict-dialog`. A field the `sections` leave out keeps its value.
  */
-export function RecordForm({ collection, id, routes, fieldControls, controls }: RecordFormProps): ReactNode {
+export function RecordForm({ collection, id, routes, fieldControls, controls, sections }: RecordFormProps): ReactNode {
   const t = useT();
+  const page = useRecordPage();
   const schema = useCollectionDefinition(collection);
   const record = useRecord(collection, id ?? '', { enabled: id !== undefined });
   const renderers = useRenderers();
@@ -95,9 +102,10 @@ export function RecordForm({ collection, id, routes, fieldControls, controls }: 
     <RecordFormBody
       key={`${collection}:${id ?? ''}`}
       collection={collection}
-      routes={routes}
+      routes={routes ?? page.routes ?? NO_ROUTES}
       fieldControls={fieldControls ?? {}}
       controls={controls}
+      sections={sections}
       schema={schema.data}
       loaded={id === undefined ? null : (record.data ?? null)}
       reload={async () => (await record.refetch()).data ?? null}
@@ -107,11 +115,14 @@ export function RecordForm({ collection, id, routes, fieldControls, controls }: 
 
 type FormValues = Record<string, ControlValue>;
 
+const NO_ROUTES: Partial<RouteNames> = {};
+
 interface BodyProps {
   readonly collection: string;
-  readonly routes: RouteNames;
+  readonly routes: Partial<RouteNames>;
   readonly fieldControls: FieldControlOptions;
   readonly controls: RecordFormControls | undefined;
+  readonly sections: ReactNode;
   readonly schema: CollectionSchema;
   /** The record being edited, with its `ETag`; null on create. */
   readonly loaded: RecordWithEtag | null;
@@ -127,14 +138,25 @@ function controlId(name: string): string {
   return `record-field-${name}`;
 }
 
-function RecordFormBody({ collection, routes, fieldControls, controls, schema, loaded, reload }: BodyProps): ReactNode {
+function RecordFormBody({
+  collection,
+  routes,
+  fieldControls,
+  controls,
+  sections,
+  schema,
+  loaded,
+  reload,
+}: BodyProps): ReactNode {
   const t = useT();
+  const page = useRecordPage();
   const { navigation, permissions } = useBlocks();
   const { rendererOf, companionsOf, storageTypeOf } = useRenderers();
   const mode = loaded === null ? 'create' : 'update';
+  const visible = useMemo(() => visibleFields(schema, permissions), [schema, permissions]);
   const fields = useMemo(
-    () => visibleFields(schema, permissions).filter((field) => isEditable(field, schema, permissions, mode)),
-    [schema, permissions, mode],
+    () => visible.filter((field) => isEditable(field, schema, permissions, mode)),
+    [visible, schema, permissions, mode],
   );
   const valuesOf = (current: RecordWithEtag | null): FormValues =>
     Object.fromEntries(
@@ -243,6 +265,14 @@ function RecordFormBody({ collection, routes, fieldControls, controls, schema, l
     setFailure(error);
   }
 
+  function afterSave(id: string): void {
+    if (routes.detail !== undefined) {
+      navigation.navigate(routes.detail, { collection, id });
+    } else {
+      toast(t('blocks.form.saved'), 'success');
+    }
+  }
+
   const saved = useRef(false);
   const onSubmit = form.handleSubmit(async (values) => {
     setSummary([]);
@@ -251,7 +281,7 @@ function RecordFormBody({ collection, routes, fieldControls, controls, schema, l
       if (loaded === null) {
         const created = await create.mutateAsync(writeOf(values));
         saved.current = true;
-        navigation.navigate(routes.detail, { collection, id: created.data.data.id });
+        afterSave(created.data.data.id);
         return;
       }
       const write = writeOf(values);
@@ -259,7 +289,7 @@ function RecordFormBody({ collection, routes, fieldControls, controls, schema, l
         await update.mutateAsync({ id: loaded.record.id, ...write, ifMatch: loaded.etag });
       }
       saved.current = true;
-      navigation.navigate(routes.detail, { collection, id: loaded.record.id });
+      afterSave(loaded.record.id);
     } catch (error) {
       showErrors(error);
     }
@@ -308,6 +338,32 @@ function RecordFormBody({ collection, routes, fieldControls, controls, schema, l
     document.getElementById(controlId(name))?.focus();
   }
 
+  function control(field: CollectionSchemaField): ReactNode {
+    const renderer = rendererOf(field);
+    return (
+      <Controller
+        key={field.name}
+        control={form.control}
+        name={field.name}
+        rules={{ validate: (value) => check(field, renderer, value) }}
+        render={({ field: input, fieldState }) => (
+          <FieldControl
+            id={controlId(field.name)}
+            field={field}
+            recordValues={recordValues}
+            value={input.value ?? null}
+            onChange={input.onChange}
+            onBlur={input.onBlur}
+            error={fieldState.error?.message}
+            filter={fieldControls[field.name]?.filter}
+            disabled={form.formState.isSubmitting}
+          />
+        )}
+      />
+    );
+  }
+
+  const cancelRoute = loaded === null ? routes.list : routes.detail;
   return (
     <Page testId="record-form">
       <PageHeader
@@ -346,32 +402,22 @@ function RecordFormBody({ collection, routes, fieldControls, controls, schema, l
         </div>
       ) : null}
       <form noValidate onSubmit={(event) => void onSubmit(event)} className="flex flex-col gap-4">
-        <div data-testid="form-fields" className="grid gap-3 sm:max-w-3xl">
-          {fields.map((field) => {
-            const renderer = rendererOf(field);
-            return (
-              <Controller
-                key={field.name}
-                control={form.control}
-                name={field.name}
-                rules={{ validate: (value) => check(field, renderer, value) }}
-                render={({ field: control, fieldState }) => (
-                  <FieldControl
-                    id={controlId(field.name)}
-                    field={field}
-                    recordValues={recordValues}
-                    value={control.value ?? null}
-                    onChange={control.onChange}
-                    onBlur={control.onBlur}
-                    error={fieldState.error?.message}
-                    filter={fieldControls[field.name]?.filter}
-                    disabled={form.formState.isSubmitting}
-                  />
-                )}
-              />
-            );
-          })}
-        </div>
+        <RecordFormContext.Provider
+          value={{ schema, visible, editable: fields, record: loaded?.record ?? null, control }}
+        >
+          <RecordPageChildren>
+            {sections === undefined ? (
+              <div data-testid="form-fields" className="grid gap-3 sm:max-w-3xl">
+                {fields.map(control)}
+              </div>
+            ) : (
+              <div data-testid="form-fields" className="flex flex-col gap-4">
+                {sections}
+              </div>
+            )}
+            {page.sections}
+          </RecordPageChildren>
+        </RecordFormContext.Provider>
         <div className="flex gap-2">
           {schema.readOnly ? null : (
             <Button
@@ -383,14 +429,16 @@ function RecordFormBody({ collection, routes, fieldControls, controls, schema, l
               {t('blocks.form.save')}
             </Button>
           )}
-          <Button asChild variant="secondary" testId="cancel-button">
-            <RouteLink
-              route={loaded === null ? routes.list : routes.detail}
-              params={loaded === null ? { collection } : { collection, id: loaded.record.id }}
-            >
-              {t('blocks.form.cancel')}
-            </RouteLink>
-          </Button>
+          {cancelRoute === undefined ? null : (
+            <Button asChild variant="secondary" testId="cancel-button">
+              <RouteLink
+                route={cancelRoute}
+                params={loaded === null ? { collection } : { collection, id: loaded.record.id }}
+              >
+                {t('blocks.form.cancel')}
+              </RouteLink>
+            </Button>
+          )}
         </div>
       </form>
       <RecordConflictDialog

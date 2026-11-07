@@ -20,12 +20,18 @@ import {
   TableRow,
 } from '@kn/ui';
 import type { ComponentType, ReactNode } from 'react';
+import { ActionButton, type ActionButtonProps } from '../ActionButton.tsx';
 import type { RouteNames } from '../context.tsx';
 import { FavoriteToggle } from '../FavoriteToggle.tsx';
 import { MenuTree } from '../MenuTree.tsx';
+import { RecordControl, type RecordControlProps } from '../RecordControl.tsx';
 import { RecordDetail } from '../RecordDetail.tsx';
+import { RecordField, type RecordFieldProps } from '../RecordField.tsx';
 import { type FieldControlOptions, RecordForm, type RecordFormControls } from '../RecordForm.tsx';
+import { RecordHeader, type RecordHeaderProps } from '../RecordHeader.tsx';
 import { RecordList, type RecordListProps } from '../RecordList.tsx';
+import { RecordSection, type RecordSectionProps } from '../RecordSection.tsx';
+import { RelatedList, type RelatedListProps } from '../RelatedList.tsx';
 import type { ViewComponentContract } from './check.ts';
 import compiled from './compiled.json' with { type: 'json' };
 import type { ValueSchema } from './values.ts';
@@ -38,6 +44,10 @@ export type TableContext = 'table' | 'rows' | 'cells' | null;
 export interface ViewComponentProps {
   /** The node's `view-node-<id>`; a table part carries it itself, since no wrapper fits a table. */
   readonly testId: string;
+  /** The node's id. */
+  readonly nodeId: string;
+  /** Tenant, view and node id, for what a browser keeps per node. */
+  readonly storageKey: string;
   /** Resolved and checked against the component's schema. */
   readonly props: Readonly<Record<string, unknown>>;
   /** The rendered children of each slot the node fills. */
@@ -144,26 +154,43 @@ const IMPLEMENTATIONS: Readonly<
   'kn.menu-tree': { Component: ({ props, on }) => <MenuTree id={as<string>(props.id)} onSaved={on.saved} /> },
   'kn.record-list': { Component: ({ props }) => <RecordList {...as<RecordListProps>(props)} /> },
   'kn.record-detail': {
-    Component: ({ props }) => (
+    Component: ({ props, slots }) => (
       <RecordDetail
         collection={as<string>(props.collection)}
         id={as<string>(props.id)}
-        routes={as<RouteNames>(props.routes)}
+        routes={as<RouteNames | undefined>(props.routes)}
         actions={as<readonly string[] | undefined>(props.actions)}
+        header={slots.header}
+        body={slots.body}
+        tabs={slots.tabs}
+        rail={slots.rail}
       />
     ),
   },
   'kn.record-form': {
-    Component: ({ props, form }) => (
+    Component: ({ props, slots, form }) => (
       <RecordForm
         collection={as<string>(props.collection)}
         id={as<string | undefined>(props.id)}
-        routes={as<RouteNames>(props.routes)}
+        routes={as<RouteNames | undefined>(props.routes)}
         fieldControls={as<FieldControlOptions | undefined>(props.fieldControls)}
         controls={form}
+        sections={slots.sections}
       />
     ),
   },
+  'kn.record-section': {
+    Component: ({ props, slots, nodeId, storageKey }) => (
+      <RecordSection {...as<RecordSectionProps>(props)} name={nodeId} storageKey={storageKey}>
+        {slots.children}
+      </RecordSection>
+    ),
+  },
+  'kn.record-field': { Component: ({ props }) => <RecordField {...as<RecordFieldProps>(props)} /> },
+  'kn.record-control': { Component: ({ props }) => <RecordControl {...as<RecordControlProps>(props)} /> },
+  'kn.record-header': { Component: ({ props }) => <RecordHeader {...as<RecordHeaderProps>(props)} /> },
+  'kn.related-list': { Component: ({ props }) => <RelatedList {...as<RelatedListProps>(props)} /> },
+  'kn.action-button': { Component: ({ props }) => <ActionButton {...as<ActionButtonProps>(props)} /> },
 };
 
 interface CompiledEntry {

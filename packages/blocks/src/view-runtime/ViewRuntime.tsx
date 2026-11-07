@@ -149,6 +149,8 @@ interface RuntimeContext {
   readonly registry: ViewRegistry;
   readonly setupRoute: boolean;
   readonly drafts: ViewDraftPort | undefined;
+  /** `<tenant>/<view>`: what a browser keeps per node (spec p2/34 R5). */
+  readonly storagePrefix: string;
 }
 
 const Runtime = createContext<RuntimeContext | null>(null);
@@ -371,7 +373,7 @@ function nodeFormControls(
 }
 
 function ComponentView({ node }: { readonly node: ViewDefinitionComponentNode }): ReactNode {
-  const { controller, registry, setupRoute, drafts } = useRuntime();
+  const { controller, registry, setupRoute, drafts, storagePrefix } = useRuntime();
   const t = useT();
   const testId = `view-node-${node.id}`;
   const entry = registry.get(node.type);
@@ -422,7 +424,16 @@ function ComponentView({ node }: { readonly node: ViewDefinitionComponentNode })
   );
   const pending = Object.keys(node.events).some((event) => controller.isPending(node.id, event));
   const rendered = (
-    <entry.Component testId={testId} props={outcome.props} slots={slots} on={on} pending={pending} form={form} />
+    <entry.Component
+      testId={testId}
+      nodeId={node.id}
+      storageKey={`${storagePrefix}/${node.id}`}
+      props={outcome.props}
+      slots={slots}
+      on={on}
+      pending={pending}
+      form={form}
+    />
   );
   if (entry.role !== undefined) {
     return <Fit role={entry.role}>{rendered}</Fit>;
@@ -588,8 +599,9 @@ function MountedView(props: ViewRuntimeProps): ReactNode {
       registry: props.registry ?? DEFAULT_REGISTRY,
       setupRoute: props.setupRoute === true,
       drafts: props.drafts,
+      storagePrefix: `${props.view.tenantId}/${props.view.name}`,
     }),
-    [controller, props.registry, props.setupRoute, props.drafts],
+    [controller, props.registry, props.setupRoute, props.drafts, props.view.tenantId, props.view.name],
   );
   const tree = (
     <Runtime.Provider value={context}>

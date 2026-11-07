@@ -9,8 +9,22 @@ import {
   recordWrite,
 } from '@kn/sdk';
 import { useCollectionDefinition, useDeleteRecord, useRecord, useUpdateRecord } from '@kn/sdk/react';
-import { Button, Icon, Menu, type MenuItem, Page, PageHeader, Skeleton, toast, useT, VisuallyHidden } from '@kn/ui';
-import { type KeyboardEvent, type ReactNode, useMemo, useRef, useState } from 'react';
+import {
+  Button,
+  cn,
+  Icon,
+  Menu,
+  type MenuItem,
+  Page,
+  PageHeader,
+  Skeleton,
+  Tabs,
+  TabsPanel,
+  toast,
+  useT,
+  VisuallyHidden,
+} from '@kn/ui';
+import { type KeyboardEvent, type ReactNode, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import { BlockError } from './BlockError.tsx';
 import { ConfirmDialog } from './ConfirmDialog.tsx';
 import { type RecordAction, RouteLink, type RouteNames, useBlocks } from './context.tsx';
@@ -30,23 +44,58 @@ import {
 } from './fields.ts';
 import { type ReferenceLabels, useReferenceLabels, useRenderers } from './hooks.ts';
 import { RecordConflictDialog } from './RecordConflictDialog.tsx';
+import { RelatedList } from './RelatedList.tsx';
+import {
+  RecordContext,
+  type RecordContextValue,
+  RecordPageChildren,
+  type RecordSlotTab,
+  type SectionTab,
+  type SectionTabRegister,
+  SectionTabs,
+  useHasContent,
+  useRecordPage,
+} from './record-page.tsx';
 
 export interface RecordDetailProps {
   readonly collection: string;
   readonly id: string;
-  readonly routes: RouteNames;
+  /** The sibling routes; default the host route's (`RecordPageProvider`). */
+  readonly routes?: RouteNames | undefined;
   /** Registry keys of record actions shown in "More actions" (finding 19). */
   readonly actions?: readonly string[] | undefined;
+  /** The shell reads it: a route asking for its slot assignments (spec p2/34 R19). */
+  readonly slots?: boolean | undefined;
+  /** Replaces the title; Edit and More actions stay beside it. */
+  readonly header?: ReactNode;
+  /** Replaces the field list and the related lists. */
+  readonly body?: ReactNode;
+  /** Each `kn.record-section` in it is a tab after the body's. */
+  readonly tabs?: ReactNode;
+  /** A column beside the body, shown only when something in it shows. */
+  readonly rail?: ReactNode;
 }
 
 /**
  * One record (spec p1/11 → Record detail): its display value as the `h1`, every field the caller
  * may see (`field-values`, audit fields last), inline edit (`inline-field-<name>`: Enter or blur
  * saves one field with `If-Match`, Escape cancels), Edit (`edit-button`) and "More actions" with
- * Delete (`delete-button`) and the route's record actions.
+ * Delete (`delete-button`) and the route's record actions, then one related list per
+ * `relatedLists` entry (`related-list`). The slots arrange the page (spec p2/34 R4): each is the
+ * default while empty, and the blocks in them read this block's record, never their own.
  */
-export function RecordDetail({ collection, id, routes, actions = [] }: RecordDetailProps): ReactNode {
+export function RecordDetail({
+  collection,
+  id,
+  routes,
+  actions,
+  header,
+  body,
+  tabs,
+  rail,
+}: RecordDetailProps): ReactNode {
   const t = useT();
+  const page = useRecordPage();
   const schema = useCollectionDefinition(collection);
   const record = useRecord(collection, id);
   const renderers = useRenderers();
@@ -73,8 +122,12 @@ export function RecordDetail({ collection, id, routes, actions = [] }: RecordDet
   return (
     <RecordDetailBody
       collection={collection}
-      routes={routes}
-      actions={actions}
+      routes={routes ?? page.routes ?? NO_ROUTES}
+      actions={actions ?? page.actions ?? NO_ACTIONS}
+      header={header}
+      body={body}
+      tabs={tabs}
+      rail={rail}
       schema={schema.data}
       record={record.data.record}
       etag={record.data.etag}
@@ -85,9 +138,14 @@ export function RecordDetail({ collection, id, routes, actions = [] }: RecordDet
   );
 }
 
-interface BodyProps {
+const NO_ROUTES: Partial<RouteNames> = {};
+const NO_ACTIONS: readonly string[] = [];
+const NO_TABS: readonly RecordSlotTab[] = [];
+const DETAILS_TAB = 'details';
+
+interface BodyProps extends Pick<RecordDetailProps, 'header' | 'body' | 'tabs' | 'rail'> {
   readonly collection: string;
-  readonly routes: RouteNames;
+  readonly routes: Partial<RouteNames>;
   readonly actions: readonly string[];
   readonly schema: CollectionSchema;
   readonly record: JsonApiResource;
@@ -95,8 +153,21 @@ interface BodyProps {
   readonly reload: () => Promise<void>;
 }
 
-function RecordDetailBody({ collection, routes, actions, schema, record, etag, reload }: BodyProps): ReactNode {
+function RecordDetailBody({
+  collection,
+  routes,
+  actions,
+  header,
+  body,
+  tabs,
+  rail,
+  schema,
+  record,
+  etag,
+  reload,
+}: BodyProps): ReactNode {
   const t = useT();
+  const page = useRecordPage();
   const { navigation, permissions, recordActions } = useBlocks();
   const allowed = objectPermission(permissions, collection);
   const fields = useMemo(() => visibleFields(schema, permissions), [schema, permissions]);
@@ -107,7 +178,8 @@ function RecordDetailBody({ collection, routes, actions, schema, record, etag, r
   const [openAction, setOpenAction] = useState<RecordAction | null>(null);
   const canEdit = !schema.readOnly && allowed.canEdit;
   const editRoute = routes.edit;
-  const canDelete = !schema.readOnly && allowed.canDelete;
+  const listRoute = routes.list;
+  const canDelete = !schema.readOnly && allowed.canDelete && listRoute !== undefined;
 
   const menu: MenuItem[] = [
     ...(canDelete
@@ -129,37 +201,51 @@ function RecordDetailBody({ collection, routes, actions, schema, record, etag, r
       }
       return [{ key, label: t(action.labelKey), onSelect: () => setOpenAction(action) }];
     }),
+    ...(page.slotActions ?? []).map(
+      ({ key, label, icon, route, params }): MenuItem => ({
+        key,
+        label,
+        ...(icon === undefined ? {} : { icon }),
+        ...(route === undefined ? { disabled: true } : {}),
+        onSelect: () => {
+          if (route !== undefined) {
+            navigation.navigate(route, params);
+          }
+        },
+      }),
+    ),
   ];
 
+  const context = useMemo<RecordContextValue>(
+    () => ({ collection, schema, record, etag, reload, canEdit, fields, references, routes }),
+    [collection, schema, record, etag, reload, canEdit, fields, references, routes],
+  );
   const ActionDialog = openAction?.Dialog;
-  return (
-    <Page testId="record-detail">
-      <PageHeader
-        title={displayValue(record, schema)}
-        actions={
-          <>
-            <FavoriteToggle />
-            {canEdit && editRoute !== undefined ? (
-              <Button asChild variant="secondary" testId="edit-button">
-                <RouteLink route={editRoute} params={{ collection, id: record.id }}>
-                  <Icon name="pencil" />
-                  {t('blocks.detail.edit')}
-                </RouteLink>
-              </Button>
-            ) : null}
-            {menu.length === 0 ? null : (
-              <Menu
-                items={menu}
-                trigger={
-                  <Button variant="secondary" size="icon" aria-label={t('blocks.detail.moreActions')}>
-                    <Icon name="ellipsis" />
-                  </Button>
-                }
-              />
-            )}
-          </>
-        }
-      />
+  const headerActions = (
+    <>
+      <FavoriteToggle />
+      {canEdit && editRoute !== undefined ? (
+        <Button asChild variant="secondary" testId="edit-button">
+          <RouteLink route={editRoute} params={{ collection, id: record.id }}>
+            <Icon name="pencil" />
+            {t('blocks.detail.edit')}
+          </RouteLink>
+        </Button>
+      ) : null}
+      {menu.length === 0 ? null : (
+        <Menu
+          items={menu}
+          trigger={
+            <Button variant="secondary" size="icon" aria-label={t('blocks.detail.moreActions')}>
+              <Icon name="ellipsis" />
+            </Button>
+          }
+        />
+      )}
+    </>
+  );
+  const main = body ?? (
+    <>
       <dl
         data-testid="field-values"
         className="m-0 grid gap-x-4 gap-y-1 min-[480px]:grid-cols-[minmax(10rem,12rem)_1fr]"
@@ -168,31 +254,59 @@ function RecordDetailBody({ collection, routes, actions, schema, record, etag, r
           <div key={field.name} className="contents">
             <dt className="font-medium text-muted-fg text-xs min-[480px]:pt-1">{fieldLabel(field)}</dt>
             <dd className="m-0 min-w-0 text-fg">
-              {canEdit && isEditable(field, schema, permissions, 'update') ? (
-                <InlineField
-                  collection={collection}
-                  field={field}
-                  record={record}
-                  etag={etag}
-                  references={references}
-                  reload={reload}
-                />
-              ) : (
-                <div className="min-[480px]:py-1">
-                  <FieldValue
-                    field={field}
-                    value={fieldValue(record, field.name)}
-                    reference={referenceOf(references, field, record)}
-                    attributes={record.attributes}
-                    diagnostic={record.meta?.formulaErrors?.[field.name]}
-                    map
-                  />
-                </div>
-              )}
+              <RecordFieldBody field={field} />
             </dd>
           </div>
         ))}
       </dl>
+      {(schema.relatedLists ?? []).map((related) => (
+        <RelatedList
+          key={`${related.collection}.${related.field}`}
+          collection={related.collection}
+          field={related.field}
+          title={related.displayName}
+        />
+      ))}
+    </>
+  );
+  const slotRail = page.rail;
+  const slotTabs = page.tabs ?? NO_TABS;
+  const content =
+    tabs === undefined && slotTabs.length === 0 ? (
+      main
+    ) : (
+      <RecordTabs own={tabs} slotTabs={slotTabs} tab={page.tab} onTabChange={page.onTabChange}>
+        {main}
+      </RecordTabs>
+    );
+  return (
+    <Page testId="record-detail">
+      <RecordContext.Provider value={context}>
+        <RecordPageChildren>
+          {header === undefined ? (
+            <PageHeader title={displayValue(record, schema)} actions={headerActions} />
+          ) : (
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div className="min-w-0 flex-1">{header}</div>
+              <div className="flex flex-wrap items-center gap-2">{headerActions}</div>
+            </div>
+          )}
+          {rail === undefined && slotRail === undefined ? (
+            content
+          ) : (
+            <WithRail
+              rail={
+                <>
+                  {rail}
+                  {slotRail}
+                </>
+              }
+            >
+              {content}
+            </WithRail>
+          )}
+        </RecordPageChildren>
+      </RecordContext.Provider>
       <ConfirmDialog
         open={confirming}
         onOpenChange={setConfirming}
@@ -202,7 +316,9 @@ function RecordDetailBody({ collection, routes, actions, schema, record, etag, r
           await remove.mutateAsync({ id: record.id, ifMatch: etag, confirmDestructive: force });
         }}
         onDone={() => {
-          navigation.navigate(routes.list, { collection });
+          if (listRoute !== undefined) {
+            navigation.navigate(listRoute, { collection });
+          }
           toast(t('blocks.delete.done'), 'success');
         }}
       />
@@ -210,6 +326,114 @@ function RecordDetailBody({ collection, routes, actions, schema, record, etag, r
         <ActionDialog collection={collection} record={record} close={() => setOpenAction(null)} />
       )}
     </Page>
+  );
+}
+
+/** The field's inline edit or value, as the page's record and the caller allow (spec p2/34 R6, R7). */
+export function RecordFieldBody({
+  field,
+  editable = true,
+}: {
+  readonly field: CollectionSchemaField;
+  /** False narrows a field the caller could edit; true never widens one. */
+  readonly editable?: boolean;
+}): ReactNode {
+  const { permissions } = useBlocks();
+  const context = useContext(RecordContext);
+  if (context === null) {
+    return null;
+  }
+  const { collection, schema, record, etag, reload, canEdit, references } = context;
+  if (editable && canEdit && isEditable(field, schema, permissions, 'update')) {
+    return (
+      <InlineField
+        collection={collection}
+        field={field}
+        record={record}
+        etag={etag}
+        references={references}
+        reload={reload}
+      />
+    );
+  }
+  return (
+    <div className="min-[480px]:py-1">
+      <FieldValue
+        field={field}
+        value={fieldValue(record, field.name)}
+        reference={referenceOf(references, field, record)}
+        attributes={record.attributes}
+        diagnostic={record.meta?.formulaErrors?.[field.name]}
+        map
+      />
+    </div>
+  );
+}
+
+/** The body as the first tab, then the view's own tabs, then the slot's (spec p2/34 R21). */
+function RecordTabs({
+  own,
+  slotTabs,
+  tab,
+  onTabChange,
+  children,
+}: {
+  readonly own: ReactNode;
+  readonly slotTabs: readonly RecordSlotTab[];
+  readonly tab: string | undefined;
+  readonly onTabChange: ((name: string) => void) | undefined;
+  readonly children: ReactNode;
+}): ReactNode {
+  const t = useT();
+  const [ownTabs, setOwnTabs] = useState<readonly SectionTab[]>([]);
+  const [localTab, setLocalTab] = useState(DETAILS_TAB);
+  const register = useCallback<SectionTabRegister>((tab) => {
+    setOwnTabs((current) => [...current, tab]);
+    return () => setOwnTabs((current) => current.filter((candidate) => candidate.name !== tab.name));
+  }, []);
+  const names = [DETAILS_TAB, ...[...ownTabs, ...slotTabs].map(({ name }) => name)];
+  const wanted = tab ?? localTab;
+  return (
+    <Tabs
+      testId="record-tabs"
+      label={t('blocks.detail.tabs')}
+      value={names.includes(wanted) ? wanted : DETAILS_TAB}
+      onValueChange={(name) => {
+        setLocalTab(name);
+        onTabChange?.(name);
+      }}
+      tabs={[
+        { value: DETAILS_TAB, label: t('blocks.detail.details') },
+        ...[...ownTabs, ...slotTabs].map(({ name, label }) => ({ value: name, label })),
+      ]}
+    >
+      <TabsPanel value={DETAILS_TAB}>
+        <div className="flex flex-col gap-4">{children}</div>
+      </TabsPanel>
+      <SectionTabs.Provider value={register}>{own}</SectionTabs.Provider>
+      {slotTabs.map(({ name, content }) => (
+        <TabsPanel key={name} value={name}>
+          {content}
+        </TabsPanel>
+      ))}
+    </Tabs>
+  );
+}
+
+/** The body beside its rail, which takes space only once something in it shows (spec p2/34 R21). */
+function WithRail({ rail, children }: { readonly rail: ReactNode; readonly children: ReactNode }): ReactNode {
+  const t = useT();
+  const items = useRef<HTMLDivElement>(null);
+  const shown = useHasContent(items);
+  return (
+    <div className={cn('grid gap-4', shown && 'lg:grid-cols-[minmax(0,1fr)_20rem]')}>
+      <div className="flex min-w-0 flex-col gap-4">{children}</div>
+      <aside data-testid="record-rail" aria-label={t('blocks.detail.rail')} hidden={!shown}>
+        <div ref={items} className="flex flex-col gap-3">
+          {rail}
+        </div>
+      </aside>
+    </div>
   );
 }
 
