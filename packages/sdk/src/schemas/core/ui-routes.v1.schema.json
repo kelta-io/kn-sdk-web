@@ -121,12 +121,65 @@
               }
             }
           }
+        },
+        {
+          "description": "`component`, `redirect` and `view` name their target by `ref`, and have no `url` or `newTab`.",
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": ["component", "redirect", "view"]
+              }
+            },
+            "required": ["kind"]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": ["url"]
+                },
+                {
+                  "required": ["newTab"]
+                }
+              ]
+            },
+            "required": ["ref"]
+          }
+        },
+        {
+          "description": "`external` is a URL, not a key: `url` is required, and `ref` and `params` are absent (kn-dev spec p2/33 C4).",
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "external"
+              }
+            },
+            "required": ["kind"]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": ["ref"]
+                },
+                {
+                  "required": ["params"]
+                }
+              ]
+            },
+            "required": ["url"]
+          }
         }
       ],
-      "description": "What a `ui-routes` record renders (spec p1/11 → Router, Targets). `component`: `ref` is the key of a `components` catalog entry with the placement `route` (kn-dev spec p2/09: `kn.record-list`, `core.collection-wizard`), rendered with `params` as props; core's package checks refuse a key the catalog lacks, and an unknown key at render still shows a visible placeholder, never a blank page. `redirect`: `ref` is a route name; the shell replaces the URL with that route's path, carrying path parameters of the same name. A `params` value `{\"$route\": \"<parameter>\"}`, at any depth, binds a path parameter of the matched route; every other value is passed as is, so an object with a `$route` member is always a binding. `view` (kn-dev spec p2/29, p2/41): `ref` is a `ui-views` name; the shell admits it through the same render route as `shell.view`, and its `params` are literal strings or booleans the view reads with `{\"$route\": \"<name>\"}` as if they were path parameters, so one view can serve many routes. A name equal to a path parameter is refused, and a route of another area may not target a view of area `setup`. Slice p2/33 adds the kind `external`.",
+      "description": "What a `ui-routes` record renders (spec p1/11 → Router, Targets). `component`: `ref` is the key of a `components` catalog entry with the placement `route` (kn-dev spec p2/09: `kn.record-list`, `core.collection-wizard`), rendered with `params` as props; core's package checks refuse a key the catalog lacks, and an unknown key at render still shows a visible placeholder, never a blank page. `redirect`: `ref` is a route name; the shell replaces the URL with that route's path, carrying path parameters of the same name. A `params` value `{\"$route\": \"<parameter>\"}`, at any depth, binds a path parameter of the matched route; every other value is passed as is, so an object with a `$route` member is always a binding. `view` (kn-dev spec p2/29, p2/41): `ref` is a `ui-views` name; the shell admits it through the same render route as `shell.view`, and its `params` are literal strings or booleans the view reads with `{\"$route\": \"<name>\"}` as if they were path parameters, so one view can serve many routes. A name equal to a path parameter is refused, and a route of another area may not target a view of area `setup`. `external` (kn-dev spec p2/33 R13, C4): no `ref` and no `params`; `url` is an absolute URL the shell leaves the app for, and `newTab` (default true) opens it in a new tab with `noopener`. Its scheme is `http`, `https`, `mailto` or `tel`; it has at most 2048 characters and no userinfo, and `//host` is refused. Core's route rules check the URL and answer `route_external_invalid`, so this schema states only its type.",
       "properties": {
         "kind": {
-          "enum": ["component", "redirect", "view"]
+          "enum": ["component", "redirect", "view", "external"]
+        },
+        "newTab": {
+          "default": true,
+          "description": "`external` only: open in a new tab with `noopener`. Default true.",
+          "type": "boolean"
         },
         "params": {
           "additionalProperties": {
@@ -136,13 +189,18 @@
           "type": "object"
         },
         "ref": {
-          "description": "A `components` key with the placement `route` (`component`), a route name (`redirect`) or a `ui-views` name (`view`).",
+          "description": "A `components` key with the placement `route` (`component`), a route name (`redirect`) or a `ui-views` name (`view`). Required for those kinds; `external` has none.",
           "maxLength": 100,
+          "minLength": 1,
+          "type": "string"
+        },
+        "url": {
+          "description": "`external` only: the absolute URL.",
           "minLength": 1,
           "type": "string"
         }
       },
-      "required": ["kind", "ref"],
+      "required": ["kind"],
       "title": "UI route target v1",
       "type": "object"
     }
@@ -150,11 +208,11 @@
   "$id": "https://schemas.kelta.io/kn-protocol/schemas/config/types/ui-routes.v1.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
-  "description": "The shell's routes (spec p1/11 → ui-routes): each row is a path under the workspace, the chrome around it and what it renders. Read-only in Phase 1: the core package seeds them; Phase 2's routes slice adds editing.",
+  "description": "The shell's routes (spec p1/11 → ui-routes, p2/33): each row is a path under the workspace, the chrome around it and what it renders. The core package seeds them and a tenant edits them; a member reads its own through the manifest.",
   "properties": {
     "area": {
-      "description": "Who the route is for.",
-      "enum": ["setup", "app"],
+      "description": "Who the route is for: INTERNAL callers get setup and app, PORTAL callers get portal.",
+      "enum": ["setup", "app", "portal"],
       "title": "area",
       "type": "string",
       "x-kn-field-type": "STRING",
@@ -193,7 +251,7 @@
       "x-kn-order": 7
     },
     "name": {
-      "description": "The natural key that pages and redirects refer to. The first segment names the package (core., <module id>.).",
+      "description": "The natural key that pages and redirects refer to. The first segment names the package (core., <module id>.), or tenant. for a tenant's own row.",
       "maxLength": 100,
       "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
       "title": "name",
@@ -203,7 +261,7 @@
       "x-kn-unique": true
     },
     "path": {
-      "description": "Relative to /{slug}: / or segments, each a literal or a :parameter. The first segment is not api, auth, login, ui or ws.",
+      "description": "Relative to /{slug}: / or segments, each a literal or a :parameter. The first segment is not api, auth, login, ui, ws, internal or actuator.",
       "maxLength": 200,
       "pattern": "^(/|(/([a-z0-9][a-z0-9._-]*|:[a-z][a-zA-Z0-9]*))+)$",
       "title": "path",
@@ -243,7 +301,7 @@
     },
     "target": {
       "$ref": "https://schemas.kelta.io/kn-protocol/schemas/ui/ui-route-target.v1.schema.json",
-      "description": "What the route renders: {kind: component | redirect, ref, params?} (kn-protocol ui-route-target.v1).",
+      "description": "What the route renders: {kind: component | redirect | view, ref, params?} or {kind: external, url, newTab?} (kn-protocol ui-route-target.v1).",
       "title": "target",
       "x-kn-field-type": "JSON",
       "x-kn-order": 4
@@ -257,7 +315,6 @@
       "x-kn-order": 5
     }
   },
-  "readOnly": true,
   "required": ["name", "path", "area", "chrome", "target"],
   "title": "UI routes",
   "type": "object",

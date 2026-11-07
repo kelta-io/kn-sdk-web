@@ -306,6 +306,10 @@
           "description": "System-maintained: editors show it, the item form never holds it, a write refuses it.",
           "const": true
         },
+        "writeOnly": {
+          "description": "A tenant `secret` field (spec p2/21): the item form takes a value, no read serves one.",
+          "const": true
+        },
         "$ref": {
           "type": "string",
           "pattern": "^https://schemas\\.kelta\\.io/"
@@ -364,6 +368,14 @@
         "x-kn-picklist": {
           "type": "object",
           "description": "Resolved ordered source options, restriction and optional dependency (p2/15)."
+        },
+        "x-kn-encrypted": {
+          "description": "The stored value is ciphertext (spec p2/21). `x-kn-operators` is then empty.",
+          "const": true
+        },
+        "x-kn-classification": {
+          "description": "How sensitive the value is (spec p2/21). Absent on an unclassified field.",
+          "enum": ["pii", "sensitive", "secret"]
         },
         "x-kn-operators": {
           "type": "array",

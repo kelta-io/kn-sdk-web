@@ -12,7 +12,7 @@ import { RecordPageProvider } from './record-page.tsx';
 import { defaultRecordView } from './record-view.ts';
 import { createFakeServer } from './testing/fakeServer.ts';
 import { FIELD_TYPES, id, PEOPLE, PEOPLE_RECORDS, TASK_RECORDS, TASKS } from './testing/fixtures.ts';
-import { ROUTES } from './testing/harness.tsx';
+import { ROUTES, sampleServer } from './testing/harness.tsx';
 import { renderBlock } from './testing/render.tsx';
 import { structureProblems } from './view-runtime/check.ts';
 import compiled from './view-runtime/compiled.json' with { type: 'json' };
@@ -345,7 +345,13 @@ describe('a record page view', () => {
           ],
         }),
       ),
-      { permissions: permissions({ tasks: { notes: 'HIDDEN' } }) },
+      {
+        permissions: permissions({ tasks: { notes: 'HIDDEN' } }),
+        // A system collection has no timeline, which would be content of its own.
+        server: sampleServer({
+          collections: [{ schema: { ...TASKS, systemCollection: true }, records: TASK_RECORDS }],
+        }),
+      },
     );
     await screen.findByTestId('field-values');
     expect(screen.getByTestId('record-rail')).not.toBeVisible();
@@ -390,7 +396,9 @@ describe('RelatedList', () => {
     expect(await screen.findByRole('heading', { name: 'Theirs' })).toBeInTheDocument();
     expect(await screen.findAllByTestId(/^related-row-/)).toHaveLength(2);
     expect(screen.getByTestId('related-more')).toHaveAttribute('href', '/app.records/tasks');
-    const read = server.requests.find((request) => request.method === 'GET' && request.url.href.includes('filter'));
+    const read = server.requests.find(
+      (request) => request.method === 'GET' && request.path === '/api/tasks' && request.url.href.includes('filter'),
+    );
     const url = read?.url as URL;
     expect(url.searchParams.get('filter[owner][eq]')).toBe(id(101));
     expect(url.searchParams.get('sort')).toBe('-title');
@@ -411,7 +419,7 @@ describe('RelatedList', () => {
     await screen.findByTestId('record-detail');
     await screen.findByRole('heading', { level: 1 });
     expect(screen.queryByTestId('related-list')).not.toBeInTheDocument();
-    expect(server.requests.some((request) => request.url.href.includes('filter'))).toBe(false);
+    expect(server.requests.some((request) => request.path === '/api/tasks')).toBe(false);
   });
 
   it('shows the default page one list per relatedLists entry, five rows each', async () => {

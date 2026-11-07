@@ -1092,6 +1092,10 @@
     "testIds": {
       "parts": [
         {
+          "description": "One entry of the activity timeline.",
+          "id": "activity-entry"
+        },
+        {
           "description": "The delete confirmation's confirm button.",
           "id": "confirm-dialog-confirm"
         },
@@ -1116,17 +1120,33 @@
           "id": "inline-field-{field}"
         },
         {
+          "description": "The record's activity timeline, in the rail.",
+          "id": "record-activity"
+        },
+        {
           "description": "The column of rail items.",
           "id": "record-rail"
         },
         {
           "description": "The tabs, when the page has any besides the body.",
           "id": "record-tabs"
+        },
+        {
+          "description": "The Changed badge of a field in an open version.",
+          "id": "record-version-changed"
+        },
+        {
+          "description": "The open version in the History tab, read-only.",
+          "id": "record-version-detail"
+        },
+        {
+          "description": "One version in the History tab.",
+          "id": "record-version-row"
         }
       ],
       "root": "record-detail"
     },
-    "version": "1.2.0"
+    "version": "1.3.0"
   },
   {
     "a11y": {

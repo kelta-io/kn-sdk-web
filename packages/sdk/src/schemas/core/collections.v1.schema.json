@@ -155,7 +155,7 @@
     },
     "trackHistory": {
       "default": false,
-      "description": "Whether record versions are captured for this collection.",
+      "description": "Whether each write of a record of this collection also writes a version (spec p2/30). Turning it off keeps the versions already written.",
       "title": "trackHistory",
       "type": "boolean",
       "x-kn-field-type": "BOOLEAN",
