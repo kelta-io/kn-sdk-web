@@ -5,7 +5,7 @@
  * components: df7eeaead088c74f8b66250fc7f0d82e5798a35090773d6b32babfaa9fcd8d1d
  * event-types: 7bbd187367dbd03bdfd4f81e0fed3435282d945fe0c4f520d05994c96b577d9d
  * field-types: 6733c01f44284f48ac16c9585c88d43e4d21bf1e558922310d8c7ec98860a2b0
- * fields: d6ff93b231551cc804775fd782dad2948ee742e387b8d969b681dc42e8a0fbd7
+ * fields: 8d917cb477a0b41c148dea57a5041e8c5fb511787f45fa460a65c4e70144e46b
  * global-picklists: 53f3253bf0bcbd9aa934a553502229d08dd3d1b977750a065c550bfd518626db
  * message-templates: 25d1dcc15552cead6e227f672047751255c741e082ba8c87a93362725d398add
  * permissions: 13aa43fb8be8c75d896f7ea259cccb668b2d3e07f51661b03c6c0eacce05d141
@@ -19,9 +19,9 @@
  * ui-setup-categories: 236d16243561a23422b91cf87fb6650c5a0ab175e942657047d54dc72b37bfd1
  * ui-slot-assignments: 67788571903707f55b9184eb28936aa4631aeea7515ca607bcf17baab307c6aa
  * ui-views: 596bad45db5473fbe1f301265bd3f23785aeb0f59bfcd2800a8ea5803ed85946
- * validation-rules: b76344b7f1abce82e43f830f06648bc3fbec21de965d495f4a68d3afa18aa588
+ * validation-rules: bee1b3608959427184c255ab85dd43f17b267d523bdae64e8541235de41f5594
  */
-import type { ComponentDescriptor, FormulaDefinition, Identifier, JsonValue, PicklistOptions, ResourceObject, ToOne, UiMenuItems, UiRouteTarget } from '@kn/sdk';
+import type { AutoNumberDefinition, ComponentDescriptor, FormulaDefinition, Identifier, JsonValue, PicklistOptions, ResourceObject, RollupDefinition, ToOne, UiMenuItems, UiRouteTarget } from '@kn/sdk';
 
 export interface ActivitySourcesAttributes {
   /**
@@ -924,6 +924,16 @@ export interface FieldsAttributes {
    */
   readonly formula: NonNullable<FormulaDefinition> | null;
   /**
+   * rollup
+   * What a rollup field aggregates over its master-detail children.
+   */
+  readonly rollup: NonNullable<RollupDefinition> | null;
+  /**
+   * autoNumber
+   * The format of an auto-number field's numbers.
+   */
+  readonly autoNumber: NonNullable<AutoNumberDefinition> | null;
+  /**
    * constraints
    * JSON validation constraints for the field.
    */
@@ -939,12 +949,6 @@ export interface FieldsAttributes {
    * JSON type-specific settings (currency code, formula, rollup, masking).
    */
   readonly fieldTypeConfig: NonNullable<JsonValue> | null;
-  /**
-   * autoNumberSequenceName
-   * Database sequence backing an auto-number field.
-   * @maxLength 100
-   */
-  readonly autoNumberSequenceName: string | null;
   /**
    * relationshipType
    * LOOKUP (nullable, set null on delete) or MASTER_DETAIL (required, cascade).
@@ -1095,6 +1099,16 @@ export interface FieldsCreate {
    */
     readonly formula?: NonNullable<FormulaDefinition> | null;
   /**
+   * rollup
+   * What a rollup field aggregates over its master-detail children.
+   */
+    readonly rollup?: NonNullable<RollupDefinition> | null;
+  /**
+   * autoNumber
+   * The format of an auto-number field's numbers.
+   */
+    readonly autoNumber?: NonNullable<AutoNumberDefinition> | null;
+  /**
    * constraints
    * JSON validation constraints for the field.
    */
@@ -1110,12 +1124,6 @@ export interface FieldsCreate {
    * JSON type-specific settings (currency code, formula, rollup, masking).
    */
     readonly fieldTypeConfig?: NonNullable<JsonValue> | null;
-  /**
-   * autoNumberSequenceName
-   * Database sequence backing an auto-number field.
-   * @maxLength 100
-   */
-    readonly autoNumberSequenceName?: string | null;
   /**
    * relationshipName
    * Human-readable name of the relationship.
@@ -1240,6 +1248,16 @@ export interface FieldsUpdate {
    */
     readonly formula?: NonNullable<FormulaDefinition> | null;
   /**
+   * rollup
+   * What a rollup field aggregates over its master-detail children.
+   */
+    readonly rollup?: NonNullable<RollupDefinition> | null;
+  /**
+   * autoNumber
+   * The format of an auto-number field's numbers.
+   */
+    readonly autoNumber?: NonNullable<AutoNumberDefinition> | null;
+  /**
    * constraints
    * JSON validation constraints for the field.
    */
@@ -1255,12 +1273,6 @@ export interface FieldsUpdate {
    * JSON type-specific settings (currency code, formula, rollup, masking).
    */
     readonly fieldTypeConfig?: NonNullable<JsonValue> | null;
-  /**
-   * autoNumberSequenceName
-   * Database sequence backing an auto-number field.
-   * @maxLength 100
-   */
-    readonly autoNumberSequenceName?: string | null;
   /**
    * relationshipName
    * Human-readable name of the relationship.
