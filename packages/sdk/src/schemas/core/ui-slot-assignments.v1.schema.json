@@ -1,0 +1,238 @@
+{
+  "$defs": {
+    "ui-slot-target.v1": {
+      "$defs": {
+        "binding": {
+          "additionalProperties": false,
+          "description": "Binds a path parameter of the matched route.",
+          "properties": {
+            "$route": {
+              "pattern": "^[a-z][a-zA-Z0-9]*$",
+              "type": "string"
+            }
+          },
+          "required": ["$route"],
+          "type": "object"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/binding"
+            },
+            {
+              "type": ["string", "number", "boolean", "null"]
+            },
+            {
+              "items": {
+                "$ref": "#/$defs/value"
+              },
+              "type": "array"
+            },
+            {
+              "additionalProperties": {
+                "$ref": "#/$defs/value"
+              },
+              "not": {
+                "required": ["$route"]
+              },
+              "type": "object"
+            }
+          ],
+          "description": "A params value: a binding, or JSON whose objects hold no `$route` member except as a binding."
+        }
+      },
+      "$id": "https://schemas.kelta.io/kn-protocol/schemas/ui/ui-slot-target.v1.schema.json",
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "description": "A view's `ref` names a `ui-views` row, so a view a slot targets cannot be deleted. A view takes no params.",
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "view"
+              }
+            },
+            "required": ["kind"]
+          },
+          "then": {
+            "not": {
+              "required": ["params"]
+            },
+            "properties": {
+              "ref": {
+                "x-kn-ref": {
+                  "by": "key",
+                  "onDelete": "restrict",
+                  "scope": "tenant",
+                  "type": "ui-views"
+                }
+              }
+            }
+          }
+        },
+        {
+          "description": "A component's `ref` names a `components` entry by key: an upgrade that drops a component a slot names is refused.",
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "component"
+              }
+            },
+            "required": ["kind"]
+          },
+          "then": {
+            "properties": {
+              "ref": {
+                "x-kn-ref": {
+                  "by": "key",
+                  "onDelete": "restrict",
+                  "scope": "tenant",
+                  "type": "components"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "description": "What a `ui-slot-assignments` row renders in its slot (kn-dev spec p2/34 R16). `view`: `ref` is a `ui-views` name, published and active while the row is active. `component`: `ref` is a `components` key with the placement `slot`, rendered with `params` as props. `detail.page` and `form.page` take views only; `detail.actions` and `list.toolbar` take components only. `{\"$route\": \"<parameter>\"}` is the only binding a `params` value may hold; a view target has no `params`. Both refs are restrict edges of the config graph.",
+      "properties": {
+        "kind": {
+          "enum": ["view", "component"]
+        },
+        "params": {
+          "additionalProperties": {
+            "$ref": "#/$defs/value"
+          },
+          "description": "The component's props. Absent on a view target.",
+          "propertyNames": {
+            "pattern": "^[a-z][a-zA-Z0-9]*$"
+          },
+          "type": "object"
+        },
+        "ref": {
+          "description": "A `ui-views` name (`view`) or a `components` key (`component`).",
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+          "type": "string"
+        }
+      },
+      "required": ["kind", "ref"],
+      "title": "UI slot target v1",
+      "type": "object"
+    }
+  },
+  "$id": "https://schemas.kelta.io/kn-protocol/schemas/config/types/ui-slot-assignments.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Which view or component renders in a slot, per collection and profile (spec p2/34): a record page, a form, a tab, the rail, actions, the list toolbar, a form section, a shell header item or overlay. Members get only the rows that apply to them, through the manifest; this collection is the authors' surface.",
+  "properties": {
+    "active": {
+      "default": true,
+      "description": "False keeps the row without applying it.",
+      "title": "active",
+      "type": "boolean",
+      "x-kn-field-type": "BOOLEAN",
+      "x-kn-order": 8
+    },
+    "area": {
+      "default": "app",
+      "description": "The routes and chrome the row applies to. A row of area app may not name setup code.",
+      "enum": ["app", "setup"],
+      "title": "area",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 2
+    },
+    "collection": {
+      "description": "The collection of a record slot. A shell slot has none.",
+      "maxLength": 100,
+      "title": "collection",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 3,
+      "x-kn-ref": {
+        "by": "key",
+        "onDelete": "restrict",
+        "scope": "tenant",
+        "type": "collections"
+      }
+    },
+    "name": {
+      "description": "The natural key. A tenant's own rows start `tenant.`. Immutable.",
+      "maxLength": 100,
+      "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+      "title": "name",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-immutable": true,
+      "x-kn-order": 0,
+      "x-kn-unique": true
+    },
+    "profile": {
+      "description": "The one profile the row applies to; absent means every profile.",
+      "maxLength": 100,
+      "title": "profile",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 4,
+      "x-kn-ref": {
+        "by": "key",
+        "onDelete": "restrict",
+        "scope": "tenant",
+        "type": "profiles"
+      }
+    },
+    "slot": {
+      "description": "Where the target renders.",
+      "enum": [
+        "detail.page",
+        "form.page",
+        "detail.tab",
+        "detail.rail",
+        "detail.actions",
+        "list.toolbar",
+        "form.section",
+        "shell.header",
+        "shell.overlay"
+      ],
+      "title": "slot",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 1
+    },
+    "sortOrder": {
+      "default": 0,
+      "description": "The order within a slot, then name.",
+      "maximum": 2147483647,
+      "minimum": -2147483648,
+      "title": "sortOrder",
+      "type": "integer",
+      "x-kn-field-type": "INTEGER",
+      "x-kn-order": 7
+    },
+    "target": {
+      "$ref": "https://schemas.kelta.io/kn-protocol/schemas/ui/ui-slot-target.v1.schema.json",
+      "description": "The view or component (kn-protocol ui/ui-slot-target.v1).",
+      "title": "target",
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 5
+    },
+    "title": {
+      "description": "The tab's label; `detail.tab` needs one.",
+      "maxLength": 100,
+      "title": "title",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 6
+    }
+  },
+  "required": ["name", "slot", "target"],
+  "title": "UI slot assignments",
+  "type": "object",
+  "x-kn-display-field": "name",
+  "x-kn-natural-key": ["name"],
+  "x-kn-natural-key-separator": ":",
+  "x-kn-package": "core",
+  "x-kn-type": "ui-slot-assignments"
+}

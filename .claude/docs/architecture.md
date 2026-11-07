@@ -68,6 +68,15 @@ The client is the only code that holds a token. A change under `http/` is a secu
 - Blocks read a field with `fieldValue` (a reference is a relationship) and write through
   `recordWrite(fields, values)`, so a reference always goes as `relationships.<f>.data`.
 
+## Record pages (spec p2/34)
+
+`kn.record-detail` reads the record once and hands it down through `RecordContext`;
+`kn.record-form` hands its controls down through `RecordFormContext`. A section or rail cannot
+know from metadata whether a child shows, since the child decides per caller, so `useHasContent`
+reads the rendered tree and a `MutationObserver` keeps it current. The section stays mounted,
+`hidden`. `RecordPageProvider` carries the host route's names and slot items;
+`RecordPageChildren` clears the items under a record block, so a slot's view cannot nest itself.
+
 ## The view runtime (spec p2/29)
 
 `@kn/blocks/view-runtime` renders one admitted `view-renders` document. It is a subpath of

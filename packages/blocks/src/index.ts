@@ -1,3 +1,4 @@
+export { ActionButton, type ActionButtonProps } from './ActionButton.tsx';
 export { ConfirmDialog, type ConfirmDialogProps } from './ConfirmDialog.tsx';
 export {
   type BlocksContextValue,
@@ -39,7 +40,19 @@ export {
 export { MenuTree, type MenuTreeProps } from './MenuTree.tsx';
 export { blocksMessages } from './messages.ts';
 export { RecordConflictDialog, type RecordConflictDialogProps } from './RecordConflictDialog.tsx';
+export { RecordControl, type RecordControlProps } from './RecordControl.tsx';
 export { RecordDetail, type RecordDetailProps } from './RecordDetail.tsx';
+export { RecordField, type RecordFieldProps } from './RecordField.tsx';
 export { type FieldControlOptions, RecordForm, type RecordFormControls, type RecordFormProps } from './RecordForm.tsx';
+export { RecordHeader, type RecordHeaderProps } from './RecordHeader.tsx';
 export { type FilterOption, type FilterSpec, RecordList, type RecordListProps } from './RecordList.tsx';
+export { RecordSection, type RecordSectionProps } from './RecordSection.tsx';
+export { RelatedList, type RelatedListProps } from './RelatedList.tsx';
+export {
+  RecordPageProvider,
+  type RecordPageProviderProps,
+  type RecordSlotAction,
+  type RecordSlotTab,
+} from './record-page.tsx';
+export { defaultRecordView } from './record-view.ts';
 export { SearchBox, type SearchBoxProps } from './SearchBox.tsx';

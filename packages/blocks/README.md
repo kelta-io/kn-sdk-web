@@ -1,7 +1,7 @@
 # @kn/blocks
 
 Kelta Next's record blocks (spec kn-dev `specs/p1/11-catalog-shell.md`): `RecordList`,
-`RecordDetail`, `RecordForm`, `FieldValue`, `FieldControl` and their dialogs. Render them inside
+`RecordDetail`, `RecordForm`, the record page blocks, `FieldValue`, `FieldControl` and their dialogs. Render them inside
 `BlocksProvider`, `ApiProvider` (`@kn/sdk`), `QueryClientProvider` and `I18nProvider` (`@kn/ui`).
 
 ## Record list
@@ -117,6 +117,33 @@ does not round the typed coefficient. FLOAT-backed controls continue to send num
 formatting passes decimal strings directly to modern Intl; an engine lacking exact string support
 shows the exact source amount with its currency code instead of rounding it. Number and percent
 formatters use the same exact-string path for tenant DECIMAL types. Editing an unrelated field omits the amount.
+
+## Record pages (p2/34)
+
+`RecordDetail` and `RecordForm` are the default record pages and the root blocks of a view that
+rearranges one. In a view, `kn.record-detail` has the slots `header`, `body`, `tabs` and `rail`,
+`kn.record-form` has `sections`; each is the default while empty. The blocks in them read the
+parent's record, never their own:
+
+| Key | What it does |
+| --- | --- |
+| `kn.record-section` | A titled, collapsible grid (`columns` 1 to 4). It shows nothing when no child shows; in `tabs` it is a tab. Collapse is kept per tenant, view and node id |
+| `kn.record-field` | One field with its formatter and inline edit. `label`, `help`, `span`, `readOnly`, `required` |
+| `kn.record-control` | One field's control in a form view; the same props |
+| `kn.record-header` | The `h1` from `titleFields`, `avatarField`, `metaFields` |
+| `kn.related-list` | Child records, a list filter on `field`; nothing for a caller without read |
+| `kn.action-button` | A link to a route by name |
+
+Layout never widens access: `visibleFields` decides what renders, `readOnly` only narrows, and
+`required` only adds a client check.
+
+A host route gives its blocks route names and slot items through `RecordPageProvider`, so a view
+names no route. `slotActions` join More actions, `tabs` follow the view's own (`tab` and
+`onTabChange` carry `?tab=`), `rail` stacks beside the record, `toolbar` sits in the list's
+toolbar, `sections` follow the form's fields. A slot's own view gets none of them, so it cannot
+nest itself.
+
+`defaultRecordView(schema)` is the default page as a view definition, for a builder to start from.
 
 ## View runtime (p2/29)
 

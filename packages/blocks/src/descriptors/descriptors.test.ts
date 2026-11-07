@@ -25,6 +25,14 @@ describeDescriptors({
     'kn.record-form': {
       controls: "A view host's submit and draft hooks: functions, never metadata.",
     },
+    'kn.record-page-provider': {
+      slotActions: "The shell's resolved `detail.actions` rows.",
+      tabs: "The shell's `detail.tab` rows, each with its rendered content.",
+    },
+    'kn.record-section': {
+      name: "The view node's id, from the runtime.",
+      storageKey: 'Tenant, view and node id, from the runtime.',
+    },
     'kn.blocks-provider': {
       navigation: "The shell's router: href and navigate by route name.",
       recordActions: 'Record action implementations by key: code the shell and its bundles register.',
