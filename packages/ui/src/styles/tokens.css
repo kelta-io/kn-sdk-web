@@ -1,5 +1,7 @@
 /* Design tokens (spec p1/11 → Theming). Same values as tokens.ts (tokens.test.ts checks).
-   data-theme on <html> picks light or dark; without it the system preference decides. */
+   data-theme on <html> picks light or dark; without it the system preference decides.
+   data-density on <html> (spec p2/23, density.ts) sizes controls and table rows: compact, or no
+   attribute, keeps the :root values; normal and comfortable raise them. */
 :root,
 [data-theme="light"] {
   --kn-color-bg: #f7f8fc;
@@ -74,9 +76,29 @@
   }
 }
 
-/* Larger targets on touch devices; desktop remains optimized for daily data work. */
+/* Density (spec p2/23): the control and table tokens per value. compact has no block: it is the
+   :root look. */
+:root[data-density="normal"] {
+  --kn-control-height: 2.25rem;
+  --kn-control-height-sm: 2rem;
+  --kn-control-height-icon: 2rem;
+  --kn-table-row-height: 2.5rem;
+  --kn-table-cell-block: 0.375rem;
+}
+
+:root[data-density="comfortable"] {
+  --kn-control-height: 2.5rem;
+  --kn-control-height-sm: 2.25rem;
+  --kn-control-height-icon: 2.5rem;
+  --kn-table-row-height: 3rem;
+  --kn-table-cell-block: 0.625rem;
+}
+
+/* Larger targets on touch devices; desktop remains optimized for daily data work. A density
+   below these sizes gets them too; comfortable is already at or above them. */
 @media (pointer: coarse) {
-  :root {
+  :root,
+  :root[data-density="normal"] {
     --kn-control-height: 2.5rem;
     --kn-control-height-sm: 2.25rem;
     --kn-control-height-icon: 2.5rem;

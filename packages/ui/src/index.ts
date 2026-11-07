@@ -3,6 +3,7 @@ export { Checkbox, type CheckboxProps, Switch, type SwitchProps } from './Checkb
 export { Combobox, type ComboboxOption, type ComboboxProps } from './Combobox.tsx';
 export { cn } from './cn.ts';
 export { AlertDialog, type AlertDialogProps, Dialog, type DialogProps } from './Dialog.tsx';
+export { applyDensity, DEFAULT_DENSITY, DENSITIES, type Density, isDensity } from './density.ts';
 export {
   Avatar,
   type AvatarProps,

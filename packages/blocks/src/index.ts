@@ -57,3 +57,4 @@ export {
 } from './record-page.tsx';
 export { defaultRecordView } from './record-view.ts';
 export { SearchBox, type SearchBoxProps } from './SearchBox.tsx';
+export { ThemeTokens, type ThemeTokensProps } from './ThemeTokens.tsx';

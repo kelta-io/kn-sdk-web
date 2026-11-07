@@ -1,0 +1,287 @@
+{
+  "$defs": {
+    "ui-theme-logo.v1": {
+      "$defs": {
+        "url": {
+          "maxLength": 2048,
+          "pattern": "^https://[^\\s]+$",
+          "type": "string"
+        }
+      },
+      "$id": "https://schemas.kelta.io/kn-protocol/schemas/ui/ui-theme-logo.v1.schema.json",
+      "additionalProperties": false,
+      "description": "A tenant theme's logo per mode (kn-dev spec p2/23 → Logo): `https://` URLs the browser loads as an <img>, so an SVG runs no script. `dark` defaults to `light`. The write does not check the origin: one outside `edge.image-origins` is blocked by the CSP, the shell shows the product mark, and the editor warns.",
+      "properties": {
+        "dark": {
+          "$ref": "#/$defs/url",
+          "description": "The dark mode's logo; absent, the light one."
+        },
+        "light": {
+          "$ref": "#/$defs/url",
+          "description": "The light mode's logo."
+        }
+      },
+      "required": ["light"],
+      "title": "UI theme logo v1 (the logo of a ui-themes row)",
+      "type": "object"
+    },
+    "ui-theme-tokens.v1": {
+      "$defs": {
+        "color": {
+          "description": "A lower-case #rrggbb color.",
+          "pattern": "^#[0-9a-f]{6}$",
+          "type": "string"
+        },
+        "colorMap": {
+          "additionalProperties": false,
+          "description": "Every color token of the catalog. A token a later catalog adds is optional here, with the built-in value as its default.",
+          "properties": {
+            "accent": {
+              "$ref": "#/$defs/color"
+            },
+            "bg": {
+              "$ref": "#/$defs/color"
+            },
+            "border": {
+              "$ref": "#/$defs/color"
+            },
+            "danger": {
+              "$ref": "#/$defs/color"
+            },
+            "danger-fg": {
+              "$ref": "#/$defs/color"
+            },
+            "fg": {
+              "$ref": "#/$defs/color"
+            },
+            "input-border": {
+              "$ref": "#/$defs/color"
+            },
+            "muted": {
+              "$ref": "#/$defs/color"
+            },
+            "muted-fg": {
+              "$ref": "#/$defs/color"
+            },
+            "primary": {
+              "$ref": "#/$defs/color"
+            },
+            "primary-fg": {
+              "$ref": "#/$defs/color"
+            },
+            "primary-hover": {
+              "$ref": "#/$defs/color"
+            },
+            "ring": {
+              "$ref": "#/$defs/color"
+            },
+            "success": {
+              "$ref": "#/$defs/color"
+            },
+            "surface": {
+              "$ref": "#/$defs/color"
+            },
+            "warning": {
+              "$ref": "#/$defs/color"
+            }
+          },
+          "required": [
+            "bg",
+            "surface",
+            "muted",
+            "accent",
+            "fg",
+            "muted-fg",
+            "border",
+            "input-border",
+            "primary",
+            "primary-hover",
+            "primary-fg",
+            "danger",
+            "danger-fg",
+            "success",
+            "warning",
+            "ring"
+          ],
+          "type": "object"
+        }
+      },
+      "$id": "https://schemas.kelta.io/kn-protocol/schemas/ui/ui-theme-tokens.v1.schema.json",
+      "additionalProperties": false,
+      "description": "A tenant theme's colors (kn-dev spec p2/23 → The config type ui-themes): a complete map of @kn/ui's color tokens for each mode. A value is a lower-case #rrggbb and nothing else, so a value cannot carry CSS. Maps are complete: the editor starts from the built-in maps and saves both, so the server judges one row alone and holds no copy of the defaults. `x-kn-contrast-pairs` lists the foreground/background pairs the catalog draws and the WCAG 2.x contrast each must reach, in each mode: kn-core refuses a theme whose pair falls below it (one error per pair, the pointer at the foreground token), and @kn/ui's CONTRAST_PAIRS equal it.",
+      "properties": {
+        "dark": {
+          "$ref": "#/$defs/colorMap",
+          "description": "The dark mode's map."
+        },
+        "light": {
+          "$ref": "#/$defs/colorMap",
+          "description": "The light mode's map."
+        }
+      },
+      "required": ["light", "dark"],
+      "title": "UI theme tokens v1 (the tokens of a ui-themes row)",
+      "type": "object",
+      "x-kn-contrast-pairs": [
+        {
+          "bg": "bg",
+          "fg": "fg",
+          "min": 4.5
+        },
+        {
+          "bg": "surface",
+          "fg": "fg",
+          "min": 4.5
+        },
+        {
+          "bg": "muted",
+          "fg": "fg",
+          "min": 4.5
+        },
+        {
+          "bg": "accent",
+          "fg": "fg",
+          "min": 4.5
+        },
+        {
+          "bg": "bg",
+          "fg": "muted-fg",
+          "min": 4.5
+        },
+        {
+          "bg": "surface",
+          "fg": "muted-fg",
+          "min": 4.5
+        },
+        {
+          "bg": "bg",
+          "fg": "primary",
+          "min": 4.5
+        },
+        {
+          "bg": "surface",
+          "fg": "primary",
+          "min": 4.5
+        },
+        {
+          "bg": "primary",
+          "fg": "primary-fg",
+          "min": 4.5
+        },
+        {
+          "bg": "primary-hover",
+          "fg": "primary-fg",
+          "min": 4.5
+        },
+        {
+          "bg": "bg",
+          "fg": "danger",
+          "min": 4.5
+        },
+        {
+          "bg": "danger",
+          "fg": "danger-fg",
+          "min": 4.5
+        },
+        {
+          "bg": "bg",
+          "fg": "success",
+          "min": 4.5
+        },
+        {
+          "bg": "bg",
+          "fg": "warning",
+          "min": 4.5
+        },
+        {
+          "bg": "bg",
+          "fg": "ring",
+          "min": 3
+        },
+        {
+          "bg": "surface",
+          "fg": "ring",
+          "min": 3
+        },
+        {
+          "bg": "bg",
+          "fg": "input-border",
+          "min": 3
+        }
+      ]
+    }
+  },
+  "$id": "https://schemas.kelta.io/kn-protocol/schemas/config/types/ui-themes.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "A tenant's colors, logo and density per mode (spec p2/23). The caller's effective ui.theme.active names the row the manifest serves; members get a theme only through the manifest.",
+  "properties": {
+    "defaultMode": {
+      "default": "system",
+      "description": "The mode when the caller's ui.theme.mode is null.",
+      "enum": ["light", "dark", "system"],
+      "title": "defaultMode",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 6
+    },
+    "density": {
+      "default": "compact",
+      "description": "The density when the caller's ui.density is null.",
+      "enum": ["compact", "normal", "comfortable"],
+      "title": "density",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 5
+    },
+    "description": {
+      "description": "What the theme is for.",
+      "maxLength": 500,
+      "title": "description",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 2
+    },
+    "displayName": {
+      "description": "The editor's label.",
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "displayName",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 1
+    },
+    "logo": {
+      "$ref": "https://schemas.kelta.io/kn-protocol/schemas/ui/ui-theme-logo.v1.schema.json",
+      "description": "Optional https:// logo URLs per mode (kn-protocol ui-theme-logo.v1); dark defaults to light. Its origin must be in edge.image-origins, or the shell shows the product mark.",
+      "title": "logo",
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 4
+    },
+    "name": {
+      "description": "The natural key, and what ui.theme.active names. Immutable.",
+      "maxLength": 100,
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "title": "name",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-immutable": true,
+      "x-kn-order": 0
+    },
+    "tokens": {
+      "$ref": "https://schemas.kelta.io/kn-protocol/schemas/ui/ui-theme-tokens.v1.schema.json",
+      "description": "Complete light and dark color maps (kn-protocol ui-theme-tokens.v1). Every contrast pair must reach its minimum in each mode; a hook checks it, one error per pair.",
+      "title": "tokens",
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 3
+    }
+  },
+  "required": ["name", "displayName", "tokens"],
+  "title": "UI themes",
+  "type": "object",
+  "x-kn-display-field": "displayName",
+  "x-kn-natural-key": ["name"],
+  "x-kn-natural-key-separator": ":",
+  "x-kn-package": "core",
+  "x-kn-type": "ui-themes"
+}
