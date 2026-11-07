@@ -7,8 +7,8 @@
  * fields: 2a1004ab2caca892b829bd2084622046783742d450947a2369118fcd99cf0945
  * global-picklists: 2f8c6ea58fe98202194e61897523e516eacdc327425643389df0558328102df5
  * message-templates: 25d1dcc15552cead6e227f672047751255c741e082ba8c87a93362725d398add
- * permissions: a919b32023613b7fe9c801f81c9fbb37932295661f17ed1936c0c3452983c86c
- * profile-field-permissions: 898b9341827b789f52dba8b9fc39f06f88046fa3c5fac4a2469ab679cb22c475
+ * permissions: 13aa43fb8be8c75d896f7ea259cccb668b2d3e07f51661b03c6c0eacce05d141
+ * profile-field-permissions: 12928f28aa8a43564b18394fdd3f620ac86092641c295341fee7551d9d9fadfc
  * profile-object-permissions: 89f357745d61fb0ce29e510a5e0d373efe523d70e1c686b55aa04b9aeca07e8f
  * profile-system-permissions: fd0b752e266ec5f4752a5ac2a17dca0c2a2a44f39d99e67c4ae2be5484c5a49c
  * profiles: adf22e7ea44963050942f8d7f233559f633a39ee6a967db86202d78488082873
@@ -1500,6 +1500,12 @@ export interface PermissionsAttributes {
    * @default []
    */
   readonly dataActions: NonNullable<JsonValue> | null;
+  /**
+   * copies
+   * Qualified fields (`<collection>.<field>`) whose values this permission's route serves as stored copies. A profile with any of them HIDDEN loses the permission (kn-dev spec p2/24 → Copies). Refused on a permission a collection names in readPermission or writePermission.
+   * @default []
+   */
+  readonly copies: NonNullable<JsonValue> | null;
   readonly createdAt: string;
   readonly updatedAt: string;
 }
