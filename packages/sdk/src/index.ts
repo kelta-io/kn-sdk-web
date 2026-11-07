@@ -1,3 +1,17 @@
+export {
+  BUNDLE_MAX_FILES,
+  BUNDLE_MAX_UNPACKED_BYTES,
+  BundleError,
+  type BundleManifest,
+  checkManifest,
+  manifestFile,
+  packBundle,
+  type ReadBundle,
+  type ReadBundleOptions,
+  readBundle,
+  type SeedRecord,
+  type TreeFile,
+} from './bundle.ts';
 export * from './generated/core.ts';
 export * from './http/index.ts';
 export {
