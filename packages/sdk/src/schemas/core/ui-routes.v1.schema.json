@@ -89,12 +89,44 @@
               }
             }
           }
+        },
+        {
+          "description": "A view's `ref` names a `ui-views` row: a restrict edge of the config graph, so a view a route targets cannot be deleted. Its `params` are literals only (spec p2/41 C3).",
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "view"
+              }
+            },
+            "required": ["kind"]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "additionalProperties": {
+                  "type": ["string", "boolean"]
+                },
+                "propertyNames": {
+                  "pattern": "^[a-z][a-zA-Z0-9]*$"
+                }
+              },
+              "ref": {
+                "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+                "x-kn-ref": {
+                  "by": "key",
+                  "onDelete": "restrict",
+                  "scope": "tenant",
+                  "type": "ui-views"
+                }
+              }
+            }
+          }
         }
       ],
-      "description": "What a `ui-routes` record renders (spec p1/11 → Router, Targets). `component`: `ref` is the key of a `components` catalog entry with the placement `route` (kn-dev spec p2/09: `kn.record-list`, `core.collection-wizard`), rendered with `params` as props; core's package checks refuse a key the catalog lacks, and an unknown key at render still shows a visible placeholder, never a blank page. `redirect`: `ref` is a route name; the shell replaces the URL with that route's path, carrying path parameters of the same name. A `params` value `{\"$route\": \"<parameter>\"}`, at any depth, binds a path parameter of the matched route; every other value is passed as is, so an object with a `$route` member is always a binding. Phase 2 adds the kinds `view` and `external`.",
+      "description": "What a `ui-routes` record renders (spec p1/11 → Router, Targets). `component`: `ref` is the key of a `components` catalog entry with the placement `route` (kn-dev spec p2/09: `kn.record-list`, `core.collection-wizard`), rendered with `params` as props; core's package checks refuse a key the catalog lacks, and an unknown key at render still shows a visible placeholder, never a blank page. `redirect`: `ref` is a route name; the shell replaces the URL with that route's path, carrying path parameters of the same name. A `params` value `{\"$route\": \"<parameter>\"}`, at any depth, binds a path parameter of the matched route; every other value is passed as is, so an object with a `$route` member is always a binding. `view` (kn-dev spec p2/29, p2/41): `ref` is a `ui-views` name; the shell admits it through the same render route as `shell.view`, and its `params` are literal strings or booleans the view reads with `{\"$route\": \"<name>\"}` as if they were path parameters, so one view can serve many routes. A name equal to a path parameter is refused, and a route of another area may not target a view of area `setup`. Slice p2/33 adds the kind `external`.",
       "properties": {
         "kind": {
-          "enum": ["component", "redirect"]
+          "enum": ["component", "redirect", "view"]
         },
         "params": {
           "additionalProperties": {
@@ -104,7 +136,7 @@
           "type": "object"
         },
         "ref": {
-          "description": "A `components` key with the placement `route` (`component`) or a route name (`redirect`).",
+          "description": "A `components` key with the placement `route` (`component`), a route name (`redirect`) or a `ui-views` name (`view`).",
           "maxLength": 100,
           "minLength": 1,
           "type": "string"

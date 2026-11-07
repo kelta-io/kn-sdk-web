@@ -7,8 +7,8 @@ export const stackDescriptor: ComponentDescriptor = {
   description: 'Lays its children out in a row or a column with a gap.',
   category: 'layout',
   icon: 'layers',
-  version: '1.0.0',
-  placements: [],
+  version: '1.1.0',
+  placements: ['view'],
   codeExport: {
     module: '@kn/ui',
     name: 'Stack',

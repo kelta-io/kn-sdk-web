@@ -289,7 +289,9 @@
     ],
     "icon": "square",
     "key": "kn.button",
-    "placements": [],
+    "placements": [
+      "view"
+    ],
     "propsSchema": {
       "additionalProperties": false,
       "properties": {
@@ -343,7 +345,7 @@
       "parts": [],
       "root": null
     },
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   {
     "a11y": {
@@ -848,7 +850,9 @@
     "events": [],
     "icon": "layout-grid",
     "key": "kn.grid",
-    "placements": [],
+    "placements": [
+      "view"
+    ],
     "propsSchema": {
       "additionalProperties": false,
       "properties": {},
@@ -865,7 +869,7 @@
       "parts": [],
       "root": null
     },
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   {
     "a11y": {
@@ -1482,7 +1486,9 @@
     "events": [],
     "icon": "layout-grid",
     "key": "kn.page",
-    "placements": [],
+    "placements": [
+      "view"
+    ],
     "propsSchema": {
       "additionalProperties": false,
       "properties": {},
@@ -1499,7 +1505,7 @@
       "parts": [],
       "root": null
     },
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   {
     "a11y": {
@@ -1517,13 +1523,16 @@
     "events": [],
     "icon": "layout-grid",
     "key": "kn.page-header",
-    "placements": [],
+    "placements": [
+      "view"
+    ],
     "propsSchema": {
       "additionalProperties": false,
       "properties": {
         "title": {
           "title": "Title",
           "type": "string",
+          "x-kn-bindable": true,
           "x-kn-order": 0
         },
         "titleTestId": {
@@ -1554,7 +1563,7 @@
       "parts": [],
       "root": null
     },
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   {
     "a11y": {
@@ -1635,13 +1644,16 @@
     "events": [],
     "icon": "layout-grid",
     "key": "kn.section",
-    "placements": [],
+    "placements": [
+      "view"
+    ],
     "propsSchema": {
       "additionalProperties": false,
       "properties": {
         "title": {
           "title": "Title",
           "type": "string",
+          "x-kn-bindable": true,
           "x-kn-order": 0
         }
       },
@@ -1663,7 +1675,7 @@
       "parts": [],
       "root": null
     },
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   {
     "a11y": {
@@ -1877,7 +1889,9 @@
     "events": [],
     "icon": "layers",
     "key": "kn.stack",
-    "placements": [],
+    "placements": [
+      "view"
+    ],
     "propsSchema": {
       "additionalProperties": false,
       "properties": {
@@ -1917,7 +1931,7 @@
       "parts": [],
       "root": null
     },
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   {
     "a11y": {
@@ -2075,7 +2089,9 @@
     "events": [],
     "icon": "table",
     "key": "kn.table",
-    "placements": [],
+    "placements": [
+      "view"
+    ],
     "propsSchema": {
       "additionalProperties": false,
       "properties": {},
@@ -2092,7 +2108,7 @@
       "parts": [],
       "root": null
     },
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   {
     "a11y": {
@@ -2110,7 +2126,9 @@
     "events": [],
     "icon": "table",
     "key": "kn.table-body",
-    "placements": [],
+    "placements": [
+      "view"
+    ],
     "propsSchema": {
       "additionalProperties": false,
       "properties": {},
@@ -2127,7 +2145,7 @@
       "parts": [],
       "root": null
     },
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   {
     "a11y": {
@@ -2145,7 +2163,9 @@
     "events": [],
     "icon": "table",
     "key": "kn.table-cell",
-    "placements": [],
+    "placements": [
+      "view"
+    ],
     "propsSchema": {
       "additionalProperties": false,
       "properties": {},
@@ -2162,7 +2182,7 @@
       "parts": [],
       "root": null
     },
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   {
     "a11y": {
@@ -2180,7 +2200,9 @@
     "events": [],
     "icon": "table",
     "key": "kn.table-head",
-    "placements": [],
+    "placements": [
+      "view"
+    ],
     "propsSchema": {
       "additionalProperties": false,
       "properties": {},
@@ -2197,7 +2219,7 @@
       "parts": [],
       "root": null
     },
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   {
     "a11y": {
@@ -2215,7 +2237,9 @@
     "events": [],
     "icon": "table",
     "key": "kn.table-header-cell",
-    "placements": [],
+    "placements": [
+      "view"
+    ],
     "propsSchema": {
       "additionalProperties": false,
       "properties": {},
@@ -2232,7 +2256,7 @@
       "parts": [],
       "root": null
     },
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   {
     "a11y": {
@@ -2250,7 +2274,9 @@
     "events": [],
     "icon": "table",
     "key": "kn.table-row",
-    "placements": [],
+    "placements": [
+      "view"
+    ],
     "propsSchema": {
       "additionalProperties": false,
       "properties": {},
@@ -2267,7 +2293,7 @@
       "parts": [],
       "root": null
     },
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   {
     "a11y": {

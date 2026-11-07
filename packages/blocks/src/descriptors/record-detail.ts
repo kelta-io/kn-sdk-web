@@ -8,8 +8,8 @@ export const recordDetailDescriptor: ComponentDescriptor = {
     "One record's fields with inline edit, Edit and Delete, and the record actions a route offers. Its own h1 is the record's display value.",
   category: 'data',
   icon: 'file',
-  version: '1.0.0',
-  placements: ['route'],
+  version: '1.1.0',
+  placements: ['route', 'view'],
   codeExport: {
     module: '@kn/blocks',
     name: 'RecordDetail',

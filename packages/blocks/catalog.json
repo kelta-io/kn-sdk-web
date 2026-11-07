@@ -608,7 +608,8 @@
     "icon": "file",
     "key": "kn.record-detail",
     "placements": [
-      "route"
+      "route",
+      "view"
     ],
     "propsSchema": {
       "additionalProperties": false,
@@ -733,7 +734,7 @@
       ],
       "root": "record-detail"
     },
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   {
     "a11y": {
@@ -761,7 +762,8 @@
     "icon": "pencil",
     "key": "kn.record-form",
     "placements": [
-      "route"
+      "route",
+      "view"
     ],
     "propsSchema": {
       "additionalProperties": false,
@@ -885,7 +887,7 @@
       ],
       "root": "record-form"
     },
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   {
     "a11y": {
@@ -913,7 +915,8 @@
     "icon": "table",
     "key": "kn.record-list",
     "placements": [
-      "route"
+      "route",
+      "view"
     ],
     "propsSchema": {
       "additionalProperties": false,
@@ -1168,7 +1171,7 @@
       ],
       "root": "record-list"
     },
-    "version": "1.1.0"
+    "version": "1.2.0"
   },
   {
     "a11y": {

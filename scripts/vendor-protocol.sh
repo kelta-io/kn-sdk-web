@@ -26,7 +26,7 @@ commit=$(git -C "$protocol" rev-parse --short "$ref")
 } > "$dest"
 schemas="packages/sdk/src/schemas"
 mkdir -p "$schemas"
-for schema in schemas/ui/component.v1.schema.json schemas/config/config-type-schema.v1.schema.json schemas/config/canonical-vectors.json; do
+for schema in schemas/ui/component.v1.schema.json schemas/ui/view-corpus.v1.json schemas/config/config-type-schema.v1.schema.json schemas/config/canonical-vectors.json; do
   git -C "$protocol" show "$ref:$schema" > "$schemas/$(basename "$schema")"
 done
 mkdir -p "$schemas/core"

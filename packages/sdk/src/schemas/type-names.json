@@ -4,10 +4,19 @@
   "https://schemas.kelta.io/kn-protocol/schemas/authz/profile-object-permission.v1.schema.json": "ProfileObjectPermission",
   "https://schemas.kelta.io/kn-protocol/schemas/authz/profile-system-permission.v1.schema.json": "ProfileSystemPermission",
   "https://schemas.kelta.io/kn-protocol/schemas/authz/profile.v1.schema.json": "Profile",
+  "https://schemas.kelta.io/kn-protocol/schemas/config/config-export.v1.schema.json": "ConfigExport",
+  "https://schemas.kelta.io/kn-protocol/schemas/config/config-field-change.v1.schema.json": "ConfigFieldChange",
+  "https://schemas.kelta.io/kn-protocol/schemas/config/config-record.v1.schema.json": "ConfigRecord",
   "https://schemas.kelta.io/kn-protocol/schemas/core/formula-check.v1.schema.json": "FormulaCheckRequest",
   "https://schemas.kelta.io/kn-protocol/schemas/core/personal-access-token.v1.schema.json": "PersonalAccessToken",
   "https://schemas.kelta.io/kn-protocol/schemas/core/principal-permissions.v1.schema.json": "PrincipalPermissions",
   "https://schemas.kelta.io/kn-protocol/schemas/core/principal.v1.schema.json": "Principal",
+  "https://schemas.kelta.io/kn-protocol/schemas/events/identity-delivery-requested.v1.schema.json": "IdentityDeliveryRequested",
+  "https://schemas.kelta.io/kn-protocol/schemas/events/identity-invitation-requested.v1.schema.json": "IdentityInvitationRequested",
+  "https://schemas.kelta.io/kn-protocol/schemas/identity/delivery-command.v1.schema.json": "IdentityDeliveryCommand",
+  "https://schemas.kelta.io/kn-protocol/schemas/identity/user-delivery-work.v1.schema.json": "UserDeliveryWork",
+  "https://schemas.kelta.io/kn-protocol/schemas/identity/work-reference.v1.schema.json": "IdentityWorkReference",
+  "https://schemas.kelta.io/kn-protocol/schemas/internal/identity-security.v1.schema.json": "IdentitySecurity",
   "https://schemas.kelta.io/kn-protocol/schemas/jsonapi/document.schema.json": "JsonApiDocument",
   "https://schemas.kelta.io/kn-protocol/schemas/jsonapi/error-document.schema.json": "ErrorDocument",
   "https://schemas.kelta.io/kn-protocol/schemas/metadata/collection-schema.v1.schema.json": "CollectionSchema",
@@ -25,5 +34,7 @@
   "https://schemas.kelta.io/kn-protocol/schemas/ui/shell-config.v1.schema.json": "ShellConfig",
   "https://schemas.kelta.io/kn-protocol/schemas/ui/ui-bundle-manifest.v1.schema.json": "UiBundleManifest",
   "https://schemas.kelta.io/kn-protocol/schemas/ui/ui-manifest.v1.schema.json": "UiManifest",
-  "https://schemas.kelta.io/kn-protocol/schemas/ui/ui-route-target.v1.schema.json": "UiRouteTarget"
+  "https://schemas.kelta.io/kn-protocol/schemas/ui/ui-route-target.v1.schema.json": "UiRouteTarget",
+  "https://schemas.kelta.io/kn-protocol/schemas/ui/view-render.v1.schema.json": "ViewRenderDocument",
+  "https://schemas.kelta.io/kn-protocol/schemas/ui/view.v1.schema.json": "ViewDefinition"
 }

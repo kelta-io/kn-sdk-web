@@ -57,7 +57,11 @@
       "items": {
         "$ref": "#/$defs/placement"
       },
-      "description": "Where metadata may name the component. Empty: code only (documented, importable through `codeExport`, never named by metadata). Slice 29 adds `view`."
+      "description": "Where metadata may name the component. Empty: code only (documented, importable through `codeExport`, never named by metadata)."
+    },
+    "bundle": {
+      "enum": ["setup", null],
+      "description": "`setup`: the component's code ships in the setup bundle (kn-dev spec p2/33 C7, generated from `mfe/setup/exposes.json`). A view of area `app` may not hold one (`VIEW_SETUP_CODE`, spec p2/41), and the runtime loads it only under a setup route. Absent or null: the shell's own code."
     },
     "codeExport": {
       "anyOf": [
@@ -96,8 +100,8 @@
   },
   "$defs": {
     "placement": {
-      "description": "`route`: a `ui-routes` target of kind `component` (a page). `record-action`: a key in `kn.record-detail`'s `actions` prop (a record action).",
-      "enum": ["route", "record-action"]
+      "description": "`route`: a `ui-routes` target of kind `component` (a page). `record-action`: a key in `kn.record-detail`'s `actions` prop (a record action). `view`: a node of a `ui-views` definition (kn-dev spec p2/29): only components safe as declarative nodes, never a provider, a hook or a router-only component.",
+      "enum": ["route", "record-action", "view"]
     },
     "codeExport": {
       "type": "object",

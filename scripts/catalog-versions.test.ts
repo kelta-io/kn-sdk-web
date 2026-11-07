@@ -2,8 +2,11 @@
 import { describe, expect, it } from 'vitest';
 import { recordListDescriptor } from '../packages/blocks/src/descriptors/record-list.ts';
 import type { ComponentDescriptor } from '../packages/sdk/src/protocol.ts';
-import { buttonDescriptor } from '../packages/ui/src/descriptors/button.ts';
+import { buttonDescriptor as currentButton } from '../packages/ui/src/descriptors/button.ts';
 import { checkAgainstLatestTag, versionProblems } from './catalog-versions.ts';
+
+/** The fixture's released button: these cases fix its version, whatever the current one is. */
+const buttonDescriptor: ComponentDescriptor = { ...currentButton, version: '1.0.0' };
 
 function changed(
   base: ComponentDescriptor,

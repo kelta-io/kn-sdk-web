@@ -7,8 +7,8 @@ export const tableHeaderCellDescriptor: ComponentDescriptor = {
   description: 'A column header cell.',
   category: 'primitives',
   icon: 'table',
-  version: '1.0.0',
-  placements: [],
+  version: '1.1.0',
+  placements: ['view'],
   codeExport: {
     module: '@kn/ui',
     name: 'TableHeaderCell',

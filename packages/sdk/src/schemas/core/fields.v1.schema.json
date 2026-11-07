@@ -9,7 +9,10 @@
           "maxLength": 1048576,
           "minLength": 1,
           "pattern": "\\S",
-          "type": "string"
+          "type": "string",
+          "x-kn-sidecar": {
+            "extension": "formula"
+          }
         },
         "returnType": {
           "description": "Immutable after create. Results may be null. Formula fields have no stored column, default, required, index, unique key or companions.",

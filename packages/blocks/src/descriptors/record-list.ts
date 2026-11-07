@@ -8,8 +8,8 @@ export const recordListDescriptor: ComponentDescriptor = {
     "A collection's records with server-side search, filters, sort, pagination and row actions. Its own h1 is its title, else the collection's name.",
   category: 'data',
   icon: 'table',
-  version: '1.1.0',
-  placements: ['route'],
+  version: '1.2.0',
+  placements: ['route', 'view'],
   codeExport: {
     module: '@kn/blocks',
     name: 'RecordList',

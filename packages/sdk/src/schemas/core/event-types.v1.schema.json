@@ -1,0 +1,142 @@
+{
+  "$id": "https://schemas.kelta.io/kn-protocol/schemas/config/types/event-types.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Every event the platform publishes, with its stream, producers and, for audit entries, severity, lane and details schema (spec p2/11). Only packages write it.",
+  "properties": {
+    "audit": {
+      "default": false,
+      "description": "Stored in the audit log.",
+      "title": "audit",
+      "type": "boolean",
+      "x-kn-field-type": "BOOLEAN",
+      "x-kn-order": 9
+    },
+    "category": {
+      "description": "The group the pages filter by.",
+      "maxLength": 50,
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "title": "category",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 3
+    },
+    "description": {
+      "description": "What it means.",
+      "maxLength": 500,
+      "title": "description",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 2
+    },
+    "detailsSchema": {
+      "description": "On an audit entry: the JSON Schema of details.",
+      "title": "detailsSchema",
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 12
+    },
+    "displayName": {
+      "description": "The label.",
+      "maxLength": 100,
+      "title": "displayName",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 1
+    },
+    "lane": {
+      "description": "On a tenant audit entry: the capacity lane.",
+      "maxLength": 20,
+      "pattern": "^(ordinary|containment|intake)$",
+      "title": "lane",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 11
+    },
+    "name": {
+      "description": "The envelope's eventType.",
+      "maxLength": 100,
+      "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+      "title": "name",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-immutable": true,
+      "x-kn-order": 0,
+      "x-kn-unique": true
+    },
+    "payloadSchema": {
+      "description": "The kn-protocol schema file of the payload.",
+      "maxLength": 200,
+      "title": "payloadSchema",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 7
+    },
+    "producers": {
+      "description": "The services that emit it.",
+      "title": "producers",
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 8
+    },
+    "scope": {
+      "description": "tenant, platform or tenant-or-platform.",
+      "maxLength": 20,
+      "pattern": "^(tenant|platform|tenant-or-platform)$",
+      "title": "scope",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 4
+    },
+    "severity": {
+      "description": "On an audit entry: info or warning.",
+      "maxLength": 10,
+      "pattern": "^(info|warning)$",
+      "title": "severity",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 10
+    },
+    "since": {
+      "description": "The slice that added it.",
+      "maxLength": 20,
+      "title": "since",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 13
+    },
+    "stream": {
+      "description": "The stream it is published on.",
+      "maxLength": 100,
+      "title": "stream",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 5
+    },
+    "subject": {
+      "description": "The subject pattern, as documentation.",
+      "maxLength": 1000,
+      "title": "subject",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 6
+    }
+  },
+  "readOnly": true,
+  "required": [
+    "name",
+    "displayName",
+    "description",
+    "category",
+    "scope",
+    "stream",
+    "subject",
+    "payloadSchema",
+    "producers"
+  ],
+  "title": "Event types",
+  "type": "object",
+  "x-kn-display-field": "displayName",
+  "x-kn-natural-key": ["name"],
+  "x-kn-natural-key-separator": ":",
+  "x-kn-package": "core",
+  "x-kn-type": "event-types"
+}
