@@ -11,6 +11,7 @@ import {
   type ViewDefinitionNode,
   type ViewRenderDocumentEffectiveLimits,
 } from '@kn/sdk';
+import { useApi } from '@kn/sdk/react';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { type ReactNode, useLayoutEffect, useState } from 'react';
@@ -1070,6 +1071,77 @@ describe('render read', () => {
     await vi.waitFor(() => expect(calls).toHaveLength(2));
     calls[1]?.fail(403);
     await expect(refused).resolves.toMatchObject({ kind: 'unavailable' });
+  });
+});
+
+const writeRefused = vi.fn();
+
+function Writer(): ReactNode {
+  const api = useApi();
+  return (
+    <>
+      <button type="button" onClick={() => void api.post('/api/things', {}).catch(writeRefused)}>
+        Write
+      </button>
+      <a href="/elsewhere">Away</a>
+    </>
+  );
+}
+
+describe('preview', () => {
+  it('view_preview_is_inert: reads run; navigate, submit, invoke and block writes do not', async () => {
+    const user = userEvent.setup();
+    const onInert = vi.fn();
+    const invoke = vi.fn();
+    const definition = {
+      actions: {
+        go: { kind: 'navigate', routeId: 'app.records', params: {} },
+        call: { kind: 'invoke', adapter: 'module', operation: 'run', input: {} },
+        send: { kind: 'submitForm', nodeId: 'nothing' },
+      },
+      nodes: [button('a', 'Go', ['go']), button('b', 'Call', ['call']), button('c', 'Send', ['send'])],
+    } as unknown as Partial<ViewDefinition>;
+    renderBlock(
+      <ViewRuntime
+        view={view(definition)}
+        routeParams={{}}
+        principalKey="p"
+        adapters={{ module: { run: invoke } }}
+        preview={{ onInert }}
+      />,
+    );
+    await user.click(await screen.findByRole('button', { name: 'Go' }));
+    await user.click(screen.getByRole('button', { name: 'Call' }));
+    await user.click(screen.getByRole('button', { name: 'Send' }));
+    expect(onInert.mock.calls.map(([action]) => action)).toEqual(['navigate', 'invoke', 'submitForm']);
+    expect(invoke).not.toHaveBeenCalled();
+  });
+
+  it('view_preview_is_inert: a block writes nothing and a link stays on the page', async () => {
+    const user = userEvent.setup();
+    const onInert = vi.fn();
+    const entry = {
+      key: 'kn.writer',
+      version: '1.0.0',
+      bundle: null,
+      props: { type: 'object', properties: {}, additionalProperties: false },
+      slots: [],
+      events: [],
+      Component: Writer,
+    } as unknown as ViewRegistryEntry;
+    renderBlock(
+      <ViewRuntime
+        view={view({ nodes: [component('w', 'kn.writer')] })}
+        routeParams={{}}
+        principalKey="p"
+        registry={createViewRegistry([entry])}
+        preview={{ onInert }}
+      />,
+    );
+    await user.click(await screen.findByRole('button', { name: 'Write' }));
+    await user.click(screen.getByRole('link', { name: 'Away' }));
+    expect(writeRefused).toHaveBeenCalledOnce();
+    expect(onInert.mock.calls.map(([action]) => action)).toEqual(['submitForm', 'navigate']);
   });
 });
 

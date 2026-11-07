@@ -61,7 +61,12 @@ export interface ViewPorts {
   readonly loadFormula: FormulaLoader;
   formulaEnvironment(): FormulaEnvironment;
   readonly adapters?: ViewAdapters | undefined;
+  /** Preview (spec p2/35 R15): a navigation, submit or invoke does not run, and this is told instead. */
+  readonly inert?: ((action: InertAction) => void) | undefined;
 }
+
+/** The actions a preview does not run. */
+export type InertAction = 'navigate' | 'submitForm' | 'invoke';
 
 export type ActionFailureCode =
   | 'VIEW_STATE_INVALID'
@@ -730,6 +735,10 @@ export class ViewController {
         return committed ? null : { code: 'VIEW_STATE_INVALID', retryable: false };
       }
       case 'navigate': {
+        if (this.ports.inert !== undefined) {
+          this.ports.inert('navigate');
+          return null;
+        }
         const params = this.inputsOf(action.params);
         if (params === null || Object.values(params).some((value) => typeof value !== 'string')) {
           return { code: 'VIEW_ACTION_UNRESOLVED', retryable: false };
@@ -752,6 +761,10 @@ export class ViewController {
         return null;
       }
       case 'submitForm': {
+        if (this.ports.inert !== undefined) {
+          this.ports.inert('submitForm');
+          return null;
+        }
         const submit = this.forms.get(action.nodeId);
         if (submit === undefined) {
           return { code: 'VIEW_ACTION_UNRESOLVED', retryable: false };
@@ -763,6 +776,10 @@ export class ViewController {
         }
       }
       case 'invoke': {
+        if (this.ports.inert !== undefined) {
+          this.ports.inert('invoke');
+          return null;
+        }
         const adapter = this.ports.adapters?.[action.adapter];
         const handler =
           adapter !== undefined && Object.hasOwn(adapter, action.operation) ? adapter[action.operation] : undefined;
