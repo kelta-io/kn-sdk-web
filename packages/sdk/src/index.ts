@@ -1,6 +1,7 @@
 export * from './generated/core.ts';
 export * from './http/index.ts';
 export {
+  etagOf,
   fieldValue,
   findIncluded,
   includedIndex,

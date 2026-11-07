@@ -1,5 +1,11 @@
 /** Sample metadata and records for the blocks' tests and stories. Generic data only (rule 0). */
-import type { CollectionSchema, CollectionSchemaField, PrincipalPermissions, RecordResource } from '@kn/sdk';
+import {
+  type CollectionSchema,
+  type CollectionSchemaField,
+  etagOf,
+  type PrincipalPermissions,
+  type RecordResource,
+} from '@kn/sdk';
 import { FAKE_SLUG, type FakeFieldType } from './fakeServer.ts';
 
 /** Phase 1's field types and their renderer keys (spec p1/11 → Field controls and values). */
@@ -235,3 +241,79 @@ export const ALL_ALLOWED: PrincipalPermissions = {
   objectPermissions: {},
   fieldPermissions: {},
 };
+
+/** A collection for the list modes (spec p2/28): a picklist lane, a due time, a cover image. */
+export const DEALS: CollectionSchema = {
+  name: 'deals',
+  displayName: 'Deals',
+  systemCollection: false,
+  kind: 'data',
+  tenancy: 'tenant',
+  readOnly: false,
+  displayField: 'title',
+  fields: [
+    ...AUDIT,
+    field('title', 'STRING', { required: true }),
+    field('amount', 'INTEGER'),
+    field('stage', 'PICKLIST', {
+      picklist: {
+        values: [
+          { value: 'open', label: 'Open', active: true },
+          { value: 'won', label: 'Won', active: true },
+          { value: 'lost', label: 'Lost', active: false },
+        ],
+      },
+    }),
+    field('dueAt', 'DATETIME', { displayName: 'Due at' }),
+    field('coverUrl', 'URL', { displayName: 'Cover' }),
+  ],
+};
+
+export const DEAL_RECORDS: readonly RecordResource[] = [
+  resource('deals', id(301), {
+    ...audit(7),
+    title: 'Alpha',
+    amount: 10,
+    stage: 'open',
+    dueAt: '2026-01-16T23:30:00Z',
+    coverUrl: 'https://images.example.com/a.png',
+  }),
+  resource('deals', id(302), {
+    ...audit(8),
+    title: 'Beta',
+    amount: 20,
+    stage: 'open',
+    dueAt: '2026-01-20T10:00:00Z',
+    coverUrl: 'http://images.example.com/b.png',
+  }),
+  resource('deals', id(303), {
+    ...audit(9),
+    title: 'Gamma',
+    amount: 30,
+    stage: 'won',
+    dueAt: null,
+    coverUrl: null,
+  }),
+];
+
+/** A `list-views` row as the server serves it; `collectionId` is a relationship. */
+export function listView(
+  rid: string,
+  collectionId: string,
+  attributes: Readonly<Record<string, unknown>>,
+): RecordResource {
+  return {
+    type: 'list-views',
+    id: rid,
+    attributes: { isDefault: false, filters: [], sort: [], mode: 'table', ...attributes },
+    relationships: { collectionId: { data: { type: 'collections', id: collectionId } } },
+    links: { self: `/${FAKE_SLUG}/api/list-views/${rid}` },
+  };
+}
+
+/** The `ETag` the server serves for a fixture record: its `updatedAt` (kn-protocol `records.yaml`). */
+export function etagOfFixture(records: readonly RecordResource[], rid: string): string {
+  const updatedAt = records.find((record) => record.id === rid)?.attributes?.updatedAt;
+  if (typeof updatedAt !== 'string') throw new Error(`no fixture record ${rid}`);
+  return etagOf(updatedAt);
+}

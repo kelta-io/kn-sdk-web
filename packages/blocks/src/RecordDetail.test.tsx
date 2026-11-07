@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { RecordAction, RecordActionProps } from './context.tsx';
 import { RecordDetail } from './RecordDetail.tsx';
 import { createFakeServer } from './testing/fakeServer.ts';
-import { FIELD_TYPES, id, READINGS, resource } from './testing/fixtures.ts';
+import { etagOfFixture, FIELD_TYPES, id, READINGS, resource, TASK_RECORDS } from './testing/fixtures.ts';
 import { ROUTES, type sampleServer } from './testing/harness.tsx';
 import { renderBlock } from './testing/render.tsx';
 
@@ -68,7 +68,7 @@ describe('RecordDetail', () => {
 
     await waitFor(() => expect(screen.getByTestId('inline-field-title')).toHaveTextContent('Release notes, final'));
     const [patch] = requests(server, 'PATCH');
-    expect(patch?.headers.get('If-Match')).toBe(`"${id(1)}-v1"`);
+    expect(patch?.headers.get('If-Match')).toBe(etagOfFixture(TASK_RECORDS, id(1)));
     expect(patch?.body).toEqual({ data: { type: 'tasks', id: id(1), attributes: { title: 'Release notes, final' } } });
     expect(navigate).not.toHaveBeenCalled();
   });
@@ -123,7 +123,7 @@ describe('RecordDetail', () => {
     await user.click(within(confirm).getByRole('button', { name: 'Delete' }));
 
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('app.records', { collection: 'tasks' }));
-    expect(requests(server, 'DELETE')[0]?.headers.get('If-Match')).toBe(`"${id(2)}-v1"`);
+    expect(requests(server, 'DELETE')[0]?.headers.get('If-Match')).toBe(etagOfFixture(TASK_RECORDS, id(2)));
     expect(await screen.findByText('Record deleted')).toBeInTheDocument();
   });
 

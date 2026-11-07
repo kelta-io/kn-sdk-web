@@ -127,6 +127,98 @@
     "a11y": {
       "keyboard": [
         {
+          "action": "On the Columns button, opens the chooser; on a checkbox, shows or hides; on Up or Down, moves.",
+          "keys": "Enter, Space"
+        },
+        {
+          "action": "Closes the chooser and returns the focus to its button.",
+          "keys": "Escape"
+        }
+      ],
+      "notes": "A non-modal popover; each column is a labelled checkbox and two buttons named \"Move <field> up\" and \"Move <field> down\". A moved column keeps the focus on its button.",
+      "pattern": "dialog"
+    },
+    "category": "data",
+    "codeExport": {
+      "module": "@kn/blocks",
+      "name": "ColumnChooser"
+    },
+    "description": "Shows, hides and orders a list's columns by pointer or keyboard; the last shown column cannot be hidden. Controlled: it calls no record API.",
+    "displayName": "Column chooser",
+    "events": [
+      {
+        "description": "The shown field names after a change, in order; at least one.",
+        "name": "change",
+        "payloadSchema": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      }
+    ],
+    "icon": "list",
+    "key": "kn.column-chooser",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "collection": {
+          "title": "Collection",
+          "type": "string",
+          "x-kn-bindable": true,
+          "x-kn-order": 0,
+          "x-kn-ref": {
+            "by": "key",
+            "onDelete": "restrict",
+            "scope": "tenant",
+            "type": "collections"
+          }
+        },
+        "value": {
+          "description": "The shown field names, in order; default the list's default columns.",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 50,
+          "minItems": 1,
+          "title": "Columns",
+          "type": "array",
+          "uniqueItems": true,
+          "x-kn-bindable": true,
+          "x-kn-order": 1
+        }
+      },
+      "required": [
+        "collection"
+      ],
+      "type": "object"
+    },
+    "slots": [],
+    "testIds": {
+      "parts": [
+        {
+          "description": "Moves a shown column one place later.",
+          "id": "column-down-{field}"
+        },
+        {
+          "description": "A checkbox that shows or hides a column; disabled on the last shown one.",
+          "id": "column-toggle-{field}"
+        },
+        {
+          "description": "Moves a shown column one place earlier.",
+          "id": "column-up-{field}"
+        }
+      ],
+      "root": "column-chooser"
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [
+        {
           "action": "Moves between Cancel and confirm; focus starts on Cancel.",
           "keys": "Tab"
         },
@@ -507,6 +599,129 @@
     "a11y": {
       "keyboard": [
         {
+          "action": "Moves through each row's field, operator, value and remove button, then Add filter.",
+          "keys": "Tab"
+        }
+      ],
+      "notes": "The builder is a fieldset; each row is a group of three labelled controls. A boolean field or the \"is empty\" operator takes Yes or No.",
+      "pattern": "form"
+    },
+    "category": "data",
+    "codeExport": {
+      "module": "@kn/blocks",
+      "name": "FilterBuilder"
+    },
+    "description": "A list's filter conditions, all ANDed: rows of field, operator and value, with the operators the field's type accepts. Controlled: it calls no record API.",
+    "displayName": "Filter builder",
+    "events": [
+      {
+        "description": "The complete conditions after a change; a row still being written is left out.",
+        "name": "change",
+        "payloadSchema": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "field": {
+                "description": "A field name.",
+                "type": "string"
+              },
+              "op": {
+                "description": "A query operator the field's type accepts.",
+                "type": "string"
+              },
+              "value": {
+                "description": "A scalar, or a list of strings for a list operator."
+              }
+            },
+            "required": [
+              "field",
+              "op",
+              "value"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      }
+    ],
+    "icon": "search",
+    "key": "kn.filter-builder",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "collection": {
+          "title": "Collection",
+          "type": "string",
+          "x-kn-bindable": true,
+          "x-kn-order": 0,
+          "x-kn-ref": {
+            "by": "key",
+            "onDelete": "restrict",
+            "scope": "tenant",
+            "type": "collections"
+          }
+        },
+        "value": {
+          "description": "The complete conditions, all ANDed.",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "field": {
+                "description": "A field name.",
+                "type": "string"
+              },
+              "op": {
+                "description": "A query operator the field's type accepts.",
+                "type": "string"
+              },
+              "value": {
+                "description": "A scalar, or a list of strings for a list operator."
+              }
+            },
+            "required": [
+              "field",
+              "op",
+              "value"
+            ],
+            "type": "object"
+          },
+          "maxItems": 20,
+          "title": "Conditions",
+          "type": "array",
+          "x-kn-bindable": true,
+          "x-kn-order": 1
+        }
+      },
+      "required": [
+        "collection"
+      ],
+      "type": "object"
+    },
+    "slots": [],
+    "testIds": {
+      "parts": [
+        {
+          "description": "Adds a condition row.",
+          "id": "filter-add"
+        },
+        {
+          "description": "A row's remove button.",
+          "id": "filter-remove-{index}"
+        },
+        {
+          "description": "A condition: the selects labelled Field and Operator and the input labelled Value.",
+          "id": "filter-row-{index}"
+        }
+      ],
+      "root": "filter-builder"
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [
+        {
           "action": "Moves through the expression, result type, Check formula and Preview controls.",
           "keys": "Tab"
         },
@@ -704,6 +919,95 @@
       "root": null
     },
     "version": "1.1.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [
+        {
+          "action": "Opens the menu on the modes.",
+          "keys": "Enter, Space, Down"
+        },
+        {
+          "action": "Move between the modes and pick one.",
+          "keys": "Up, Down, Enter"
+        },
+        {
+          "action": "Closes the menu and returns the focus to its button.",
+          "keys": "Escape"
+        }
+      ],
+      "notes": "The WAI-ARIA menu button pattern; the modes are menuitemradio items, the current one checked.",
+      "pattern": "menu"
+    },
+    "category": "data",
+    "codeExport": {
+      "module": "@kn/blocks",
+      "name": "ListModePicker"
+    },
+    "description": "A menu of a list's modes: the table, the board, the calendar and the gallery. Controlled.",
+    "displayName": "List mode picker",
+    "events": [
+      {
+        "description": "The mode picked.",
+        "name": "change",
+        "payloadSchema": {
+          "enum": [
+            "calendar",
+            "gallery",
+            "kanban",
+            "table"
+          ]
+        }
+      }
+    ],
+    "icon": "layout-grid",
+    "key": "kn.list-mode-picker",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "modes": {
+          "description": "The modes offered, in order; default every mode.",
+          "items": {
+            "enum": [
+              "calendar",
+              "gallery",
+              "kanban",
+              "table"
+            ]
+          },
+          "minItems": 1,
+          "title": "Modes",
+          "type": "array",
+          "uniqueItems": true,
+          "x-kn-order": 1
+        },
+        "value": {
+          "default": "table",
+          "enum": [
+            "calendar",
+            "gallery",
+            "kanban",
+            "table"
+          ],
+          "title": "Mode",
+          "x-kn-bindable": true,
+          "x-kn-order": 0
+        }
+      },
+      "type": "object"
+    },
+    "slots": [],
+    "testIds": {
+      "parts": [
+        {
+          "description": "A mode in the menu: table, kanban, calendar or gallery.",
+          "id": "mode-{name}"
+        }
+      ],
+      "root": "mode-switcher"
+    },
+    "version": "1.0.0"
   },
   {
     "a11y": {
@@ -1472,15 +1776,19 @@
     "a11y": {
       "keyboard": [
         {
-          "action": "Moves through search, filters, sortable headers, rows' links and actions, and the pager.",
+          "action": "Moves through search, filters, sortable headers, rows' links and actions, and the pager; with `views`, also the view, mode, column and group controls.",
           "keys": "Tab"
         },
         {
           "action": "On a header, sorts by its column; on a row's link, opens its record.",
           "keys": "Enter"
+        },
+        {
+          "action": "With `views`, on a header: adds its column as a further sort level, or flips its direction.",
+          "keys": "Shift+Enter"
         }
       ],
-      "notes": "The table is labelled by the collection's name; sorted headers carry aria-sort; the results region is aria-busy while it loads; the pager is a labelled nav.",
+      "notes": "The table is labelled by the collection's name; sorted headers carry aria-sort; the results region is aria-busy while it loads; the pager is a labelled nav. With `views`: the first column stays in place on horizontal scroll; sort levels carry numbered badges and aria-sort is on the first; the view selector is a listbox; a board card's Move to… menu does what dragging does.",
       "pattern": "table"
     },
     "category": "data",
@@ -1699,6 +2007,21 @@
           "title": "Title",
           "type": "string",
           "x-kn-order": 7
+        },
+        "view": {
+          "description": "With `views`: the `name` of the view the list opens with when the URL names none.",
+          "maxLength": 100,
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "title": "Pinned view",
+          "type": "string",
+          "x-kn-order": 10
+        },
+        "views": {
+          "default": false,
+          "description": "Turns on saved views, the filter builder (in place of `filters`), multi-sort, the column chooser, grouping and the board, calendar and gallery modes, with the state in the URL; default false.",
+          "title": "Saved views and modes",
+          "type": "boolean",
+          "x-kn-order": 9
         }
       },
       "required": [
@@ -1710,6 +2033,46 @@
     "slots": [],
     "testIds": {
       "parts": [
+        {
+          "description": "With `views`: a day of the calendar's month grid, `yyyy-mm-dd`.",
+          "id": "calendar-day-{date}"
+        },
+        {
+          "description": "With `views`: the calendar's month grid.",
+          "id": "calendar-grid"
+        },
+        {
+          "description": "With `views`: the next month.",
+          "id": "calendar-next"
+        },
+        {
+          "description": "With `views`: the previous month.",
+          "id": "calendar-prev"
+        },
+        {
+          "description": "With `views`: today's month.",
+          "id": "calendar-today"
+        },
+        {
+          "description": "With `views`: shown when the month has more records than one read returns.",
+          "id": "calendar-truncated"
+        },
+        {
+          "description": "With `views`: opens the column chooser.",
+          "id": "column-chooser"
+        },
+        {
+          "description": "With `views`: moves a shown column one place later.",
+          "id": "column-down-{field}"
+        },
+        {
+          "description": "With `views`: shows or hides a column.",
+          "id": "column-toggle-{field}"
+        },
+        {
+          "description": "With `views`: moves a shown column one place earlier.",
+          "id": "column-up-{field}"
+        },
         {
           "description": "The delete confirmation's confirm button.",
           "id": "confirm-dialog-confirm"
@@ -1735,37 +2098,165 @@
           "id": "error-message"
         },
         {
+          "description": "With `views`: adds a filter condition.",
+          "id": "filter-add"
+        },
+        {
+          "description": "With `views`: the filter conditions, all ANDed.",
+          "id": "filter-builder"
+        },
+        {
+          "description": "With `views`: a condition's remove button.",
+          "id": "filter-remove-{index}"
+        },
+        {
+          "description": "With `views`: a condition, with the controls labelled Field, Operator and Value.",
+          "id": "filter-row-{index}"
+        },
+        {
           "description": "A filter control.",
           "id": "filter-{field}"
         },
         {
-          "description": "A column header; a button that sorts.",
+          "description": "With `views`: a record's card in the gallery.",
+          "id": "gallery-card-{id}"
+        },
+        {
+          "description": "With `views`: the gallery of the page.",
+          "id": "gallery-grid"
+        },
+        {
+          "description": "With `views`: a card's placeholder, the title's initial, when there is no https image.",
+          "id": "gallery-placeholder-{id}"
+        },
+        {
+          "description": "With `views`: the field the table groups by.",
+          "id": "group-by"
+        },
+        {
+          "description": "With `views`: a group's header, with its count and sums; a click collapses it. `—` for no value.",
+          "id": "group-header-{value}"
+        },
+        {
+          "description": "With `views`: shown when there are too many groups for totals.",
+          "id": "group-totals-unavailable"
+        },
+        {
+          "description": "A column header; a button that sorts, Shift adds a level.",
           "id": "header-{field}"
+        },
+        {
+          "description": "With `views`: the board.",
+          "id": "kanban-board"
+        },
+        {
+          "description": "With `views`: a record's card on the board.",
+          "id": "kanban-card-{id}"
+        },
+        {
+          "description": "With `views`: why a move was refused.",
+          "id": "kanban-error"
+        },
+        {
+          "description": "With `views`: a lane, a value of the lane field; `—` for no value.",
+          "id": "kanban-lane-{value}"
+        },
+        {
+          "description": "With `views`: a card's \"Move to…\" menu, when the caller may edit the lane field.",
+          "id": "kanban-move-{id}"
         },
         {
           "description": "Shown instead of the list when a fixed filter cannot be sent.",
           "id": "list-misconfigured"
         },
         {
+          "description": "With `views`: shown when a mode has no usable field; it names the type needed.",
+          "id": "mode-empty"
+        },
+        {
+          "description": "With `views`: the field a mode uses, when there is more than one.",
+          "id": "mode-field"
+        },
+        {
+          "description": "With `views`: opens the mode menu.",
+          "id": "mode-switcher"
+        },
+        {
+          "description": "With `views`: a mode in the menu.",
+          "id": "mode-{name}"
+        },
+        {
           "description": "Opens the new route; hidden when the caller may not create.",
           "id": "new-button"
+        },
+        {
+          "description": "With `views`: the rows per page, from `ui.list.page-sizes`.",
+          "id": "page-size"
         },
         {
           "description": "The pager.",
           "id": "pagination"
         },
         {
+          "description": "With `views`: publishes the state as a shared view; only with create on `list-views`.",
+          "id": "publish-view-button"
+        },
+        {
           "description": "A row; a click opens the detail route.",
           "id": "row-{index}"
         },
         {
+          "description": "With `views`: saves the state as a personal view.",
+          "id": "save-view-button"
+        },
+        {
           "description": "Searches the display field.",
           "id": "search-input"
+        },
+        {
+          "description": "With `views`: the current view's menu, when the caller may change it.",
+          "id": "view-actions"
+        },
+        {
+          "description": "With `views`: makes the view the default, or stops it being one.",
+          "id": "view-default"
+        },
+        {
+          "description": "With `views`: deletes the view.",
+          "id": "view-delete"
+        },
+        {
+          "description": "With `views`: the save, publish or rename dialog's submit button.",
+          "id": "view-dialog-submit"
+        },
+        {
+          "description": "With `views`: a view in the selector; `none` for the list without a view.",
+          "id": "view-option-{id}"
+        },
+        {
+          "description": "With `views`: renames the view.",
+          "id": "view-rename"
+        },
+        {
+          "description": "With `views`: opens the views: shared ones, then \"My views\".",
+          "id": "view-selector"
+        },
+        {
+          "description": "With `views`: a view that cannot apply; with a filter, no record is read.",
+          "id": "view-unavailable"
+        },
+        {
+          "description": "With `views`: saves the state into the view.",
+          "id": "view-update"
+        },
+        {
+          "description": "With `views`: shown when the saved views could not be read.",
+          "id": "views-error"
         }
       ],
       "root": "record-list"
     },
-    "version": "1.3.0"
+    "version": "1.4.0"
   },
   {
     "a11y": {

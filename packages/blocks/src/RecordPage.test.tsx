@@ -11,7 +11,7 @@ import { RecordList } from './RecordList.tsx';
 import { RecordPageProvider } from './record-page.tsx';
 import { defaultRecordView } from './record-view.ts';
 import { createFakeServer } from './testing/fakeServer.ts';
-import { FIELD_TYPES, id, PEOPLE, PEOPLE_RECORDS, TASK_RECORDS, TASKS } from './testing/fixtures.ts';
+import { etagOfFixture, FIELD_TYPES, id, PEOPLE, PEOPLE_RECORDS, TASK_RECORDS, TASKS } from './testing/fixtures.ts';
 import { ROUTES, sampleServer } from './testing/harness.tsx';
 import { renderBlock } from './testing/render.tsx';
 import { structureProblems } from './view-runtime/check.ts';
@@ -235,7 +235,7 @@ describe('a record page view', () => {
     await user.type(input, 'Renamed{Enter}');
     await waitFor(() => expect(screen.getByTestId('inline-field-title')).toHaveTextContent('Renamed'));
     expect(server.requests.find((request) => request.method === 'PATCH')?.headers.get('If-Match')).toBe(
-      `"${id(1)}-v1"`,
+      etagOfFixture(TASK_RECORDS, id(1)),
     );
 
     server.touch('tasks', id(1), { notes: 'Changed elsewhere' });

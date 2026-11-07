@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { RecordForm } from './RecordForm.tsx';
 import { errorResponse, jsonResponse } from './testing/fakeServer.ts';
 import {
+  etagOfFixture,
   FIELD_TYPES,
   id,
   PEOPLE,
@@ -85,7 +86,7 @@ describe('RecordForm', () => {
 
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('app.record', { collection: 'tasks', id: id(1) }));
     const [patch] = requests(server, 'PATCH');
-    expect(patch?.headers.get('If-Match')).toBe(`"${id(1)}-v1"`);
+    expect(patch?.headers.get('If-Match')).toBe(etagOfFixture(TASK_RECORDS, id(1)));
     expect(patch?.body).toEqual({ data: { type: 'tasks', id: id(1), attributes: { title: 'Updated', notes: null } } });
     expect(screen.getByTestId('cancel-button')).toHaveAttribute('href', `/app.record/tasks/${id(1)}`);
   });

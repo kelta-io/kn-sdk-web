@@ -3,7 +3,6 @@ import {
   type CollectionSchema,
   type CollectionSchemaField,
   type FilterOperator,
-  fieldValue,
   isFilterOperator,
   type JsonApiResource,
 } from '@kn/sdk';
@@ -19,14 +18,7 @@ import {
   Page,
   PageHeader,
   Skeleton,
-  SortHeader,
   Switch,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeaderCell,
-  TableRow,
   Toolbar,
   toast,
   useT,
@@ -37,9 +29,11 @@ import { BlockError } from './BlockError.tsx';
 import { ConfirmDialog } from './ConfirmDialog.tsx';
 import { RouteLink, type RouteNames, useBlocks } from './context.tsx';
 import { FavoriteToggle } from './FavoriteToggle.tsx';
-import { FieldValue } from './FieldValue.tsx';
 import { collectionLabel, displayValue, isQueryable, isSortable, listColumns, objectPermission } from './fields.ts';
 import { useReferenceLabels, useRenderers } from './hooks.ts';
+import { Pagination } from './list/Pagination.tsx';
+import { RecordListViews } from './list/RecordListViews.tsx';
+import { RecordTable } from './list/RecordTable.tsx';
 import { useRecordPage } from './record-page.tsx';
 import { SearchBox } from './SearchBox.tsx';
 
@@ -89,6 +83,14 @@ export interface RecordListProps {
   readonly slots?: boolean | undefined;
   /** Sent with every request; a user's filter or search cannot replace one. */
   readonly fixedFilters?: readonly FixedFilter[] | undefined;
+  /**
+   * Saved views and list modes (spec p2/28): the view selector, the filter builder (in place of
+   * `filters`), multi-sort, the column chooser, grouping and the board, calendar and gallery
+   * modes, with the list's state in the URL. Default false: the toolbar of a setup list.
+   */
+  readonly views?: boolean | undefined;
+  /** With `views`: the `name` of the view a page pins, used when the URL names none. */
+  readonly view?: string | undefined;
 }
 
 /**
@@ -126,6 +128,9 @@ export function RecordList(props: RecordListProps): ReactNode {
         <ErrorMessage testId="list-misconfigured" title={t('blocks.list.misconfigured')} />
       </Page>
     );
+  }
+  if (props.views === true) {
+    return <RecordListViews key={props.collection} {...props} schema={schema.data} fixed={fixed} />;
   }
   return <RecordListBody key={props.collection} {...props} schema={schema.data} fixed={fixed} />;
 }
@@ -449,84 +454,23 @@ function RecordListBody({
       ) : (
         <div aria-busy={list.isFetching ? 'true' : undefined} className="flex flex-col gap-2">
           <div className="min-w-0">
-            <Table testId="data-table" aria-label={label} className="min-w-[48rem]">
-              <TableHead>
-                <tr>
-                  {shown.map((field) =>
-                    !isSortable(field) ? (
-                      <TableHeaderCell key={field.name} testId={`header-${field.name}`}>
-                        {field.displayName ?? field.name}
-                      </TableHeaderCell>
-                    ) : (
-                      <SortHeader
-                        key={field.name}
-                        testId={`header-${field.name}`}
-                        label={field.displayName ?? field.name}
-                        direction={sort?.field === field.name ? (sort.desc ? 'descending' : 'ascending') : 'none'}
-                        onSort={() => onSort(field.name)}
-                      />
-                    ),
-                  )}
-                  {hasActions ? (
-                    <TableHeaderCell>
-                      <VisuallyHidden>{t('blocks.list.actions')}</VisuallyHidden>
-                    </TableHeaderCell>
-                  ) : null}
-                </tr>
-              </TableHead>
-              <TableBody>
-                {records.map((record, index) => {
-                  const name = displayValue(record, schema);
-                  return (
-                    // The first cell's link is the keyboard path to the record; the row click is a mouse shortcut.
-                    <TableRow
-                      key={record.id}
-                      testId={`row-${index}`}
-                      className="cursor-pointer"
-                      onClick={(event) => openRecord(event, record)}
-                    >
-                      {shown.map((field, column) => {
-                        const value = fieldValue(record, field.name);
-                        const target = typeof value === 'string' ? references.get(field.name)?.get(value) : undefined;
-                        const cell = (
-                          <FieldValue
-                            field={field}
-                            value={value}
-                            reference={target}
-                            linkReference={column !== 0}
-                            attributes={record.attributes}
-                            diagnostic={record.meta?.formulaErrors?.[field.name]}
-                            className="inline-block max-w-80 truncate whitespace-nowrap align-middle"
-                          />
-                        );
-                        return (
-                          <TableCell
-                            key={field.name}
-                            title={
-                              target?.label ??
-                              (value === null || value === undefined
-                                ? undefined
-                                : typeof value === 'object'
-                                  ? JSON.stringify(value)
-                                  : String(value))
-                            }
-                          >
-                            {column === 0 ? (
-                              <RouteLink
-                                route={routes.detail}
-                                params={linkParams(record)}
-                                className="font-medium text-primary underline-offset-4 hover:underline"
-                              >
-                                {cell}
-                              </RouteLink>
-                            ) : (
-                              cell
-                            )}
-                          </TableCell>
-                        );
-                      })}
-                      {hasActions ? (
-                        <TableCell className="whitespace-nowrap py-0 text-right">
+            <RecordTable
+              label={label}
+              shown={shown}
+              records={records}
+              references={references}
+              detailRoute={routes.detail}
+              linkParams={linkParams}
+              sort={sort === null ? [] : [{ field: sort.field, direction: sort.desc ? 'desc' : 'asc' }]}
+              onSort={(field) => onSort(field)}
+              onOpen={openRecord}
+              {...(hasActions
+                ? {
+                    actionsLabel: t('blocks.list.actions'),
+                    actions: (record: JsonApiResource, index: number) => {
+                      const name = displayValue(record, schema);
+                      return (
+                        <>
                           {canEdit && editRoute !== undefined ? (
                             <Button asChild variant="ghost" size="icon" testId={`edit-button-${index}`}>
                               <RouteLink
@@ -549,13 +493,12 @@ function RecordListBody({
                               <Icon name="trash" />
                             </Button>
                           ) : null}
-                        </TableCell>
-                      ) : null}
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
+                        </>
+                      );
+                    },
+                  }
+                : {})}
+            />
           </div>
           {meta === undefined ? null : (
             <Pagination
@@ -682,41 +625,6 @@ function TextFilter({
         </span>
       ) : null}
     </div>
-  );
-}
-
-interface PaginationProps {
-  readonly page: number;
-  readonly pages: number;
-  readonly count: number;
-  readonly clampedSize: number | null;
-  readonly onPage: (page: number) => void;
-}
-
-/** `pagination`: where the list is, Previous and Next. ARIA: a labelled `nav`. */
-function Pagination({ page, pages, count, clampedSize, onPage }: PaginationProps): ReactNode {
-  const t = useT();
-  return (
-    <nav
-      data-testid="pagination"
-      aria-label={t('blocks.pagination.label')}
-      className="flex flex-wrap items-center justify-between gap-3 px-1 py-1 text-muted-fg text-sm tabular-nums"
-    >
-      <p className="m-0">
-        {t('blocks.pagination.summary', { page, pages: Math.max(pages, 1), count })}
-        {clampedSize === null ? null : ` ${t('blocks.pagination.clamped', { size: clampedSize })}`}
-      </p>
-      <div className="flex gap-2">
-        <Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => onPage(page - 1)}>
-          <Icon name="chevron-left" />
-          {t('blocks.pagination.previous')}
-        </Button>
-        <Button variant="secondary" size="sm" disabled={page >= pages} onClick={() => onPage(page + 1)}>
-          {t('blocks.pagination.next')}
-          <Icon name="chevron-right" />
-        </Button>
-      </div>
-    </nav>
   );
 }
 

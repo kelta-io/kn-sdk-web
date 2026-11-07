@@ -14,6 +14,8 @@ import {
 import { createFakeServer, type FakeServer, type FakeServerOptions } from './fakeServer.ts';
 import {
   ALL_ALLOWED,
+  DEAL_RECORDS,
+  DEALS,
   FIELD_TYPES,
   PEOPLE,
   PEOPLE_RECORDS,
@@ -51,6 +53,18 @@ export function sampleServer(overrides: Partial<FakeServerOptions> = {}): FakeSe
       { schema: PEOPLE, records: PEOPLE_RECORDS },
       { schema: READINGS, records: [] },
       { schema: VENUES, records: VENUE_RECORDS },
+    ],
+    fieldTypes: FIELD_TYPES,
+    ...overrides,
+  });
+}
+
+/** The list modes' workspace (spec p2/28): deals and people. */
+export function dealsServer(overrides: Partial<FakeServerOptions> = {}): FakeServer {
+  return createFakeServer({
+    collections: [
+      { schema: DEALS, records: DEAL_RECORDS },
+      { schema: PEOPLE, records: PEOPLE_RECORDS },
     ],
     fieldTypes: FIELD_TYPES,
     ...overrides,

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  etagOf,
   fieldValue,
   findIncluded,
   includedIndex,
@@ -129,5 +130,14 @@ describe('typed document relationships', () => {
     const index = includedIndex({ data: owner, included: [oldOwner] });
     expect(index.get('people')?.get('p1')).toBe(owner);
     expect(related({ data: task, included: [owner] }, task, 'owner')).toBe(owner);
+  });
+});
+
+describe('etagOf', () => {
+  it('is the quoted unpadded base64url of updatedAt', () => {
+    const updatedAt = '2026-01-15T09:01:00.000Z';
+    const expected = Buffer.from(updatedAt).toString('base64url');
+    expect(etagOf(updatedAt)).toBe(`"${expected}"`);
+    expect(etagOf(updatedAt)).toMatch(/^"[A-Za-z0-9_-]+"$/);
   });
 });

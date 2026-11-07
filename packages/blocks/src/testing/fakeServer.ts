@@ -10,6 +10,7 @@ import {
   type ApiClient,
   type CollectionSchema,
   createApiClient,
+  etagOf,
   fieldValue,
   JSON_API,
   type RecordResource,
@@ -51,12 +52,22 @@ export interface FakeServerOptions {
   readonly cascades?: Readonly<Record<string, number>>;
   /** Never answer (a loading state). */
   readonly hang?: boolean;
+  /** `list-views` rows (spec p2/28): shared at `/api/list-views`, the caller's at `/api/me/list-views`. */
+  readonly listViews?: { readonly shared?: readonly RecordResource[]; readonly personal?: readonly RecordResource[] };
+  /** The caller's own `setting-values` rows at `/api/me/setting-values`. */
+  readonly ownSettings?: readonly RecordResource[];
+  /** `_aggregate` answers `400` `AGGREGATE_TOO_LARGE`. */
+  readonly aggregateTooLarge?: boolean;
 }
 
 export interface FakeServer {
   readonly client: ApiClient;
   readonly requests: FakeRequest[];
   records(collection: string): readonly RecordResource[];
+  /** The `list-views` rows of a kind, as stored. */
+  views(kind: 'shared' | 'personal'): readonly RecordResource[];
+  /** The caller's own `setting-values` rows. */
+  ownSettings(): readonly RecordResource[];
   /** Changes a record as another user would: it gets a new `ETag`. */
   touch(collection: string, id: string, attributes: Readonly<Record<string, unknown>>): void;
 }
@@ -129,6 +140,18 @@ function matches(value: unknown, op: string, wanted: string): boolean {
       return compare(value, Number.isNaN(Number(wanted)) ? wanted : Number(wanted)) > 0;
     case 'lt':
       return compare(value, Number.isNaN(Number(wanted)) ? wanted : Number(wanted)) < 0;
+    case 'gte':
+      return (
+        value !== null &&
+        value !== undefined &&
+        compare(value, Number.isNaN(Number(wanted)) ? wanted : Number(wanted)) >= 0
+      );
+    case 'lte':
+      return (
+        value !== null &&
+        value !== undefined &&
+        compare(value, Number.isNaN(Number(wanted)) ? wanted : Number(wanted)) <= 0
+      );
     default:
       return true;
   }
@@ -139,6 +162,11 @@ export function createFakeServer(options: FakeServerOptions): FakeServer {
     options.collections.map(({ schema, records = [] }) => [schema.name, { schema, records: [...records] }]),
   );
   const versions = new Map<string, number>();
+  const viewStores: Record<'shared' | 'personal', RecordResource[]> = {
+    shared: [...(options.listViews?.shared ?? [])],
+    personal: [...(options.listViews?.personal ?? [])],
+  };
+  const ownValues: RecordResource[] = [...(options.ownSettings ?? [])];
   const requests: FakeRequest[] = [];
   let clock = 0;
   let created = 0;
@@ -146,6 +174,11 @@ export function createFakeServer(options: FakeServerOptions): FakeServer {
   const pageSize = options.pageSize ?? 20;
 
   const etag = (id: string): string => `"${id}-v${versions.get(id) ?? 1}"`;
+  /** A record's `ETag` is its `updatedAt`, unpadded base64url (kn-protocol `records.yaml`). */
+  const recordEtag = (record: RecordResource | undefined): string => {
+    const updatedAt = record?.attributes?.updatedAt;
+    return typeof updatedAt === 'string' ? etagOf(updatedAt) : '"none"';
+  };
   const now = (): string => {
     clock += 1;
     return new Date(BASE_TIME + clock * 60_000).toISOString();
@@ -162,7 +195,7 @@ export function createFakeServer(options: FakeServerOptions): FakeServer {
     versions.set(id, (versions.get(id) ?? 1) + 1);
   }
 
-  function list(store: Store, url: URL): Response {
+  function filtered(store: Store, url: URL): RecordResource[] {
     let rows = [...store.records];
     for (const [key, wanted] of url.searchParams) {
       const filter = /^filter\[([^\]]+)\]\[([^\]]+)\]$/.exec(key);
@@ -171,16 +204,26 @@ export function createFakeServer(options: FakeServerOptions): FakeServer {
         rows = rows.filter((row) => matches(field === 'id' ? row.id : fieldValue(row, field), op, wanted));
       }
     }
+    return rows;
+  }
+
+  function list(store: Store, url: URL): Response {
+    const rows = filtered(store, url);
     const sort = url.searchParams.get('sort');
     if (sort !== null) {
-      const desc = sort.startsWith('-');
-      const field = desc ? sort.slice(1) : sort;
+      const levels = sort.split(',').map((part) => ({
+        desc: part.startsWith('-'),
+        field: part.startsWith('-') ? part.slice(1) : part,
+      }));
       rows.sort((a, b) => {
-        const order = compare(
-          field === 'id' ? a.id : fieldValue(a, field),
-          field === 'id' ? b.id : fieldValue(b, field),
-        );
-        return desc ? -order : order;
+        for (const { field, desc } of levels) {
+          const order = compare(
+            field === 'id' ? a.id : fieldValue(a, field),
+            field === 'id' ? b.id : fieldValue(b, field),
+          );
+          if (order !== 0) return desc ? -order : order;
+        }
+        return 0;
       });
     }
     const size = Number(url.searchParams.get('page[size]') ?? pageSize);
@@ -285,6 +328,178 @@ export function createFakeServer(options: FakeServerOptions): FakeServer {
     });
   }
 
+  function aggregateOf(store: Store, url: URL): Response {
+    if (options.aggregateTooLarge === true) {
+      return errorResponse(400, 'AGGREGATE_TOO_LARGE', 'Too many groups');
+    }
+    const rows = filtered(store, url);
+    const by = (url.searchParams.get('groupBy') ?? '').split(',').filter(Boolean);
+    const sums = (url.searchParams.get('sumOf') ?? '').split(',').filter(Boolean);
+    const groups = new Map<
+      string,
+      { key: Record<string, unknown>; count: number; sum: Record<string, number | null> }
+    >();
+    for (const row of rows) {
+      const key = Object.fromEntries(by.map((name) => [name, fieldValue(row, name) ?? null]));
+      const id = JSON.stringify(key);
+      const group = groups.get(id) ?? { key, count: 0, sum: Object.fromEntries(sums.map((name) => [name, null])) };
+      group.count += 1;
+      for (const name of sums) {
+        const value = fieldValue(row, name);
+        if (typeof value === 'number') group.sum[name] = (group.sum[name] ?? 0) + value;
+      }
+      groups.set(id, group);
+    }
+    const self = `/${FAKE_SLUG}/api/${store.schema.name}/_aggregate?${url.searchParams.toString()}`;
+    return jsonResponse(200, {
+      data: {
+        type: 'record-aggregates',
+        id: '0'.repeat(32),
+        attributes: {
+          groupBy: by,
+          total: rows.length,
+          groups: [...groups.values()]
+            .sort((a, b) => b.count - a.count)
+            .map((group) => (sums.length === 0 ? { key: group.key, count: group.count } : group)),
+        },
+        relationships: { collection: { data: { type: 'collections', id: store.schema.name } } },
+        links: { self },
+      },
+      links: { self },
+    });
+  }
+
+  function listViews(kind: 'shared' | 'personal', viewId: string | undefined, request: FakeRequest): Response {
+    const rows = viewStores[kind];
+    const base = kind === 'shared' ? '/api/list-views' : '/api/me/list-views';
+    const body = (request.body as { data?: { attributes?: Record<string, unknown>; relationships?: unknown } })?.data;
+    const conflict = (attributes: Record<string, unknown>, collectionId: unknown, self?: string) =>
+      attributes.isDefault === true
+        ? rows.find(
+            (row) =>
+              row.id !== self &&
+              row.attributes.isDefault === true &&
+              (row.relationships?.collectionId as { data?: { id?: string } } | undefined)?.data?.id === collectionId,
+          )
+        : undefined;
+    if (viewId === undefined) {
+      if (request.method === 'GET') {
+        const wanted = request.url.searchParams.get('filter[collectionId][eq]');
+        const data = rows.filter(
+          (row) =>
+            wanted === null ||
+            (row.relationships?.collectionId as { data?: { id?: string } } | undefined)?.data?.id === wanted,
+        );
+        const self = `/${FAKE_SLUG}${base}`;
+        return jsonResponse(200, {
+          data,
+          meta: { page: { number: 1, size: data.length, total: data.length, totalPages: 1 } },
+          links: { self, first: self, last: self, prev: null, next: null },
+        });
+      }
+      if (request.method === 'POST') {
+        const attributes = { ...(body?.attributes ?? {}) };
+        const relationships = (body?.relationships ?? {}) as NonNullable<RecordResource['relationships']>;
+        const collectionId = (relationships.collectionId as { data?: { id?: string } } | undefined)?.data?.id;
+        const first = conflict(attributes, collectionId);
+        if (first !== undefined) {
+          return errorResponse(409, 'DEFAULT_VIEW_EXISTS', 'A default view exists', {
+            meta: { requestId: 'req-fake', existing: first.id },
+          });
+        }
+        created += 1;
+        const newId = `00000000-0000-7000-9000-${String(created).padStart(12, '0')}`;
+        const at = now();
+        const row: RecordResource = {
+          type: 'list-views',
+          id: newId,
+          attributes: {
+            isDefault: false,
+            filters: [],
+            sort: [],
+            mode: 'table',
+            ...attributes,
+            createdAt: at,
+            updatedAt: at,
+          },
+          relationships,
+          links: { self: `/${FAKE_SLUG}${base}/${newId}` },
+        };
+        rows.push(row);
+        return jsonResponse(201, { data: row }, { ETag: etag(newId) });
+      }
+      return errorResponse(405, 'METHOD_NOT_ALLOWED', 'Method not allowed');
+    }
+    const index = rows.findIndex((row) => row.id === viewId);
+    const row = rows[index];
+    if (row === undefined) {
+      return errorResponse(404, 'NOT_FOUND', 'Not found');
+    }
+    switch (request.method) {
+      case 'GET':
+        return jsonResponse(200, { data: row }, { ETag: etag(viewId) });
+      case 'PATCH': {
+        const ifMatch = request.headers.get('If-Match');
+        if (ifMatch !== null && ifMatch !== etag(viewId)) {
+          return errorResponse(409, 'STALE_WRITE', 'Changed');
+        }
+        const attributes = body?.attributes ?? {};
+        const first = conflict(
+          attributes,
+          (row.relationships?.collectionId as { data?: { id?: string } } | undefined)?.data?.id,
+          viewId,
+        );
+        if (first !== undefined) {
+          return errorResponse(409, 'DEFAULT_VIEW_EXISTS', 'A default view exists', {
+            meta: { requestId: 'req-fake', existing: first.id },
+          });
+        }
+        const next = { ...row, attributes: { ...row.attributes, ...attributes, updatedAt: now() } };
+        rows[index] = next;
+        versions.set(viewId, (versions.get(viewId) ?? 1) + 1);
+        return jsonResponse(200, { data: next }, { ETag: etag(viewId) });
+      }
+      case 'DELETE':
+        rows.splice(index, 1);
+        return new Response(null, { status: 204 });
+      default:
+        return errorResponse(405, 'METHOD_NOT_ALLOWED', 'Method not allowed');
+    }
+  }
+
+  function ownSettings(settingId: string | undefined, request: FakeRequest): Response {
+    const body = (request.body as { data?: { attributes?: Record<string, unknown> } })?.data;
+    if (settingId === undefined) {
+      if (request.method === 'GET') {
+        const key = request.url.searchParams.get('filter[key][eq]');
+        const data = ownValues.filter((row) => key === null || row.attributes.key === key);
+        return jsonResponse(200, { data, meta: { page: { number: 1, size: 20, total: data.length, totalPages: 1 } } });
+      }
+      const key = body?.attributes?.key;
+      const existing = ownValues.find((row) => row.attributes.key === key);
+      if (existing !== undefined) {
+        return errorResponse(409, 'CONFLICT', 'A value is stored', {
+          meta: { requestId: 'req-fake', id: existing.id },
+        });
+      }
+      created += 1;
+      const row: RecordResource = {
+        type: 'setting-values',
+        id: `00000000-0000-7000-a000-${String(created).padStart(12, '0')}`,
+        attributes: { key, value: body?.attributes?.value },
+        links: { self: `/${FAKE_SLUG}/api/me/setting-values` },
+      };
+      ownValues.push(row);
+      return jsonResponse(201, { data: row });
+    }
+    const index = ownValues.findIndex((row) => row.id === settingId);
+    const row = ownValues[index];
+    if (row === undefined) return errorResponse(404, 'NOT_FOUND', 'Not found');
+    const next = { ...row, attributes: { ...row.attributes, value: body?.attributes?.value } };
+    ownValues[index] = next;
+    return jsonResponse(200, { data: next });
+  }
+
   function route(request: FakeRequest): Response {
     const { method, path, url } = request;
     if (method === 'GET' && path === '/api/field-types') {
@@ -319,6 +534,19 @@ export function createFakeServer(options: FakeServerOptions): FakeServer {
             },
           });
     }
+    const aggregate = /^\/api\/([^/]+)\/_aggregate$/.exec(path);
+    if (aggregate !== null && method === 'GET') {
+      const store = stores.get(aggregate[1] ?? '');
+      return store === undefined ? errorResponse(404, 'NOT_FOUND', 'Collection not found') : aggregateOf(store, url);
+    }
+    const views = /^\/api\/(me\/)?list-views(?:\/([^/]+))?$/.exec(path);
+    if (views !== null) {
+      return listViews(views[1] === undefined ? 'shared' : 'personal', views[2], request);
+    }
+    const own = /^\/api\/me\/setting-values(?:\/([^/]+))?$/.exec(path);
+    if (own !== null) {
+      return ownSettings(own[1], request);
+    }
     const recordPath = /^\/api\/([^/]+)(?:\/([^/]+))?$/.exec(path);
     const store = stores.get(recordPath?.[1] ?? '');
     if (recordPath === null || store === undefined) {
@@ -350,7 +578,7 @@ export function createFakeServer(options: FakeServerOptions): FakeServer {
           links: { self },
         };
         store.records.push(record);
-        return jsonResponse(201, { data: record }, { ETag: etag(record.id), Location: self });
+        return jsonResponse(201, { data: record }, { ETag: recordEtag(record), Location: self });
       }
       return errorResponse(405, 'METHOD_NOT_ALLOWED', 'Method not allowed');
     }
@@ -360,12 +588,12 @@ export function createFakeServer(options: FakeServerOptions): FakeServer {
       return errorResponse(404, 'NOT_FOUND', `Record '${id}' not found in collection '${store.schema.name}'`);
     }
     const ifMatch = request.headers.get('If-Match');
-    if (method !== 'GET' && ifMatch !== null && ifMatch !== etag(id)) {
+    if (method !== 'GET' && ifMatch !== null && ifMatch !== recordEtag(record)) {
       return errorResponse(409, 'STALE_WRITE', 'The record was changed by someone else');
     }
     switch (method) {
       case 'GET':
-        return jsonResponse(200, { data: record }, { ETag: etag(id) });
+        return jsonResponse(200, { data: record }, { ETag: recordEtag(record) });
       case 'PATCH': {
         const body = readBody(store, request, id);
         if (body instanceof Response) {
@@ -378,7 +606,7 @@ export function createFakeServer(options: FakeServerOptions): FakeServer {
         touch(store.schema.name, id, body.attributes);
         const touched = store.records[index] ?? record;
         store.records[index] = { ...touched, relationships: { ...touched.relationships, ...body.relationships } };
-        return jsonResponse(200, { data: store.records[index] }, { ETag: etag(id) });
+        return jsonResponse(200, { data: store.records[index] }, { ETag: recordEtag(store.records[index]) });
       }
       case 'DELETE': {
         const count = options.cascades?.[id];
@@ -431,6 +659,8 @@ export function createFakeServer(options: FakeServerOptions): FakeServer {
     }),
     requests,
     records: (collection) => stores.get(collection)?.records ?? [],
+    views: (kind) => viewStores[kind],
+    ownSettings: () => ownValues,
     touch,
   };
 }
