@@ -22,7 +22,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { BlockError } from './BlockError.tsx';
 import { failedClientRules } from './clientRules.ts';
 import { RouteLink, type RouteNames, useBlocks } from './context.tsx';
-import { FieldControl } from './FieldControl.tsx';
+import { FieldControl, KeepsWhenBlank } from './FieldControl.tsx';
 import {
   type ControlValue,
   collectionLabel,
@@ -204,8 +204,16 @@ function RecordFormBody({
   const [reloading, setReloading] = useState(false);
 
   function check(field: CollectionSchemaField, renderer: Renderer, value: ControlValue): true | string {
+    if (keepsBlank(field, value)) {
+      return true;
+    }
     const converted = fromControlValue(field, renderer, value, t, storageTypeOf(field));
     return converted.ok ? true : converted.error;
+  }
+
+  /** On an edit a blank write-only field keeps its stored value: it is neither checked nor sent. */
+  function keepsBlank(field: CollectionSchemaField, value: ControlValue | undefined): boolean {
+    return mode !== 'create' && field.writeOnly === true && (value === null || value === undefined || value === '');
   }
 
   /** The write of the form's values: references as relationships (`recordWrite`). */
@@ -227,7 +235,7 @@ function RecordFormBody({
             attributes[name] = value;
           }
         }
-      } else if (isDirty(dirty[field.name])) {
+      } else if (isDirty(dirty[field.name]) && !keepsBlank(field, values[field.name])) {
         attributes[field.name] = converted.value;
         Object.assign(attributes, converted.companions);
       }
@@ -408,17 +416,19 @@ function RecordFormBody({
         name={field.name}
         rules={{ validate: (value) => check(field, renderer, value) }}
         render={({ field: input, fieldState }) => (
-          <FieldControl
-            id={controlId(field.name)}
-            field={field}
-            recordValues={recordValues}
-            value={input.value ?? null}
-            onChange={input.onChange}
-            onBlur={input.onBlur}
-            error={fieldState.error?.message}
-            filter={fieldControls[field.name]?.filter}
-            disabled={form.formState.isSubmitting}
-          />
+          <KeepsWhenBlank.Provider value={mode !== 'create'}>
+            <FieldControl
+              id={controlId(field.name)}
+              field={field}
+              recordValues={recordValues}
+              value={input.value ?? null}
+              onChange={input.onChange}
+              onBlur={input.onBlur}
+              error={fieldState.error?.message}
+              filter={fieldControls[field.name]?.filter}
+              disabled={form.formState.isSubmitting}
+            />
+          </KeepsWhenBlank.Provider>
         )}
       />
     );

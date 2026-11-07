@@ -74,6 +74,7 @@ export const blocksMessages: Messages = {
   'blocks.related.all': 'View all {collection}',
   'blocks.form.newTitle': 'New {collection}',
   'blocks.form.editTitle': 'Edit {name}',
+  'blocks.form.keepBlank': 'Leave blank to keep',
   'blocks.form.save': 'Save',
   'blocks.form.cancel': 'Cancel',
   'blocks.form.summary': 'Fix these problems and save again:',

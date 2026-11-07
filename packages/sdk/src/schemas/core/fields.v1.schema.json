@@ -173,6 +173,14 @@
       "x-kn-field-type": "BOOLEAN",
       "x-kn-order": 20
     },
+    "classification": {
+      "description": "pii, sensitive or secret. A secret is encrypted and never served; it is fixed at creation.",
+      "enum": ["pii", "sensitive", "secret"],
+      "title": "classification",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 28
+    },
     "collectionId": {
       "description": "Collection this row belongs to.",
       "title": "collectionId",
@@ -224,6 +232,14 @@
       "type": "string",
       "x-kn-field-type": "STRING",
       "x-kn-order": 2
+    },
+    "encrypted": {
+      "default": false,
+      "description": "Whether the stored value is ciphertext. Set when the field is created, never changed.",
+      "title": "encrypted",
+      "type": "boolean",
+      "x-kn-field-type": "BOOLEAN",
+      "x-kn-order": 27
     },
     "fieldOrder": {
       "description": "Ordinal position of the field within the collection.",

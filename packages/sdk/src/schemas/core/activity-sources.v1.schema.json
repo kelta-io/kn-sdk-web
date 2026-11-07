@@ -1,0 +1,84 @@
+{
+  "$id": "https://schemas.kelta.io/kn-protocol/schemas/config/types/activity-sources.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "What a record's activity timeline reads (spec p2/30 → Activity sources). Only packages write it.",
+  "properties": {
+    "actorField": {
+      "description": "The attribute of a result that holds its author (`entries`).",
+      "maxLength": 100,
+      "title": "actorField",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 6
+    },
+    "kind": {
+      "description": "`versions` renders record versions; `entries` renders generic results through the attribute names below.",
+      "enum": ["versions", "entries"],
+      "title": "kind",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 2
+    },
+    "name": {
+      "description": "The natural key.",
+      "maxLength": 100,
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "title": "name",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-immutable": true,
+      "x-kn-order": 0,
+      "x-kn-unique": true
+    },
+    "order": {
+      "default": 0,
+      "description": "The tie-break for entries with equal times.",
+      "maximum": 2147483647,
+      "minimum": -2147483648,
+      "title": "order",
+      "type": "integer",
+      "x-kn-field-type": "INTEGER",
+      "x-kn-order": 1
+    },
+    "params": {
+      "description": "Query parameters by name. A value may use the same two placeholders.",
+      "title": "params",
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 4
+    },
+    "path": {
+      "description": "The API read, under `/api/`. Its only placeholders are `{collection}` and `{id}`.",
+      "maxLength": 200,
+      "title": "path",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 3
+    },
+    "timeField": {
+      "description": "The attribute of a result that holds its time (`entries`).",
+      "maxLength": 100,
+      "title": "timeField",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 5
+    },
+    "titleField": {
+      "description": "The attribute of a result that holds its title (`entries`).",
+      "maxLength": 100,
+      "title": "titleField",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 7
+    }
+  },
+  "readOnly": true,
+  "required": ["name", "kind", "path"],
+  "title": "Activity sources",
+  "type": "object",
+  "x-kn-display-field": "name",
+  "x-kn-natural-key": ["name"],
+  "x-kn-natural-key-separator": ":",
+  "x-kn-package": "core",
+  "x-kn-type": "activity-sources"
+}

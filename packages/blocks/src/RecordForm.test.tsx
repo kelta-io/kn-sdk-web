@@ -3,7 +3,16 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { RecordForm } from './RecordForm.tsx';
 import { errorResponse, jsonResponse } from './testing/fakeServer.ts';
-import { FIELD_TYPES, id, VENUE_RECORDS, VENUES } from './testing/fixtures.ts';
+import {
+  FIELD_TYPES,
+  id,
+  PEOPLE,
+  PEOPLE_RECORDS,
+  TASK_RECORDS,
+  TASKS,
+  VENUE_RECORDS,
+  VENUES,
+} from './testing/fixtures.ts';
 import { ROUTES, sampleServer } from './testing/harness.tsx';
 import { renderBlock } from './testing/render.tsx';
 
@@ -313,5 +322,67 @@ describe('decimal storage precision through real form writes', () => {
     await user.click(screen.getByTestId('save-button'));
     await waitFor(() => expect(navigate).toHaveBeenCalled());
     expect(requests(server, 'PATCH')[0]?.body).toMatchObject({ data: { attributes: { fee: 12.5 } } });
+  });
+});
+
+describe('RecordForm write-only fields', () => {
+  const secret = {
+    name: 'apiKey',
+    displayName: 'API key',
+    type: 'string',
+    required: true,
+    unique: false,
+    immutable: false,
+    isRelationship: false,
+    description: null,
+    systemMaintained: false,
+    writeOnly: true as const,
+  };
+  function server() {
+    return sampleServer({
+      collections: [
+        { schema: { ...TASKS, fields: [...TASKS.fields, secret] }, records: TASK_RECORDS },
+        { schema: PEOPLE, records: PEOPLE_RECORDS },
+      ],
+    });
+  }
+
+  it('masks the control and requires the value on create', async () => {
+    const user = userEvent.setup();
+    const rendered = renderBlock(<RecordForm collection="tasks" routes={ROUTES} />, { server: server() });
+    await screen.findByTestId('form-fields');
+    const control = screen.getByTestId('field-apiKey');
+    expect(control).toHaveAttribute('type', 'password');
+    expect(control).not.toHaveAttribute('placeholder');
+    await user.type(screen.getByTestId('field-title'), 'Write');
+    await user.click(screen.getByTestId('save-button'));
+    expect(requests(rendered.server, 'POST')).toHaveLength(0);
+  });
+
+  it('keeps a blank value on edit: it is neither required nor sent', async () => {
+    const user = userEvent.setup();
+    const rendered = renderBlock(<RecordForm collection="tasks" id={id(1)} routes={ROUTES} />, {
+      server: server(),
+    });
+    const control = await screen.findByTestId('field-apiKey');
+    expect(control).toHaveValue('');
+    expect(control).toHaveAttribute('placeholder', 'Leave blank to keep');
+    await user.type(control, 'typed');
+    await user.clear(control);
+    await user.type(screen.getByTestId('field-title'), ' more');
+    await user.click(screen.getByTestId('save-button'));
+    await waitFor(() => expect(requests(rendered.server, 'PATCH')).toHaveLength(1));
+    expect(JSON.stringify(requests(rendered.server, 'PATCH')[0]?.body)).not.toContain('apiKey');
+  });
+
+  it('sends a new value on edit', async () => {
+    const user = userEvent.setup();
+    const rendered = renderBlock(<RecordForm collection="tasks" id={id(1)} routes={ROUTES} />, {
+      server: server(),
+    });
+    await user.type(await screen.findByTestId('field-apiKey'), 'new-value');
+    await user.click(screen.getByTestId('save-button'));
+    await waitFor(() => expect(requests(rendered.server, 'PATCH')).toHaveLength(1));
+    expect(JSON.stringify(requests(rendered.server, 'PATCH')[0]?.body)).toContain('new-value');
   });
 });

@@ -18,7 +18,16 @@ import {
   Textarea,
   useT,
 } from '@kn/ui';
-import { type FocusEvent, lazy, type ReactNode, Suspense, useCallback, useEffect } from 'react';
+import {
+  createContext,
+  type FocusEvent,
+  lazy,
+  type ReactNode,
+  Suspense,
+  useCallback,
+  useContext,
+  useEffect,
+} from 'react';
 import { FieldValue } from './FieldValue.tsx';
 import {
   AMOUNT,
@@ -36,6 +45,9 @@ import { PicklistControl } from './PicklistControl.tsx';
 
 // Lexical loads only where a rich-text field is edited.
 const RichTextEditor = lazy(async () => ({ default: (await import('./RichTextEditor.tsx')).RichTextEditor }));
+
+/** Set by an edit form: a blank `writeOnly` field keeps its stored value (spec p2/21 R12). */
+export const KeepsWhenBlank = createContext(false);
 
 export interface FieldControlProps {
   /** Current record values, used by metadata dependency whitelists. */
@@ -85,6 +97,7 @@ export function FieldControl({
 }: FieldControlProps): ReactNode {
   const { ready, rendererOf } = useRenderers();
   const renderer = rendererOf(field);
+  const keepsWhenBlank = useContext(KeepsWhenBlank) && field.writeOnly === true;
   useEffect(() => {
     if (focusOnMount && ready && !field.computed && !field.readOnly) {
       document.getElementById(id)?.focus();
@@ -116,11 +129,12 @@ export function FieldControl({
       label={fieldLabel(field)}
       description={field.description}
       error={error}
-      required={field.required && renderer !== 'checkbox'}
+      required={field.required && renderer !== 'checkbox' && !keepsWhenBlank}
     >
       {(aria) => (
         <Control
           aria={aria}
+          keepsWhenBlank={keepsWhenBlank}
           recordValues={recordValues}
           renderer={renderer}
           field={field}
@@ -147,10 +161,27 @@ interface ControlProps {
   readonly onBlur: (() => void) | undefined;
   readonly filter: Readonly<Record<string, string>> | undefined;
   readonly disabled: boolean;
+  readonly keepsWhenBlank: boolean;
 }
+
+/** The renderers whose value is text, so a `writeOnly` field of one takes a masked input. */
+const MASKABLE: readonly Renderer[] = [
+  'text',
+  'textarea',
+  'json',
+  'email',
+  'phone',
+  'url',
+  'integer',
+  'number',
+  'percent',
+  'date',
+  'datetime',
+];
 
 function Control({
   aria,
+  keepsWhenBlank,
   renderer,
   field,
   recordValues,
@@ -161,10 +192,26 @@ function Control({
   disabled,
 }: ControlProps): ReactNode {
   const testId = `field-${field.name}`;
+  const t = useT();
   const { storageTypeOf } = useRenderers();
   const decimal = storageTypeOf(field) === 'decimal';
   const text = typeof value === 'string' ? value : '';
   const blur = onBlur === undefined ? {} : { onBlur };
+  if (field.writeOnly === true && MASKABLE.includes(renderer)) {
+    return (
+      <Input
+        {...aria}
+        {...blur}
+        testId={testId}
+        type="password"
+        autoComplete="new-password"
+        placeholder={keepsWhenBlank ? t('blocks.form.keepBlank') : undefined}
+        value={text}
+        onChange={(event) => onChange(event.target.value)}
+        disabled={disabled}
+      />
+    );
+  }
   switch (renderer) {
     case 'picklist':
     case 'multi_picklist':

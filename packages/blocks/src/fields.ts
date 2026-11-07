@@ -74,6 +74,11 @@ export function visibleFields(schema: CollectionSchema, permissions: PrincipalPe
   return [...shown.filter((field) => !isAuditField(field)), ...shown.filter(isAuditField)];
 }
 
+/** The visible fields that have a value to show: a write-only field is never served (spec p2/21 R6). */
+export function readableFields(schema: CollectionSchema, permissions: PrincipalPermissions): CollectionSchemaField[] {
+  return visibleFields(schema, permissions).filter((field) => field.writeOnly !== true);
+}
+
 /**
  * Whether the caller may change the field: not system-maintained, not on a read-only collection,
  * not `READ_ONLY` for the caller, and on an existing record not immutable.
@@ -116,7 +121,7 @@ export function listColumns(
   permissions: PrincipalPermissions,
   columns: readonly string[] | undefined,
 ): CollectionSchemaField[] {
-  const visible = visibleFields(schema, permissions);
+  const visible = readableFields(schema, permissions);
   if (columns !== undefined) {
     return columns.flatMap((name) => visible.filter((field) => field.name === name));
   }
