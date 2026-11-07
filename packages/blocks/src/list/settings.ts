@@ -58,7 +58,8 @@ const PATH = '/api/me/setting-values';
 
 async function readRow(client: ApiClient): Promise<Row | null> {
   const list = await client.get<{ readonly data: readonly JsonApiResource[] }>(PATH, {
-    query: [['filter[key][eq]', MODE_CHOICES]],
+    // kn-core's setting-values routes take `filter[key]` only; `filter[key][eq]` is a 400.
+    query: [['filter[key]', MODE_CHOICES]],
   });
   const row = list.data.data.find((item) => item.attributes?.key === MODE_CHOICES);
   return row === undefined ? null : { id: row.id, value: choicesOf(row.attributes?.value) };
