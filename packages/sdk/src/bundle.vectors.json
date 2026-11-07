@@ -1,0 +1,128 @@
+{
+  "status": "p2/36 normative vectors: bundle digest, seed ids, pack tar bytes",
+  "seedNamespace": "f8264738-a946-42b9-87f1-c5c6fdb2c4e4",
+  "digests": [
+    {
+      "name": "no-seed",
+      "manifest": {
+        "formatVersion": 1,
+        "name": "crm",
+        "version": "1.0.0",
+        "title": "CRM",
+        "requires": {}
+      },
+      "seed": [],
+      "digest": "bb1572bfac450e9de5dcbd8f68628fb8290dbf086bfdf39b33e2f6f821ecb7df"
+    },
+    {
+      "name": "requires-and-description",
+      "manifest": {
+        "formatVersion": 1,
+        "name": "crm",
+        "version": "1.1.0",
+        "title": "CRM",
+        "description": "Accounts and contacts",
+        "requires": {
+          "platform": ">=0.36.0",
+          "bundles": [
+            {
+              "name": "base",
+              "version": "1.0.0"
+            }
+          ]
+        }
+      },
+      "seed": [],
+      "digest": "130a7837fd16144a014e3a60618f544b59907b02729085e7cb16669295db4d31"
+    },
+    {
+      "name": "seed-order-is-sorted",
+      "manifest": {
+        "formatVersion": 1,
+        "name": "crm",
+        "version": "1.0.0",
+        "title": "CRM",
+        "requires": {}
+      },
+      "seed": [
+        {
+          "collection": "contacts",
+          "key": "jane",
+          "attributes": {
+            "first_name": "Jane"
+          },
+          "relationships": {
+            "account": {
+              "collection": "accounts",
+              "key": "acme"
+            }
+          }
+        },
+        {
+          "collection": "accounts",
+          "key": "acme",
+          "attributes": {
+            "name": "Acme"
+          }
+        }
+      ],
+      "digest": "0e7fed6a79ac6d9b3b3baf6f4cd89e09ec6d0127229374dfec66312d733efd2f"
+    }
+  ],
+  "seedIds": [
+    {
+      "bundle": "crm",
+      "collection": "accounts",
+      "key": "acme",
+      "id": "96a154db-4bfe-5938-bf56-f9e790d47602"
+    },
+    {
+      "bundle": "crm",
+      "collection": "contacts",
+      "key": "jane",
+      "id": "ae6a6072-6fdb-5454-a033-87ac55ac89cc"
+    },
+    {
+      "bundle": "other",
+      "collection": "accounts",
+      "key": "acme",
+      "id": "56cbc183-8470-52a2-8d92-ba6982dae13f"
+    }
+  ],
+  "tars": [
+    {
+      "name": "sorted-entries",
+      "files": [
+        {
+          "path": "tree/collections/k~accounts.json",
+          "content": "{\n  \"name\": \"accounts\"\n}\n"
+        },
+        {
+          "path": "bundle.json",
+          "content": "{\n  \"formatVersion\": 1,\n  \"name\": \"crm\",\n  \"requires\": {},\n  \"title\": \"CRM\",\n  \"version\": \"1.0.0\"\n}\n"
+        },
+        {
+          "path": "seed/accounts/k~acme.json",
+          "content": "{\n  \"attributes\": {\n    \"name\": \"Acme\"\n  },\n  \"key\": \"acme\"\n}\n"
+        }
+      ],
+      "entries": ["bundle.json", "seed/accounts/k~acme.json", "tree/collections/k~accounts.json"],
+      "bytes": 4096,
+      "sha256": "0b07193bed241b7d70ca8bec3e896a4bf6ca84ccd629bef21f4ca985e74d9286"
+    },
+    {
+      "name": "prefix-split",
+      "files": [
+        {
+          "path": "tree/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.json",
+          "content": "x"
+        }
+      ],
+      "entries": [
+        "tree/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.json"
+      ],
+      "bytes": 2048,
+      "sha256": "74212c4d5b13eb8f767094740c795602309d60b6e664d50fe51a8ad8e06a655b"
+    }
+  ]
+}
