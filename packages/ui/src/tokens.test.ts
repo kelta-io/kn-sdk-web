@@ -4,6 +4,14 @@ import { describe, expect, it } from 'vitest';
 import { applyTokens, COLOR_TOKENS, CONTRAST_PAIRS, contrastRatio, DARK, LIGHT, tokenVar } from './tokens.ts';
 
 const css = readFileSync(join(import.meta.dirname, 'styles', 'tokens.css'), 'utf8');
+/** kn-protocol's `ui-theme-tokens.v1`, vendored by `scripts/vendor-protocol.sh` (spec p2/23). */
+const themeSchema = JSON.parse(
+  readFileSync(join(import.meta.dirname, '../../sdk/src/schemas/ui-theme-tokens.v1.schema.json'), 'utf8'),
+) as {
+  'x-kn-contrast-pairs': unknown;
+  examples: unknown[];
+  $defs: { colorMap: { required: string[]; properties: Record<string, unknown> } };
+};
 
 function block(selector: string): Map<string, string> {
   const start = css.indexOf(selector);
@@ -53,6 +61,14 @@ describe('tokens', () => {
       expect(dark.get(tokenVar(token)), token).toBe(DARK[token]);
       expect(system.get(tokenVar(token)), token).toBe(DARK[token]);
     }
+  });
+
+  it('pairs equal the schema annotation', () => {
+    // Spec p2/23 R3: kn-core judges a theme by the annotation, the catalog by CONTRAST_PAIRS.
+    expect(CONTRAST_PAIRS).toEqual(themeSchema['x-kn-contrast-pairs']);
+    expect(themeSchema.examples[0]).toEqual({ light: LIGHT, dark: DARK });
+    expect(themeSchema.$defs.colorMap.required).toEqual([...COLOR_TOKENS]);
+    expect(Object.keys(themeSchema.$defs.colorMap.properties)).toEqual([...COLOR_TOKENS]);
   });
 
   it('a token map is applied through CSSOM and inserts no style element', () => {

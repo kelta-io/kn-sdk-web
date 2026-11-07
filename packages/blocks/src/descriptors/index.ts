@@ -24,6 +24,7 @@ import { recordSectionDescriptor } from './record-section.ts';
 import { relatedListDescriptor } from './related-list.ts';
 import { routeLinkDescriptor } from './route-link.ts';
 import { searchBoxDescriptor } from './search-box.ts';
+import { themeTokensDescriptor } from './theme-tokens.ts';
 
 export {
   actionButtonDescriptor,
@@ -47,6 +48,7 @@ export {
   relatedListDescriptor,
   routeLinkDescriptor,
   searchBoxDescriptor,
+  themeTokensDescriptor,
 };
 
 /** Every descriptor of the package. */
@@ -72,4 +74,5 @@ export const DESCRIPTORS: readonly ComponentDescriptor[] = [
   relatedListDescriptor,
   routeLinkDescriptor,
   searchBoxDescriptor,
+  themeTokensDescriptor,
 ];

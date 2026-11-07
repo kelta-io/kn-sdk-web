@@ -42,6 +42,8 @@
   "https://schemas.kelta.io/kn-protocol/schemas/ui/ui-manifest.v1.schema.json": "UiManifest",
   "https://schemas.kelta.io/kn-protocol/schemas/ui/ui-menu-items.v1.schema.json": "UiMenuItems",
   "https://schemas.kelta.io/kn-protocol/schemas/ui/ui-route-target.v1.schema.json": "UiRouteTarget",
+  "https://schemas.kelta.io/kn-protocol/schemas/ui/ui-theme-logo.v1.schema.json": "UiThemeLogo",
+  "https://schemas.kelta.io/kn-protocol/schemas/ui/ui-theme-tokens.v1.schema.json": "UiThemeTokens",
   "https://schemas.kelta.io/kn-protocol/schemas/ui/view-render.v1.schema.json": "ViewRenderDocument",
   "https://schemas.kelta.io/kn-protocol/schemas/ui/view.v1.schema.json": "ViewDefinition"
 }

@@ -2,7 +2,8 @@
 # Refreshes packages/sdk/src/protocol.ts from kn-protocol's generated @kn/protocol types
 # (packages/protocol/src/index.ts; spec p1/11 §7), and the JSON Schemas the catalog checks
 # validate descriptors with (packages/sdk/src/schemas/: component.v1 and the config type schema
-# it $refs; spec p2/09 K2). They are a copy: kn-protocol is the source
+# it $refs; spec p2/09 K2), and ui-theme-tokens.v1, whose contrast pairs and default maps
+# @kn/ui's tokens.test.ts checks (spec p2/23). They are a copy: kn-protocol is the source
 # (agent guide rule 9). Run it from the repo root after a kn-protocol change, then commit the
 # diff with the change that needs it.
 #
@@ -26,7 +27,7 @@ commit=$(git -C "$protocol" rev-parse --short "$ref")
 } > "$dest"
 schemas="packages/sdk/src/schemas"
 mkdir -p "$schemas"
-for schema in schemas/ui/component.v1.schema.json schemas/ui/view-corpus.v1.json schemas/config/config-type-schema.v1.schema.json schemas/config/canonical-vectors.json; do
+for schema in schemas/ui/component.v1.schema.json schemas/ui/view-corpus.v1.json schemas/ui/ui-theme-tokens.v1.schema.json schemas/config/config-type-schema.v1.schema.json schemas/config/canonical-vectors.json; do
   git -C "$protocol" show "$ref:$schema" > "$schemas/$(basename "$schema")"
 done
 mkdir -p "$schemas/core"

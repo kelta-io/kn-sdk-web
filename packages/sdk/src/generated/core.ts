@@ -18,10 +18,11 @@
  * ui-routes: c057aa6d78530f0dd4a921db267b5b4f3ae1e753f705d71730a84ec1c2d66b0f
  * ui-setup-categories: 236d16243561a23422b91cf87fb6650c5a0ab175e942657047d54dc72b37bfd1
  * ui-slot-assignments: 67788571903707f55b9184eb28936aa4631aeea7515ca607bcf17baab307c6aa
+ * ui-themes: c0195dbd2e638a3dee71b811178c34fbf76613478b8d88f83ccba6019f350b09
  * ui-views: 596bad45db5473fbe1f301265bd3f23785aeb0f59bfcd2800a8ea5803ed85946
  * validation-rules: bee1b3608959427184c255ab85dd43f17b267d523bdae64e8541235de41f5594
  */
-import type { AutoNumberDefinition, ComponentDescriptor, FormulaDefinition, Identifier, JsonValue, PicklistOptions, ResourceObject, RollupDefinition, ToOne, UiMenuItems, UiRouteTarget } from '@kn/sdk';
+import type { AutoNumberDefinition, ComponentDescriptor, FormulaDefinition, Identifier, JsonValue, PicklistOptions, ResourceObject, RollupDefinition, ToOne, UiMenuItems, UiRouteTarget, UiThemeLogo, UiThemeTokens } from '@kn/sdk';
 
 export interface ActivitySourcesAttributes {
   /**
@@ -2694,6 +2695,149 @@ export interface UiSlotAssignmentsUpdate {
   readonly relationships?: Readonly<Record<string, never>>;
 }
 
+export interface UiThemesAttributes {
+  /**
+   * name
+   * The natural key, and what ui.theme.active names. Immutable.
+   * @x-kn-immutable true
+   * @maxLength 100
+   */
+  readonly name: string;
+  /**
+   * displayName
+   * The editor's label.
+   * @minLength 1
+   * @maxLength 100
+   */
+  readonly displayName: string;
+  /**
+   * description
+   * What the theme is for.
+   * @maxLength 500
+   */
+  readonly description: string | null;
+  /**
+   * tokens
+   * Complete light and dark color maps (kn-protocol ui-theme-tokens.v1). Every contrast pair must reach its minimum in each mode; a hook checks it, one error per pair.
+   */
+  readonly tokens: NonNullable<UiThemeTokens>;
+  /**
+   * logo
+   * Optional https:// logo URLs per mode (kn-protocol ui-theme-logo.v1); dark defaults to light. Its origin must be in edge.image-origins, or the shell shows the product mark.
+   */
+  readonly logo: NonNullable<UiThemeLogo> | null;
+  /**
+   * density
+   * The density when the caller's ui.density is null.
+   * @default "compact"
+   */
+  readonly density: "compact" | "normal" | "comfortable" | null;
+  /**
+   * defaultMode
+   * The mode when the caller's ui.theme.mode is null.
+   * @default "system"
+   */
+  readonly defaultMode: "light" | "dark" | "system" | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface UiThemesRelationships {
+  readonly createdBy: ToOne<'users'>;
+  readonly updatedBy: ToOne<'users'>;
+}
+
+export type UiThemesRecord = ResourceObject<"ui-themes", UiThemesAttributes, UiThemesRelationships>;
+
+export interface UiThemesCreate {
+  readonly attributes: {
+  /**
+   * name
+   * The natural key, and what ui.theme.active names. Immutable.
+   * @x-kn-immutable true
+   * @maxLength 100
+   */
+    readonly name: string;
+  /**
+   * displayName
+   * The editor's label.
+   * @minLength 1
+   * @maxLength 100
+   */
+    readonly displayName: string;
+  /**
+   * description
+   * What the theme is for.
+   * @maxLength 500
+   */
+    readonly description?: string | null;
+  /**
+   * tokens
+   * Complete light and dark color maps (kn-protocol ui-theme-tokens.v1). Every contrast pair must reach its minimum in each mode; a hook checks it, one error per pair.
+   */
+    readonly tokens: NonNullable<UiThemeTokens>;
+  /**
+   * logo
+   * Optional https:// logo URLs per mode (kn-protocol ui-theme-logo.v1); dark defaults to light. Its origin must be in edge.image-origins, or the shell shows the product mark.
+   */
+    readonly logo?: NonNullable<UiThemeLogo> | null;
+  /**
+   * density
+   * The density when the caller's ui.density is null.
+   * @default "compact"
+   */
+    readonly density?: "compact" | "normal" | "comfortable" | null;
+  /**
+   * defaultMode
+   * The mode when the caller's ui.theme.mode is null.
+   * @default "system"
+   */
+    readonly defaultMode?: "light" | "dark" | "system" | null;
+  };
+  readonly relationships?: Readonly<Record<string, never>>;
+}
+
+export interface UiThemesUpdate {
+  readonly attributes?: {
+  /**
+   * displayName
+   * The editor's label.
+   * @minLength 1
+   * @maxLength 100
+   */
+    readonly displayName?: string;
+  /**
+   * description
+   * What the theme is for.
+   * @maxLength 500
+   */
+    readonly description?: string | null;
+  /**
+   * tokens
+   * Complete light and dark color maps (kn-protocol ui-theme-tokens.v1). Every contrast pair must reach its minimum in each mode; a hook checks it, one error per pair.
+   */
+    readonly tokens?: NonNullable<UiThemeTokens>;
+  /**
+   * logo
+   * Optional https:// logo URLs per mode (kn-protocol ui-theme-logo.v1); dark defaults to light. Its origin must be in edge.image-origins, or the shell shows the product mark.
+   */
+    readonly logo?: NonNullable<UiThemeLogo> | null;
+  /**
+   * density
+   * The density when the caller's ui.density is null.
+   * @default "compact"
+   */
+    readonly density?: "compact" | "normal" | "comfortable" | null;
+  /**
+   * defaultMode
+   * The mode when the caller's ui.theme.mode is null.
+   * @default "system"
+   */
+    readonly defaultMode?: "light" | "dark" | "system" | null;
+  };
+  readonly relationships?: Readonly<Record<string, never>>;
+}
+
 export interface UiViewsAttributes {
   /**
    * name
@@ -3071,9 +3215,10 @@ declare module '@kn/sdk' {
     "ui-routes": { record: UiRoutesRecord; create: UiRoutesCreate; update: UiRoutesUpdate };
     "ui-setup-categories": { record: UiSetupCategoriesRecord; create: UiSetupCategoriesCreate; update: UiSetupCategoriesUpdate };
     "ui-slot-assignments": { record: UiSlotAssignmentsRecord; create: UiSlotAssignmentsCreate; update: UiSlotAssignmentsUpdate };
+    "ui-themes": { record: UiThemesRecord; create: UiThemesCreate; update: UiThemesUpdate };
     "ui-views": { record: UiViewsRecord; create: UiViewsCreate; update: UiViewsUpdate };
     "validation-rules": { record: ValidationRulesRecord; create: ValidationRulesCreate; update: ValidationRulesUpdate };
   }
 }
 
-export const CORE_SCHEMA_IDS: readonly string[] = ["https://schemas.kelta.io/kn-protocol/schemas/config/types/activity-sources.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/collections.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/components.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/event-types.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/field-types.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/fields.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/global-picklists.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/message-templates.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/permissions.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/profile-field-permissions.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/profile-object-permissions.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/profile-system-permissions.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/profiles.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/setting-values.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/ui-menus.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/ui-routes.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/ui-setup-categories.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/ui-slot-assignments.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/ui-views.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/validation-rules.v1.schema.json"];
+export const CORE_SCHEMA_IDS: readonly string[] = ["https://schemas.kelta.io/kn-protocol/schemas/config/types/activity-sources.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/collections.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/components.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/event-types.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/field-types.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/fields.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/global-picklists.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/message-templates.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/permissions.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/profile-field-permissions.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/profile-object-permissions.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/profile-system-permissions.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/profiles.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/setting-values.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/ui-menus.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/ui-routes.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/ui-setup-categories.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/ui-slot-assignments.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/ui-themes.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/ui-views.v1.schema.json","https://schemas.kelta.io/kn-protocol/schemas/config/types/validation-rules.v1.schema.json"];

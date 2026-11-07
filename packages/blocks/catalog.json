@@ -2164,5 +2164,151 @@
       "root": "search-input"
     },
     "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [
+        {
+          "action": "Moves through the color inputs, light mode first, then the preview controls.",
+          "keys": "Tab"
+        }
+      ],
+      "notes": "Each color input is labelled \"<token>, <mode>\" and takes #rrggbb; a value that is not a color is announced as an error and not applied. Pass or fail is text, not color alone.",
+      "pattern": "form"
+    },
+    "category": "data",
+    "codeExport": {
+      "module": "@kn/blocks",
+      "name": "ThemeTokens"
+    },
+    "description": "A theme's colors per mode, with a contrast readout per pair, a preview of common surfaces and a warning for a logo the CSP blocks. Controlled: it calls no API.",
+    "displayName": "Theme tokens",
+    "events": [
+      {
+        "description": "An accepted edit: both modes' complete maps.",
+        "name": "change",
+        "payloadSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "dark": {
+              "additionalProperties": {
+                "pattern": "^#[0-9a-f]{6}$",
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "light": {
+              "additionalProperties": {
+                "pattern": "^#[0-9a-f]{6}$",
+                "type": "string"
+              },
+              "type": "object"
+            }
+          },
+          "required": [
+            "light",
+            "dark"
+          ],
+          "type": "object"
+        }
+      }
+    ],
+    "icon": "pencil",
+    "key": "kn.theme-tokens",
+    "placements": [],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "imageOrigins": {
+          "default": [],
+          "description": "The origins the CSP lets images load from: the setting edge.image-origins.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Image origins",
+          "type": "array",
+          "uniqueItems": true,
+          "x-kn-bindable": true,
+          "x-kn-order": 2
+        },
+        "logo": {
+          "additionalProperties": false,
+          "description": "The theme's logo (ui-theme-logo.v1), checked against the image origins.",
+          "properties": {
+            "dark": {
+              "maxLength": 2048,
+              "pattern": "^https://[^\\s]+$",
+              "type": "string"
+            },
+            "light": {
+              "maxLength": 2048,
+              "pattern": "^https://[^\\s]+$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "light"
+          ],
+          "title": "Logo",
+          "type": [
+            "object",
+            "null"
+          ],
+          "x-kn-bindable": true,
+          "x-kn-order": 1
+        },
+        "value": {
+          "additionalProperties": false,
+          "description": "Both modes' complete maps (ui-theme-tokens.v1). Absent or null: the built-in maps.",
+          "properties": {
+            "dark": {
+              "additionalProperties": {
+                "pattern": "^#[0-9a-f]{6}$",
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "light": {
+              "additionalProperties": {
+                "pattern": "^#[0-9a-f]{6}$",
+                "type": "string"
+              },
+              "type": "object"
+            }
+          },
+          "required": [
+            "light",
+            "dark"
+          ],
+          "title": "Colors",
+          "type": [
+            "object",
+            "null"
+          ],
+          "x-kn-bindable": true,
+          "x-kn-order": 0
+        }
+      },
+      "type": "object"
+    },
+    "slots": [],
+    "testIds": {
+      "parts": [
+        {
+          "description": "One pair's ratio and result in one mode: \"<foreground>-<background>-<mode>\".",
+          "id": "contrast-{pair}"
+        },
+        {
+          "description": "The warning for a mode's logo whose origin is not an image origin; the name is the mode.",
+          "id": "theme-logo-warning-{name}"
+        },
+        {
+          "description": "The catalog's common surfaces in one mode's colors; the name is the mode.",
+          "id": "theme-preview-{name}"
+        }
+      ],
+      "root": "theme-tokens"
+    },
+    "version": "1.0.0"
   }
 ]

@@ -1,0 +1,226 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.kelta.io/kn-protocol/schemas/ui/ui-theme-tokens.v1.schema.json",
+  "title": "UI theme tokens v1 (the tokens of a ui-themes row)",
+  "description": "A tenant theme's colors (kn-dev spec p2/23 \u2192 The config type ui-themes): a complete map of @kn/ui's color tokens for each mode. A value is a lower-case #rrggbb and nothing else, so a value cannot carry CSS. Maps are complete: the editor starts from the built-in maps and saves both, so the server judges one row alone and holds no copy of the defaults. `x-kn-contrast-pairs` lists the foreground/background pairs the catalog draws and the WCAG 2.x contrast each must reach, in each mode: kn-core refuses a theme whose pair falls below it (one error per pair, the pointer at the foreground token), and @kn/ui's CONTRAST_PAIRS equal it.",
+  "type": "object",
+  "required": ["light", "dark"],
+  "additionalProperties": false,
+  "properties": {
+    "light": {
+      "$ref": "#/$defs/colorMap",
+      "description": "The light mode's map."
+    },
+    "dark": {
+      "$ref": "#/$defs/colorMap",
+      "description": "The dark mode's map."
+    }
+  },
+  "x-kn-contrast-pairs": [
+    {
+      "fg": "fg",
+      "bg": "bg",
+      "min": 4.5
+    },
+    {
+      "fg": "fg",
+      "bg": "surface",
+      "min": 4.5
+    },
+    {
+      "fg": "fg",
+      "bg": "muted",
+      "min": 4.5
+    },
+    {
+      "fg": "fg",
+      "bg": "accent",
+      "min": 4.5
+    },
+    {
+      "fg": "muted-fg",
+      "bg": "bg",
+      "min": 4.5
+    },
+    {
+      "fg": "muted-fg",
+      "bg": "surface",
+      "min": 4.5
+    },
+    {
+      "fg": "primary",
+      "bg": "bg",
+      "min": 4.5
+    },
+    {
+      "fg": "primary",
+      "bg": "surface",
+      "min": 4.5
+    },
+    {
+      "fg": "primary-fg",
+      "bg": "primary",
+      "min": 4.5
+    },
+    {
+      "fg": "primary-fg",
+      "bg": "primary-hover",
+      "min": 4.5
+    },
+    {
+      "fg": "danger",
+      "bg": "bg",
+      "min": 4.5
+    },
+    {
+      "fg": "danger-fg",
+      "bg": "danger",
+      "min": 4.5
+    },
+    {
+      "fg": "success",
+      "bg": "bg",
+      "min": 4.5
+    },
+    {
+      "fg": "warning",
+      "bg": "bg",
+      "min": 4.5
+    },
+    {
+      "fg": "ring",
+      "bg": "bg",
+      "min": 3
+    },
+    {
+      "fg": "ring",
+      "bg": "surface",
+      "min": 3
+    },
+    {
+      "fg": "input-border",
+      "bg": "bg",
+      "min": 3
+    }
+  ],
+  "$defs": {
+    "color": {
+      "type": "string",
+      "pattern": "^#[0-9a-f]{6}$",
+      "description": "A lower-case #rrggbb color."
+    },
+    "colorMap": {
+      "type": "object",
+      "description": "Every color token of the catalog. A token a later catalog adds is optional here, with the built-in value as its default.",
+      "required": [
+        "bg",
+        "surface",
+        "muted",
+        "accent",
+        "fg",
+        "muted-fg",
+        "border",
+        "input-border",
+        "primary",
+        "primary-hover",
+        "primary-fg",
+        "danger",
+        "danger-fg",
+        "success",
+        "warning",
+        "ring"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "bg": {
+          "$ref": "#/$defs/color"
+        },
+        "surface": {
+          "$ref": "#/$defs/color"
+        },
+        "muted": {
+          "$ref": "#/$defs/color"
+        },
+        "accent": {
+          "$ref": "#/$defs/color"
+        },
+        "fg": {
+          "$ref": "#/$defs/color"
+        },
+        "muted-fg": {
+          "$ref": "#/$defs/color"
+        },
+        "border": {
+          "$ref": "#/$defs/color"
+        },
+        "input-border": {
+          "$ref": "#/$defs/color"
+        },
+        "primary": {
+          "$ref": "#/$defs/color"
+        },
+        "primary-hover": {
+          "$ref": "#/$defs/color"
+        },
+        "primary-fg": {
+          "$ref": "#/$defs/color"
+        },
+        "danger": {
+          "$ref": "#/$defs/color"
+        },
+        "danger-fg": {
+          "$ref": "#/$defs/color"
+        },
+        "success": {
+          "$ref": "#/$defs/color"
+        },
+        "warning": {
+          "$ref": "#/$defs/color"
+        },
+        "ring": {
+          "$ref": "#/$defs/color"
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "light": {
+        "bg": "#f7f8fc",
+        "surface": "#ffffff",
+        "muted": "#f0f2f7",
+        "accent": "#e9ecf5",
+        "fg": "#1c2130",
+        "muted-fg": "#596277",
+        "border": "#dde2ed",
+        "input-border": "#7c8598",
+        "primary": "#5145cd",
+        "primary-hover": "#4338b0",
+        "primary-fg": "#ffffff",
+        "danger": "#b92338",
+        "danger-fg": "#ffffff",
+        "success": "#167348",
+        "warning": "#8a500b",
+        "ring": "#6355df"
+      },
+      "dark": {
+        "bg": "#111318",
+        "surface": "#1a1d25",
+        "muted": "#20242e",
+        "accent": "#2b3040",
+        "fg": "#eef0f7",
+        "muted-fg": "#a2abc0",
+        "border": "#303645",
+        "input-border": "#707c94",
+        "primary": "#b0a4ff",
+        "primary-hover": "#c8bfff",
+        "primary-fg": "#19152e",
+        "danger": "#ff8994",
+        "danger-fg": "#241216",
+        "success": "#70d6a2",
+        "warning": "#efc06c",
+        "ring": "#b0a4ff"
+      }
+    }
+  ]
+}
