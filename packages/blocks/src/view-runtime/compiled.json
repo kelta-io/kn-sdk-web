@@ -1,0 +1,532 @@
+[
+  {
+    "bundle": null,
+    "events": [
+      "click"
+    ],
+    "key": "kn.button",
+    "props": {
+      "additionalProperties": false,
+      "properties": {
+        "asChild": {
+          "default": false,
+          "type": "boolean"
+        },
+        "disabled": {
+          "default": false,
+          "type": "boolean",
+          "x-kn-bindable": true
+        },
+        "size": {
+          "default": "md",
+          "enum": [
+            "icon",
+            "md",
+            "sm"
+          ]
+        },
+        "variant": {
+          "default": "primary",
+          "enum": [
+            "danger",
+            "ghost",
+            "link",
+            "primary",
+            "secondary"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "slots": [
+      {
+        "multiple": true,
+        "name": "children"
+      }
+    ],
+    "version": "1.1.0"
+  },
+  {
+    "bundle": null,
+    "events": [],
+    "key": "kn.grid",
+    "props": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object"
+    },
+    "slots": [
+      {
+        "multiple": true,
+        "name": "children"
+      }
+    ],
+    "version": "1.1.0"
+  },
+  {
+    "bundle": null,
+    "events": [],
+    "key": "kn.page",
+    "props": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object"
+    },
+    "slots": [
+      {
+        "multiple": true,
+        "name": "children"
+      }
+    ],
+    "version": "1.1.0"
+  },
+  {
+    "bundle": null,
+    "events": [],
+    "key": "kn.page-header",
+    "props": {
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "x-kn-bindable": true
+        },
+        "titleTestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "type": "object"
+    },
+    "slots": [
+      {
+        "multiple": true,
+        "name": "actions"
+      },
+      {
+        "multiple": false,
+        "name": "description"
+      }
+    ],
+    "version": "1.1.0"
+  },
+  {
+    "bundle": null,
+    "events": [],
+    "key": "kn.record-detail",
+    "props": {
+      "additionalProperties": false,
+      "properties": {
+        "actions": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "collection": {
+          "type": "string",
+          "x-kn-bindable": true
+        },
+        "id": {
+          "type": "string",
+          "x-kn-bindable": true
+        },
+        "routes": {
+          "additionalProperties": false,
+          "properties": {
+            "detail": {
+              "type": "string"
+            },
+            "edit": {
+              "type": "string"
+            },
+            "list": {
+              "type": "string"
+            },
+            "new": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "list"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "collection",
+        "id",
+        "routes"
+      ],
+      "type": "object"
+    },
+    "slots": [],
+    "version": "1.1.0"
+  },
+  {
+    "bundle": null,
+    "events": [],
+    "key": "kn.record-form",
+    "props": {
+      "additionalProperties": false,
+      "properties": {
+        "collection": {
+          "type": "string",
+          "x-kn-bindable": true
+        },
+        "fieldControls": {
+          "additionalProperties": {
+            "additionalProperties": false,
+            "properties": {
+              "filter": {
+                "additionalProperties": {
+                  "type": "string",
+                  "x-kn-bindable": true
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
+          "type": "object"
+        },
+        "id": {
+          "type": "string",
+          "x-kn-bindable": true
+        },
+        "routes": {
+          "additionalProperties": false,
+          "properties": {
+            "detail": {
+              "type": "string"
+            },
+            "edit": {
+              "type": "string"
+            },
+            "list": {
+              "type": "string"
+            },
+            "new": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "list"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "collection",
+        "routes"
+      ],
+      "type": "object"
+    },
+    "slots": [],
+    "version": "1.1.0"
+  },
+  {
+    "bundle": null,
+    "events": [],
+    "key": "kn.record-list",
+    "props": {
+      "additionalProperties": false,
+      "properties": {
+        "collection": {
+          "type": "string",
+          "x-kn-bindable": true
+        },
+        "columns": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "defaultSort": {
+          "pattern": "^-?[a-zA-Z][a-zA-Z0-9_]*$",
+          "type": "string"
+        },
+        "filters": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "control": {
+                "enum": [
+                  "select",
+                  "text",
+                  "toggle"
+                ]
+              },
+              "field": {
+                "type": "string"
+              },
+              "filterValue": {},
+              "label": {
+                "type": "string"
+              },
+              "op": {
+                "type": "string"
+              },
+              "options": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "filterValue": {},
+                    "label": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "value"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "whenOff": {}
+            },
+            "required": [
+              "control",
+              "field",
+              "label",
+              "op"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "fixedFilters": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "field": {
+                "type": "string"
+              },
+              "op": {
+                "type": "string"
+              },
+              "value": {}
+            },
+            "required": [
+              "field",
+              "op",
+              "value"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "routes": {
+          "additionalProperties": false,
+          "properties": {
+            "detail": {
+              "type": "string"
+            },
+            "edit": {
+              "type": "string"
+            },
+            "list": {
+              "type": "string"
+            },
+            "new": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "list"
+          ],
+          "type": "object"
+        },
+        "rowActions": {
+          "items": {
+            "enum": [
+              "delete",
+              "edit"
+            ]
+          },
+          "type": "array"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "collection",
+        "routes"
+      ],
+      "type": "object"
+    },
+    "slots": [],
+    "version": "1.2.0"
+  },
+  {
+    "bundle": null,
+    "events": [],
+    "key": "kn.section",
+    "props": {
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "x-kn-bindable": true
+        }
+      },
+      "type": "object"
+    },
+    "slots": [
+      {
+        "multiple": true,
+        "name": "actions"
+      },
+      {
+        "multiple": true,
+        "name": "children"
+      }
+    ],
+    "version": "1.1.0"
+  },
+  {
+    "bundle": null,
+    "events": [],
+    "key": "kn.stack",
+    "props": {
+      "additionalProperties": false,
+      "properties": {
+        "direction": {
+          "default": "column",
+          "enum": [
+            "column",
+            "row"
+          ]
+        },
+        "gap": {
+          "default": 3,
+          "enum": [
+            1,
+            2,
+            3,
+            4,
+            6
+          ],
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "slots": [
+      {
+        "multiple": true,
+        "name": "children"
+      }
+    ],
+    "version": "1.1.0"
+  },
+  {
+    "bundle": null,
+    "events": [],
+    "key": "kn.table",
+    "props": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object"
+    },
+    "slots": [
+      {
+        "multiple": true,
+        "name": "children"
+      }
+    ],
+    "version": "1.1.0"
+  },
+  {
+    "bundle": null,
+    "events": [],
+    "key": "kn.table-body",
+    "props": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object"
+    },
+    "slots": [
+      {
+        "multiple": true,
+        "name": "children"
+      }
+    ],
+    "version": "1.1.0"
+  },
+  {
+    "bundle": null,
+    "events": [],
+    "key": "kn.table-cell",
+    "props": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object"
+    },
+    "slots": [
+      {
+        "multiple": true,
+        "name": "children"
+      }
+    ],
+    "version": "1.1.0"
+  },
+  {
+    "bundle": null,
+    "events": [],
+    "key": "kn.table-head",
+    "props": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object"
+    },
+    "slots": [
+      {
+        "multiple": true,
+        "name": "children"
+      }
+    ],
+    "version": "1.1.0"
+  },
+  {
+    "bundle": null,
+    "events": [],
+    "key": "kn.table-header-cell",
+    "props": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object"
+    },
+    "slots": [
+      {
+        "multiple": true,
+        "name": "children"
+      }
+    ],
+    "version": "1.1.0"
+  },
+  {
+    "bundle": null,
+    "events": [],
+    "key": "kn.table-row",
+    "props": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object"
+    },
+    "slots": [
+      {
+        "multiple": true,
+        "name": "children"
+      }
+    ],
+    "version": "1.1.0"
+  }
+]

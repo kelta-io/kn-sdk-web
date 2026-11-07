@@ -16,6 +16,7 @@
       "!**/pnpm-lock.yaml",
       "!**/*.md",
       "!**/catalog.json",
+      "!**/view-runtime/compiled.json",
       "!packages/formula/wasm",
       "!packages/formula/node"
     ]

@@ -117,3 +117,24 @@ does not round the typed coefficient. FLOAT-backed controls continue to send num
 formatting passes decimal strings directly to modern Intl; an engine lacking exact string support
 shows the exact source amount with its currency code instead of rounding it. Number and percent
 formatters use the same exact-string path for tenant DECIMAL types. Editing an unrelated field omits the amount.
+
+## View runtime (p2/29)
+
+`@kn/blocks/view-runtime` renders a declarative view. The host reads and admits the document, then
+hands it over:
+
+```tsx
+const read = await readView(client, name, { signal });
+if (read.kind === 'view') {
+  return <ViewRuntime view={read.view} routeParams={params} principalKey={principal} />;
+}
+```
+
+`routeParams` feeds `$route`. `principalKey` must change with the signed-in principal: a change
+clears the tree, its state and its reads before the next paint. Optional props: `message` resolves
+`$message` (without it the key shows), `adapters` installs `invoke` operations, `drafts` keeps form
+drafts outside the tree, `setupRoute` allows `bundle: setup` components, and `registry` adds
+components with `createViewRegistry`.
+
+`previewViewUpgrade` runs pure component upgraders over a definition; `applyViewUpgrade` saves the
+result with `If-Match`, and a concurrent edit reaches the caller as `412`.
