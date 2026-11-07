@@ -566,6 +566,12 @@
           },
           "type": "array"
         },
+        "rowParams": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
         "slots": {
           "type": "boolean"
         },

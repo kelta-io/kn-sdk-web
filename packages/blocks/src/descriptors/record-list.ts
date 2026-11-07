@@ -146,6 +146,13 @@ export const recordListDescriptor: ComponentDescriptor = {
         uniqueItems: true,
         'x-kn-order': 4,
       },
+      rowParams: {
+        type: 'object',
+        title: 'Row parameters',
+        description: "More link parameters: a route parameter's name to the field that fills it.",
+        additionalProperties: { type: 'string' },
+        'x-kn-order': 8,
+      },
       defaultSort: {
         type: 'string',
         title: 'Default sort',
