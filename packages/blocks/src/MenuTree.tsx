@@ -6,7 +6,6 @@ import { BlockError } from './BlockError.tsx';
 import {
   ACTIONS,
   canIndent,
-  collectionParams,
   errorPlace,
   type ItemKind,
   type ItemPath,
@@ -38,7 +37,6 @@ type Errors = Readonly<Record<string, readonly string[]>>;
 interface Catalog {
   readonly routes: readonly JsonApiResource[];
   readonly collections: readonly JsonApiResource[];
-  readonly components: ReadonlyMap<string, { readonly propsSchema?: unknown }>;
 }
 
 function errorsOf(error: unknown): Errors {
@@ -67,52 +65,44 @@ function RouteFields({
   const t = useT();
   const row = catalog.routes.find((route) => route.attributes?.name === item.route);
   const names = routeParams(String(row?.attributes?.path ?? ''));
-  const bound =
-    row === undefined ? new Set<string>() : collectionParams({ target: row.attributes?.target }, catalog.components);
   const setParam = (name: string, value: string) => onChange({ ...item, params: { ...item.params, [name]: value } });
   return (
     <>
-      <NativeSelect
+      <Input
         aria-label={t('blocks.menu.route')}
         testId={`${testId}-route`}
+        list={`${testId}-routes`}
         value={item.route ?? ''}
         onChange={(event) => {
           const { params: _dropped, ...rest } = item;
           onChange({ ...rest, route: event.target.value });
         }}
-      >
-        <option value="">{t('blocks.menu.choose')}</option>
+      />
+      <datalist id={`${testId}-routes`}>
         {catalog.routes.map((route) => (
           <option key={route.id} value={String(route.attributes?.name)}>
             {String(route.attributes?.title ?? route.attributes?.name)}
           </option>
         ))}
-      </NativeSelect>
-      {names.map((name) =>
-        bound.has(name) ? (
-          <NativeSelect
-            key={name}
-            aria-label={name}
-            testId={`${testId}-param-${name}`}
-            value={item.params?.[name] ?? ''}
-            onChange={(event) => setParam(name, event.target.value)}
-          >
-            <option value="">{t('blocks.menu.choose')}</option>
-            {catalog.collections.map((collection) => (
-              <option key={collection.id} value={String(collection.attributes?.name)}>
-                {String(collection.attributes?.displayName ?? collection.attributes?.name)}
-              </option>
-            ))}
-          </NativeSelect>
-        ) : (
-          <Input
-            key={name}
-            aria-label={name}
-            testId={`${testId}-param-${name}`}
-            value={item.params?.[name] ?? ''}
-            onChange={(event) => setParam(name, event.target.value)}
-          />
-        ),
+      </datalist>
+      {names.map((name) => (
+        <Input
+          key={name}
+          aria-label={name}
+          testId={`${testId}-param-${name}`}
+          list={`${testId}-collections`}
+          value={item.params?.[name] ?? ''}
+          onChange={(event) => setParam(name, event.target.value)}
+        />
+      ))}
+      {names.length === 0 ? null : (
+        <datalist id={`${testId}-collections`}>
+          {catalog.collections.map((collection) => (
+            <option key={collection.id} value={String(collection.attributes?.name)}>
+              {String(collection.attributes?.displayName ?? collection.attributes?.name)}
+            </option>
+          ))}
+        </datalist>
       )}
     </>
   );
@@ -158,7 +148,13 @@ function Row({
   const last = path.length === 1 ? items.length - 1 : (items[path[0]]?.children?.length ?? 0) - 1;
   const index = path[path.length - 1] as number;
   return (
-    <li data-testid={testId} className="flex flex-col gap-1">
+    <li
+      role="treeitem"
+      aria-level={path.length}
+      aria-selected={false}
+      data-testid={testId}
+      className="flex flex-col gap-1"
+    >
       <div className="flex flex-wrap items-center gap-2">
         <NativeSelect
           aria-label={t('blocks.menu.kind')}
@@ -214,8 +210,12 @@ function Row({
         ) : null}
         {button('up', 'arrow-up', 'blocks.menu.up', index === 0, () => move(items, path, -1))}
         {button('down', 'arrow-down', 'blocks.menu.down', index === last, () => move(items, path, 1))}
-        {button('indent', 'chevron-right', 'blocks.menu.indent', !canIndent(items, path), () => indent(items, path))}
-        {button('outdent', 'chevron-left', 'blocks.menu.outdent', path.length === 1, () => outdent(items, path))}
+        {canIndent(items, path)
+          ? button('indent', 'chevron-right', 'blocks.menu.indent', false, () => indent(items, path))
+          : null}
+        {path.length === 2
+          ? button('outdent', 'chevron-left', 'blocks.menu.outdent', false, () => outdent(items, path))
+          : null}
         {button('remove', 'trash', 'blocks.menu.remove', false, () => removeAt(items, path))}
       </div>
       {messages.map((message) => (
@@ -224,7 +224,7 @@ function Row({
         </p>
       ))}
       {kind === 'group' ? (
-        <ul className="ml-6 flex flex-col gap-2">
+        <ul role="group" className="ml-6 flex flex-col gap-2">
           {(item.children ?? []).map((child, at) => (
             <Row
               key={child.key}
@@ -244,7 +244,7 @@ function Row({
 
 /**
  * Edits one menu's `items` by keyboard (spec p2/22 → Editor): add, rename, indent, outdent, move,
- * with a route picker, an input per route parameter and a collection picker for a bound one. It
+ * with a route picker and an input per route parameter that offers the collections. It
  * reads and writes `/api/ui-menus` like any record, and shows each refusal at its item.
  */
 export function MenuTree({ id, onSaved, testId = 'menu-tree' }: MenuTreeProps): ReactNode {
@@ -252,21 +252,17 @@ export function MenuTree({ id, onSaved, testId = 'menu-tree' }: MenuTreeProps): 
   const menu = useRecord('ui-menus', id);
   const routes = useRecords('ui-routes', { page: PAGE, sort: ['name'] });
   const collections = useRecords('collections', { page: PAGE, sort: ['name'] });
-  const components = useRecords('components', { page: PAGE });
   const save = useUpdateRecord('ui-menus');
   const [draft, setDraft] = useState<UiMenuItems | null>(null);
   const [errors, setErrors] = useState<Errors>({});
 
-  const catalog = useMemo<Catalog>(() => {
-    const rows = (components.data?.data ?? []) as unknown as readonly JsonApiResource[];
-    return {
+  const catalog = useMemo<Catalog>(
+    () => ({
       routes: (routes.data?.data ?? []) as unknown as readonly JsonApiResource[],
       collections: (collections.data?.data ?? []) as unknown as readonly JsonApiResource[],
-      components: new Map(
-        rows.map((row) => [String(row.attributes?.key), { propsSchema: row.attributes?.propsSchema }] as const),
-      ),
-    };
-  }, [routes.data, collections.data, components.data]);
+    }),
+    [routes.data, collections.data],
+  );
 
   if (menu.isError) {
     return <BlockError error={menu.error} onRetry={() => void menu.refetch()} what="record" />;
@@ -278,7 +274,7 @@ export function MenuTree({ id, onSaved, testId = 'menu-tree' }: MenuTreeProps): 
   const summary = errors[''] ?? [];
   return (
     <Stack data-testid={testId}>
-      <ul className="flex flex-col gap-2">
+      <ul role="tree" aria-label={t('blocks.menu.tree')} className="flex flex-col gap-2">
         {items.map((item, at) => (
           <Row
             key={item.key}
@@ -303,7 +299,15 @@ export function MenuTree({ id, onSaved, testId = 'menu-tree' }: MenuTreeProps): 
           onClick={() => setDraft([...items, newItem(items, 'link')])}
         >
           <Icon name="plus" />
-          {t('blocks.menu.add')}
+          {t('blocks.menu.addLink')}
+        </Button>
+        <Button
+          variant="secondary"
+          testId={`${testId}-add-group`}
+          onClick={() => setDraft([...items, newItem(items, 'group')])}
+        >
+          <Icon name="plus" />
+          {t('blocks.menu.addGroup')}
         </Button>
         <Button
           testId={`${testId}-save`}

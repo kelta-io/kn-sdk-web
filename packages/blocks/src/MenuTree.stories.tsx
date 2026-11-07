@@ -18,9 +18,7 @@ const server = () =>
       if (request.path.includes('/api/ui-menus/')) {
         return jsonResponse(200, { data: { type: 'ui-menus', id: ID, attributes: { items: ITEMS } } }, { ETag: '"1"' });
       }
-      return /\/api\/(ui-routes|components|collections)/.test(request.path)
-        ? jsonResponse(200, { data: [] })
-        : undefined;
+      return /\/api\/(ui-routes|collections)/.test(request.path) ? jsonResponse(200, { data: [] }) : undefined;
     },
   });
 

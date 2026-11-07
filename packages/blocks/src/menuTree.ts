@@ -125,35 +125,6 @@ export function routeParams(path: string): readonly string[] {
     .map((segment) => segment.slice(1));
 }
 
-interface RouteRow {
-  readonly target?: unknown;
-}
-
-interface ComponentRow {
-  readonly propsSchema?: unknown;
-}
-
-/**
- * The route's parameters bound to a prop whose descriptor references `collections` (spec p2/22 →
- * Manifest, rule 1): the catalog says which they are, so no name is hardcoded here.
- */
-export function collectionParams(route: RouteRow, components: ReadonlyMap<string, ComponentRow>): ReadonlySet<string> {
-  const target = route.target as
-    | { readonly ref?: string; readonly params?: Readonly<Record<string, unknown>> }
-    | undefined;
-  const schema = components.get(target?.ref ?? '')?.propsSchema as
-    | { readonly properties?: Readonly<Record<string, { readonly 'x-kn-ref'?: { readonly type?: string } }>> }
-    | undefined;
-  const bound = new Set<string>();
-  for (const [prop, value] of Object.entries(target?.params ?? {})) {
-    const name = (value as { readonly $route?: unknown } | null)?.$route;
-    if (typeof name === 'string' && schema?.properties?.[prop]?.['x-kn-ref']?.type === 'collections') {
-      bound.add(name);
-    }
-  }
-  return bound;
-}
-
 const POINTER = /^\/data\/attributes\/items(?:\/(\d+)(?:\/children\/(\d+))?)?/;
 
 /** The place an error belongs to: `3`, `3.1`, or the empty string for the whole tree. */

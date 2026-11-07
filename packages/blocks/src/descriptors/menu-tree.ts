@@ -38,13 +38,14 @@ export const menuTreeDescriptor: ComponentDescriptor = {
   testIds: {
     root: 'menu-tree',
     parts: [
-      { id: 'menu-tree-add', description: 'Adds an item.' },
+      { id: 'menu-tree-add', description: 'Adds a link.' },
+      { id: 'menu-tree-add-group', description: 'Adds a group.' },
       { id: 'menu-tree-item-{key}', description: 'One item.' },
       { id: 'menu-tree-save', description: 'Saves the tree.' },
     ],
   },
   a11y: {
-    pattern: 'list',
+    pattern: 'tree',
     keyboard: [
       {
         keys: 'Tab',

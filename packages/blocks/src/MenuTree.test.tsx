@@ -20,7 +20,7 @@ function menus(refusal?: Response) {
       }
       return jsonResponse(200, { data: { type: 'ui-menus', id: ID, attributes: { items: ITEMS } } }, { ETag: '"1"' });
     }
-    if (/\/api\/(ui-routes|components|collections)/.test(request.path)) {
+    if (/\/api\/(ui-routes|collections)/.test(request.path)) {
       return jsonResponse(200, { data: [] });
     }
     return undefined;

@@ -1,6 +1,6 @@
 import type { UiMenuItems } from '@kn/sdk';
 import { describe, expect, it } from 'vitest';
-import { canIndent, collectionParams, errorPlace, indent, move, newItem, outdent, routeParams } from './menuTree.ts';
+import { canIndent, errorPlace, indent, move, newItem, outdent, routeParams } from './menuTree.ts';
 
 const TREE: UiMenuItems = [
   { key: 'home', route: 'core.app.home' },
@@ -30,14 +30,6 @@ describe('menuTree', () => {
 
   it('reads the route parameters', () => {
     expect(routeParams('/app/o/:collection/:id')).toEqual(['collection', 'id']);
-  });
-
-  it('finds a collection parameter through the descriptor, with no name hardcoded', () => {
-    const components = new Map([
-      ['block', { propsSchema: { properties: { source: { 'x-kn-ref': { type: 'collections' } }, id: {} } } }],
-    ]);
-    const route = { target: { ref: 'block', params: { source: { $route: 'thing' }, id: { $route: 'id' } } } };
-    expect([...collectionParams(route, components)]).toEqual(['thing']);
   });
 
   it('places an error at its item', () => {
