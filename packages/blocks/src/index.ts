@@ -22,6 +22,6 @@ export { htmlText } from './html.ts';
 export { blocksMessages } from './messages.ts';
 export { RecordConflictDialog, type RecordConflictDialogProps } from './RecordConflictDialog.tsx';
 export { RecordDetail, type RecordDetailProps } from './RecordDetail.tsx';
-export { type FieldControlOptions, RecordForm, type RecordFormProps } from './RecordForm.tsx';
+export { type FieldControlOptions, RecordForm, type RecordFormControls, type RecordFormProps } from './RecordForm.tsx';
 export { type FilterOption, type FilterSpec, RecordList, type RecordListProps } from './RecordList.tsx';
 export { SearchBox, type SearchBoxProps } from './SearchBox.tsx';

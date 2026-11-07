@@ -7,8 +7,8 @@ export const buttonDescriptor: ComponentDescriptor = {
   description: "A button with the catalog's variants and sizes.",
   category: 'primitives',
   icon: 'square',
-  version: '1.0.0',
-  placements: [],
+  version: '1.1.0',
+  placements: ['view'],
   codeExport: {
     module: '@kn/ui',
     name: 'Button',

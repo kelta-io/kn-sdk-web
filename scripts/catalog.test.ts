@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { CATALOGS, canonicalPretty, catalogJson, sortedDeep } from './catalog.ts';
+import { CATALOGS, COMPILED_VIEW_PATH, canonicalPretty, catalogJson, compiledViewJson, sortedDeep } from './catalog.ts';
 
 describe('catalog.json', () => {
   for (const catalog of CATALOGS) {
@@ -24,5 +24,29 @@ describe('catalog.json', () => {
       '{\n  "a": "x",\n  "b": [\n    {\n      "c": null,\n      "d": 1\n    }\n  ]\n}\n',
     );
     expect(sortedDeep({ b: undefined, a: 1 })).toEqual({ a: 1 });
+  });
+});
+
+describe('the view runtime table', () => {
+  const compiled = readFileSync(join(process.cwd(), COMPILED_VIEW_PATH), 'utf8');
+
+  it('is what the descriptors generate', () => {
+    expect(compiled).toBe(compiledViewJson());
+  });
+
+  it('holds validation keywords only: no descriptions reach the end-user bundle', () => {
+    // `description` is also a prop's name, whose value is its schema; the annotation is text.
+    const annotations = (value: unknown): number =>
+      Array.isArray(value)
+        ? value.reduce<number>((total, item) => total + annotations(item), 0)
+        : value !== null && typeof value === 'object'
+          ? Object.entries(value).reduce<number>(
+              (total, [key, item]) =>
+                total + (key === 'description' && typeof item === 'string' ? 1 : annotations(item)),
+              0,
+            )
+          : 0;
+    expect(annotations(JSON.parse(compiled))).toBe(0);
+    expect(compiled).not.toContain('propsSchema');
   });
 });

@@ -37,3 +37,11 @@
   font stacks.
 - A visual change: read `playwright-report/`, then `scripts/browser.sh --update-snapshots` only
   when the new rendering is right, and say why in the PR.
+
+## View runtime
+
+`packages/blocks/src/view-runtime/ViewRuntime.test.tsx` runs the real client over a scripted
+`fetch` whose calls the test answers one by one, so it can land a late response after an abort.
+`corpus.test.ts` runs kn-protocol's `view-corpus.v1.json` (vendored in `packages/sdk/src/schemas/`)
+on the client's structural checks. Formula tests load the shipped WASM through
+`formula/src/transport.ts`, since `@kn/formula`'s Node entry cannot read its file URL under jsdom.

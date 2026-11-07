@@ -10,6 +10,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./sources.css": "./src/sources.css",
+    "./view-runtime": "./src/view-runtime/index.ts",
     "./descriptors": "./src/descriptors/index.ts",
     "./catalog.json": "./catalog.json"
   },

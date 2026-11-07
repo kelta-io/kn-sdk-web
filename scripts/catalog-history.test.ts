@@ -6,8 +6,11 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import type { ComponentDescriptor } from '../packages/sdk/src/protocol.ts';
-import { buttonDescriptor } from '../packages/ui/src/descriptors/button.ts';
+import { buttonDescriptor as currentButton } from '../packages/ui/src/descriptors/button.ts';
 import { checkAgainstLatestTag } from './catalog-versions.ts';
+
+/** The fixture's button: these histories fix its version, whatever the current one is. */
+const buttonDescriptor: ComponentDescriptor = { ...currentButton, version: '1.0.0' };
 
 function fixture(
   run: (repo: string, git: (...args: string[]) => string, save: (entries: ComponentDescriptor[]) => void) => void,

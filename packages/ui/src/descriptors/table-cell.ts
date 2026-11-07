@@ -7,8 +7,8 @@ export const tableCellDescriptor: ComponentDescriptor = {
   description: 'A table data cell.',
   category: 'primitives',
   icon: 'table',
-  version: '1.0.0',
-  placements: [],
+  version: '1.1.0',
+  placements: ['view'],
   codeExport: {
     module: '@kn/ui',
     name: 'TableCell',

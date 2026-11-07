@@ -16,7 +16,7 @@ import {
   useUpdateRecord,
 } from '@kn/sdk/react';
 import { Button, ErrorMessage, Page, PageHeader, Skeleton, toast, useT, VisuallyHidden } from '@kn/ui';
-import { type MouseEvent, type ReactNode, useMemo, useState } from 'react';
+import { type MouseEvent, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { BlockError } from './BlockError.tsx';
 import { RouteLink, type RouteNames, useBlocks } from './context.tsx';
@@ -41,12 +41,22 @@ export type FieldControlOptions = Readonly<
   Record<string, { readonly filter?: Readonly<Record<string, string>> | undefined }>
 >;
 
+/** What a view host may do with a form (spec p2/29 `submitForm`, p2/41 drafts). Code only. */
+export interface RecordFormControls {
+  /** Takes the form's submit, resolved `true` once saved; returns its removal. */
+  readonly bindSubmit?: ((submit: () => Promise<boolean>) => () => void) | undefined;
+  /** Values typed before a close, shown again over the record's. */
+  readonly draft?: Readonly<Record<string, unknown>> | undefined;
+  readonly onDraft?: ((values: Readonly<Record<string, unknown>>) => void) | undefined;
+}
+
 export interface RecordFormProps {
   readonly collection: string;
   /** The record to edit; without it the form creates one. */
   readonly id?: string | undefined;
   readonly routes: RouteNames;
   readonly fieldControls?: FieldControlOptions | undefined;
+  readonly controls?: RecordFormControls | undefined;
 }
 
 /**
@@ -56,7 +66,7 @@ export interface RecordFormProps {
  * and `cancel-button`. Create `POST`s, edit `PATCH`es the changed fields with `If-Match`; `409`
  * `STALE_WRITE` opens `record-conflict-dialog`.
  */
-export function RecordForm({ collection, id, routes, fieldControls }: RecordFormProps): ReactNode {
+export function RecordForm({ collection, id, routes, fieldControls, controls }: RecordFormProps): ReactNode {
   const t = useT();
   const schema = useCollectionDefinition(collection);
   const record = useRecord(collection, id ?? '', { enabled: id !== undefined });
@@ -87,6 +97,7 @@ export function RecordForm({ collection, id, routes, fieldControls }: RecordForm
       collection={collection}
       routes={routes}
       fieldControls={fieldControls ?? {}}
+      controls={controls}
       schema={schema.data}
       loaded={id === undefined ? null : (record.data ?? null)}
       reload={async () => (await record.refetch()).data ?? null}
@@ -100,6 +111,7 @@ interface BodyProps {
   readonly collection: string;
   readonly routes: RouteNames;
   readonly fieldControls: FieldControlOptions;
+  readonly controls: RecordFormControls | undefined;
   readonly schema: CollectionSchema;
   /** The record being edited, with its `ETag`; null on create. */
   readonly loaded: RecordWithEtag | null;
@@ -115,7 +127,7 @@ function controlId(name: string): string {
   return `record-field-${name}`;
 }
 
-function RecordFormBody({ collection, routes, fieldControls, schema, loaded, reload }: BodyProps): ReactNode {
+function RecordFormBody({ collection, routes, fieldControls, controls, schema, loaded, reload }: BodyProps): ReactNode {
   const t = useT();
   const { navigation, permissions } = useBlocks();
   const { rendererOf, companionsOf, storageTypeOf } = useRenderers();
@@ -136,6 +148,23 @@ function RecordFormBody({ collection, routes, fieldControls, schema, loaded, rel
       ]),
     );
   const form = useForm<FormValues>({ defaultValues: valuesOf(loaded) });
+  // A host's draft: what the user typed before a close, offered back on mount.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: once per mounted form; the draft is only a starting point
+  useEffect(() => {
+    for (const field of fields) {
+      const value = controls?.draft?.[field.name];
+      if (value !== undefined) {
+        form.setValue(field.name, value as ControlValue, { shouldDirty: true });
+      }
+    }
+    if (controls?.onDraft === undefined) {
+      return;
+    }
+    const subscription = form.watch((values) => {
+      controls.onDraft?.(values);
+    });
+    return () => subscription.unsubscribe();
+  }, []);
   const defaults = useMemo(
     () => Object.fromEntries(schema.fields.map((field) => [field.name, field.default])),
     [schema],
@@ -214,12 +243,14 @@ function RecordFormBody({ collection, routes, fieldControls, schema, loaded, rel
     setFailure(error);
   }
 
+  const saved = useRef(false);
   const onSubmit = form.handleSubmit(async (values) => {
     setSummary([]);
     setFailure(null);
     try {
       if (loaded === null) {
         const created = await create.mutateAsync(writeOf(values));
+        saved.current = true;
         navigation.navigate(routes.detail, { collection, id: created.data.data.id });
         return;
       }
@@ -227,11 +258,25 @@ function RecordFormBody({ collection, routes, fieldControls, schema, loaded, rel
       if (Object.keys(write.attributes).length > 0 || Object.keys(write.relationships ?? {}).length > 0) {
         await update.mutateAsync({ id: loaded.record.id, ...write, ifMatch: loaded.etag });
       }
+      saved.current = true;
       navigation.navigate(routes.detail, { collection, id: loaded.record.id });
     } catch (error) {
       showErrors(error);
     }
   });
+
+  const submit = useRef(onSubmit);
+  submit.current = onSubmit;
+  const bindSubmit = controls?.bindSubmit;
+  useEffect(
+    () =>
+      bindSubmit?.(async () => {
+        saved.current = false;
+        await submit.current();
+        return saved.current;
+      }),
+    [bindSubmit],
+  );
 
   async function reloadLatest(): Promise<void> {
     setReloading(true);

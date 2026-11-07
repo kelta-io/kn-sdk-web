@@ -86,8 +86,8 @@
           "type": "object"
         },
         "placement": {
-          "description": "`route`: a `ui-routes` target of kind `component` (a page). `record-action`: a key in `kn.record-detail`'s `actions` prop (a record action).",
-          "enum": ["route", "record-action"]
+          "description": "`route`: a `ui-routes` target of kind `component` (a page). `record-action`: a key in `kn.record-detail`'s `actions` prop (a record action). `view`: a node of a `ui-views` definition (kn-dev spec p2/29): only components safe as declarative nodes, never a provider, a hook or a router-only component.",
+          "enum": ["route", "record-action", "view"]
         },
         "prop": {
           "additionalProperties": false,
@@ -317,6 +317,10 @@
         "a11y": {
           "$ref": "#/$defs/a11y"
         },
+        "bundle": {
+          "description": "`setup`: the component's code ships in the setup bundle (kn-dev spec p2/33 C7, generated from `mfe/setup/exposes.json`). A view of area `app` may not hold one (`VIEW_SETUP_CODE`, spec p2/41), and the runtime loads it only under a setup route. Absent or null: the shell's own code.",
+          "enum": ["setup", null]
+        },
         "category": {
           "description": "Groups the catalog page and the palette: `primitives`, `layout`, `data`, `pages`, `actions`, `providers` for core's entries; a module may add its own.",
           "maxLength": 50,
@@ -364,7 +368,7 @@
           "type": "string"
         },
         "placements": {
-          "description": "Where metadata may name the component. Empty: code only (documented, importable through `codeExport`, never named by metadata). Slice 29 adds `view`.",
+          "description": "Where metadata may name the component. Empty: code only (documented, importable through `codeExport`, never named by metadata).",
           "items": {
             "$ref": "#/$defs/placement"
           },
@@ -841,7 +845,15 @@
       "description": "a11y",
       "title": "a11y",
       "x-kn-field-type": "JSON",
-      "x-kn-order": 12
+      "x-kn-order": 13
+    },
+    "bundle": {
+      "description": "`setup` when the component's code is the setup bundle's: a view of area app may not hold it (spec p2/29). Absent: the shell's own.",
+      "enum": ["setup"],
+      "title": "bundle",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 11
     },
     "category": {
       "description": "Groups the catalog page and the palette: `primitives`, `layout`, `data`, `pages`, `actions`, `providers` for core's entries; a module may add its own.",
@@ -928,7 +940,7 @@
       "description": "testIds",
       "title": "testIds",
       "x-kn-field-type": "JSON",
-      "x-kn-order": 11
+      "x-kn-order": 12
     },
     "version": {
       "description": "The component's contract version (semver).",

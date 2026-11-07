@@ -7,6 +7,8 @@
  *
  *   pnpm run catalog                   # write both files
  *   node scripts/catalog.ts --check    # fail when one is stale (part of `pnpm run build`)
+ *
+ * It also writes the view runtime's compiled table (`compiledViewJson`, spec p2/29).
  */
 
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -52,6 +54,69 @@ export function catalogJson(descriptors: readonly ComponentDescriptor[]): string
   return canonicalPretty([...descriptors].sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0)));
 }
 
+/** The compiled table of the view runtime, relative to the repo root (spec p2/29 → Definition). */
+export const COMPILED_VIEW_PATH = 'packages/blocks/src/view-runtime/compiled.json';
+
+/** The keywords of the props dialect the runtime checks with; the rest is admin-tool data. */
+const VALIDATION_KEYWORDS = new Set([
+  'additionalProperties',
+  'anyOf',
+  'const',
+  'default',
+  'enum',
+  'items',
+  'maxItems',
+  'maxLength',
+  'maximum',
+  'minItems',
+  'minLength',
+  'minimum',
+  'pattern',
+  'properties',
+  'required',
+  'type',
+  'x-kn-bindable',
+]);
+
+function compiledSchema(schema: unknown): unknown {
+  if (Array.isArray(schema)) {
+    return schema.map(compiledSchema);
+  }
+  if (schema === null || typeof schema !== 'object') {
+    return schema;
+  }
+  const kept = Object.entries(schema as Record<string, unknown>).filter(([name]) => VALIDATION_KEYWORDS.has(name));
+  return Object.fromEntries(
+    kept.map(([name, value]) => {
+      if (name === 'properties') {
+        const properties = Object.entries(value as Record<string, unknown>);
+        return [name, Object.fromEntries(properties.map(([prop, inner]) => [prop, compiledSchema(inner)]))];
+      }
+      return [name, name === 'default' || name === 'enum' || name === 'const' ? value : compiledSchema(value)];
+    }),
+  );
+}
+
+/**
+ * The view runtime's table: for each `view` component the key, version, bundle, slots, events and
+ * the validation keywords of its props. Generated, so the runtime never ships a descriptor (K7).
+ */
+export function compiledViewJson(catalogs: readonly CatalogPackage[] = CATALOGS): string {
+  const entries = catalogs
+    .flatMap((catalog) => [...catalog.descriptors])
+    .filter((descriptor) => descriptor.placements.includes('view'))
+    .sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
+    .map((descriptor) => ({
+      key: descriptor.key,
+      version: descriptor.version,
+      bundle: descriptor.bundle ?? null,
+      props: compiledSchema(descriptor.propsSchema),
+      slots: descriptor.slots.map((slot) => ({ name: slot.name, multiple: slot.multiple })),
+      events: descriptor.events.map((event) => event.name),
+    }));
+  return canonicalPretty(entries);
+}
+
 const root = `${join(import.meta.dirname, '..')}/`;
 
 if (process.argv[1] === import.meta.filename) {
@@ -66,5 +131,12 @@ if (process.argv[1] === import.meta.filename) {
     }
     writeFileSync(`${root}${catalog.path}`, catalogJson(catalog.descriptors));
     console.log(`wrote ${catalog.path} (${catalog.descriptors.length} components)`);
+  }
+  if (!check) {
+    writeFileSync(`${root}${COMPILED_VIEW_PATH}`, compiledViewJson());
+    console.log(`wrote ${COMPILED_VIEW_PATH}`);
+  } else if (readFileSync(`${root}${COMPILED_VIEW_PATH}`, 'utf8') !== compiledViewJson()) {
+    console.error(`${COMPILED_VIEW_PATH} is stale: run \`pnpm run catalog\` and commit it`);
+    process.exitCode = 1;
   }
 }

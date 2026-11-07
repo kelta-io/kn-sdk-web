@@ -7,8 +7,8 @@ export const tableDescriptor: ComponentDescriptor = {
   description: "A native table with the catalog's look.",
   category: 'primitives',
   icon: 'table',
-  version: '1.0.0',
-  placements: [],
+  version: '1.1.0',
+  placements: ['view'],
   codeExport: {
     module: '@kn/ui',
     name: 'Table',

@@ -68,6 +68,31 @@ The client is the only code that holds a token. A change under `http/` is a secu
 - Blocks read a field with `fieldValue` (a reference is a relationship) and write through
   `recordWrite(fields, values)`, so a reference always goes as `relationships.<f>.data`.
 
+## The view runtime (spec p2/29)
+
+`@kn/blocks/view-runtime` renders one admitted `view-renders` document. It is a subpath of
+`@kn/blocks`, so an application that shows no view loads none of it.
+
+- **Admission.** `readView` asks `GET /api/ui-views/{name}/render` through `@kn/sdk`'s client, and
+  `admittedView` refuses a document that fails `viewRenderProblems`, `structureProblems` or the
+  document's own `effectiveLimits`. The caller (kn-shell) owns the admission gate; the runtime
+  only renders what it is handed.
+- **Lifetime.** `ViewRuntime` remounts on `principalKey`, name or `contentHash`: one
+  `ViewController` per mount, so state, sources, dialogs and drafts of a previous principal end
+  in the same commit that removes them.
+- **Sources.** Control reads start at mount in dependency order; consumer reads start only for
+  mounted consumers. A changed input raises the source's generation and aborts the read; a late
+  answer of an old generation is dropped. Reads with one canonical input share one request, and
+  `maxSourceConcurrency` holds the rest.
+- **State.** Frozen, schema-checked, replaced whole. A value that fails its schema changes nothing.
+- **Actions.** One event runs its actions in order and stops at the first failure. A remote action
+  runs once; only the user's Retry sends it again. `invoke` reaches only the adapters the host
+  passes in.
+- **Faults.** A node's fault stays in the node: an error boundary per node, a visible placeholder
+  for an unknown major, key or a `bundle: setup` key off a setup route.
+- **Formula.** `$formula` runs on the shared `@kn/formula` engine, loaded on the first formula a
+  view evaluates.
+
 ## Descriptors and the catalog (spec p2/09)
 
 - Every exported component of `@kn/ui` and `@kn/blocks` has one `component.v1` descriptor in

@@ -15,6 +15,9 @@ describeDescriptors({
     import.meta.glob<string>('../testing/*.tsx', { eager: true, query: '?raw', import: 'default' }),
   ),
   codeOnly: {
+    'kn.record-form': {
+      controls: "A view host's submit and draft hooks: functions, never metadata.",
+    },
     'kn.blocks-provider': {
       navigation: "The shell's router: href and navigate by route name.",
       recordActions: 'Record action implementations by key: code the shell and its bundles register.',

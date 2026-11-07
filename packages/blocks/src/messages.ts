@@ -2,6 +2,19 @@ import type { Messages } from '@kn/ui';
 
 /** `@kn/blocks`' English messages. The shell merges `{...uiMessages, ...blocksMessages, ...shellMessages}`. */
 export const blocksMessages: Messages = {
+  'blocks.view.loading': 'Loading the view',
+  'blocks.view.notFound': 'This view does not exist, or you cannot open it',
+  'blocks.view.error': 'This view could not be loaded',
+  'blocks.view.retry': 'Retry',
+  'blocks.view.cancel': 'Cancel',
+  'blocks.view.dialog': 'Details',
+  'blocks.view.unsupported': 'This part of the view is not available in this version',
+  'blocks.view.nodeError': 'This part of the view could not be shown',
+  'blocks.view.controlError': 'A part of this view could not be checked, so it may be hidden',
+  'blocks.view.stateInvalid': 'That value could not be applied',
+  'blocks.view.actionFailed': 'That action did not complete',
+  'blocks.view.actionUnresolved': 'That action cannot run right now',
+  'blocks.view.adapterUnavailable': 'That capability is not available',
   'blocks.formula.expression': 'Expression',
   'blocks.formula.returnType': 'Result type',
   'blocks.formula.type.TEXT': 'Text',

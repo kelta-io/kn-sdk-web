@@ -7,8 +7,8 @@ export const pageDescriptor: ComponentDescriptor = {
   description: "A page's frame: width, padding and spacing.",
   category: 'layout',
   icon: 'layout-grid',
-  version: '1.0.0',
-  placements: [],
+  version: '1.1.0',
+  placements: ['view'],
   codeExport: {
     module: '@kn/ui',
     name: 'Page',

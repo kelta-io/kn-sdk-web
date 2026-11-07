@@ -8,8 +8,8 @@ export const recordFormDescriptor: ComponentDescriptor = {
     "Creates a record, or edits one with an id, from the collection's schema with client checks and server errors per field.",
   category: 'data',
   icon: 'pencil',
-  version: '1.0.0',
-  placements: ['route'],
+  version: '1.1.0',
+  placements: ['route', 'view'],
   codeExport: {
     module: '@kn/blocks',
     name: 'RecordForm',

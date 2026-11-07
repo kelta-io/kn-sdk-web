@@ -1,0 +1,90 @@
+{
+  "$id": "https://schemas.kelta.io/kn-protocol/schemas/config/types/ui-views.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Declarative tenant views (spec p2/29): a versioned, permission-checked tree of catalog components, sources and actions. Members read one admitted view through GET /api/ui-views/{name}/render; this collection is the authors' surface.",
+  "properties": {
+    "active": {
+      "default": true,
+      "description": "False hides the view without unpublishing it.",
+      "title": "active",
+      "type": "boolean",
+      "x-kn-field-type": "BOOLEAN",
+      "x-kn-order": 3
+    },
+    "area": {
+      "default": "app",
+      "description": "Who the view is for. Any stored value but exactly app reads as setup (spec p2/41).",
+      "enum": ["app", "setup"],
+      "title": "area",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 6
+    },
+    "definition": {
+      "description": "The view: kn-protocol ui/view.v1. A hook validates it, so a diagnostic names the exact JSON pointer.",
+      "title": "definition",
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 7
+    },
+    "description": {
+      "description": "What the view is for.",
+      "maxLength": 1000,
+      "title": "description",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 2
+    },
+    "displayName": {
+      "description": "The authors' label; never served before admission.",
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "displayName",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 1
+    },
+    "name": {
+      "description": "The natural key a route's target and the generic route name. Immutable.",
+      "maxLength": 100,
+      "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+      "title": "name",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-immutable": true,
+      "x-kn-order": 0,
+      "x-kn-unique": true
+    },
+    "published": {
+      "default": false,
+      "description": "False keeps it a draft: only validation runs, and render answers 404.",
+      "title": "published",
+      "type": "boolean",
+      "x-kn-field-type": "BOOLEAN",
+      "x-kn-order": 4
+    },
+    "requiredPermission": {
+      "description": "A system permission the caller must hold; absent means API access alone. A permission entry it names cannot be deleted.",
+      "maxLength": 100,
+      "pattern": "^[A-Z][A-Z0-9_]*$",
+      "title": "requiredPermission",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 5,
+      "x-kn-ref": {
+        "by": "key",
+        "onDelete": "restrict",
+        "scope": "tenant",
+        "type": "permissions"
+      }
+    }
+  },
+  "required": ["name", "displayName", "definition"],
+  "title": "UI views",
+  "type": "object",
+  "x-kn-display-field": "displayName",
+  "x-kn-natural-key": ["name"],
+  "x-kn-natural-key-separator": ":",
+  "x-kn-package": "core",
+  "x-kn-type": "ui-views"
+}
