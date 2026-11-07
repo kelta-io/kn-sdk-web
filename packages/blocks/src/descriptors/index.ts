@@ -5,12 +5,15 @@
 import type { ComponentDescriptor } from '@kn/sdk';
 import { actionButtonDescriptor } from './action-button.ts';
 import { blocksProviderDescriptor } from './blocks-provider.ts';
+import { columnChooserDescriptor } from './column-chooser.ts';
 import { confirmDialogDescriptor } from './confirm-dialog.ts';
 import { favoriteToggleDescriptor } from './favorite-toggle.ts';
 import { fieldControlDescriptor } from './field-control.ts';
 import { fieldValueDescriptor } from './field-value.ts';
+import { filterBuilderDescriptor } from './filter-builder.ts';
 import { formulaEditorDescriptor } from './formula-editor.ts';
 import { jsonSchemaFormDescriptor } from './json-schema-form.ts';
+import { listModePickerDescriptor } from './list-mode-picker.ts';
 import { menuTreeDescriptor } from './menu-tree.ts';
 import { recordConflictDialogDescriptor } from './record-conflict-dialog.ts';
 import { recordControlDescriptor } from './record-control.ts';
@@ -29,12 +32,15 @@ import { themeTokensDescriptor } from './theme-tokens.ts';
 export {
   actionButtonDescriptor,
   blocksProviderDescriptor,
+  columnChooserDescriptor,
   confirmDialogDescriptor,
   favoriteToggleDescriptor,
   fieldControlDescriptor,
   fieldValueDescriptor,
+  filterBuilderDescriptor,
   formulaEditorDescriptor,
   jsonSchemaFormDescriptor,
+  listModePickerDescriptor,
   menuTreeDescriptor,
   recordConflictDialogDescriptor,
   recordControlDescriptor,
@@ -53,6 +59,9 @@ export {
 
 /** Every descriptor of the package. */
 export const DESCRIPTORS: readonly ComponentDescriptor[] = [
+  listModePickerDescriptor,
+  filterBuilderDescriptor,
+  columnChooserDescriptor,
   actionButtonDescriptor,
   blocksProviderDescriptor,
   confirmDialogDescriptor,

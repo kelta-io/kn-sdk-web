@@ -577,6 +577,15 @@
         },
         "title": {
           "type": "string"
+        },
+        "view": {
+          "maxLength": 100,
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "type": "string"
+        },
+        "views": {
+          "default": false,
+          "type": "boolean"
         }
       },
       "required": [
@@ -586,7 +595,7 @@
       "type": "object"
     },
     "slots": [],
-    "version": "1.3.0"
+    "version": "1.4.0"
   },
   {
     "bundle": null,

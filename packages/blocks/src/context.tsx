@@ -15,7 +15,15 @@ export type RouteParams = Readonly<Record<string, string>>;
 export interface BlocksNavigation {
   /** href of a route by name; path params filled by name, extra params ignored. */
   href(route: string, params?: RouteParams): string;
-  navigate(route: string, params?: RouteParams, options?: { readonly replace?: boolean }): void;
+  /**
+   * Goes to a route. `query` replaces the page's query string: a list writes its state there
+   * (spec p2/28 → URL state) with `replace` on its own route (`current()`).
+   */
+  navigate(
+    route: string,
+    params?: RouteParams,
+    options?: { readonly replace?: boolean; readonly query?: Readonly<Record<string, string>> | undefined },
+  ): void;
   /**
    * The route of one record of any collection, for reference links. Without it (or when it
    * answers null) a reference shows its display value as plain text.

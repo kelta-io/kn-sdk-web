@@ -108,6 +108,19 @@ export function fieldValue(record: Pick<RecordResource, 'attributes' | 'relation
   return relationship.data?.id ?? null;
 }
 
+/**
+ * A record's `ETag` from its served `updatedAt` (kn-protocol `openapi/core/records.yaml` → `ETag`:
+ * `"` + unpadded base64url of `updatedAt` + `"`), for an `If-Match` from a list row, which carries
+ * no `ETag` of its own. A write with it is refused `409` `STALE_WRITE` when the row changed since.
+ */
+export function etagOf(updatedAt: string): string {
+  let binary = '';
+  for (const byte of new TextEncoder().encode(updatedAt)) {
+    binary += String.fromCharCode(byte);
+  }
+  return `"${btoa(binary).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '')}"`;
+}
+
 /** The resource `{type, id}` of a document's `included`, or `undefined`. */
 export function findIncluded<T = JsonApiDocumentResource>(
   document: { readonly included?: readonly JsonApiDocumentResource[] | undefined },

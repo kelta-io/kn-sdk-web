@@ -29,6 +29,8 @@ export function renderBlock(
     readonly query?: Readonly<Record<string, string>>;
     /** The host route's open tab. */
     readonly tab?: string;
+    /** The page the shell is on: a list writes its URL state with `navigate` on it. */
+    readonly current?: { readonly route: string; readonly params: Readonly<Record<string, string>> };
   } = {},
 ): RenderedBlock {
   const server = options.server ?? sampleServer();
@@ -38,6 +40,7 @@ export function renderBlock(
     navigate,
     ...(options.recordRoute === undefined ? {} : { recordRoute: options.recordRoute }),
     query: (name) => options.query?.[name] ?? null,
+    ...(options.current === undefined ? {} : { current: () => options.current ?? null }),
   };
   const result = render(
     <I18nProvider messages={MESSAGES}>
