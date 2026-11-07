@@ -21,6 +21,8 @@ import {
 } from '@kn/ui';
 import type { ComponentType, ReactNode } from 'react';
 import type { RouteNames } from '../context.tsx';
+import { FavoriteToggle } from '../FavoriteToggle.tsx';
+import { MenuTree } from '../MenuTree.tsx';
 import { RecordDetail } from '../RecordDetail.tsx';
 import { type FieldControlOptions, RecordForm, type RecordFormControls } from '../RecordForm.tsx';
 import { RecordList, type RecordListProps } from '../RecordList.tsx';
@@ -130,6 +132,16 @@ const IMPLEMENTATIONS: Readonly<
       </Button>
     ),
   },
+  'kn.favorite-toggle': {
+    Component: ({ props, on }) => (
+      <FavoriteToggle
+        route={as<string | undefined>(props.route)}
+        params={as<Readonly<Record<string, string>> | undefined>(props.params)}
+        onChange={on.change}
+      />
+    ),
+  },
+  'kn.menu-tree': { Component: ({ props, on }) => <MenuTree id={as<string>(props.id)} onSaved={on.saved} /> },
   'kn.record-list': { Component: ({ props }) => <RecordList {...as<RecordListProps>(props)} /> },
   'kn.record-detail': {
     Component: ({ props }) => (

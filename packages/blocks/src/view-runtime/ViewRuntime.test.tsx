@@ -676,7 +676,9 @@ describe('faults', () => {
     expect([...registry.keys()].sort()).toEqual(
       [
         'kn.button',
+        'kn.favorite-toggle',
         'kn.grid',
+        'kn.menu-tree',
         'kn.page',
         'kn.page-header',
         'kn.record-detail',

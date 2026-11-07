@@ -14,6 +14,7 @@ import { type KeyboardEvent, type ReactNode, useMemo, useRef, useState } from 'r
 import { BlockError } from './BlockError.tsx';
 import { ConfirmDialog } from './ConfirmDialog.tsx';
 import { type RecordAction, RouteLink, type RouteNames, useBlocks } from './context.tsx';
+import { FavoriteToggle } from './FavoriteToggle.tsx';
 import { FieldControl } from './FieldControl.tsx';
 import { FieldValue } from './FieldValue.tsx';
 import {
@@ -137,6 +138,7 @@ function RecordDetailBody({ collection, routes, actions, schema, record, etag, r
         title={displayValue(record, schema)}
         actions={
           <>
+            <FavoriteToggle />
             {canEdit && editRoute !== undefined ? (
               <Button asChild variant="secondary" testId="edit-button">
                 <RouteLink route={editRoute} params={{ collection, id: record.id }}>

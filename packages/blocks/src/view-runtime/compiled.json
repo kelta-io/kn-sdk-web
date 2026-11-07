@@ -48,6 +48,31 @@
   },
   {
     "bundle": null,
+    "events": [
+      "change"
+    ],
+    "key": "kn.favorite-toggle",
+    "props": {
+      "additionalProperties": false,
+      "properties": {
+        "params": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object",
+          "x-kn-bindable": true
+        },
+        "route": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "slots": [],
+    "version": "1.0.0"
+  },
+  {
+    "bundle": null,
     "events": [],
     "key": "kn.grid",
     "props": {
@@ -62,6 +87,28 @@
       }
     ],
     "version": "1.1.0"
+  },
+  {
+    "bundle": null,
+    "events": [
+      "saved"
+    ],
+    "key": "kn.menu-tree",
+    "props": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "x-kn-bindable": true
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "slots": [],
+    "version": "1.0.0"
   },
   {
     "bundle": null,
