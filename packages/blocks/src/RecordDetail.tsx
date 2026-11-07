@@ -39,8 +39,8 @@ import {
   fromControlValue,
   isEditable,
   objectPermission,
+  readableFields,
   toControlValue,
-  visibleFields,
 } from './fields.ts';
 import { type ReferenceLabels, useReferenceLabels, useRenderers } from './hooks.ts';
 import { RecordConflictDialog } from './RecordConflictDialog.tsx';
@@ -170,7 +170,7 @@ function RecordDetailBody({
   const page = useRecordPage();
   const { navigation, permissions, recordActions } = useBlocks();
   const allowed = objectPermission(permissions, collection);
-  const fields = useMemo(() => visibleFields(schema, permissions), [schema, permissions]);
+  const fields = useMemo(() => readableFields(schema, permissions), [schema, permissions]);
   const records = useMemo(() => [record], [record]);
   const references = useReferenceLabels(fields, records);
   const remove = useDeleteRecord(collection);

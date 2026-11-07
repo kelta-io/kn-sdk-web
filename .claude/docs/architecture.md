@@ -166,7 +166,8 @@ computed targets. The `useFieldTypes` facade also retains checked generated `sto
 storage from presentation. Missing legacy metadata remains undefined.
 
 Schema code generation preserves anyOf branch unions (including exact computed decimal
-number/string/null reads and nested nullable arrays). Generated readOnly computed properties
+number/string/null reads and nested nullable arrays). A `writeOnly` property (spec p2/21) is in the generated create and update types and not in the
+read type. Generated readOnly computed properties
 stay absent from create/update types; the actual Core87 dynamic property is a regression fixture.
 
 For computed read attributes, required means present: an explicit null branch remains in the

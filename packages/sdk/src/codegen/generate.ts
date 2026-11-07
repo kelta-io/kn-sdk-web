@@ -34,6 +34,7 @@ function docs(schema: Schema): string {
   for (const key of ['title', 'description']) if (typeof schema[key] === 'string') lines.push(schema[key]);
   for (const key of [
     'readOnly',
+    'writeOnly',
     'x-kn-immutable',
     'format',
     'default',
@@ -205,7 +206,8 @@ export function generateTypes(inputs: readonly CollectionSchemaInput[], options:
         imports.add('Identifier');
       const nullable = required.has(key) || (computed && explicitNull(property)) ? '' : ' | null';
       const member = `${docs(property)}  readonly ${key}: ${relation === undefined ? type + nullable : `ToOne<${literal(relation)}>`};`;
-      (relation === undefined ? attributes : relationships).push(member);
+      // A write-only field is accepted and never served (spec p2/21 R6, R11): input types only.
+      if (property.writeOnly !== true) (relation === undefined ? attributes : relationships).push(member);
       if (computed || property.readOnly === true || property['x-kn-derived'] === true) continue;
       const create = `${docs(property)}    readonly ${key}${required.has(key) ? '' : '?'}: ${type}${nullable};`;
       (relation === undefined ? createAttributes : createRelations).push(create);

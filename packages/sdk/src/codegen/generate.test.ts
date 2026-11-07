@@ -9,6 +9,20 @@ const input = (schema: Record<string, unknown> = {}, name = 'orders'): Collectio
 });
 
 describe('schema type generation', () => {
+  it('keeps a write-only property out of the read type and in the input types (spec p2/21 R6)', () => {
+    const output = generateTypes([
+      input({
+        required: ['apiKey'],
+        properties: { apiKey: { type: 'string', writeOnly: true }, title: { type: 'string' } },
+      }),
+    ]);
+    const read = output.slice(output.indexOf('Attributes {'), output.indexOf('Relationships {'));
+    expect(read).toContain('title');
+    expect(read).not.toContain('apiKey');
+    expect(output).toMatch(/Create \{[\s\S]*readonly apiKey: string;/);
+    expect(output).toMatch(/Update \{[\s\S]*readonly apiKey\?: string;/);
+  });
+
   it('separates read, create and update shapes with audit fields and relationship linkage', () => {
     const result = generateTypes([
       input({
