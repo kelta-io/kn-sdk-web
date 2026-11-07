@@ -28,6 +28,7 @@
   "https://schemas.kelta.io/kn-protocol/schemas/realtime/realtime-server-message.v1.schema.json": "RealtimeServerMessage",
   "https://schemas.kelta.io/kn-protocol/schemas/settings/admin-setting-value.v1.schema.json": "AdminSettingValue",
   "https://schemas.kelta.io/kn-protocol/schemas/settings/effective-setting.v1.schema.json": "EffectiveSetting",
+  "https://schemas.kelta.io/kn-protocol/schemas/settings/own-setting-value.v1.schema.json": "OwnSettingValue",
   "https://schemas.kelta.io/kn-protocol/schemas/settings/quota-usage.v1.schema.json": "QuotaUsage",
   "https://schemas.kelta.io/kn-protocol/schemas/settings/tier.v1.schema.json": "Tier",
   "https://schemas.kelta.io/kn-protocol/schemas/ui/component.v1.schema.json": "ComponentDescriptor",

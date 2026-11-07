@@ -14,11 +14,13 @@ import {
   useCreateRecord,
   useRecord,
   useUpdateRecord,
+  validationWarnings,
 } from '@kn/sdk/react';
 import { Button, ErrorMessage, Page, PageHeader, Skeleton, toast, useT, VisuallyHidden } from '@kn/ui';
 import { type MouseEvent, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { BlockError } from './BlockError.tsx';
+import { failedClientRules } from './clientRules.ts';
 import { RouteLink, type RouteNames, useBlocks } from './context.tsx';
 import { FieldControl } from './FieldControl.tsx';
 import {
@@ -71,6 +73,8 @@ export interface RecordFormProps {
  * their fields and the rest in a summary (`role="alert"`, linking to the fields), `save-button`
  * and `cancel-button`. Create `POST`s, edit `PATCH`es the changed fields with `If-Match`; `409`
  * `STALE_WRITE` opens `record-conflict-dialog`. A field the `sections` leave out keeps its value.
+ * The definition's client rules (spec p2/26) are checked on submit: an `ERROR` shows at its field
+ * or in the summary and sends nothing; a `WARNING`, also the server's, shows as a toast.
  */
 export function RecordForm({ collection, id, routes, fieldControls, controls, sections }: RecordFormProps): ReactNode {
   const t = useT();
@@ -273,20 +277,77 @@ function RecordFormBody({
     }
   }
 
+  /** The record stage 8a will see: the loaded record merged with the form (spec p2/26). */
+  function ruleValues(values: FormValues): Record<string, unknown> {
+    const merged: Record<string, unknown> = {};
+    for (const field of schema.fields) {
+      merged[field.name] = loaded === null ? (field.default ?? null) : fieldValue(loaded.record, field.name);
+    }
+    for (const field of fields) {
+      const converted = fromControlValue(field, rendererOf(field), values[field.name] ?? null, t, storageTypeOf(field));
+      if (converted.ok) {
+        merged[field.name] = converted.value;
+      }
+    }
+    return merged;
+  }
+
+  /** Reports the client rules that fail: `null` when an `ERROR` holds the request, else the rules shown. */
+  async function refusedByRules(values: FormValues): Promise<ReadonlySet<string> | null> {
+    const failures = await failedClientRules({
+      schema,
+      values: ruleValues(values),
+      create: loaded === null,
+      storageTypeOf,
+    });
+    const refusals = failures.filter((failure) => failure.severity === 'ERROR');
+    if (refusals.length > 0) {
+      const rest: string[] = [];
+      for (const { field, message } of refusals) {
+        if (field !== null && fields.some((editable) => editable.name === field)) {
+          form.setError(field, { type: 'rule', message });
+        } else {
+          rest.push(message);
+        }
+      }
+      setSummary(rest);
+      return null;
+    }
+    for (const { message } of failures) {
+      toast(message);
+    }
+    return new Set(failures.map((failure) => failure.rule));
+  }
+
+  /** The server's warnings, but for those the client has shown. */
+  function showWarnings(warnings: readonly { rule: string; message: string }[], shown: ReadonlySet<string>): void {
+    for (const { rule, message } of warnings) {
+      if (!shown.has(rule)) {
+        toast(message);
+      }
+    }
+  }
+
   const saved = useRef(false);
   const onSubmit = form.handleSubmit(async (values) => {
     setSummary([]);
     setFailure(null);
+    const shown = await refusedByRules(values);
+    if (shown === null) {
+      return;
+    }
     try {
       if (loaded === null) {
         const created = await create.mutateAsync(writeOf(values));
         saved.current = true;
+        showWarnings(validationWarnings(created.data), shown);
         afterSave(created.data.data.id);
         return;
       }
       const write = writeOf(values);
       if (Object.keys(write.attributes).length > 0 || Object.keys(write.relationships ?? {}).length > 0) {
-        await update.mutateAsync({ id: loaded.record.id, ...write, ifMatch: loaded.etag });
+        const updated = await update.mutateAsync({ id: loaded.record.id, ...write, ifMatch: loaded.etag });
+        showWarnings(updated.warnings ?? [], shown);
       }
       saved.current = true;
       afterSave(loaded.record.id);

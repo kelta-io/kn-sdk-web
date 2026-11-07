@@ -95,6 +95,26 @@ export function useRecords<C extends string, const Q extends CollectionQuery<C> 
 export interface RecordWithEtag<C extends string = string, Q = unknown> {
   readonly record: HookRecord<C, Q>;
   readonly etag: string | null;
+  /** What `WARNING` validation rules reported on the write that answered this (spec p2/26 C1). */
+  readonly warnings?: readonly ValidationWarning[];
+}
+
+/** One entry of a write answer's `meta.validationWarnings` (spec p2/26 C1). */
+export interface ValidationWarning {
+  readonly rule: string;
+  readonly message: string;
+  readonly field?: string;
+}
+
+/** The `meta.validationWarnings` of a write's answer; `[]` without any. */
+export function validationWarnings(document: unknown): readonly ValidationWarning[] {
+  const meta = (document as { readonly meta?: { readonly validationWarnings?: unknown } } | null)?.meta;
+  return Array.isArray(meta?.validationWarnings) ? (meta.validationWarnings as ValidationWarning[]) : [];
+}
+
+function warningsOf(document: unknown): { readonly warnings?: readonly ValidationWarning[] } {
+  const warnings = validationWarnings(document);
+  return warnings.length === 0 ? {} : { warnings };
 }
 
 /** One record and its `ETag` (sent back as `If-Match` on writes). */
@@ -255,7 +275,11 @@ export function useUpdateRecord<C extends string>(
         write as CollectionUpdate<C>,
         ifMatch == null ? {} : { ifMatch },
       );
-      return { record: response.data as unknown as HookRecord<C>, etag: response.etag };
+      return {
+        record: response.data as unknown as HookRecord<C>,
+        etag: response.etag,
+        ...warningsOf(response.document),
+      };
     },
     onSuccess: async (result, { id }) => {
       queries.setQueryData(recordKeys.one(client.slug, collection, id), result);

@@ -1,3 +1,4 @@
+import type { FormulaEnvironmentFieldSchema } from '@kn/sdk';
 import { useApi } from '@kn/sdk/react';
 import {
   Button,
@@ -12,6 +13,7 @@ import {
   useT,
 } from '@kn/ui';
 import { type ReactNode, useState } from 'react';
+import { FormulaEditor } from './formula/FormulaEditor.tsx';
 
 /** The part of JSON Schema and spec p2/08's `x-kn-*` vocabulary a generated form reads. */
 export interface FormSchema {
@@ -55,9 +57,18 @@ export interface JsonSchemaFormProps {
   readonly idPrefix: string;
   readonly disabled?: boolean | undefined;
   readonly renderField?: ((field: FormField) => ReactNode) | undefined;
+  /** What a `formula.boolean` widget checks against: the collection the formula runs on. */
+  readonly formula?: FormulaContext | undefined;
 }
 
-interface Context extends Pick<JsonSchemaFormProps, 'errors' | 'idPrefix' | 'disabled' | 'renderField'> {}
+export interface FormulaContext {
+  readonly collectionId?: string | undefined;
+  readonly fieldSchema: FormulaEnvironmentFieldSchema;
+}
+
+const NO_FIELDS: FormulaContext = { fieldSchema: {} };
+
+interface Context extends Pick<JsonSchemaFormProps, 'errors' | 'idPrefix' | 'disabled' | 'renderField' | 'formula'> {}
 
 const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -165,6 +176,7 @@ function ScalarControl({
   aria,
   disabled,
   invalid,
+  formula,
 }: {
   readonly schema: FormSchema;
   readonly value: unknown;
@@ -172,9 +184,23 @@ function ScalarControl({
   readonly aria: FieldAria;
   readonly disabled: boolean;
   readonly invalid: (bad: boolean) => void;
+  readonly formula: FormulaContext | undefined;
 }): ReactNode {
   const t = useT();
   const type = typeOf(schema);
+  if (schema['x-kn-widget'] === 'formula.boolean') {
+    const { collectionId, fieldSchema } = formula ?? NO_FIELDS;
+    return (
+      <FormulaEditor
+        {...(collectionId === undefined ? {} : { collectionId })}
+        value={{ expression: typeof value === 'string' ? value : '', returnType: 'BOOLEAN' }}
+        onChange={(next) => onChange(next.expression === '' ? undefined : next.expression)}
+        fieldSchema={fieldSchema}
+        returnTypeFixed
+        disabled={disabled}
+      />
+    );
+  }
   if (schema['x-kn-ref'] !== undefined) {
     return <RefControl schema={schema} value={value} onChange={onChange} aria={aria} disabled={disabled} />;
   }
@@ -366,6 +392,7 @@ function ValueField({
             aria={aria}
             disabled={disabled}
             invalid={setUnparsed}
+            formula={context.formula}
           />
         )}
       </Field>
@@ -409,7 +436,8 @@ function Fields({
 
 /**
  * A form generated from a JSON Schema and p2/08's `x-kn-*` vocabulary (spec p2/19 R3, p2/35 R5):
- * `x-kn-order`, `x-kn-widget`, `x-kn-ref` pickers by natural key, nested objects and lists. A
+ * `x-kn-order`, `x-kn-widget` (`textarea`, `formula.boolean`), `x-kn-ref` pickers by natural key,
+ * nested objects and lists. A
  * required value is marked; a default is shown, not written; an emptied value removes its key.
  * The server's validator stays the authority: the form holds no rule of its own, and shows
  * `errors` at their pointers.
@@ -422,6 +450,7 @@ export function JsonSchemaForm({
   idPrefix,
   disabled,
   renderField,
+  formula,
 }: JsonSchemaFormProps): ReactNode {
   return (
     <div className="grid gap-3">
@@ -430,7 +459,7 @@ export function JsonSchemaForm({
         value={value}
         onChange={onChange}
         pointer=""
-        context={{ errors, idPrefix, disabled, renderField }}
+        context={{ errors, idPrefix, disabled, renderField, formula }}
       />
     </div>
   );

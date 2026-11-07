@@ -16,4 +16,6 @@ export {
   useRecord,
   useRecords,
   useUpdateRecord,
+  type ValidationWarning,
+  validationWarnings,
 } from './hooks.ts';

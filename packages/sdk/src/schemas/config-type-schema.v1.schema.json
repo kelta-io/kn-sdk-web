@@ -493,6 +493,7 @@
       "required": ["profileId", "permissionName"],
       "title": "Profile system permissions",
       "type": "object",
+      "x-kn-grants": true,
       "x-kn-natural-key": ["profileId", "permissionName"],
       "x-kn-natural-key-separator": ":",
       "x-kn-package": "core",
@@ -502,7 +503,7 @@
       "$id": "https://schemas.kelta.io/kn-protocol/schemas/config/types/setting-values.v1.schema.json",
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "additionalProperties": false,
-      "description": "A tenant's value of one setting (spec p1/04). Phase 1 holds tenant values only.",
+      "description": "A value of one setting at the tenant, a profile or one user (spec p1/04, p2/23). A user value is a personal row: `/api/me/setting-values` is the one way to it.",
       "properties": {
         "key": {
           "description": "The setting key: a defined key whose allowedScopes holds scope.",
@@ -511,7 +512,7 @@
           "type": "string",
           "x-kn-field-type": "STRING",
           "x-kn-immutable": true,
-          "x-kn-order": 1,
+          "x-kn-order": 3,
           "x-kn-ref": {
             "by": "key",
             "onDelete": "restrict",
@@ -519,20 +520,48 @@
             "type": "setting-definitions"
           }
         },
+        "profileId": {
+          "description": "The profile of a `profile` value; empty otherwise.",
+          "title": "profileId",
+          "type": "string",
+          "x-kn-field-type": "LOOKUP",
+          "x-kn-immutable": true,
+          "x-kn-order": 1,
+          "x-kn-ref": {
+            "by": "id",
+            "onDelete": "cascade",
+            "scope": "tenant",
+            "type": "profiles"
+          }
+        },
         "scope": {
-          "description": "Where the value applies. Phase 1: tenant.",
-          "enum": ["tenant"],
+          "description": "Where the value applies. `user` values are written only through `/api/me/setting-values`.",
+          "enum": ["tenant", "profile", "user"],
           "title": "scope",
           "type": "string",
           "x-kn-field-type": "STRING",
           "x-kn-immutable": true,
           "x-kn-order": 0
         },
+        "userId": {
+          "description": "The user of a `user` value; empty otherwise. The server sets it.",
+          "title": "userId",
+          "type": "string",
+          "x-kn-field-type": "LOOKUP",
+          "x-kn-immutable": true,
+          "x-kn-order": 2,
+          "x-kn-ref": {
+            "by": "id",
+            "onDelete": "restrict",
+            "scope": "tenant",
+            "type": "users"
+          }
+        },
         "value": {
           "description": "The value; it passes the definition's schema and is at most settings.value-max-bytes as compact JSON.",
           "title": "value",
           "x-kn-field-type": "JSON",
-          "x-kn-order": 2,
+          "x-kn-order": 4,
           "x-kn-schema-from": {
             "pointer": "/schema",
             "ref": "key"
@@ -542,9 +571,10 @@
       "required": ["scope", "key", "value"],
       "title": "Setting values",
       "type": "object",
-      "x-kn-natural-key": ["scope", "key"],
+      "x-kn-natural-key": ["scope", "profileId", "key"],
       "x-kn-natural-key-separator": ":",
       "x-kn-package": "core",
+      "x-kn-personal": "userId",
       "x-kn-type": "setting-values"
     }
   ]

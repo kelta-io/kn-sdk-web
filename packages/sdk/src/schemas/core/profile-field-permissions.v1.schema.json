@@ -45,6 +45,7 @@
   "required": ["profileId", "fieldId"],
   "title": "Profile field permissions",
   "type": "object",
+  "x-kn-grants": true,
   "x-kn-natural-key": ["profileId", "fieldId"],
   "x-kn-natural-key-separator": ":",
   "x-kn-package": "core",

@@ -6,7 +6,7 @@ export const formulaEditorDescriptor: ComponentDescriptor = {
   description: 'A controlled computed-field expression editor with server checks and explicit bounded previews.',
   category: 'data',
   icon: 'pencil',
-  version: '1.1.0',
+  version: '1.2.0',
   placements: [],
   codeExport: { module: '@kn/blocks', name: 'FormulaEditor' },
   propsSchema: {
@@ -26,6 +26,7 @@ export const formulaEditorDescriptor: ComponentDescriptor = {
         additionalProperties: false,
       },
       fieldSchema: { type: 'object', title: 'Current logical field schema', 'x-kn-order': 3 },
+      returnTypeFixed: { type: 'boolean', title: 'Return type is fixed', default: false, 'x-kn-order': 7 },
       sampleValues: { type: 'object', title: 'Explicit sample attributes', 'x-kn-order': 4 },
       computedFields: {
         type: 'array',

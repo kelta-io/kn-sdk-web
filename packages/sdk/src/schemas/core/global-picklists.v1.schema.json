@@ -136,6 +136,7 @@
       "title": "displayName",
       "type": "string",
       "x-kn-field-type": "STRING",
+      "x-kn-filled": true,
       "x-kn-order": 1
     },
     "name": {
