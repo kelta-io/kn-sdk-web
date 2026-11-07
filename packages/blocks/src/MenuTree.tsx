@@ -148,8 +148,9 @@ function Row({
   const last = path.length === 1 ? items.length - 1 : (items[path[0]]?.children?.length ?? 0) - 1;
   const index = path[path.length - 1] as number;
   return (
-    <li
+    <div
       role="treeitem"
+      tabIndex={-1}
       aria-level={path.length}
       aria-selected={false}
       data-testid={testId}
@@ -224,7 +225,8 @@ function Row({
         </p>
       ))}
       {kind === 'group' ? (
-        <ul role="group" className="ml-6 flex flex-col gap-2">
+        // biome-ignore lint/a11y/useSemanticElements: the tree pattern's nested list, not a fieldset
+        <div role="group" className="ml-6 flex flex-col gap-2">
           {(item.children ?? []).map((child, at) => (
             <Row
               key={child.key}
@@ -236,9 +238,9 @@ function Row({
               root={root}
             />
           ))}
-        </ul>
+        </div>
       ) : null}
-    </li>
+    </div>
   );
 }
 
@@ -274,7 +276,7 @@ export function MenuTree({ id, onSaved, testId = 'menu-tree' }: MenuTreeProps): 
   const summary = errors[''] ?? [];
   return (
     <Stack data-testid={testId}>
-      <ul role="tree" aria-label={t('blocks.menu.tree')} className="flex flex-col gap-2">
+      <div role="tree" aria-label={t('blocks.menu.tree')} className="flex flex-col gap-2">
         {items.map((item, at) => (
           <Row
             key={item.key}
@@ -286,7 +288,7 @@ export function MenuTree({ id, onSaved, testId = 'menu-tree' }: MenuTreeProps): 
             root={testId}
           />
         ))}
-      </ul>
+      </div>
       {summary.map((message) => (
         <p key={message} role="alert" data-testid={`${testId}-error`} className="text-danger text-sm">
           {message}
