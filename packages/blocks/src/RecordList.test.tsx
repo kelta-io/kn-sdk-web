@@ -225,6 +225,18 @@ describe('RecordList', () => {
     );
   });
 
+  it('fills a route keyed by a field from rowParams', async () => {
+    const user = userEvent.setup();
+    const { navigate } = renderBlock(<RecordList collection="tasks" routes={ROUTES} rowParams={{ slug: 'title' }} />);
+    const row = await screen.findByTestId('row-1');
+    await user.click(within(row).getAllByRole('cell')[3] as HTMLElement);
+    expect(navigate).toHaveBeenCalledWith('app.record', {
+      collection: 'tasks',
+      id: id(2),
+      slug: 'Review the access rules',
+    });
+  });
+
   it('deletes a row after the confirmation and shows a toast', async () => {
     const user = userEvent.setup();
     const { server } = renderBlock(<RecordList collection="tasks" routes={ROUTES} rowActions={['edit', 'delete']} />);

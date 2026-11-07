@@ -81,6 +81,8 @@ export interface RecordListProps {
   readonly columns?: readonly string[] | undefined;
   readonly filters?: readonly FilterSpec[] | undefined;
   readonly rowActions?: ReadonlyArray<'edit' | 'delete'> | undefined;
+  /** More link parameters from each row: parameter name to field name, for a route keyed by a field. */
+  readonly rowParams?: Readonly<Record<string, string>> | undefined;
   /** A `sort` value of one field (`occurredAt`, `-occurredAt`), used until the user sorts. */
   readonly defaultSort?: string | undefined;
   /** The shell reads it: a route asking for its slot assignments (spec p2/34 R19). */
@@ -273,6 +275,7 @@ function RecordListBody({
   columns,
   filters = NO_FILTERS,
   rowActions = NO_ACTIONS,
+  rowParams,
   defaultSort,
   schema,
   fixed,
@@ -289,6 +292,13 @@ function RecordListBody({
   const canDelete = writable && allowed.canDelete && rowActions.includes('delete');
   const shown = useMemo(() => listColumns(schema, permissions, columns), [schema, permissions, columns]);
   const label = collectionLabel(schema);
+  const linkParams = (record: JsonApiResource): Readonly<Record<string, string>> => ({
+    collection,
+    id: record.id,
+    ...Object.fromEntries(
+      Object.entries(rowParams ?? {}).map(([param, field]) => [param, String(record.attributes?.[field] ?? '')]),
+    ),
+  });
 
   // Search: the display field by `icontains` when it is text, `id` by `eq` without one, else none.
   const displayField = schema.fields.find((field) => field.name === schema.displayField);
@@ -368,7 +378,7 @@ function RecordListBody({
     if ((event.target as Element).closest('a, button, input, select, textarea') !== null) {
       return;
     }
-    navigation.navigate(routes.detail, { collection, id: record.id });
+    navigation.navigate(routes.detail, linkParams(record));
   }
 
   const filtered =
@@ -504,7 +514,7 @@ function RecordListBody({
                             {column === 0 ? (
                               <RouteLink
                                 route={routes.detail}
-                                params={{ collection, id: record.id }}
+                                params={linkParams(record)}
                                 className="font-medium text-primary underline-offset-4 hover:underline"
                               >
                                 {cell}
@@ -521,7 +531,7 @@ function RecordListBody({
                             <Button asChild variant="ghost" size="icon" testId={`edit-button-${index}`}>
                               <RouteLink
                                 route={editRoute}
-                                params={{ collection, id: record.id }}
+                                params={linkParams(record)}
                                 aria-label={t('blocks.list.edit', { name })}
                               >
                                 <Icon name="pencil" />

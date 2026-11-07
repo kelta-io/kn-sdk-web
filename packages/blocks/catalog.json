@@ -1648,6 +1648,15 @@
           "uniqueItems": true,
           "x-kn-order": 4
         },
+        "rowParams": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "More link parameters: a route parameter's name to the field that fills it.",
+          "title": "Row parameters",
+          "type": "object",
+          "x-kn-order": 8
+        },
         "slots": {
           "description": "A route asks for its area's slot assignments (the shell reads it); default false.",
           "title": "Slot assignments",
