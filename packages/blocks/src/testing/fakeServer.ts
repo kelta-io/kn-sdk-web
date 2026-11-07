@@ -471,7 +471,13 @@ export function createFakeServer(options: FakeServerOptions): FakeServer {
     const body = (request.body as { data?: { attributes?: Record<string, unknown> } })?.data;
     if (settingId === undefined) {
       if (request.method === 'GET') {
-        const key = request.url.searchParams.get('filter[key][eq]');
+        // As kn-core: the setting-values routes take `filter[key]` only.
+        if (request.url.searchParams.has('filter[key][eq]')) {
+          return jsonResponse(400, {
+            errors: [{ status: '400', code: 'INVALID_QUERY', source: { parameter: 'filter[key][eq]' } }],
+          });
+        }
+        const key = request.url.searchParams.get('filter[key]');
         const data = ownValues.filter((row) => key === null || row.attributes.key === key);
         return jsonResponse(200, { data, meta: { page: { number: 1, size: 20, total: data.length, totalPages: 1 } } });
       }
