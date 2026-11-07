@@ -46,7 +46,8 @@
       "title": "errorConditionFormula",
       "type": "string",
       "x-kn-field-type": "TEXT",
-      "x-kn-order": 4
+      "x-kn-order": 4,
+      "x-kn-widget": "formula.boolean"
     },
     "errorField": {
       "description": "The active, served field the failure points at. Blank points at the record.",
