@@ -59,6 +59,8 @@ export interface RecordFormProps {
   readonly routes?: RouteNames | undefined;
   readonly fieldControls?: FieldControlOptions | undefined;
   readonly controls?: RecordFormControls | undefined;
+  /** The shell reads it: a route asking for its slot assignments (spec p2/34 R19). */
+  readonly slots?: boolean | undefined;
   /** Replaces the flat fields: `kn.record-section` and `kn.record-control` (spec p2/34 R11). */
   readonly sections?: ReactNode;
 }

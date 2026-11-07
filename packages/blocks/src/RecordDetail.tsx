@@ -64,6 +64,8 @@ export interface RecordDetailProps {
   readonly routes?: RouteNames | undefined;
   /** Registry keys of record actions shown in "More actions" (finding 19). */
   readonly actions?: readonly string[] | undefined;
+  /** The shell reads it: a route asking for its slot assignments (spec p2/34 R19). */
+  readonly slots?: boolean | undefined;
   /** Replaces the title; Edit and More actions stay beside it. */
   readonly header?: ReactNode;
   /** Replaces the field list and the related lists. */

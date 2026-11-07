@@ -103,6 +103,12 @@ export const recordFormDescriptor: ComponentDescriptor = {
         },
         'x-kn-order': 3,
       },
+      slots: {
+        type: 'boolean',
+        title: 'Slot assignments',
+        description: "A route asks for its area's slot assignments (the shell reads it); default false.",
+        'x-kn-order': 4,
+      },
     },
     additionalProperties: false,
     required: ['collection'],

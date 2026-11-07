@@ -83,6 +83,8 @@ export interface RecordListProps {
   readonly rowActions?: ReadonlyArray<'edit' | 'delete'> | undefined;
   /** A `sort` value of one field (`occurredAt`, `-occurredAt`), used until the user sorts. */
   readonly defaultSort?: string | undefined;
+  /** The shell reads it: a route asking for its slot assignments (spec p2/34 R19). */
+  readonly slots?: boolean | undefined;
   /** Sent with every request; a user's filter or search cannot replace one. */
   readonly fixedFilters?: readonly FixedFilter[] | undefined;
 }
