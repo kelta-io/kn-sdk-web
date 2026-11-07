@@ -53,7 +53,13 @@ export function objectPermission(permissions: PrincipalPermissions, collection: 
   return permissions.objectPermissions[collection] ?? ALL_ALLOWED;
 }
 
-/** A field missing from `fieldPermissions` is `VISIBLE` (spec p1/06 R27). */
+/**
+ * A field missing from `fieldPermissions` is `VISIBLE` (spec p1/06 R27). This and the helpers below
+ * are hints for the form: kn-core enforces field security (spec p2/24), so a field shown as editable
+ * can still answer `403`, and `READ_ONLY` includes restrictions derived from what a hook reads. A
+ * write sends only the changed attributes: a supplied system-maintained value is `400`, an equal
+ * one too.
+ */
 export function fieldVisibility(
   permissions: PrincipalPermissions,
   collection: string,
