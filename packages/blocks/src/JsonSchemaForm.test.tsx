@@ -45,6 +45,21 @@ function Harness({
 }
 
 describe('JsonSchemaForm', () => {
+  it('edits a formula.boolean value in the formula editor, with BOOLEAN fixed', async () => {
+    const onValue = vi.fn();
+    const schema: FormSchema = {
+      type: 'object',
+      properties: { condition: { type: 'string', title: 'Condition', 'x-kn-widget': 'formula.boolean' } },
+    };
+    renderBlock(<Harness schema={schema} initial={{ condition: 'a' }} onValue={onValue} />);
+    expect(screen.getByTestId('formula-editor')).toBeInTheDocument();
+    const select = screen.getByRole('combobox');
+    expect(select).toHaveValue('BOOLEAN');
+    expect(select).toBeDisabled();
+    await userEvent.type(screen.getByRole('textbox'), 'b');
+    expect(onValue).toHaveBeenLastCalledWith({ condition: 'ab' });
+  });
+
   it('orders fields by x-kn-order and marks a required one', () => {
     renderBlock(<Harness onValue={() => {}} />);
     const labels = screen.getAllByRole('textbox').map((box) => box.getAttribute('id'));

@@ -145,6 +145,9 @@ export function classifyError(error: unknown): ErrorClass {
         default:
           return 'other';
       }
+    case 422:
+      // A validation rule's refusal (spec p2/26): at its field, or `_record`, which no form holds.
+      return error.errors.some((e) => pointerField(e.source?.pointer) !== null) ? 'field-errors' : 'other';
     case 503:
       return 'busy';
     default:
@@ -153,7 +156,7 @@ export function classifyError(error: unknown): ErrorClass {
 }
 
 /**
- * The field errors of a `400` (or a `409` `UNIQUE_VIOLATION`): `/data/attributes/<f>` and
+ * The field errors of a `400`, a `422` or a `409` `UNIQUE_VIOLATION`: `/data/attributes/<f>` and
  * `/data/relationships/<f>/…` → the messages for `<f>`; every other error goes to `summary`.
  */
 export function fieldErrors(error: ApiError): { fields: Record<string, string[]>; summary: string[] } {

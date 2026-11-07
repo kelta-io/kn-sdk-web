@@ -1,0 +1,102 @@
+{
+  "$id": "https://schemas.kelta.io/kn-protocol/schemas/config/types/validation-rules.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Rules a write of a user collection must pass (spec p2/26). A rule is a boolean formula that is true when the record is invalid. Rules belong to their collection's definition and go with it.",
+  "properties": {
+    "active": {
+      "default": true,
+      "description": "An inactive rule is skipped everywhere.",
+      "title": "active",
+      "type": "boolean",
+      "x-kn-field-type": "BOOLEAN",
+      "x-kn-order": 3
+    },
+    "collectionId": {
+      "description": "The user collection the rule belongs to. Immutable.",
+      "title": "collectionId",
+      "type": "string",
+      "x-kn-field-type": "MASTER_DETAIL",
+      "x-kn-immutable": true,
+      "x-kn-order": 0,
+      "x-kn-ref": {
+        "by": "id",
+        "onDelete": "cascade",
+        "scope": "tenant",
+        "type": "collections"
+      }
+    },
+    "description": {
+      "maxLength": 500,
+      "title": "description",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 2
+    },
+    "enforceOnClient": {
+      "default": false,
+      "description": "The rule reaches forms through the collection definition.",
+      "title": "enforceOnClient",
+      "type": "boolean",
+      "x-kn-field-type": "BOOLEAN",
+      "x-kn-order": 9
+    },
+    "errorConditionFormula": {
+      "description": "A boolean formula that is true when the record is invalid.",
+      "title": "errorConditionFormula",
+      "type": "string",
+      "x-kn-field-type": "TEXT",
+      "x-kn-order": 4
+    },
+    "errorField": {
+      "description": "The active, served field the failure points at. Blank points at the record.",
+      "maxLength": 100,
+      "title": "errorField",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 6
+    },
+    "errorMessage": {
+      "description": "Served as written, with no interpolation.",
+      "maxLength": 1000,
+      "title": "errorMessage",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 5
+    },
+    "evaluateOn": {
+      "default": "CREATE_AND_UPDATE",
+      "description": "Which writes run the rule.",
+      "enum": ["CREATE", "UPDATE", "CREATE_AND_UPDATE"],
+      "title": "evaluateOn",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 7
+    },
+    "name": {
+      "description": "Unique in the collection.",
+      "maxLength": 100,
+      "title": "name",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 1
+    },
+    "severity": {
+      "default": "ERROR",
+      "description": "ERROR refuses the write. WARNING reports the rule and stores the record.",
+      "enum": ["ERROR", "WARNING"],
+      "title": "severity",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 8
+    }
+  },
+  "required": ["collectionId", "name", "errorConditionFormula", "errorMessage"],
+  "title": "Validation rules",
+  "type": "object",
+  "x-kn-display-field": "name",
+  "x-kn-natural-key": ["collectionId", "name"],
+  "x-kn-natural-key-separator": ":",
+  "x-kn-package": "core",
+  "x-kn-type": "validation-rules"
+}

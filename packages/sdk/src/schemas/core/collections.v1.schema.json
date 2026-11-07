@@ -111,6 +111,7 @@
       "maxLength": 100,
       "title": "ownerField",
       "type": "string",
+      "x-kn-access": true,
       "x-kn-field-type": "STRING",
       "x-kn-order": 12
     },
@@ -121,6 +122,7 @@
       "maxLength": 10,
       "title": "ownerScope",
       "type": "string",
+      "x-kn-access": true,
       "x-kn-field-type": "STRING",
       "x-kn-order": 13
     },
@@ -129,6 +131,7 @@
       "description": "Whether owner scoping also hides other people's records from reads; false keeps reads open and limits only writes.",
       "title": "ownerScopeReads",
       "type": "boolean",
+      "x-kn-access": true,
       "x-kn-field-type": "BOOLEAN",
       "x-kn-order": 14
     },

@@ -34,6 +34,7 @@ export { htmlText } from './html.ts';
 export {
   type FormField,
   type FormSchema,
+  type FormulaContext,
   JsonSchemaForm,
   type JsonSchemaFormProps,
 } from './JsonSchemaForm.tsx';

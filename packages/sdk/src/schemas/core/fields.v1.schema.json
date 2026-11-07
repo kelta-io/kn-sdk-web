@@ -232,6 +232,7 @@
       "title": "fieldOrder",
       "type": "integer",
       "x-kn-field-type": "INTEGER",
+      "x-kn-filled": true,
       "x-kn-order": 9
     },
     "fieldType": {
@@ -246,7 +247,8 @@
         "onDelete": "restrict",
         "scope": "tenant",
         "type": "field-types"
-      }
+      },
+      "x-kn-replace-on-change": true
     },
     "fieldTypeConfig": {
       "description": "JSON type-specific settings (currency code, formula, rollup, masking).",
@@ -312,7 +314,8 @@
         "onDelete": "restrict",
         "scope": "tenant",
         "type": "collections"
-      }
+      },
+      "x-kn-replace-on-change": true
     },
     "referenceTarget": {
       "description": "Name of the collection a relationship field points at.",

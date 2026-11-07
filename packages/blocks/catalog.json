@@ -588,6 +588,12 @@
           "type": "object",
           "x-kn-order": 3
         },
+        "returnTypeFixed": {
+          "default": false,
+          "title": "Return type is fixed",
+          "type": "boolean",
+          "x-kn-order": 7
+        },
         "sampleValues": {
           "title": "Explicit sample attributes",
           "type": "object",
@@ -649,7 +655,7 @@
       ],
       "root": "formula-editor"
     },
-    "version": "1.1.0"
+    "version": "1.2.0"
   },
   {
     "a11y": {
@@ -676,6 +682,11 @@
           "type": "boolean",
           "x-kn-order": 1
         },
+        "formula": {
+          "title": "Collection a formula widget checks against",
+          "type": "object",
+          "x-kn-order": 2
+        },
         "idPrefix": {
           "title": "Id prefix",
           "type": "string",
@@ -692,7 +703,7 @@
       "parts": [],
       "root": null
     },
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   {
     "a11y": {

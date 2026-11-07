@@ -118,6 +118,16 @@ formatting passes decimal strings directly to modern Intl; an engine lacking exa
 shows the exact source amount with its currency code instead of rounding it. Number and percent
 formatters use the same exact-string path for tenant DECIMAL types. Editing an unrelated field omits the amount.
 
+## Validation rules in forms (p2/26)
+
+`RecordForm` reads the definition's `validationRules` and `formulaTimeZone`. With rules listed it
+loads `@kn/formula` and, on submit, evaluates each rule of the event over the record as stage 8a
+will see it: on an update, the loaded record merged with the form. An `ERROR` shows at its
+`errorField`, or in the summary, and nothing is sent. A `WARNING` shows as a toast and the record
+is sent; `meta.validationWarnings` from the answer shows the same way, once per rule. A rule the
+form cannot run (the engine does not load, the rule does not compile or fails) is skipped: the
+server evaluates every rule regardless, and its `422` lands in the same places.
+
 ## Record pages (p2/34)
 
 `RecordDetail` and `RecordForm` are the default record pages and the root blocks of a view that

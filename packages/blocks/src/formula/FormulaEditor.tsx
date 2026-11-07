@@ -29,6 +29,8 @@ export interface FormulaEditorProps {
   readonly sampleValues?: Readonly<Record<string, JsonValue>>;
   /** Computed names from collection metadata; their dependency previews belong to Core. */
   readonly computedFields?: readonly string[];
+  /** The return type is the caller's: the select shows it and cannot change it. */
+  readonly returnTypeFixed?: boolean;
   readonly disabled?: boolean;
   readonly testId?: string;
 }
@@ -42,6 +44,7 @@ export function FormulaEditor({
   fieldSchema,
   sampleValues = EMPTY_VALUES,
   computedFields = NO_COMPUTED,
+  returnTypeFixed = false,
   disabled = false,
   testId = 'formula-editor',
 }: FormulaEditorProps): ReactNode {
@@ -224,7 +227,7 @@ export function FormulaEditor({
             {...aria}
             testId="formula-return-type"
             value={value.returnType}
-            disabled={disabled || fieldId !== undefined}
+            disabled={disabled || returnTypeFixed || fieldId !== undefined}
             onChange={(event) => edit({ ...value, returnType: event.target.value as FormulaDefinition['returnType'] })}
           >
             {(['TEXT', 'NUMBER', 'BOOLEAN'] as const).map((type) => (
