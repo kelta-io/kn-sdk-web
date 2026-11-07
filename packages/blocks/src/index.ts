@@ -14,11 +14,23 @@ export {
   type RouteParams,
   useBlocks,
 } from './context.tsx';
+export { FavoriteToggle, type FavoriteToggleProps } from './FavoriteToggle.tsx';
 export { FieldControl, type FieldControlProps } from './FieldControl.tsx';
 export { FieldValue, type FieldValueProps } from './FieldValue.tsx';
+export {
+  type FavoriteLink,
+  type Favorites,
+  type FavoritesRow,
+  favoritesKey,
+  hasFavorite,
+  readFavorites,
+  toggleFavorite,
+  useFavorites,
+} from './favorites.ts';
 export { type ControlParts, type ControlValue, displayValue, RENDERERS, type Renderer } from './fields.ts';
 export { FormulaEditor, type FormulaEditorProps } from './formula/FormulaEditor.tsx';
 export { htmlText } from './html.ts';
+export { MenuTree, type MenuTreeProps } from './MenuTree.tsx';
 export { blocksMessages } from './messages.ts';
 export { RecordConflictDialog, type RecordConflictDialogProps } from './RecordConflictDialog.tsx';
 export { RecordDetail, type RecordDetailProps } from './RecordDetail.tsx';

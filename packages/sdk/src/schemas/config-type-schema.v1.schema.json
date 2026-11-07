@@ -108,6 +108,10 @@
     "x-kn-personal": {
       "description": "The field (a lookup to users) that makes an item one user's: an item with a non-null value there is never in a config tree.",
       "$ref": "#/$defs/propertyName"
+    },
+    "x-kn-grants": {
+      "description": "Every item of the type grants access: a plan lists it in its access section and needs consent (spec p2/31 R21).",
+      "const": true
     }
   },
   "$defs": {
@@ -338,6 +342,18 @@
         },
         "x-kn-env": {
           "description": "Environment-specific: a config tree keeps the value in the per-environment overlay.",
+          "const": true
+        },
+        "x-kn-replace-on-change": {
+          "description": "A plan replaces the item when this attribute changes (kn-dev spec p2/31 R16). Read only by the plan.",
+          "const": true
+        },
+        "x-kn-filled": {
+          "description": "A hook fills this attribute: omitted from a file, a plan keeps the stored value (kn-dev spec p2/31 R12).",
+          "const": true
+        },
+        "x-kn-access": {
+          "description": "A change of this attribute changes access: it is an access step of a plan (kn-dev spec p2/31 R21).",
           "const": true
         },
         "x-kn-widget": {

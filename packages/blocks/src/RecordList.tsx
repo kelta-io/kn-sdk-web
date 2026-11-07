@@ -36,6 +36,7 @@ import { type MouseEvent, type ReactNode, useEffect, useMemo, useRef, useState }
 import { BlockError } from './BlockError.tsx';
 import { ConfirmDialog } from './ConfirmDialog.tsx';
 import { RouteLink, type RouteNames, useBlocks } from './context.tsx';
+import { FavoriteToggle } from './FavoriteToggle.tsx';
 import { FieldValue } from './FieldValue.tsx';
 import { collectionLabel, displayValue, isQueryable, isSortable, listColumns, objectPermission } from './fields.ts';
 import { useReferenceLabels, useRenderers } from './hooks.ts';
@@ -375,14 +376,17 @@ function RecordListBody({
       <PageHeader
         title={title ?? label}
         actions={
-          canCreate && newRoute !== undefined ? (
-            <Button asChild testId="new-button">
-              <RouteLink route={newRoute} params={{ collection }}>
-                <Icon name="plus" />
-                {t('blocks.list.new')}
-              </RouteLink>
-            </Button>
-          ) : undefined
+          <>
+            <FavoriteToggle />
+            {canCreate && newRoute !== undefined ? (
+              <Button asChild testId="new-button">
+                <RouteLink route={newRoute} params={{ collection }}>
+                  <Icon name="plus" />
+                  {t('blocks.list.new')}
+                </RouteLink>
+              </Button>
+            ) : null}
+          </>
         }
       />
       {search === null && activeFilters.length === 0 ? null : (

@@ -144,6 +144,70 @@
     "a11y": {
       "keyboard": [
         {
+          "action": "Adds or removes the favorite.",
+          "keys": "Enter, Space"
+        }
+      ],
+      "notes": "A toggle button: aria-pressed says whether the page is a favorite.",
+      "pattern": "button"
+    },
+    "category": "data",
+    "codeExport": {
+      "module": "@kn/blocks",
+      "name": "FavoriteToggle"
+    },
+    "description": "Adds a page to the caller's favorites, or removes it.",
+    "displayName": "Favorite toggle",
+    "events": [
+      {
+        "description": "The change was saved.",
+        "name": "change",
+        "payloadSchema": null
+      }
+    ],
+    "icon": "star",
+    "key": "kn.favorite-toggle",
+    "placements": [
+      "view"
+    ],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "params": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Parameters",
+          "type": "object",
+          "x-kn-bindable": true,
+          "x-kn-order": 1
+        },
+        "route": {
+          "description": "The route to favorite. Absent: the page the shell is on.",
+          "title": "Route",
+          "type": "string",
+          "x-kn-order": 0,
+          "x-kn-ref": {
+            "by": "key",
+            "onDelete": "restrict",
+            "scope": "tenant",
+            "type": "ui-routes"
+          }
+        }
+      },
+      "type": "object"
+    },
+    "slots": [],
+    "testIds": {
+      "parts": [],
+      "root": "favorite-toggle"
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [
+        {
           "action": "Edits a native input.",
           "keys": "Typing"
         },
@@ -513,6 +577,80 @@
       "root": "formula-editor"
     },
     "version": "1.1.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [
+        {
+          "action": "Moves through each item's fields and its move, indent, outdent and remove buttons.",
+          "keys": "Tab"
+        },
+        {
+          "action": "Runs the focused button.",
+          "keys": "Enter, Space"
+        }
+      ],
+      "notes": "Each control is named; a refusal shows at its item as an alert.",
+      "pattern": "tree"
+    },
+    "category": "data",
+    "codeExport": {
+      "module": "@kn/blocks",
+      "name": "MenuTree"
+    },
+    "description": "Edits one menu's item tree by keyboard, with a visible error at each item.",
+    "displayName": "Menu tree",
+    "events": [
+      {
+        "description": "The tree was saved.",
+        "name": "saved",
+        "payloadSchema": null
+      }
+    ],
+    "icon": "list",
+    "key": "kn.menu-tree",
+    "placements": [
+      "view"
+    ],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "The ui-menus row to edit.",
+          "title": "Menu",
+          "type": "string",
+          "x-kn-bindable": true,
+          "x-kn-order": 0
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "slots": [],
+    "testIds": {
+      "parts": [
+        {
+          "description": "Adds a link.",
+          "id": "menu-tree-add"
+        },
+        {
+          "description": "Adds a group.",
+          "id": "menu-tree-add-group"
+        },
+        {
+          "description": "One item.",
+          "id": "menu-tree-item-{key}"
+        },
+        {
+          "description": "Saves the tree.",
+          "id": "menu-tree-save"
+        }
+      ],
+      "root": "menu-tree"
+    },
+    "version": "1.0.0"
   },
   {
     "a11y": {
