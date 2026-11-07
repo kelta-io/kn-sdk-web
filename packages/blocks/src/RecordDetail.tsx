@@ -43,7 +43,9 @@ import {
   toControlValue,
 } from './fields.ts';
 import { type ReferenceLabels, useReferenceLabels, useRenderers } from './hooks.ts';
+import { RecordActivity, RecordVersion, type RecordVersionSelection } from './RecordActivity.tsx';
 import { RecordConflictDialog } from './RecordConflictDialog.tsx';
+import { RecordHistory } from './RecordHistory.tsx';
 import { RelatedList } from './RelatedList.tsx';
 import {
   RecordContext,
@@ -142,6 +144,13 @@ const NO_ROUTES: Partial<RouteNames> = {};
 const NO_ACTIONS: readonly string[] = [];
 const NO_TABS: readonly RecordSlotTab[] = [];
 const DETAILS_TAB = 'details';
+const HISTORY_TAB = 'history';
+
+/** `?version=N` of the page, when it names a version (spec p2/30 R20). */
+function versionParam(raw: string | null | undefined): number | null {
+  const version = Number(raw ?? '');
+  return Number.isInteger(version) && version > 0 ? version : null;
+}
 
 interface BodyProps extends Pick<RecordDetailProps, 'header' | 'body' | 'tabs' | 'rail'> {
   readonly collection: string;
@@ -176,6 +185,21 @@ function RecordDetailBody({
   const remove = useDeleteRecord(collection);
   const [confirming, setConfirming] = useState(false);
   const [openAction, setOpenAction] = useState<RecordAction | null>(null);
+  const [version, setVersion] = useState(() => versionParam(navigation.query?.('version')));
+  const [openedTab, setOpenedTab] = useState<string | undefined>(undefined);
+  const { onTabChange } = page;
+  const selection = useMemo<RecordVersionSelection>(
+    () => ({
+      version,
+      open: (number) => {
+        setVersion(number);
+        setOpenedTab(HISTORY_TAB);
+        onTabChange?.(HISTORY_TAB);
+      },
+      back: () => setVersion(null),
+    }),
+    [version, onTabChange],
+  );
   const canEdit = !schema.readOnly && allowed.canEdit;
   const editRoute = routes.edit;
   const listRoute = routes.list;
@@ -270,12 +294,27 @@ function RecordDetailBody({
     </>
   );
   const slotRail = page.rail;
-  const slotTabs = page.tabs ?? NO_TABS;
+  const tracked = schema.trackHistory === true;
+  const slotTabs = useMemo(
+    () => [
+      ...(page.tabs ?? NO_TABS),
+      ...(tracked ? [{ name: HISTORY_TAB, label: t('blocks.history.tab'), content: <RecordHistory /> }] : []),
+    ],
+    [page.tabs, tracked, t],
+  );
   const content =
     tabs === undefined && slotTabs.length === 0 ? (
       main
     ) : (
-      <RecordTabs own={tabs} slotTabs={slotTabs} tab={page.tab} onTabChange={page.onTabChange}>
+      <RecordTabs
+        own={tabs}
+        slotTabs={slotTabs}
+        tab={page.tab ?? openedTab}
+        onTabChange={(name) => {
+          setOpenedTab(undefined);
+          page.onTabChange?.(name);
+        }}
+      >
         {main}
       </RecordTabs>
     );
@@ -283,28 +322,27 @@ function RecordDetailBody({
     <Page testId="record-detail">
       <RecordContext.Provider value={context}>
         <RecordPageChildren>
-          {header === undefined ? (
-            <PageHeader title={displayValue(record, schema)} actions={headerActions} />
-          ) : (
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div className="min-w-0 flex-1">{header}</div>
-              <div className="flex flex-wrap items-center gap-2">{headerActions}</div>
-            </div>
-          )}
-          {rail === undefined && slotRail === undefined ? (
-            content
-          ) : (
+          <RecordVersion.Provider value={selection}>
+            {header === undefined ? (
+              <PageHeader title={displayValue(record, schema)} actions={headerActions} />
+            ) : (
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="min-w-0 flex-1">{header}</div>
+                <div className="flex flex-wrap items-center gap-2">{headerActions}</div>
+              </div>
+            )}
             <WithRail
               rail={
                 <>
                   {rail}
                   {slotRail}
+                  <RecordActivity />
                 </>
               }
             >
               {content}
             </WithRail>
-          )}
+          </RecordVersion.Provider>
         </RecordPageChildren>
       </RecordContext.Provider>
       <ConfirmDialog

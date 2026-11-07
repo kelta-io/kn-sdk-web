@@ -23,6 +23,8 @@ export interface BlocksNavigation {
   recordRoute?(collection: string, id: string): { readonly route: string; readonly params: RouteParams } | null;
   /** The page the shell is on, for `kn.favorite-toggle`. Without it the toggle renders nothing. */
   current?(): { readonly route: string; readonly params: RouteParams } | null;
+  /** A query parameter of the page the shell is on (spec p2/30 R20). */
+  query?(name: string): string | null;
 }
 
 export interface RecordActionProps {

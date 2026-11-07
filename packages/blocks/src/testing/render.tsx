@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { type Mock, vi } from 'vitest';
 import type { BlocksNavigation, ClientSettings, RecordAction } from '../context.tsx';
 import { blocksMessages } from '../messages.ts';
+import { RecordPageProvider } from '../record-page.tsx';
 import type { FakeServer } from './fakeServer.ts';
 import { FakeBlocks, sampleServer } from './harness.tsx';
 
@@ -24,6 +25,10 @@ export function renderBlock(
     readonly recordActions?: Readonly<Record<string, RecordAction>>;
     readonly recordRoute?: BlocksNavigation['recordRoute'];
     readonly settings?: ClientSettings;
+    /** The page's query parameters. */
+    readonly query?: Readonly<Record<string, string>>;
+    /** The host route's open tab. */
+    readonly tab?: string;
   } = {},
 ): RenderedBlock {
   const server = options.server ?? sampleServer();
@@ -32,6 +37,7 @@ export function renderBlock(
     href: (route, params) => `/${route}/${Object.values(params ?? {}).join('/')}`,
     navigate,
     ...(options.recordRoute === undefined ? {} : { recordRoute: options.recordRoute }),
+    query: (name) => options.query?.[name] ?? null,
   };
   const result = render(
     <I18nProvider messages={MESSAGES}>
@@ -42,7 +48,7 @@ export function renderBlock(
         recordActions={options.recordActions}
         settings={options.settings}
       >
-        {ui}
+        {options.tab === undefined ? ui : <RecordPageProvider tab={options.tab}>{ui}</RecordPageProvider>}
       </FakeBlocks>
       <Toaster />
     </I18nProvider>,
