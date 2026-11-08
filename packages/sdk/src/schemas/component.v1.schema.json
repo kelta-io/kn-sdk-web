@@ -63,6 +63,12 @@
       "enum": ["setup", null],
       "description": "`setup`: the component's code ships in the setup bundle (kn-dev spec p2/33 C7, generated from `mfe/setup/exposes.json`). A view of area `app` may not hold one (`VIEW_SETUP_CODE`, spec p2/41), and the runtime loads it only under a setup route. Absent or null: the shell's own code."
     },
+    "authorPermission": {
+      "type": ["string", "null"],
+      "maxLength": 100,
+      "pattern": "^[A-Z][A-Z0-9_]*$",
+      "description": "The system permission an author must hold now to place the component or record action (kn-dev spec p2/41 R16, author limits): on a create, `PATCH`, revert or apply of `ui-views`, `ui-routes` or `ui-slot-assignments` that adds or changes a view node, a view `actions` entry, a route `target` or a slot `target` naming this key, core refuses a caller without it (`403 VIEW_AUTHOR_NOT_PERMITTED`, pointer at the node or target). It grants the viewer nothing. Absent or null: no extra permission. A prop marked `x-kn-writes` adds the named collection's or config type's `writePermission` to the check."
+    },
     "codeExport": {
       "anyOf": [
         {
@@ -139,7 +145,7 @@
       }
     },
     "prop": {
-      "description": "One prop (or a nested value) in the props dialect: a JSON Schema 2020-12 subset with no `$ref`, `if`/`then`, `allOf`, `oneOf` or `patternProperties`, plus the x-kn- annotations of config type schemas (`x-kn-ref`, `x-kn-widget`, `x-kn-order`) and `x-kn-bindable`. Every x-kn- keyword is an annotation: it never changes what validates.",
+      "description": "One prop (or a nested value) in the props dialect: a JSON Schema 2020-12 subset with no `$ref`, `if`/`then`, `allOf`, `oneOf` or `patternProperties`, plus the x-kn- annotations of config type schemas (`x-kn-ref`, `x-kn-widget`, `x-kn-order`), `x-kn-bindable` and `x-kn-writes` (kn-dev spec p2/41 R16). Every x-kn- keyword is an annotation: it never changes what validates.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -252,6 +258,10 @@
           "type": "integer",
           "minimum": 0,
           "description": "The prop's position in the inspector, from 0."
+        },
+        "x-kn-writes": {
+          "enum": ["collection", "configType"],
+          "description": "The prop's literal value names what the component writes (kn-dev spec p2/41 R16): `collection` a collection name, `configType` a config type name. An author who places the component with a literal value must pass that collection's or type's `writePermission`; a value given by a binding needs `MODIFY_ALL_DATA`. A string prop only. An annotation: it never changes what validates."
         },
         "x-kn-bindable": {
           "const": true,

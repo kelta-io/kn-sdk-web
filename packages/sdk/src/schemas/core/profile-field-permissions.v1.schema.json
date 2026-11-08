@@ -2,7 +2,7 @@
   "$id": "https://schemas.kelta.io/kn-protocol/schemas/config/types/profile-field-permissions.v1.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
-  "description": "One field's visibility for a profile (spec p2/04 → Grants): VISIBLE (read and write), READ_ONLY or HIDDEN. At most one row per profile and field.",
+  "description": "One field's visibility for a profile (spec p2/04 → Grants; kn-dev spec p2/24 enforces it): VISIBLE (read and write), READ_ONLY or HIDDEN. At most one row per profile and field.",
   "properties": {
     "fieldId": {
       "description": "The field.",
