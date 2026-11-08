@@ -210,7 +210,7 @@ function fixedDiagnostics(transport) {
 	}
 }
 var manifest_default = {
-	sourceCommit: "9d80b35d5a1dfe006243e2decaf67d0ce7bec24c",
+	sourceCommit: "098d126dc6df94f457bf35f8f4f2680aafde47fe",
 	engineVersion: "1.0.0",
 	tzdbVersion: "2026e",
 	rustc: "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
@@ -218,7 +218,7 @@ var manifest_default = {
 	files: {
 		"core_formula_wasm.d.ts": "4659bd3d297ce0626a63c46a5d42757e731c5dfdab94a1ffc58b8b9331551a6c",
 		"core_formula_wasm.js": "7aabd218a1a4338b9915b601c673679c9f29835b2305187f3368ad9ed4f0a691",
-		"core_formula_wasm_bg.wasm": "ffac9c72afb3af75cc80506f074a7bc228ed70ba9930e5eb531637fa3ae44584",
+		"core_formula_wasm_bg.wasm": "3124932d6f2228914fc7f138d898ed64fcff363d542618f0cb779793febf5a59",
 		"core_formula_wasm_bg.wasm.d.ts": "8c02eab23e4709f7055974b8dcc94b05ea768df1f1c08bd161d2825e8aa4bec2"
 	},
 	wasmBytes: 2581561,
