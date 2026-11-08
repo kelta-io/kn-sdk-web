@@ -29,14 +29,14 @@ The browser requires the approved shell CSP `script-src 'self' 'wasm-unsafe-eval
 Run `pnpm run build:formula-node` after facade changes and commit the generated Node entry/declarations. `pnpm run check:formula-node` verifies byte freshness; installed-package tests pack and install the actual package without React and check NodeNext declarations and exact asset hashes.
 
 The committed WASM cohort comes from coherent Core main
-`ab87c94a8f2cd7f2b85824dd890dacfb249eb181` (v0.34.2): native main workflow `42464186310`
-(successful) and WASM main workflow `42464186027`,
-artifact `13610229223`. The strict candidate reader
+`9d80b35d5a1dfe006243e2decaf67d0ce7bec24c` (v0.35.0): native main workflow `42494494168`
+(successful) and WASM main workflow `42494490081`,
+artifact `13622408427`. The strict candidate reader
 verified exact main ancestry, actual checkout and successful attempt, artifact origin and
 timestamps, the closed seven-file producer bundle, hashes and all 365 fixed vectors before
 copying its six package assets/proofs. The private producer `package.json` is excluded.
-The fresh producer emitted identical engine/glue/conformance bytes for this metadata/authz-only
-Core changes; the new source manifest is copied from that producer, never hand-relabeled.
+The fresh producer emitted identical glue and conformance bytes and a new engine binary for
+this Core release; the new source manifest is copied from that producer, never hand-relabeled.
 The Private Node candidate needs successful TypeScript and Browser jobs on its exact main commit;
 if a push's change detection skips them (observed for the Core 6292987 refresh merge), land a
 follow-up change so a full CI run exists for the commit the candidate names.
