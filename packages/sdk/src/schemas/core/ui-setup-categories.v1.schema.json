@@ -2,7 +2,7 @@
   "$id": "https://schemas.kelta.io/kn-protocol/schemas/config/types/ui-setup-categories.v1.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
-  "description": "The setup hub's categories (spec p1/11 → Setup hub). Read-only in Phase 1: the core package seeds them; later slices add theirs with their routes.",
+  "description": "The setup hub's categories (spec p1/11 → Setup hub; spec p2/41 C8): the core package seeds them and a tenant edits them, adds its own, and reverts them. A category a route names cannot be deleted, and its name never changes.",
   "properties": {
     "description": {
       "description": "What the category holds.",
@@ -43,6 +43,7 @@
       "title": "name",
       "type": "string",
       "x-kn-field-type": "STRING",
+      "x-kn-immutable": true,
       "x-kn-order": 0,
       "x-kn-unique": true
     },
@@ -57,7 +58,6 @@
       "x-kn-order": 5
     }
   },
-  "readOnly": true,
   "required": ["name", "displayName", "group"],
   "title": "UI setup categories",
   "type": "object",

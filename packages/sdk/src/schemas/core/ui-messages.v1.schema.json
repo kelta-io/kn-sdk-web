@@ -1,0 +1,51 @@
+{
+  "$id": "https://schemas.kelta.io/kn-protocol/schemas/config/types/ui-messages.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Admin and app copy, per locale (spec p2/41 → Copy). The core package seeds the setup copy from kn-shell's mfe/setup/messages/en.json; a tenant edits a packaged row, adds a locale variant of a packaged key, or adds keys under tenant. and label. (label.<type>.<natural key>.<field> retitles a ui-* row in the manifest). GET /api/ui/messages serves the caller's catalog: area app for everyone, area setup only with setup access.",
+  "properties": {
+    "area": {
+      "default": "setup",
+      "description": "setup copy reaches only callers with setup access; app copy reaches every member.",
+      "enum": ["setup", "app"],
+      "title": "area",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 2
+    },
+    "key": {
+      "description": "The message key block code passes to t(). A key the package does not ship starts tenant. or label. (messageKeyReserved). Immutable.",
+      "maxLength": 120,
+      "pattern": "^[a-z][a-zA-Z0-9]*(\\.[a-zA-Z0-9-]+)+$",
+      "title": "key",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-immutable": true,
+      "x-kn-order": 0
+    },
+    "locale": {
+      "description": "The locale. Authored spelling is kept; the variants of a key are unique ignoring case. Immutable.",
+      "maxLength": 20,
+      "pattern": "^[a-z]{2,3}([_-][A-Za-z0-9]{2,8})*$",
+      "title": "locale",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-immutable": true,
+      "x-kn-order": 1
+    },
+    "text": {
+      "description": "Plain text, never HTML: a string, or a plural map (zero, one, two, few, many, other) that holds other; each text at most 2000 characters. A key with a packaged row keeps exactly the packaged text's {placeholders} (messagePlaceholders).",
+      "title": "text",
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 3
+    }
+  },
+  "required": ["key", "locale", "text"],
+  "title": "UI messages",
+  "type": "object",
+  "x-kn-display-field": "key",
+  "x-kn-natural-key": ["key", "locale"],
+  "x-kn-natural-key-separator": ":",
+  "x-kn-package": "core",
+  "x-kn-type": "ui-messages"
+}

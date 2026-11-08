@@ -118,7 +118,6 @@
     "ownerScope": {
       "default": "NONE",
       "description": "Who sees and changes only their own records: NONE, PORTAL (portal members) or ALL (everyone without View/Modify All Data).",
-      "enum": ["NONE", "PORTAL", "ALL"],
       "maxLength": 10,
       "title": "ownerScope",
       "type": "string",

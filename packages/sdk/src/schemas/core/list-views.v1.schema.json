@@ -1,0 +1,370 @@
+{
+  "$defs": {
+    "list-view-columns.v1": {
+      "$id": "https://schemas.kelta.io/kn-protocol/schemas/ui/list-view-columns.v1.schema.json",
+      "description": "A list view's columns (kn-dev spec p2/28), in display order: 1 to 50 unique field names of the view's collection. Each name references a field of that collection (`x-kn-ref` within `collectionId`): a shared view's column cannot be deleted (`409 IN_USE`); a personal view's reference does not restrict (spec p2/22 P5), and a missing column is left out when the list renders.",
+      "items": {
+        "maxLength": 100,
+        "minLength": 1,
+        "pattern": "^[a-zA-Z][a-zA-Z0-9_]*$",
+        "type": "string",
+        "x-kn-ref": {
+          "by": "key",
+          "onDelete": "restrict",
+          "scope": "tenant",
+          "type": "fields",
+          "within": {
+            "attribute": "collectionId"
+          }
+        }
+      },
+      "maxItems": 50,
+      "minItems": 1,
+      "title": "List view columns v1 (the columns of a list-views row)",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "list-view-filters.v1": {
+      "$id": "https://schemas.kelta.io/kn-protocol/schemas/ui/list-view-filters.v1.schema.json",
+      "description": "A list view's filter conditions (kn-dev spec p2/28), all ANDed, at most 20. Each is one condition of the list grammar (kn-dev spec p1/08, p2/03): `field` a field of the view's collection, `op` an operator its type accepts, `value` the operand as the list request sends it (a scalar, or an array for `in` and the many-string operators). kn-core runs each through the list grammar's own parser at write, with a `source.pointer` per failure, so a saved view holds only what a list request can send. A value is config text, readable by everyone who can read a shared view: never a place for a secret.",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_]*$",
+            "type": "string",
+            "x-kn-ref": {
+              "by": "key",
+              "onDelete": "restrict",
+              "scope": "tenant",
+              "type": "fields",
+              "within": {
+                "attribute": "collectionId"
+              }
+            }
+          },
+          "op": {
+            "description": "A list grammar operator (eq, neq, gt, gte, lt, lte, in, contains, startsWith, isnull, …).",
+            "maxLength": 30,
+            "minLength": 1,
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": ["string", "number", "boolean"]
+              },
+              {
+                "items": {
+                  "type": ["string", "number", "boolean"]
+                },
+                "maxItems": 500,
+                "type": "array"
+              }
+            ],
+            "description": "The operand: a string, number or boolean, or an array of strings for a list operator."
+          }
+        },
+        "required": ["field", "op", "value"],
+        "type": "object"
+      },
+      "maxItems": 20,
+      "title": "List view filters v1 (the filters of a list-views row)",
+      "type": "array"
+    },
+    "list-view-modes.v1": {
+      "$id": "https://schemas.kelta.io/kn-protocol/schemas/ui/list-view-modes.v1.schema.json",
+      "additionalProperties": false,
+      "description": "Per-mode settings of a list view (kn-dev spec p2/28): only the section for the row's `mode` is read; the others are kept so a switch back keeps them. Every field name references a field of the view's collection. kn-core checks the types at write: `laneField` a `PICKLIST`, `dateField` a `DATE` or `DATETIME`, `imageField` a `URL`. An absent field defaults in the client: the first readable field of the needed type.",
+      "properties": {
+        "calendar": {
+          "additionalProperties": false,
+          "properties": {
+            "dateField": {
+              "maxLength": 100,
+              "minLength": 1,
+              "pattern": "^[a-zA-Z][a-zA-Z0-9_]*$",
+              "type": "string",
+              "x-kn-ref": {
+                "by": "key",
+                "onDelete": "restrict",
+                "scope": "tenant",
+                "type": "fields",
+                "within": {
+                  "attribute": "collectionId"
+                }
+              }
+            }
+          },
+          "type": "object"
+        },
+        "gallery": {
+          "additionalProperties": false,
+          "properties": {
+            "cardFields": {
+              "items": {
+                "maxLength": 100,
+                "minLength": 1,
+                "pattern": "^[a-zA-Z][a-zA-Z0-9_]*$",
+                "type": "string",
+                "x-kn-ref": {
+                  "by": "key",
+                  "onDelete": "restrict",
+                  "scope": "tenant",
+                  "type": "fields",
+                  "within": {
+                    "attribute": "collectionId"
+                  }
+                }
+              },
+              "maxItems": 4,
+              "type": "array",
+              "uniqueItems": true
+            },
+            "imageField": {
+              "maxLength": 100,
+              "minLength": 1,
+              "pattern": "^[a-zA-Z][a-zA-Z0-9_]*$",
+              "type": "string",
+              "x-kn-ref": {
+                "by": "key",
+                "onDelete": "restrict",
+                "scope": "tenant",
+                "type": "fields",
+                "within": {
+                  "attribute": "collectionId"
+                }
+              }
+            },
+            "titleField": {
+              "maxLength": 100,
+              "minLength": 1,
+              "pattern": "^[a-zA-Z][a-zA-Z0-9_]*$",
+              "type": "string",
+              "x-kn-ref": {
+                "by": "key",
+                "onDelete": "restrict",
+                "scope": "tenant",
+                "type": "fields",
+                "within": {
+                  "attribute": "collectionId"
+                }
+              }
+            }
+          },
+          "type": "object"
+        },
+        "kanban": {
+          "additionalProperties": false,
+          "properties": {
+            "cardFields": {
+              "items": {
+                "maxLength": 100,
+                "minLength": 1,
+                "pattern": "^[a-zA-Z][a-zA-Z0-9_]*$",
+                "type": "string",
+                "x-kn-ref": {
+                  "by": "key",
+                  "onDelete": "restrict",
+                  "scope": "tenant",
+                  "type": "fields",
+                  "within": {
+                    "attribute": "collectionId"
+                  }
+                }
+              },
+              "maxItems": 3,
+              "type": "array",
+              "uniqueItems": true
+            },
+            "laneField": {
+              "maxLength": 100,
+              "minLength": 1,
+              "pattern": "^[a-zA-Z][a-zA-Z0-9_]*$",
+              "type": "string",
+              "x-kn-ref": {
+                "by": "key",
+                "onDelete": "restrict",
+                "scope": "tenant",
+                "type": "fields",
+                "within": {
+                  "attribute": "collectionId"
+                }
+              }
+            }
+          },
+          "type": "object"
+        }
+      },
+      "title": "List view modes v1 (the modeConfig of a list-views row)",
+      "type": "object"
+    },
+    "list-view-sort.v1": {
+      "$id": "https://schemas.kelta.io/kn-protocol/schemas/ui/list-view-sort.v1.schema.json",
+      "description": "A list view's sort levels (kn-dev spec p2/28), first level first, at most 5: the list request's `sort=a,-b`. Each `field` is a sortable field of the view's collection.",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "direction": {
+            "enum": ["asc", "desc"]
+          },
+          "field": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_]*$",
+            "type": "string",
+            "x-kn-ref": {
+              "by": "key",
+              "onDelete": "restrict",
+              "scope": "tenant",
+              "type": "fields",
+              "within": {
+                "attribute": "collectionId"
+              }
+            }
+          }
+        },
+        "required": ["field", "direction"],
+        "type": "object"
+      },
+      "maxItems": 5,
+      "title": "List view sort v1 (the sort of a list-views row)",
+      "type": "array"
+    }
+  },
+  "$id": "https://schemas.kelta.io/kn-protocol/schemas/config/types/list-views.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "A saved query of one collection (spec p2/28): columns, filters, sort, page size, grouping and a mode. A row without an owner is a shared view, authored with MANAGE_LISTVIEWS; a row with one is that user's saved view, reached only through /api/me/list-views. A shared view is read by everyone who may read its collection.",
+  "properties": {
+    "collectionId": {
+      "description": "The collection the view lists. Immutable; deleting the collection deletes its views.",
+      "title": "collectionId",
+      "type": "string",
+      "x-kn-field-type": "MASTER_DETAIL",
+      "x-kn-immutable": true,
+      "x-kn-order": 0,
+      "x-kn-ref": {
+        "by": "id",
+        "onDelete": "cascade",
+        "scope": "tenant",
+        "type": "collections"
+      }
+    },
+    "columns": {
+      "$ref": "https://schemas.kelta.io/kn-protocol/schemas/ui/list-view-columns.v1.schema.json",
+      "description": "1 to 50 unique field names, in order (kn-protocol list-view-columns.v1).",
+      "title": "columns",
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 4
+    },
+    "displayName": {
+      "description": "The view selector's label.",
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "displayName",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 2
+    },
+    "filters": {
+      "$ref": "https://schemas.kelta.io/kn-protocol/schemas/ui/list-view-filters.v1.schema.json",
+      "default": [],
+      "description": "Conditions of the list grammar, all ANDed, at most 20 (kn-protocol list-view-filters.v1). A value is config text: never a place for a secret.",
+      "title": "filters",
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 5
+    },
+    "groupBy": {
+      "description": "One sortable field the rows group by.",
+      "maxLength": 100,
+      "title": "groupBy",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 8,
+      "x-kn-ref": {
+        "by": "key",
+        "onDelete": "restrict",
+        "scope": "tenant",
+        "type": "fields",
+        "within": {
+          "attribute": "collectionId"
+        }
+      }
+    },
+    "isDefault": {
+      "default": false,
+      "description": "The view a clean URL opens: at most one per collection and owner. A personal default wins over the shared one.",
+      "title": "isDefault",
+      "type": "boolean",
+      "x-kn-field-type": "BOOLEAN",
+      "x-kn-order": 3
+    },
+    "mode": {
+      "default": "table",
+      "description": "The renderer a user starts in. A user's switch is their own ui.list.mode-choices value.",
+      "enum": ["table", "kanban", "calendar", "gallery"],
+      "title": "mode",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 9
+    },
+    "modeConfig": {
+      "$ref": "https://schemas.kelta.io/kn-protocol/schemas/ui/list-view-modes.v1.schema.json",
+      "description": "Per-mode fields (kn-protocol list-view-modes.v1); only the section for mode is read.",
+      "title": "modeConfig",
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 10
+    },
+    "name": {
+      "description": "Unique in the collection, per owner; what a page's `view` prop names.",
+      "maxLength": 100,
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "title": "name",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 1
+    },
+    "ownerId": {
+      "description": "The user of a personal view; null on a shared view. The server sets it.",
+      "title": "ownerId",
+      "type": "string",
+      "x-kn-field-type": "LOOKUP",
+      "x-kn-order": 11,
+      "x-kn-ref": {
+        "by": "id",
+        "onDelete": "restrict",
+        "scope": "tenant",
+        "type": "users"
+      }
+    },
+    "pageSize": {
+      "description": "Rows per page: 1 to the largest ui.list.page-sizes value. Null uses query.page-size.default.",
+      "maximum": 2147483647,
+      "minimum": 1,
+      "title": "pageSize",
+      "type": "integer",
+      "x-kn-field-type": "INTEGER",
+      "x-kn-order": 7
+    },
+    "sort": {
+      "$ref": "https://schemas.kelta.io/kn-protocol/schemas/ui/list-view-sort.v1.schema.json",
+      "default": [],
+      "description": "Sort levels, first level first, at most 5 (kn-protocol list-view-sort.v1).",
+      "title": "sort",
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 6
+    }
+  },
+  "required": ["collectionId", "name", "displayName", "columns"],
+  "title": "List views",
+  "type": "object",
+  "x-kn-display-field": "displayName",
+  "x-kn-natural-key": ["collectionId", "name"],
+  "x-kn-natural-key-separator": ":",
+  "x-kn-package": "core",
+  "x-kn-personal": "ownerId",
+  "x-kn-type": "list-views"
+}
