@@ -17,14 +17,14 @@
       "description": "Qualified fields (`<collection>.<field>`) whose values this permission's route serves as stored copies. A profile with any of them HIDDEN loses the permission (kn-dev spec p2/24 → Copies). Refused on a permission a collection names in readPermission or writePermission.",
       "title": "copies",
       "x-kn-field-type": "JSON",
-      "x-kn-order": 7
+      "x-kn-order": 8
     },
     "dataActions": {
       "default": [],
       "description": "The record actions (read, create, edit, delete) holding the permission grants on every data collection.",
       "title": "dataActions",
       "x-kn-field-type": "JSON",
-      "x-kn-order": 6
+      "x-kn-order": 7
     },
     "description": {
       "description": "The editor's help text.",
@@ -60,6 +60,14 @@
       "type": "boolean",
       "x-kn-field-type": "BOOLEAN",
       "x-kn-order": 5
+    },
+    "setupGrade": {
+      "default": false,
+      "description": "True: a setup route may list it, and holding it can open setup (kn-dev spec p2/41 → Setup-grade permissions). False on the permissions ordinary users hold. Code reads the flag from the embedded catalog, never from this row.",
+      "title": "setupGrade",
+      "type": "boolean",
+      "x-kn-field-type": "BOOLEAN",
+      "x-kn-order": 6
     },
     "sortOrder": {
       "description": "Order inside the category; null sorts last, then by name.",

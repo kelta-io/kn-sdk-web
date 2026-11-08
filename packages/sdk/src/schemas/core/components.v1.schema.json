@@ -91,7 +91,7 @@
         },
         "prop": {
           "additionalProperties": false,
-          "description": "One prop (or a nested value) in the props dialect: a JSON Schema 2020-12 subset with no `$ref`, `if`/`then`, `allOf`, `oneOf` or `patternProperties`, plus the x-kn- annotations of config type schemas (`x-kn-ref`, `x-kn-widget`, `x-kn-order`) and `x-kn-bindable`. Every x-kn- keyword is an annotation: it never changes what validates.",
+          "description": "One prop (or a nested value) in the props dialect: a JSON Schema 2020-12 subset with no `$ref`, `if`/`then`, `allOf`, `oneOf` or `patternProperties`, plus the x-kn- annotations of config type schemas (`x-kn-ref`, `x-kn-widget`, `x-kn-order`), `x-kn-bindable` and `x-kn-writes` (kn-dev spec p2/41 R16). Every x-kn- keyword is an annotation: it never changes what validates.",
           "properties": {
             "additionalProperties": {
               "anyOf": [
@@ -206,6 +206,10 @@
               "maxLength": 100,
               "pattern": "^[a-z][a-zA-Z0-9.-]*$",
               "type": "string"
+            },
+            "x-kn-writes": {
+              "description": "The prop's literal value names what the component writes (kn-dev spec p2/41 R16): `collection` a collection name, `configType` a config type name. An author who places the component with a literal value must pass that collection's or type's `writePermission`; a value given by a binding needs `MODIFY_ALL_DATA`. A string prop only. An annotation: it never changes what validates.",
+              "enum": ["collection", "configType"]
             }
           },
           "type": "object"
@@ -316,6 +320,12 @@
       "properties": {
         "a11y": {
           "$ref": "#/$defs/a11y"
+        },
+        "authorPermission": {
+          "description": "The system permission an author must hold now to place the component or record action (kn-dev spec p2/41 R16, author limits): on a create, `PATCH`, revert or apply of `ui-views`, `ui-routes` or `ui-slot-assignments` that adds or changes a view node, a view `actions` entry, a route `target` or a slot `target` naming this key, core refuses a caller without it (`403 VIEW_AUTHOR_NOT_PERMITTED`, pointer at the node or target). It grants the viewer nothing. Absent or null: no extra permission. A prop marked `x-kn-writes` adds the named collection's or config type's `writePermission` to the check.",
+          "maxLength": 100,
+          "pattern": "^[A-Z][A-Z0-9_]*$",
+          "type": ["string", "null"]
         },
         "bundle": {
           "description": "`setup`: the component's code ships in the setup bundle (kn-dev spec p2/33 C7, generated from `mfe/setup/exposes.json`). A view of area `app` may not hold one (`VIEW_SETUP_CODE`, spec p2/41), and the runtime loads it only under a setup route. Absent or null: the shell's own code.",
@@ -564,9 +574,25 @@
             "type": {
               "enum": ["string", "integer", "number", "boolean", "array"]
             },
+            "writeOnly": {
+              "const": true,
+              "description": "A tenant `secret` field (spec p2/21): the item form takes a value, no read serves one."
+            },
+            "x-kn-access": {
+              "const": true,
+              "description": "A change of this attribute changes access: it is an access step of a plan (kn-dev spec p2/31 R21)."
+            },
+            "x-kn-classification": {
+              "description": "How sensitive the value is (spec p2/21). Absent on an unclassified field.",
+              "enum": ["pii", "sensitive", "secret"]
+            },
             "x-kn-derived": {
               "const": true,
               "description": "Computed from other attributes: a body may send it only with the computed value; never in the item form."
+            },
+            "x-kn-encrypted": {
+              "const": true,
+              "description": "The stored value is ciphertext (spec p2/21). `x-kn-operators` is then empty."
             },
             "x-kn-env": {
               "const": true,
@@ -576,6 +602,10 @@
               "description": "The field-types catalog key.",
               "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
               "type": "string"
+            },
+            "x-kn-filled": {
+              "const": true,
+              "description": "A hook fills this attribute: omitted from a file, a plan keeps the stored value (kn-dev spec p2/31 R12)."
             },
             "x-kn-immutable": {
               "const": true
@@ -607,6 +637,10 @@
             },
             "x-kn-ref": {
               "$ref": "#/$defs/ref"
+            },
+            "x-kn-replace-on-change": {
+              "const": true,
+              "description": "A plan replaces the item when this attribute changes (kn-dev spec p2/31 R16). Read only by the plan."
             },
             "x-kn-schema-from": {
               "$ref": "#/$defs/schemaFrom"
@@ -804,6 +838,10 @@
         "x-kn-display-field": {
           "$ref": "#/$defs/propertyName"
         },
+        "x-kn-grants": {
+          "const": true,
+          "description": "Every item of the type grants access: a plan lists it in its access section and needs consent (spec p2/31 R21)."
+        },
         "x-kn-natural-key": {
           "description": "The fields whose values compose an item's natural key (spec p1/03 R30).",
           "items": {
@@ -858,7 +896,16 @@
       "description": "a11y",
       "title": "a11y",
       "x-kn-field-type": "JSON",
-      "x-kn-order": 13
+      "x-kn-order": 14
+    },
+    "authorPermission": {
+      "description": "The permission an author must hold now to place the component or record action in a view, a route target or a slot assignment (kn-dev spec p2/41 R16). Absent: no permission beyond authoring.",
+      "maxLength": 100,
+      "pattern": "^[A-Z][A-Z0-9_]*$",
+      "title": "authorPermission",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 12
     },
     "bundle": {
       "description": "`setup` when the component's code is the setup bundle's: a view of area app may not hold it (spec p2/29). Absent: the shell's own.",
@@ -953,7 +1000,7 @@
       "description": "testIds",
       "title": "testIds",
       "x-kn-field-type": "JSON",
-      "x-kn-order": 12
+      "x-kn-order": 13
     },
     "version": {
       "description": "The component's contract version (semver).",
