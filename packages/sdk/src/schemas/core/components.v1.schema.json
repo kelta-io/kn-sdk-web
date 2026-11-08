@@ -523,11 +523,34 @@
               }
             }
           ],
-          "description": "One field of the type. JSON fields have no `type`: any JSON value, or a `$ref` to an embedded kn-protocol schema, or `x-kn-schema-from`.",
+          "dependentRequired": {
+            "anyOf": ["x-kn-computed"],
+            "x-kn-computed": ["readOnly", "x-kn-formula-return-type"],
+            "x-kn-formula-return-type": ["x-kn-computed"]
+          },
+          "description": "One field of the type. JSON fields have no `type`: any JSON value, or a `$ref` to an embedded kn-protocol schema, or `x-kn-schema-from`. A formula field (kn-dev spec p2/16 C4) is `readOnly` and `x-kn-computed`, and its result may be null: a TEXT or BOOLEAN result is a `type` pair with `null`, a NUMBER result the `anyOf` of a number, a numeric string and null.",
           "properties": {
             "$ref": {
               "pattern": "^https://schemas\\.kelta\\.io/",
               "type": "string"
+            },
+            "anyOf": {
+              "description": "A formula's nullable NUMBER result: a number, a normalized numeric string (`x-kn-numeric-string`) and null.",
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "pattern": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "enum": ["number", "string", "null"]
+                  }
+                },
+                "required": ["type"],
+                "type": "object"
+              },
+              "minItems": 2,
+              "type": "array"
             },
             "contentMediaType": {
               "pattern": "^[a-z]+/[a-zA-Z0-9.+-]+$",
@@ -572,7 +595,25 @@
               "type": "string"
             },
             "type": {
-              "enum": ["string", "integer", "number", "boolean", "array"]
+              "anyOf": [
+                {
+                  "enum": ["string", "integer", "number", "boolean", "array"]
+                },
+                {
+                  "description": "A formula's nullable TEXT or BOOLEAN result.",
+                  "items": false,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "enum": ["string", "boolean"]
+                    },
+                    {
+                      "const": "null"
+                    }
+                  ],
+                  "type": "array"
+                }
+              ]
             },
             "writeOnly": {
               "const": true,
@@ -585,6 +626,10 @@
             "x-kn-classification": {
               "description": "How sensitive the value is (spec p2/21). Absent on an unclassified field.",
               "enum": ["pii", "sensitive", "secret"]
+            },
+            "x-kn-computed": {
+              "const": true,
+              "description": "A formula field (kn-dev spec p2/16 C4): the server computes it on every read; no write, filter or sort takes it, and no item form holds it."
             },
             "x-kn-derived": {
               "const": true,
@@ -607,8 +652,16 @@
               "const": true,
               "description": "A hook fills this attribute: omitted from a file, a plan keeps the stored value (kn-dev spec p2/31 R12)."
             },
+            "x-kn-formula-return-type": {
+              "description": "The formula's declared result type (metadata/formula.v1 `returnType`).",
+              "enum": ["TEXT", "NUMBER", "BOOLEAN"]
+            },
             "x-kn-immutable": {
               "const": true
+            },
+            "x-kn-numeric-string": {
+              "const": true,
+              "description": "A long exact decimal is served as a normalized numeric string (kn-dev spec p2/16, p2/27)."
             },
             "x-kn-operators": {
               "items": {

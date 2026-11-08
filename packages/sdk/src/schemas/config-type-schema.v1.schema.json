@@ -260,13 +260,55 @@
       }
     },
     "property": {
-      "description": "One field of the type. JSON fields have no `type`: any JSON value, or a `$ref` to an embedded kn-protocol schema, or `x-kn-schema-from`.",
+      "description": "One field of the type. JSON fields have no `type`: any JSON value, or a `$ref` to an embedded kn-protocol schema, or `x-kn-schema-from`. A formula field (kn-dev spec p2/16 C4) is `readOnly` and `x-kn-computed`, and its result may be null: a TEXT or BOOLEAN result is a `type` pair with `null`, a NUMBER result the `anyOf` of a number, a numeric string and null.",
       "type": "object",
       "required": ["x-kn-order", "x-kn-field-type"],
       "additionalProperties": false,
+      "dependentRequired": {
+        "anyOf": ["x-kn-computed"],
+        "x-kn-formula-return-type": ["x-kn-computed"],
+        "x-kn-computed": ["readOnly", "x-kn-formula-return-type"]
+      },
       "properties": {
         "type": {
-          "enum": ["string", "integer", "number", "boolean", "array"]
+          "anyOf": [
+            {
+              "enum": ["string", "integer", "number", "boolean", "array"]
+            },
+            {
+              "description": "A formula's nullable TEXT or BOOLEAN result.",
+              "type": "array",
+              "prefixItems": [{ "enum": ["string", "boolean"] }, { "const": "null" }],
+              "items": false,
+              "minItems": 2
+            }
+          ]
+        },
+        "anyOf": {
+          "description": "A formula's nullable NUMBER result: a number, a normalized numeric string (`x-kn-numeric-string`) and null.",
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type"],
+            "properties": {
+              "type": { "enum": ["number", "string", "null"] },
+              "pattern": { "type": "string" }
+            }
+          }
+        },
+        "x-kn-computed": {
+          "description": "A formula field (kn-dev spec p2/16 C4): the server computes it on every read; no write, filter or sort takes it, and no item form holds it.",
+          "const": true
+        },
+        "x-kn-formula-return-type": {
+          "description": "The formula's declared result type (metadata/formula.v1 `returnType`).",
+          "enum": ["TEXT", "NUMBER", "BOOLEAN"]
+        },
+        "x-kn-numeric-string": {
+          "description": "A long exact decimal is served as a normalized numeric string (kn-dev spec p2/16, p2/27).",
+          "const": true
         },
         "title": {
           "type": "string"

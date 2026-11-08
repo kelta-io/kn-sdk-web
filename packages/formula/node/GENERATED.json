@@ -1,7 +1,7 @@
 {
   "generator": "scripts/formula-node-package.ts",
   "typescript": "5.9.3",
-  "coreSource": "26959cc7c83e674fa995e1b2c74c34309866c4b4",
+  "coreSource": "ab87c94a8f2cd7f2b85824dd890dacfb249eb181",
   "sources": {
     "src/diagnostics.ts": "eae2336c819e17cc4dfa21039214498a05ba2bdf7552b73f101927ccd240997b",
     "src/engine.ts": "bd24315099c782400e0f11811af0bdd79f370eb8508064cc728dd232b9d89091",
