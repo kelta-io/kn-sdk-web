@@ -7,7 +7,7 @@ export const jsonSchemaFormDescriptor: ComponentDescriptor = {
   description: 'A form generated from a JSON Schema and the x-kn vocabulary; the server stays the validator.',
   category: 'data',
   icon: 'list',
-  version: '1.1.0',
+  version: '1.2.0',
   placements: [],
   codeExport: {
     module: '@kn/blocks',
@@ -30,6 +30,12 @@ export const jsonSchemaFormDescriptor: ComponentDescriptor = {
         type: 'object',
         title: 'Collection a formula widget checks against',
         'x-kn-order': 2,
+      },
+      collection: {
+        type: 'string',
+        title: 'Collection whose fields the field-names and field-map widgets list',
+        description: 'A widget with x-kn-collection-from lists the collection its sibling member names instead.',
+        'x-kn-order': 3,
       },
     },
     required: ['idPrefix'],

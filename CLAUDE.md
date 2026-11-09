@@ -140,6 +140,9 @@ with a read-only deploy key in its `KN_DEPLOY_KEYS`. Inside this workspace `@kn/
 - Blocks render their own `h1` (`PageHeader`): the collection's name, the record's display value,
   "New …" / "Edit …". The shell adds none on these pages.
 - `messages.test.ts` in `ui` and `blocks` fails when a `t('…')` key has no message.
+- `JsonSchemaForm` widgets `field-names` (string array of field names) and `field-map` (object keyed by
+  field name, one control per field type) list the fields of the `collection` prop, or of the plain
+  string sibling an `x-kn-collection-from` names; with no collection they are JSON text (spec p3/13 C10).
 
 - The view runtime never imports a descriptor or a catalog. `compiled.json` carries the
   validation keywords of each `view`-placed component, under `props`, so no `propsSchema` or

@@ -1,5 +1,5 @@
-import type { FormulaEnvironmentFieldSchema } from '@kn/sdk';
-import { useApi } from '@kn/sdk/react';
+import type { CollectionSchemaField, FormulaEnvironmentFieldSchema } from '@kn/sdk';
+import { type FieldTypeEntry, useApi, useCollectionDefinition } from '@kn/sdk/react';
 import {
   Button,
   Checkbox,
@@ -8,12 +8,16 @@ import {
   Field,
   type FieldAria,
   Input,
+  Label,
   NativeSelect,
+  Skeleton,
   Textarea,
   useT,
 } from '@kn/ui';
 import { type ReactNode, useState } from 'react';
+import { fieldLabel, type Renderer } from './fields.ts';
 import { FormulaEditor } from './formula/FormulaEditor.tsx';
+import { useRenderers } from './hooks.ts';
 
 /** The part of JSON Schema and spec p2/08's `x-kn-*` vocabulary a generated form reads. */
 export interface FormSchema {
@@ -28,6 +32,8 @@ export interface FormSchema {
   readonly 'x-kn-order'?: number;
   readonly 'x-kn-widget'?: string;
   readonly 'x-kn-ref'?: { readonly type: string };
+  /** A `field-names` or `field-map` widget lists the fields of the collection this sibling member names. */
+  readonly 'x-kn-collection-from'?: string;
   readonly [keyword: string]: unknown;
 }
 
@@ -59,6 +65,11 @@ export interface JsonSchemaFormProps {
   readonly renderField?: ((field: FormField) => ReactNode) | undefined;
   /** What a `formula.boolean` widget checks against: the collection the formula runs on. */
   readonly formula?: FormulaContext | undefined;
+  /**
+   * The collection whose fields a `field-names` or `field-map` widget lists (a trigger config
+   * form: the trigger's collection). A widget with `x-kn-collection-from` reads its sibling instead.
+   */
+  readonly collection?: string | undefined;
 }
 
 export interface FormulaContext {
@@ -68,7 +79,8 @@ export interface FormulaContext {
 
 const NO_FIELDS: FormulaContext = { fieldSchema: {} };
 
-interface Context extends Pick<JsonSchemaFormProps, 'errors' | 'idPrefix' | 'disabled' | 'renderField' | 'formula'> {}
+interface Context
+  extends Pick<JsonSchemaFormProps, 'errors' | 'idPrefix' | 'disabled' | 'renderField' | 'formula' | 'collection'> {}
 
 const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -265,6 +277,294 @@ function ScalarControl({
   return <JsonControl value={value} onChange={onChange} aria={aria} disabled={disabled} invalid={invalid} />;
 }
 
+/** The widgets that list the context collection's fields (spec p3/13 C10). */
+type FieldsWidget = 'field-names' | 'field-map';
+
+const isFieldsWidget = (widget: unknown): widget is FieldsWidget => widget === 'field-names' || widget === 'field-map';
+
+/** The collection a sibling names: only a plain, non-empty string; a dynamic `.$` value names none. */
+function siblingCollection(siblings: Readonly<Record<string, unknown>>, from: string): string | undefined {
+  const named = Object.hasOwn(siblings, from) ? siblings[from] : undefined;
+  return typeof named === 'string' && named !== '' ? named : undefined;
+}
+
+/** Fields a `field-map` may write: none the server maintains, computes or keeps read-only. */
+const writable = (field: CollectionSchemaField): boolean =>
+  !field.systemMaintained && field.computed !== true && field.readOnly !== true;
+
+/** The generated control of one `field-map` entry, by the field type's renderer. */
+function entrySchema(
+  field: CollectionSchemaField,
+  renderer: Renderer,
+  storage: FieldTypeEntry['storageType'],
+): FormSchema {
+  switch (renderer) {
+    case 'checkbox':
+      return { type: 'boolean' };
+    case 'integer':
+      return { type: 'integer' };
+    case 'number':
+    case 'percent':
+      return storage === 'decimal' ? { type: 'string' } : { type: 'number' };
+    case 'picklist': {
+      const values = field.picklist?.values?.map((option) => option.value);
+      return values === undefined || field.picklist?.restricted === false
+        ? { type: 'string' }
+        : { type: 'string', enum: values };
+    }
+    case 'textarea':
+    case 'rich_text':
+      return { type: 'string', 'x-kn-widget': 'textarea' };
+    case 'multi_picklist':
+    case 'json':
+    case 'currency':
+    case 'geolocation':
+      return {};
+    default:
+      return { type: 'string' };
+  }
+}
+
+/** A group of controls labelled by its `Field`'s label. */
+function groupAria(aria: FieldAria): Readonly<Record<string, string | true>> {
+  return {
+    id: aria.id,
+    'aria-labelledby': `${aria.id}-label`,
+    ...(aria['aria-describedby'] === undefined ? {} : { 'aria-describedby': aria['aria-describedby'] }),
+    ...(aria['aria-invalid'] === undefined ? {} : { 'aria-invalid': true }),
+  };
+}
+
+/** `field-names`: a checkbox per field, in definition order; a chosen name the collection lacks stays, to be removed. */
+function FieldNamesControl({
+  fields,
+  value,
+  onChange,
+  aria,
+  disabled,
+}: {
+  readonly fields: readonly CollectionSchemaField[];
+  readonly value: unknown;
+  readonly onChange: (value: unknown) => void;
+  readonly aria: FieldAria;
+  readonly disabled: boolean;
+}): ReactNode {
+  const chosen = Array.isArray(value) ? value.filter((name): name is string => typeof name === 'string') : [];
+  const options = [
+    ...fields.map((field) => ({ name: field.name, label: fieldLabel(field) })),
+    ...chosen.filter((name) => !fields.some((field) => field.name === name)).map((name) => ({ name, label: name })),
+  ];
+  const toggle = (name: string, on: boolean) => {
+    const next = options
+      .map((option) => option.name)
+      .filter((option) => (option === name ? on : chosen.includes(option)));
+    onChange(next.length === 0 ? undefined : next);
+  };
+  return (
+    <fieldset {...groupAria(aria)} className="m-0 grid min-w-0 gap-1 border-0 p-0">
+      {options.map((option) => {
+        const id = `${aria.id}-${option.name}`;
+        return (
+          <div key={option.name} className="flex items-center gap-2">
+            <Checkbox
+              id={id}
+              checked={chosen.includes(option.name)}
+              disabled={disabled}
+              onCheckedChange={(checked) => toggle(option.name, checked === true)}
+            />
+            <Label htmlFor={id} className="font-normal">
+              {option.label}
+            </Label>
+          </div>
+        );
+      })}
+    </fieldset>
+  );
+}
+
+/** One `field-map` entry: its field's control, and remove. Emptying the value keeps the key, as `null`. */
+function FieldMapEntry({
+  id,
+  label,
+  schema,
+  value,
+  onChange,
+  onRemove,
+  disabled,
+}: {
+  readonly id: string;
+  readonly label: string;
+  readonly schema: FormSchema;
+  readonly value: unknown;
+  readonly onChange: (value: unknown) => void;
+  readonly onRemove: () => void;
+  readonly disabled: boolean;
+}): ReactNode {
+  const t = useT();
+  const [unparsed, setUnparsed] = useState(false);
+  return (
+    <div className="flex items-end gap-2">
+      <Field
+        id={id}
+        label={label}
+        error={unparsed ? t('blocks.schemaForm.invalidJson') : undefined}
+        className="min-w-0 flex-1"
+      >
+        {(aria) => (
+          <ScalarControl
+            schema={schema}
+            value={value}
+            onChange={(next) => onChange(next === undefined ? null : next)}
+            aria={aria}
+            disabled={disabled}
+            invalid={setUnparsed}
+            formula={undefined}
+          />
+        )}
+      </Field>
+      <Button variant="secondary" size="sm" disabled={disabled} onClick={onRemove}>
+        {t('blocks.schemaForm.remove', { label })}
+      </Button>
+    </div>
+  );
+}
+
+/** `field-map`: an object keyed by field names; add a field the map lacks, edit or remove an entry. */
+function FieldMapControl({
+  label,
+  fields,
+  value,
+  onChange,
+  aria,
+  disabled,
+}: {
+  readonly label: string;
+  readonly fields: readonly CollectionSchemaField[];
+  readonly value: unknown;
+  readonly onChange: (value: unknown) => void;
+  readonly aria: FieldAria;
+  readonly disabled: boolean;
+}): ReactNode {
+  const t = useT();
+  const { rendererOf, storageTypeOf } = useRenderers();
+  const entries = isRecord(value) ? value : {};
+  const set = (next: Readonly<Record<string, unknown>>) => onChange(Object.keys(next).length === 0 ? undefined : next);
+  const absent = fields.filter((field) => writable(field) && !Object.hasOwn(entries, field.name));
+  return (
+    <fieldset {...groupAria(aria)} className="m-0 grid min-w-0 gap-2 border-0 p-0">
+      {Object.entries(entries).map(([name, entry]) => {
+        const field = fields.find((candidate) => candidate.name === name);
+        const entryLabel = field === undefined ? name : fieldLabel(field);
+        return (
+          <FieldMapEntry
+            key={name}
+            id={`${aria.id}-${name}`}
+            label={entryLabel}
+            schema={field === undefined ? {} : entrySchema(field, rendererOf(field), storageTypeOf(field))}
+            value={entry}
+            disabled={disabled}
+            onChange={(next) => set({ ...entries, [name]: next })}
+            onRemove={() => {
+              const { [name]: _removed, ...rest } = entries;
+              set(rest);
+            }}
+          />
+        );
+      })}
+      {absent.length === 0 ? null : (
+        <NativeSelect
+          aria-label={t('blocks.schemaForm.addField', { label })}
+          value=""
+          disabled={disabled}
+          onChange={(event) => {
+            const field = absent.find((candidate) => candidate.name === event.target.value);
+            if (field !== undefined) {
+              set({ ...entries, [field.name]: rendererOf(field) === 'checkbox' ? false : null });
+            }
+          }}
+        >
+          <option value="">{t('blocks.schemaForm.chooseField')}</option>
+          {absent.map((field) => (
+            <option key={field.name} value={field.name}>
+              {fieldLabel(field)}
+            </option>
+          ))}
+        </NativeSelect>
+      )}
+    </fieldset>
+  );
+}
+
+/**
+ * A `field-names` or `field-map` value over the context collection's fields. Without a collection,
+ * or when its definition cannot be read, the value is JSON text and the field says why.
+ */
+function CollectionFieldsField({
+  widget,
+  id,
+  label,
+  schema,
+  required,
+  error,
+  value,
+  onChange,
+  collection,
+  disabled,
+}: {
+  readonly widget: FieldsWidget;
+  readonly id: string;
+  readonly label: string;
+  readonly schema: FormSchema;
+  readonly required: boolean;
+  readonly error: string | undefined;
+  readonly value: unknown;
+  readonly onChange: (value: unknown) => void;
+  readonly collection: string | undefined;
+  readonly disabled: boolean;
+}): ReactNode {
+  const t = useT();
+  const [unparsed, setUnparsed] = useState(false);
+  const definition = useCollectionDefinition(collection ?? '', { enabled: collection !== undefined });
+  const { ready } = useRenderers();
+  const fields = collection === undefined ? undefined : definition.data?.fields;
+  const note =
+    collection === undefined
+      ? t('blocks.schemaForm.noCollection')
+      : definition.isError
+        ? t('blocks.schemaForm.fieldsUnavailable', { collection })
+        : undefined;
+  const description = [schema.description, note].filter((part) => part !== undefined && part !== '').join(' ');
+  const loading = collection !== undefined && (definition.isPending || (widget === 'field-map' && !ready));
+  return (
+    <Field
+      id={id}
+      label={label}
+      description={description === '' ? undefined : description}
+      required={required}
+      error={unparsed ? t('blocks.schemaForm.invalidJson') : error}
+    >
+      {(aria) =>
+        loading ? (
+          <Skeleton className="h-9 w-full" />
+        ) : fields === undefined ? (
+          <JsonControl value={value} onChange={onChange} aria={aria} disabled={disabled} invalid={setUnparsed} />
+        ) : widget === 'field-names' ? (
+          <FieldNamesControl fields={fields} value={value} onChange={onChange} aria={aria} disabled={disabled} />
+        ) : (
+          <FieldMapControl
+            label={label}
+            fields={fields}
+            value={value}
+            onChange={onChange}
+            aria={aria}
+            disabled={disabled}
+          />
+        )
+      }
+    </Field>
+  );
+}
+
 function ArrayControl({
   label,
   schema,
@@ -350,8 +650,24 @@ function ValueField({
   const [unparsed, setUnparsed] = useState(false);
   const type = typeOf(schema);
   const disabled = context.disabled === true;
+  const widget = schema['x-kn-widget'];
   let control: ReactNode;
-  if (type === 'object' && schema.properties !== undefined) {
+  if (isFieldsWidget(widget)) {
+    control = (
+      <CollectionFieldsField
+        widget={widget}
+        id={`${context.idPrefix}${pointer.replaceAll('/', '-')}`}
+        label={label}
+        schema={schema}
+        required={required}
+        error={context.errors?.[pointer]}
+        value={value}
+        onChange={onChange}
+        collection={context.collection}
+        disabled={disabled}
+      />
+    );
+  } else if (type === 'object' && schema.properties !== undefined) {
     control = (
       <fieldset className="grid gap-2">
         <legend className="text-sm font-medium">{label}</legend>
@@ -416,28 +732,34 @@ function Fields({
   readonly pointer: string;
   readonly context: Context;
 }): ReactNode {
-  return ordered(schema).map(([name, property]) => (
-    <ValueField
-      key={name}
-      name={name}
-      label={property.title ?? name}
-      schema={property}
-      required={schema.required?.includes(name) === true}
-      value={Object.hasOwn(value, name) ? value[name] : undefined}
-      pointer={`${pointer}/${escaped(name)}`}
-      context={context}
-      onChange={(next) => {
-        const { [name]: _old, ...rest } = value;
-        onChange(next === undefined ? rest : { ...rest, [name]: next });
-      }}
-    />
-  ));
+  return ordered(schema).map(([name, property]) => {
+    const from = property['x-kn-collection-from'];
+    return (
+      <ValueField
+        key={name}
+        name={name}
+        label={property.title ?? name}
+        schema={property}
+        required={schema.required?.includes(name) === true}
+        value={Object.hasOwn(value, name) ? value[name] : undefined}
+        pointer={`${pointer}/${escaped(name)}`}
+        context={typeof from === 'string' ? { ...context, collection: siblingCollection(value, from) } : context}
+        onChange={(next) => {
+          const { [name]: _old, ...rest } = value;
+          onChange(next === undefined ? rest : { ...rest, [name]: next });
+        }}
+      />
+    );
+  });
 }
 
 /**
  * A form generated from a JSON Schema and p2/08's `x-kn-*` vocabulary (spec p2/19 R3, p2/35 R5):
- * `x-kn-order`, `x-kn-widget` (`textarea`, `formula.boolean`), `x-kn-ref` pickers by natural key,
- * nested objects and lists. A
+ * `x-kn-order`, `x-kn-widget` (`textarea`, `formula.boolean`, and spec p3/13 C10's `field-names`, a
+ * string array of the context collection's field names, and `field-map`, an object keyed by them
+ * with one generated control per field), `x-kn-ref` pickers by natural key, nested objects and
+ * lists. The context collection is `collection`, or the plain string value of the sibling member a
+ * widget's `x-kn-collection-from` names; without one the widget is JSON text. A
  * required value is marked; a default is shown, not written; an emptied value removes its key.
  * The server's validator stays the authority: the form holds no rule of its own, and shows
  * `errors` at their pointers.
@@ -451,6 +773,7 @@ export function JsonSchemaForm({
   disabled,
   renderField,
   formula,
+  collection,
 }: JsonSchemaFormProps): ReactNode {
   return (
     <div className="grid gap-3">
@@ -459,7 +782,7 @@ export function JsonSchemaForm({
         value={value}
         onChange={onChange}
         pointer=""
-        context={{ errors, idPrefix, disabled, renderField, formula }}
+        context={{ errors, idPrefix, disabled, renderField, formula, collection }}
       />
     </div>
   );
