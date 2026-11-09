@@ -143,6 +143,14 @@ with a read-only deploy key in its `KN_DEPLOY_KEYS`. Inside this workspace `@kn/
 - `JsonSchemaForm` widgets `field-names` (string array of field names) and `field-map` (object keyed by
   field name, one control per field type) list the fields of the `collection` prop, or of the plain
   string sibling an `x-kn-collection-from` names; with no collection they are JSON text (spec p3/13 C10).
+- `JsonSchemaForm` widgets `template-key` (a select of the tenant's `message-templates` keys, each
+  labelled with the name of the variant the default locale chooses, plus a "New template" link to
+  `core.config.new` in a new tab; read again on window focus) and `template-variables` (one field per
+  variable of that variant of the key its `x-kn-template-from` sibling names, so a host's
+  `renderField` wraps each; a dynamic or absent key, a key without such a variant or unreadable
+  templates leave JSON text) (kn-dev spec p3/10 C15). `templates.ts` chooses the variant as kn-notify
+  does for a send without a locale: `users.locale.default` (read from `GET /api/admin/settings`), its
+  language, then `notify.templates.default-locale`.
 
 - The view runtime never imports a descriptor or a catalog. `compiled.json` carries the
   validation keywords of each `view`-placed component, under `props`, so no `propsSchema` or

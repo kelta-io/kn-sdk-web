@@ -15,9 +15,11 @@ import {
   useT,
 } from '@kn/ui';
 import { type ReactNode, useState } from 'react';
+import { useBlocks } from './context.tsx';
 import { fieldLabel, type Renderer } from './fields.ts';
 import { FormulaEditor } from './formula/FormulaEditor.tsx';
 import { useRenderers } from './hooks.ts';
+import { useTemplateKeys } from './templates.ts';
 
 /** The part of JSON Schema and spec p2/08's `x-kn-*` vocabulary a generated form reads. */
 export interface FormSchema {
@@ -34,6 +36,8 @@ export interface FormSchema {
   readonly 'x-kn-ref'?: { readonly type: string };
   /** A `field-names` or `field-map` widget lists the fields of the collection this sibling member names. */
   readonly 'x-kn-collection-from'?: string;
+  /** A `template-variables` widget lists the variables of the template this sibling member names. */
+  readonly 'x-kn-template-from'?: string;
   readonly [keyword: string]: unknown;
 }
 
@@ -80,7 +84,10 @@ export interface FormulaContext {
 const NO_FIELDS: FormulaContext = { fieldSchema: {} };
 
 interface Context
-  extends Pick<JsonSchemaFormProps, 'errors' | 'idPrefix' | 'disabled' | 'renderField' | 'formula' | 'collection'> {}
+  extends Pick<JsonSchemaFormProps, 'errors' | 'idPrefix' | 'disabled' | 'renderField' | 'formula' | 'collection'> {
+  /** The template key a `template-variables` widget reads: its `x-kn-template-from` sibling's plain value. */
+  readonly template?: string | undefined;
+}
 
 const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -282,8 +289,8 @@ type FieldsWidget = 'field-names' | 'field-map';
 
 const isFieldsWidget = (widget: unknown): widget is FieldsWidget => widget === 'field-names' || widget === 'field-map';
 
-/** The collection a sibling names: only a plain, non-empty string; a dynamic `.$` value names none. */
-function siblingCollection(siblings: Readonly<Record<string, unknown>>, from: string): string | undefined {
+/** The name a sibling holds: only a plain, non-empty string; a dynamic `.$` value names none. */
+function siblingName(siblings: Readonly<Record<string, unknown>>, from: string): string | undefined {
   const named = Object.hasOwn(siblings, from) ? siblings[from] : undefined;
   return typeof named === 'string' && named !== '' ? named : undefined;
 }
@@ -565,6 +572,175 @@ function CollectionFieldsField({
   );
 }
 
+/** The message-templates config collection the template widgets read (kn-dev spec p2/07). */
+const TEMPLATES = 'message-templates';
+
+/**
+ * `template-key` (kn-dev spec p3/10 C15): one option per template key, labelled with the name of
+ * the variant the tenant's default locale chooses, and a link that opens a new template in a new
+ * tab; the keys are read again when the window is focused. A key the tenant lacks stays, so the
+ * author sees it. When the templates cannot be read, the key is plain text and the field says why.
+ */
+function TemplateKeyField({
+  id,
+  label,
+  schema,
+  required,
+  error,
+  value,
+  onChange,
+  disabled,
+}: {
+  readonly id: string;
+  readonly label: string;
+  readonly schema: FormSchema;
+  readonly required: boolean;
+  readonly error: string | undefined;
+  readonly value: unknown;
+  readonly onChange: (value: unknown) => void;
+  readonly disabled: boolean;
+}): ReactNode {
+  const t = useT();
+  const { navigation } = useBlocks();
+  const templates = useTemplateKeys(true);
+  const keys = templates.data;
+  const chosen = typeof value === 'string' ? value : '';
+  const note = templates.isError ? t('blocks.schemaForm.templateKeysUnavailable') : undefined;
+  const description = [schema.description, note].filter((part) => part !== undefined && part !== '').join(' ');
+  return (
+    <Field
+      id={id}
+      label={label}
+      description={description === '' ? undefined : description}
+      required={required}
+      error={error}
+    >
+      {(aria) =>
+        templates.isPending ? (
+          <Skeleton className="h-9 w-full" />
+        ) : keys === undefined ? (
+          <Input
+            {...aria}
+            value={chosen}
+            disabled={disabled}
+            onChange={(event) => onChange(event.target.value === '' ? undefined : event.target.value)}
+          />
+        ) : (
+          <div className="flex items-center gap-2">
+            <NativeSelect
+              {...aria}
+              className="min-w-0 flex-1"
+              value={chosen}
+              disabled={disabled}
+              onChange={(event) => onChange(event.target.value === '' ? undefined : event.target.value)}
+            >
+              <option value="">{t('blocks.schemaForm.chooseTemplate')}</option>
+              {chosen !== '' && !keys.has(chosen) ? <option value={chosen}>{chosen}</option> : null}
+              {[...keys].map(([key, variant]) => (
+                <option key={key} value={key}>
+                  {variant === undefined || variant.name === '' ? key : variant.name}
+                </option>
+              ))}
+            </NativeSelect>
+            <Button asChild variant="secondary" size="sm">
+              <a
+                href={navigation.href('core.config.new', { collection: TEMPLATES })}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t('blocks.schemaForm.newTemplate')}
+              </a>
+            </Button>
+          </div>
+        )
+      }
+    </Field>
+  );
+}
+
+/**
+ * `template-variables` (kn-dev spec p3/10 C15): one generated field per variable of the variant the
+ * default locale chooses for the key its `x-kn-template-from` sibling names, with that variant's
+ * schema and `required`; a host's `renderField` wraps each. A dynamic or absent key, a key without
+ * such a variant, or templates that cannot be read leave the variables as a JSON object editor,
+ * and the field says why.
+ */
+function TemplateVariablesField({
+  label,
+  schema,
+  required,
+  value,
+  onChange,
+  pointer,
+  context,
+}: {
+  readonly label: string;
+  readonly schema: FormSchema;
+  readonly required: boolean;
+  readonly value: unknown;
+  readonly onChange: (value: unknown) => void;
+  readonly pointer: string;
+  readonly context: Context;
+}): ReactNode {
+  const t = useT();
+  const [unparsed, setUnparsed] = useState(false);
+  const key = context.template;
+  const templates = useTemplateKeys(key !== undefined);
+  const variables = key === undefined ? undefined : templates.data?.get(key)?.variables;
+  const id = `${context.idPrefix}${pointer.replaceAll('/', '-')}`;
+  if (isRecord(variables)) {
+    const variant = variables as FormSchema;
+    return (
+      <fieldset className="grid gap-2">
+        <legend className="text-sm font-medium">{label}</legend>
+        {Object.keys(variant.properties ?? {}).length === 0 ? (
+          <p className="text-sm text-muted-fg">{t('blocks.schemaForm.noVariables', { key: key ?? '' })}</p>
+        ) : (
+          <Fields
+            schema={variant}
+            value={isRecord(value) ? value : {}}
+            pointer={pointer}
+            context={{ ...context, template: undefined }}
+            onChange={(next) => onChange(Object.keys(next).length === 0 ? undefined : next)}
+          />
+        )}
+      </fieldset>
+    );
+  }
+  const note =
+    key === undefined
+      ? t('blocks.schemaForm.noTemplate')
+      : templates.isError
+        ? t('blocks.schemaForm.templateVariablesUnavailable')
+        : templates.isPending
+          ? undefined
+          : t('blocks.schemaForm.noVariant', { key });
+  const description = [schema.description, note].filter((part) => part !== undefined && part !== '').join(' ');
+  return (
+    <Field
+      id={id}
+      label={label}
+      description={description === '' ? undefined : description}
+      required={required}
+      error={unparsed ? t('blocks.schemaForm.invalidJson') : context.errors?.[pointer]}
+    >
+      {(aria) =>
+        key !== undefined && templates.isPending ? (
+          <Skeleton className="h-9 w-full" />
+        ) : (
+          <JsonControl
+            value={value}
+            onChange={onChange}
+            aria={aria}
+            disabled={context.disabled === true}
+            invalid={setUnparsed}
+          />
+        )
+      }
+    </Field>
+  );
+}
+
 function ArrayControl({
   label,
   schema,
@@ -652,7 +828,32 @@ function ValueField({
   const disabled = context.disabled === true;
   const widget = schema['x-kn-widget'];
   let control: ReactNode;
-  if (isFieldsWidget(widget)) {
+  if (widget === 'template-key') {
+    control = (
+      <TemplateKeyField
+        id={`${context.idPrefix}${pointer.replaceAll('/', '-')}`}
+        label={label}
+        schema={schema}
+        required={required}
+        error={context.errors?.[pointer]}
+        value={value}
+        onChange={onChange}
+        disabled={disabled}
+      />
+    );
+  } else if (widget === 'template-variables') {
+    control = (
+      <TemplateVariablesField
+        label={label}
+        schema={schema}
+        required={required}
+        value={value}
+        onChange={onChange}
+        pointer={pointer}
+        context={context}
+      />
+    );
+  } else if (isFieldsWidget(widget)) {
     control = (
       <CollectionFieldsField
         widget={widget}
@@ -719,6 +920,17 @@ function ValueField({
     : context.renderField({ name, pointer, schema, label, required, value, onChange, control });
 }
 
+/** A property's context: the collection and template its `x-kn-*-from` siblings name. */
+function withSiblings(context: Context, property: FormSchema, siblings: Readonly<Record<string, unknown>>): Context {
+  const collection = property['x-kn-collection-from'];
+  const template = property['x-kn-template-from'];
+  return {
+    ...context,
+    ...(typeof collection === 'string' ? { collection: siblingName(siblings, collection) } : {}),
+    ...(typeof template === 'string' ? { template: siblingName(siblings, template) } : {}),
+  };
+}
+
 function Fields({
   schema,
   value,
@@ -733,7 +945,6 @@ function Fields({
   readonly context: Context;
 }): ReactNode {
   return ordered(schema).map(([name, property]) => {
-    const from = property['x-kn-collection-from'];
     return (
       <ValueField
         key={name}
@@ -743,7 +954,7 @@ function Fields({
         required={schema.required?.includes(name) === true}
         value={Object.hasOwn(value, name) ? value[name] : undefined}
         pointer={`${pointer}/${escaped(name)}`}
-        context={typeof from === 'string' ? { ...context, collection: siblingCollection(value, from) } : context}
+        context={withSiblings(context, property, value)}
         onChange={(next) => {
           const { [name]: _old, ...rest } = value;
           onChange(next === undefined ? rest : { ...rest, [name]: next });
@@ -757,7 +968,9 @@ function Fields({
  * A form generated from a JSON Schema and p2/08's `x-kn-*` vocabulary (spec p2/19 R3, p2/35 R5):
  * `x-kn-order`, `x-kn-widget` (`textarea`, `formula.boolean`, and spec p3/13 C10's `field-names`, a
  * string array of the context collection's field names, and `field-map`, an object keyed by them
- * with one generated control per field), `x-kn-ref` pickers by natural key, nested objects and
+ * with one generated control per field), spec p3/10 C15's `template-key`, a select of the tenant's
+ * template keys, and `template-variables`, one field per variable of the template its
+ * `x-kn-template-from` sibling names), `x-kn-ref` pickers by natural key, nested objects and
  * lists. The context collection is `collection`, or the plain string value of the sibling member a
  * widget's `x-kn-collection-from` names; without one the widget is JSON text. A
  * required value is marked; a default is shown, not written; an emptied value removes its key.
