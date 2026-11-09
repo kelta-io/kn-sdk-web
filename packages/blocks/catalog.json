@@ -892,6 +892,12 @@
     "propsSchema": {
       "additionalProperties": false,
       "properties": {
+        "collection": {
+          "description": "A widget with x-kn-collection-from lists the collection its sibling member names instead.",
+          "title": "Collection whose fields the field-names and field-map widgets list",
+          "type": "string",
+          "x-kn-order": 3
+        },
         "disabled": {
           "title": "Disabled",
           "type": "boolean",
@@ -918,7 +924,7 @@
       "parts": [],
       "root": null
     },
-    "version": "1.1.0"
+    "version": "1.2.0"
   },
   {
     "a11y": {

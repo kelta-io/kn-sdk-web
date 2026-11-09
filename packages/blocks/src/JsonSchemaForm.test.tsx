@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { type ReactNode, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -116,5 +116,119 @@ describe('JsonSchemaForm', () => {
     );
     expect(screen.getByRole('alert')).toHaveTextContent('Too short');
     expect(screen.getByTestId('wrapped-nested-label')).toBeInTheDocument();
+  });
+
+  it("field-names offers the context collection's fields", async () => {
+    const user = userEvent.setup();
+    const onValue = vi.fn();
+    const schema: FormSchema = {
+      type: 'object',
+      properties: {
+        fields: { type: 'array', title: 'Fields', items: { type: 'string' }, 'x-kn-widget': 'field-names' },
+      },
+    };
+    const { server } = renderBlock(<Harness schema={schema} collection="tasks" onValue={onValue} />);
+    const group = await screen.findByRole('group', { name: 'Fields' });
+    expect(within(group).getByRole('checkbox', { name: 'Title' })).toBeInTheDocument();
+    expect(within(group).getByRole('checkbox', { name: 'Estimate (hours)' })).toBeInTheDocument();
+    expect(server.requests.map((request) => request.path)).toContain('/api/collection-definitions/tasks');
+    await user.click(within(group).getByRole('checkbox', { name: 'Done' }));
+    await user.click(within(group).getByRole('checkbox', { name: 'Title' }));
+    expect(onValue).toHaveBeenLastCalledWith({ fields: ['title', 'done'] });
+    await user.click(within(group).getByRole('checkbox', { name: 'Title' }));
+    await user.click(within(group).getByRole('checkbox', { name: 'Done' }));
+    expect(onValue).toHaveBeenLastCalledWith({});
+  });
+
+  it("field-map keys are the context collection's fields", async () => {
+    const user = userEvent.setup();
+    const onValue = vi.fn();
+    const schema: FormSchema = {
+      type: 'object',
+      properties: { attributes: { type: 'object', title: 'Attributes', 'x-kn-widget': 'field-map' } },
+    };
+    renderBlock(<Harness schema={schema} collection="tasks" onValue={onValue} />);
+    const add = await screen.findByRole('combobox', { name: 'Add a field to Attributes' });
+    const offered = within(add)
+      .getAllByRole('option')
+      .map((option) => option.getAttribute('value'))
+      .filter((name) => name !== '');
+    expect(offered).toEqual(['title', 'notes', 'estimate', 'budget', 'done', 'dueOn', 'remindAt', 'details', 'owner']);
+    await user.selectOptions(add, 'title');
+    await user.type(await screen.findByRole('textbox', { name: 'Title' }), 'x');
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Add a field to Attributes' }), 'done');
+    await user.click(await screen.findByRole('checkbox', { name: 'Done' }));
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Add a field to Attributes' }), 'estimate');
+    await user.type(await screen.findByRole('spinbutton', { name: 'Estimate (hours)' }), '3');
+    expect(onValue).toHaveBeenLastCalledWith({ attributes: { title: 'x', done: true, estimate: 3 } });
+    expect(
+      within(screen.getByRole('combobox', { name: 'Add a field to Attributes' }))
+        .getAllByRole('option')
+        .map((option) => option.getAttribute('value')),
+    ).not.toContain('title');
+    await user.click(screen.getByRole('button', { name: 'Remove Title' }));
+    await user.click(screen.getByRole('button', { name: 'Remove Done' }));
+    await user.click(screen.getByRole('button', { name: 'Remove Estimate (hours)' }));
+    expect(onValue).toHaveBeenLastCalledWith({});
+  });
+
+  it('x-kn-collection-from lists the fields of the collection its sibling names', async () => {
+    const schema: FormSchema = {
+      type: 'object',
+      properties: {
+        collection: { type: 'string', title: 'Collection' },
+        attributes: {
+          type: 'object',
+          title: 'Attributes',
+          'x-kn-widget': 'field-map',
+          'x-kn-collection-from': 'collection',
+        },
+      },
+    };
+    const { server } = renderBlock(
+      <Harness schema={schema} collection="tasks" initial={{ collection: 'people' }} onValue={() => {}} />,
+    );
+    const add = await screen.findByRole('combobox', { name: 'Add a field to Attributes' });
+    expect(within(add).getByRole('option', { name: 'Name' })).toBeInTheDocument();
+    expect(within(add).queryByRole('option', { name: 'Title' })).not.toBeInTheDocument();
+    expect(server.requests.map((request) => request.path)).not.toContain('/api/collection-definitions/tasks');
+  });
+
+  it('a widget whose sibling names no plain collection is JSON text, and says why', async () => {
+    const user = userEvent.setup();
+    const onValue = vi.fn();
+    const schema: FormSchema = {
+      type: 'object',
+      properties: {
+        attributes: {
+          type: 'object',
+          title: 'Attributes',
+          'x-kn-widget': 'field-map',
+          'x-kn-collection-from': 'collection',
+        },
+      },
+    };
+    const { server } = renderBlock(
+      <Harness schema={schema} collection="tasks" initial={{ 'collection.$': '$.input.target' }} onValue={onValue} />,
+    );
+    const box = screen.getByRole('textbox', { name: 'Attributes' });
+    expect(box).toHaveAccessibleDescription(/No collection to list fields from/);
+    await user.click(box);
+    await user.paste('{"title":"x"}');
+    expect(onValue).toHaveBeenLastCalledWith({ 'collection.$': '$.input.target', attributes: { title: 'x' } });
+    expect(server.requests.some((request) => request.path.startsWith('/api/collection-definitions'))).toBe(false);
+  });
+
+  it('a collection whose definition cannot be read leaves field-names as JSON text', async () => {
+    const schema: FormSchema = {
+      type: 'object',
+      properties: {
+        fields: { type: 'array', title: 'Fields', items: { type: 'string' }, 'x-kn-widget': 'field-names' },
+      },
+    };
+    renderBlock(<Harness schema={schema} collection="missing" initial={{ fields: ['a'] }} onValue={() => {}} />);
+    const box = await screen.findByRole('textbox', { name: 'Fields' });
+    expect(box).toHaveAccessibleDescription(/The fields of missing could not be read/);
+    expect(box).toHaveValue(JSON.stringify(['a'], null, 2));
   });
 });
