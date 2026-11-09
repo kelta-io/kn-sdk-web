@@ -1,8 +1,11 @@
-import { screen, within } from '@testing-library/react';
+import { focusManager } from '@tanstack/react-query';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { type ReactNode, useState } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { type FormSchema, JsonSchemaForm, type JsonSchemaFormProps } from './JsonSchemaForm.tsx';
+import { errorResponse, FAKE_SLUG, type FakeRequest, jsonResponse } from './testing/fakeServer.ts';
+import { sampleServer } from './testing/harness.tsx';
 import { renderBlock } from './testing/render.tsx';
 
 const SCHEMA: FormSchema = {
@@ -43,6 +46,75 @@ function Harness({
     />
   );
 }
+
+interface TemplateRow {
+  readonly key: string;
+  readonly locale: string;
+  readonly name: string;
+  readonly variables: FormSchema;
+}
+
+const NUMBER = (title: string): FormSchema => ({
+  type: 'object',
+  required: ['number'],
+  additionalProperties: false,
+  properties: { number: { type: 'string', title } },
+});
+
+/** Variants of three keys; the tenant's default `de_CH` chooses `de`, then the module's `en`. */
+const TEMPLATES: readonly TemplateRow[] = [
+  { key: 'case.opened', locale: 'en', name: 'Case opened', variables: NUMBER('Number') },
+  { key: 'case.opened', locale: 'de', name: 'Fall eröffnet', variables: NUMBER('Nummer') },
+  {
+    key: 'case.closed',
+    locale: 'en',
+    name: 'Case closed',
+    variables: { type: 'object', properties: { reason: { type: 'string', title: 'Reason' } } },
+  },
+  { key: 'welcome', locale: 'fr', name: 'Bienvenue', variables: { type: 'object' } },
+];
+
+/** A server whose `message-templates` are `rows` (read at each request) and whose defaults are `de_CH`, `en`. */
+function templatesServer(rows: () => readonly TemplateRow[], fail = false) {
+  return sampleServer({
+    intercept: (request: FakeRequest) => {
+      if (request.path === '/api/message-templates') {
+        if (fail) {
+          return errorResponse(403, 'FORBIDDEN', 'No access');
+        }
+        const data = rows().map((row, index) => ({
+          type: 'message-templates',
+          id: `t${index}`,
+          attributes: row,
+          links: { self: `/${FAKE_SLUG}/api/message-templates/t${index}` },
+        }));
+        return jsonResponse(200, { data, links: { next: null } });
+      }
+      if (request.path === '/api/admin/settings') {
+        const data = [
+          ['users.locale.default', 'de_CH'],
+          ['notify.templates.default-locale', 'en'],
+        ].map(([key, value]) => ({
+          type: 'effective-settings',
+          id: key,
+          attributes: { key, value, source: 'TENANT' },
+        }));
+        return jsonResponse(200, { data });
+      }
+      return undefined;
+    },
+  });
+}
+
+const KEY: FormSchema = { type: 'string', title: 'Template', 'x-kn-widget': 'template-key' };
+const VARIABLES: FormSchema = {
+  type: 'object',
+  title: 'Variables',
+  'x-kn-widget': 'template-variables',
+  'x-kn-template-from': 'templateKey',
+};
+
+afterEach(() => focusManager.setFocused(undefined));
 
 describe('JsonSchemaForm', () => {
   it('edits a formula.boolean value in the formula editor, with BOOLEAN fixed', async () => {
@@ -230,5 +302,110 @@ describe('JsonSchemaForm', () => {
     const box = await screen.findByRole('textbox', { name: 'Fields' });
     expect(box).toHaveAccessibleDescription(/The fields of missing could not be read/);
     expect(box).toHaveValue(JSON.stringify(['a'], null, 2));
+  });
+
+  it('template-key lists each key once with its default-locale name', async () => {
+    const user = userEvent.setup();
+    const onValue = vi.fn();
+    let rows = TEMPLATES;
+    const server = templatesServer(() => rows);
+    const schema: FormSchema = { type: 'object', properties: { templateKey: KEY } };
+    renderBlock(<Harness schema={schema} onValue={onValue} />, { server });
+    const select = await screen.findByRole('combobox', { name: 'Template' });
+    expect(
+      within(select)
+        .getAllByRole('option')
+        .map((option) => [option.getAttribute('value'), option.textContent]),
+    ).toEqual([
+      ['', 'Choose a template…'],
+      ['case.closed', 'Case closed'],
+      ['case.opened', 'Fall eröffnet'],
+      ['welcome', 'welcome'],
+    ]);
+    const read = server.requests.find((request) => request.path === '/api/message-templates');
+    expect(read?.url.searchParams.get('fields[message-templates]')).toBe('key,locale,name,variables');
+    await user.selectOptions(select, 'case.opened');
+    expect(onValue).toHaveBeenLastCalledWith({ templateKey: 'case.opened' });
+    const link = screen.getByRole('link', { name: 'New template' });
+    expect(link).toHaveAttribute('href', '/core.config.new/message-templates');
+    expect(link).toHaveAttribute('target', '_blank');
+    rows = [...TEMPLATES, { key: 'case.reopened', locale: 'en', name: 'Case reopened', variables: { type: 'object' } }];
+    act(() => {
+      focusManager.setFocused(false);
+      focusManager.setFocused(true);
+    });
+    expect(await screen.findByRole('option', { name: 'Case reopened' })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Template' })).toHaveValue('case.opened');
+  });
+
+  it('template-key keeps a key the tenant lacks, and is text when the templates cannot be read', async () => {
+    const schema: FormSchema = { type: 'object', properties: { templateKey: KEY } };
+    const { unmount } = renderBlock(<Harness schema={schema} initial={{ templateKey: 'gone' }} onValue={() => {}} />, {
+      server: templatesServer(() => TEMPLATES),
+    });
+    expect(await screen.findByRole('option', { name: 'gone' })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Template' })).toHaveValue('gone');
+    unmount();
+    renderBlock(<Harness schema={schema} initial={{ templateKey: 'gone' }} onValue={() => {}} />, {
+      server: templatesServer(() => TEMPLATES, true),
+    });
+    const box = await screen.findByRole('textbox', { name: 'Template' });
+    expect(box).toHaveValue('gone');
+    expect(box).toHaveAccessibleDescription(/The templates could not be read/);
+  });
+
+  it('template-variables follows the sibling key', async () => {
+    const user = userEvent.setup();
+    const onValue = vi.fn();
+    const schema: FormSchema = { type: 'object', properties: { templateKey: KEY, variables: VARIABLES } };
+    renderBlock(
+      <Harness
+        schema={schema}
+        initial={{ templateKey: 'case.opened' }}
+        onValue={onValue}
+        renderField={(field) => (
+          <div key={field.pointer} data-testid={`wrapped${field.pointer.replaceAll('/', '-')}`}>
+            {field.control}
+          </div>
+        )}
+      />,
+      { server: templatesServer(() => TEMPLATES) },
+    );
+    const group = await screen.findByRole('group', { name: 'Variables' });
+    const number = within(group).getByRole('textbox', { name: /Nummer/ });
+    expect(number).toHaveAttribute('aria-required', 'true');
+    expect(screen.getByTestId('wrapped-variables-number')).toBeInTheDocument();
+    await user.type(number, 'C-1');
+    expect(onValue).toHaveBeenLastCalledWith({ templateKey: 'case.opened', variables: { number: 'C-1' } });
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Template' }), 'case.closed');
+    expect(within(group).getByRole('textbox', { name: 'Reason' })).toBeInTheDocument();
+    expect(within(group).queryByRole('textbox', { name: /Nummer/ })).not.toBeInTheDocument();
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Template' }), 'welcome');
+    expect(await screen.findByRole('textbox', { name: 'Variables' })).toHaveAccessibleDescription(
+      /No variant of welcome for the default locale/,
+    );
+  });
+
+  it('a dynamic key gives a JSON editor', async () => {
+    const user = userEvent.setup();
+    const onValue = vi.fn();
+    const schema: FormSchema = {
+      type: 'object',
+      properties: { templateKey: { type: 'string' }, variables: VARIABLES },
+    };
+    const server = templatesServer(() => TEMPLATES);
+    renderBlock(
+      <Harness schema={schema} initial={{ 'templateKey.$': '$.record.attributes.template' }} onValue={onValue} />,
+      { server },
+    );
+    const box = screen.getByRole('textbox', { name: 'Variables' });
+    expect(box).toHaveAccessibleDescription(/No template key to read variables from/);
+    await user.click(box);
+    await user.paste('{"number":"C-1"}');
+    expect(onValue).toHaveBeenLastCalledWith({
+      'templateKey.$': '$.record.attributes.template',
+      variables: { number: 'C-1' },
+    });
+    expect(server.requests.some((request) => request.path === '/api/message-templates')).toBe(false);
   });
 });
