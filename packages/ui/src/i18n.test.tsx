@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { createTranslate, I18nProvider, useT } from './i18n.tsx';
+import { createTranslate, I18nProvider, messagePlaceholders, useMessages, useT } from './i18n.tsx';
+import { uiMessages } from './messages.ts';
 
 describe('createTranslate', () => {
   const t = createTranslate({
@@ -51,5 +52,32 @@ describe('I18nProvider', () => {
   it("falls back to the catalog's own messages outside a provider", () => {
     render(<Close />);
     expect(screen.getByText('Close')).toBeInTheDocument();
+  });
+});
+
+function HasKey({ name }: { readonly name: string }) {
+  return <p>{Object.hasOwn(useMessages(), name) ? 'yes' : 'no'}</p>;
+}
+
+describe('useMessages', () => {
+  it("is the provider's catalog, else the catalog's own messages", () => {
+    const { unmount } = render(
+      <I18nProvider messages={{ hello: 'Hi' }}>
+        <HasKey name="hello" />
+      </I18nProvider>,
+    );
+    expect(screen.getByText('yes')).toBeInTheDocument();
+    unmount();
+    render(<HasKey name="hello" />);
+    expect(screen.getByText('no')).toBeInTheDocument();
+    expect(Object.hasOwn(uiMessages, 'ui.dialog.close')).toBe(true);
+  });
+});
+
+describe('messagePlaceholders', () => {
+  it("names each placeholder once, across a plural message's forms", () => {
+    expect(messagePlaceholders('{a} at {b}, then {a}')).toEqual(['a', 'b']);
+    expect(messagePlaceholders({ one: '{count} for {who}', other: '{count} items' })).toEqual(['count', 'who']);
+    expect(messagePlaceholders('none')).toEqual([]);
   });
 });
