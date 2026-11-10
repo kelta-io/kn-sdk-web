@@ -1,11 +1,12 @@
 import { fetchAllByKey, isApiError, type JsonApiResource } from '@kn/sdk';
 import { recordKeys, recordsQuery, useApi } from '@kn/sdk/react';
-import { Button, ErrorMessage, Skeleton, useT } from '@kn/ui';
+import { Button, ErrorMessage, Skeleton, useMessages, useT } from '@kn/ui';
 import { skipToken, useQueries, useQuery } from '@tanstack/react-query';
 import { createContext, type MouseEvent, type ReactNode, useContext, useMemo, useState } from 'react';
 import {
   type ActivityEntry,
   type ActivitySource,
+  entryTitle,
   mergeActivity,
   type SourcePages,
   sourceRequest,
@@ -137,12 +138,13 @@ function formatted(time: string | null): string {
 
 function Entry({ entry, author }: { readonly entry: ActivityEntry; readonly author: string | null }): ReactNode {
   const t = useT();
+  const messages = useMessages();
   const selection = useContext(RecordVersion);
   const { version } = entry;
   const label =
     version === undefined
       ? entry.stamp === undefined
-        ? (entry.title ?? entry.source)
+        ? entryTitle(entry, messages, t)
         : t(`blocks.activity.${entry.stamp}`)
       : version.type === 'UPDATED'
         ? t(version.fields.length === 1 ? 'blocks.activity.updatedOne' : 'blocks.activity.updatedMany', {
@@ -165,6 +167,7 @@ function Entry({ entry, author }: { readonly entry: ActivityEntry; readonly auth
           {label}
         </a>
       )}
+      {entry.detail === undefined ? null : <span className="whitespace-pre-line break-words">{entry.detail}</span>}
       <span className="text-muted-fg text-xs">
         {[author, formatted(entry.time)].filter((part) => part !== null && part !== '').join(' · ')}
       </span>

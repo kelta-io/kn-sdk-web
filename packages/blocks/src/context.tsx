@@ -6,6 +6,7 @@ import {
   type MouseEvent,
   type ReactNode,
   useContext,
+  useEffect,
   useMemo,
 } from 'react';
 
@@ -74,12 +75,25 @@ export interface RouteNames {
   readonly edit?: string | undefined;
 }
 
+/**
+ * The shell's realtime subscriptions (spec p2/02 S1): a block holds its collection while it shows,
+ * and the shell refetches the collection's queries on each event. The returned function releases
+ * the hold. Reference-counted by the shell, so a page and a block may hold one collection twice.
+ */
+export interface BlocksRealtime {
+  hold(collection: string): () => void;
+}
+
 export interface BlocksContextValue {
   readonly navigation: BlocksNavigation;
   readonly permissions: PrincipalPermissions;
   readonly recordActions: Readonly<Record<string, RecordAction>>;
   readonly fallbacks: BlocksFallbacks;
   readonly settings: ClientSettings;
+  /** The signed-in user's id; null for none (a guest, an anonymous page). */
+  readonly userId: string | null;
+  /** Null outside a realtime host: blocks then hold nothing and refetch only on their own. */
+  readonly realtime: BlocksRealtime | null;
 }
 
 /** Effective `client` settings by key, as `GET /api/me/settings` serves them (spec p1/04). */
@@ -98,6 +112,13 @@ export interface BlocksProviderProps {
    * (spec p2/05 → Map settings); without it no map shows.
    */
   readonly settings?: ClientSettings | undefined;
+  /**
+   * The signed-in user's id (`GET /api/me/permissions`' resource id). A list's `{"$user": "id"}`
+   * filter value takes it; without it such a list stays empty and reads nothing (kn-dev spec p3/12).
+   */
+  readonly userId?: string | null | undefined;
+  /** The shell's realtime registry: a `kn.record-list` holds its collection wherever it renders. */
+  readonly realtime?: BlocksRealtime | null | undefined;
   readonly children: ReactNode;
 }
 
@@ -111,13 +132,26 @@ export function BlocksProvider({
   recordActions = NO_ACTIONS,
   fallbacks,
   settings = NO_SETTINGS,
+  userId = null,
+  realtime = null,
   children,
 }: BlocksProviderProps): ReactNode {
   const value = useMemo(
-    () => ({ navigation, permissions, recordActions, fallbacks, settings }),
-    [navigation, permissions, recordActions, fallbacks, settings],
+    () => ({ navigation, permissions, recordActions, fallbacks, settings, userId, realtime }),
+    [navigation, permissions, recordActions, fallbacks, settings, userId, realtime],
   );
   return <BlocksContext.Provider value={value}>{children}</BlocksContext.Provider>;
+}
+
+/** Keeps `collection` held on the shell's realtime registry while the caller is mounted. */
+export function useHeldCollection(collection: string): void {
+  const { realtime } = useBlocks();
+  useEffect(() => {
+    if (realtime === null || collection === '') {
+      return undefined;
+    }
+    return realtime.hold(collection);
+  }, [realtime, collection]);
 }
 
 export function useBlocks(): BlocksContextValue {

@@ -16,7 +16,22 @@ Kelta Next's record blocks (spec kn-dev `specs/p1/11-catalog-shell.md`): `Record
   written (unknown operator, an operator the field refuses, a value the operator cannot take)
   shows `list-misconfigured` and requests nothing, so the list never shows more than the route
   asks for.
-- `title`: the `h1`, for two lists of one collection; default the collection's name.
+- `title`: the `h1`, for two lists of one collection; default the collection's name. In a view it
+  may be bound to `$message` (`x-kn-bindable`), so the heading is copy.
+- `rowParams`: more link parameters, each a route parameter filled from a field of the row: an
+  attribute, or a to-one relationship's related id (`fieldValue`). It may fill `collection` and
+  `id` too, for rows that point at another record: the approvals inbox opens each request's
+  record with `{"collection": "collection", "id": "record"}` (kn-dev spec p3/12 C11).
+
+`fixedFilters` values may be the token `{"$user": "id"}`: the list sends the signed-in user's id
+(`BlocksProvider`'s `userId`) in its place. With nobody signed in the list shows `empty-state` and
+reads no record. The token is a literal, not a view binding: in a view, the view runtime passes it
+to the list untouched, and only a prop whose schema takes an object accepts it (`isUserToken`,
+`withUser`; spec p3/12 D4).
+
+Wherever a `RecordList` renders (a route page, a view or a slot) it holds its collection on
+`BlocksProvider`'s `realtime` registry while mounted (`useHeldCollection`), so the shell refetches
+it on the collection's events: a list in a view is live as a route page's is.
 
 ## Field renderers
 
@@ -128,6 +143,24 @@ is sent; `meta.validationWarnings` from the answer shows the same way, once per 
 form cannot run (the engine does not load, the rule does not compile or fails) is skipped: the
 server evaluates every rule regardless, and its `422` lands in the same places.
 
+## The record timeline (p2/30, p3/12)
+
+`RecordActivity` merges every `activity-sources` row the reader may read. An `entries` row's
+title is, in order: the message `<titleMessage>.<variant>` (the `titleVariant` attribute's value)
+when the catalog has it, else `<titleMessage>`, each `{name}` placeholder filled with the result's
+attribute as text (a missing one renders empty); then the `titleField` value; then the source's
+name (`entryTitle`). `detailField` adds a second line of plain text. The catalog is the
+`I18nProvider`'s (`useMessages`), so tenant copy (`ui-messages`) titles the entries. Each entry is
+`activity-entry` inside `record-activity`.
+
+## Approval state (p3/12)
+
+`approvalState(record)` reads a single-record read's `meta.approval` (`{submittable, pending}`,
+kn-dev spec p3/12 C1), or null. `RecordDetail` shows `record-approval-badge` while `pending` is
+set, with a lock icon when `pending.locked.update`; that lock also hides Edit (`edit-button`) and
+turns inline editing off, and `pending.locked.delete` leaves Delete out of the menu. The server
+still enforces the lock (`409 RECORD_LOCKED`). A record action's `visible` reads the same helper.
+
 ## Record pages (p2/34)
 
 `RecordDetail` and `RecordForm` are the default record pages and the root blocks of a view that
@@ -172,6 +205,23 @@ clears the tree, its state and its reads before the next paint. Optional props: 
 `$message` (without it the key shows), `adapters` installs `invoke` operations, `drafts` keeps form
 drafts outside the tree, `setupRoute` allows `bundle: setup` components, and `registry` adds
 components with `createViewRegistry`.
+
+An adapter is `(input, context) => Promise<unknown>`: `context.client` is the view's client and
+`context.confirm(prompt)` asks the user in the runtime's own dialog (`<testId>-dialog`, the title
+and buttons as message keys, the server's `name` as text in `<testId>-name`, outside any message).
+A rejection is the action's failure (Retry and Cancel, never resubmitted); resolving with
+`ADAPTER_CANCELLED` ends the event's action list with no error.
+
+**The `flow` adapter** (kn-dev spec p3/12 C13): `adapters={{ flow: createFlowAdapter() }}` installs
+`flow.launch`, input `{flow, collection?, id?, input?}`. `flow` is a flow's name and must be a
+literal (`check.ts`: missing or bound is `VIEW_ACTION_INVALID` at `/actions/<id>/input/flow`);
+`collection` and `id` name a record together (literals or bindings such as `$route`); `input` is
+the run input (an object, default `{}`). It reads
+`GET /api/flows?filter[name][eq]=<flow>&fields[flows]=displayName` (a member's `403` fails here,
+before any dialog), confirms in `flow-launch-dialog` (copy `core.flows.launch.title`, `.run` on
+`flow-launch-confirm`, `.cancel` on `flow-launch-cancel`; the `displayName` in `flow-launch-name`),
+then `POST /api/flow-runs` with the relationships `flow` and, with a record, `record`. It resolves
+on the launch's answer and never waits for the run.
 
 `previewViewUpgrade` runs pure component upgraders over a definition; `applyViewUpgrade` saves the
 result with `If-Match`, and a concurrent edit reaches the caller as `412`.

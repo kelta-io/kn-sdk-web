@@ -40,9 +40,11 @@ export {
   type I18nProviderProps,
   type Message,
   type Messages,
+  messagePlaceholders,
   type PluralMessage,
   type Translate,
   type TranslateVars,
+  useMessages,
   useT,
 } from './i18n.tsx';
 export {

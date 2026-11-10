@@ -8,7 +8,7 @@ export const recordDetailDescriptor: ComponentDescriptor = {
     "One record's fields with inline edit, Edit and Delete, and the record actions a route offers. Its own h1 is the record's display value.",
   category: 'data',
   icon: 'file',
-  version: '1.3.0',
+  version: '1.4.0',
   placements: ['route', 'view'],
   codeExport: {
     module: '@kn/blocks',
@@ -144,11 +144,11 @@ export const recordDetailDescriptor: ComponentDescriptor = {
       },
       {
         id: 'delete-button',
-        description: 'The Delete item of the More actions menu.',
+        description: 'The Delete item of the More actions menu; left out while an approval locks deletes.',
       },
       {
         id: 'edit-button',
-        description: 'Opens the edit route; hidden when the caller may not edit.',
+        description: 'Opens the edit route; hidden when the caller may not edit or an approval locks updates.',
       },
       {
         id: 'error-message',
@@ -165,6 +165,10 @@ export const recordDetailDescriptor: ComponentDescriptor = {
       {
         id: 'record-activity',
         description: "The record's activity timeline, in the rail.",
+      },
+      {
+        id: 'record-approval-badge',
+        description: 'Pending approval, with a lock icon while the approval locks updates.',
       },
       {
         id: 'record-rail',

@@ -44,8 +44,37 @@ const MISSING: Resolved = { kind: 'missing' };
 const PENDING: Resolved = { kind: 'pending' };
 const FAILED: Resolved = { kind: 'error' };
 
-/** A registered extension action (spec p2/29 Q2). No adapter means the capability is not installed. */
-export type ViewAdapter = (input: Readonly<Record<string, unknown>>) => Promise<void>;
+/**
+ * A question an adapter puts to the user before it acts (spec p2/41 R19), rendered by the
+ * runtime. `title`, `confirm` and `cancel` are message keys; `name` is data from the server, shown
+ * as text in its own element, outside any message. Test ids: `<testId>-dialog`, `<testId>-name`,
+ * `<testId>-confirm`, `<testId>-cancel`.
+ */
+export interface ViewConfirmPrompt {
+  readonly testId: string;
+  readonly title: string;
+  readonly name: string;
+  readonly confirm: string;
+  readonly cancel: string;
+}
+
+/** What the runtime gives an adapter for one run. */
+export interface ViewAdapterContext {
+  /** The view's client: the signed-in caller's (a preview's refuses writes). */
+  readonly client: ApiClient;
+  /** Asks the user; true to go on. False when they cancel or the view goes away. */
+  confirm(prompt: ViewConfirmPrompt): Promise<boolean>;
+}
+
+/** An adapter's run that the user stopped: the event's action list ends there, with no error. */
+export const ADAPTER_CANCELLED = 'cancelled';
+
+/**
+ * A registered extension action (spec p2/29 Q2). No adapter means the capability is not installed.
+ * A rejection is the action's failure; resolving with `ADAPTER_CANCELLED` ends the action list
+ * quietly; any other value is success.
+ */
+export type ViewAdapter = (input: Readonly<Record<string, unknown>>, context: ViewAdapterContext) => Promise<unknown>;
 export type ViewAdapters = Readonly<
   Partial<Record<'module' | 'service' | 'flow', Readonly<Record<string, ViewAdapter>>>>
 >;
@@ -61,6 +90,8 @@ export interface ViewPorts {
   readonly loadFormula: FormulaLoader;
   formulaEnvironment(): FormulaEnvironment;
   readonly adapters?: ViewAdapters | undefined;
+  /** Asks the user for an adapter; without it an adapter that asks gets false. */
+  readonly confirm?: ((prompt: ViewConfirmPrompt) => Promise<boolean>) | undefined;
   /** Preview (spec p2/35 R15): a navigation, submit or invoke does not run, and this is told instead. */
   readonly inert?: ((action: InertAction) => void) | undefined;
 }
@@ -726,7 +757,7 @@ export class ViewController {
     return resolved;
   }
 
-  /** One action: `null` on success, `'stop'` when a form kept its own errors, else the failure. */
+  /** One action: `null` on success, `'stop'` when a form kept its own errors or the user cancelled, else the failure. */
   private async run(action: ViewDefinitionAction, generation: number): Promise<ActionFailure | 'stop' | null> {
     switch (action.kind) {
       case 'setState': {
@@ -790,9 +821,12 @@ export class ViewController {
         if (input === null) {
           return { code: 'VIEW_ACTION_UNRESOLVED', retryable: false };
         }
+        const context: ViewAdapterContext = {
+          client: this.ports.client,
+          confirm: (prompt) => this.ports.confirm?.(prompt) ?? Promise.resolve(false),
+        };
         try {
-          await handler(input);
-          return null;
+          return (await handler(input, context)) === ADAPTER_CANCELLED ? 'stop' : null;
         } catch {
           // Never retried here: an ambiguous answer may mean the effect happened.
           return generation === this.generation ? { code: 'VIEW_ACTION_FAILED', retryable: true } : null;

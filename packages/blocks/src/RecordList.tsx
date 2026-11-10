@@ -27,15 +27,17 @@ import {
 import { type MouseEvent, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { BlockError } from './BlockError.tsx';
 import { ConfirmDialog } from './ConfirmDialog.tsx';
-import { RouteLink, type RouteNames, useBlocks } from './context.tsx';
+import { RouteLink, type RouteNames, useBlocks, useHeldCollection } from './context.tsx';
 import { FavoriteToggle } from './FavoriteToggle.tsx';
 import { collectionLabel, displayValue, isQueryable, isSortable, listColumns, objectPermission } from './fields.ts';
 import { useReferenceLabels, useRenderers } from './hooks.ts';
+import { rowLinkParams } from './list/links.ts';
 import { Pagination } from './list/Pagination.tsx';
 import { RecordListViews } from './list/RecordListViews.tsx';
 import { RecordTable } from './list/RecordTable.tsx';
 import { useRecordPage } from './record-page.tsx';
 import { SearchBox } from './SearchBox.tsx';
+import { isUserToken, type UserToken, withUser } from './userToken.ts';
 
 export interface FilterOption {
   readonly value: string;
@@ -62,8 +64,11 @@ export interface FixedFilter {
   readonly field: string;
   /** A spec p1/08 operator the field's type accepts. */
   readonly op: string;
-  /** A list for `in`, `containsAny`, `containsAll` and a string-array operand; else a scalar. */
-  readonly value: string | number | boolean | readonly string[];
+  /**
+   * A list for `in`, `containsAny`, `containsAll` and a string-array operand; else a scalar, or
+   * `{"$user": "id"}`, the signed-in user's id (kn-dev spec p3/12 C11).
+   */
+  readonly value: string | number | boolean | readonly string[] | UserToken;
 }
 
 export interface RecordListProps {
@@ -75,7 +80,11 @@ export interface RecordListProps {
   readonly columns?: readonly string[] | undefined;
   readonly filters?: readonly FilterSpec[] | undefined;
   readonly rowActions?: ReadonlyArray<'edit' | 'delete'> | undefined;
-  /** More link parameters from each row: parameter name to field name, for a route keyed by a field. */
+  /**
+   * More link parameters from each row: parameter name to field name, for a route keyed by a field.
+   * A field may be a to-one relationship (its related id), and `collection` and `id` may be filled
+   * too, for rows that point at another record.
+   */
   readonly rowParams?: Readonly<Record<string, string>> | undefined;
   /** A `sort` value of one field (`occurredAt`, `-occurredAt`), used until the user sorts. */
   readonly defaultSort?: string | undefined;
@@ -97,14 +106,29 @@ export interface RecordListProps {
  * A collection's records (spec p1/11 → Record list): server-side search, filters, sort and
  * pagination, row actions, the confirmation flow on delete. Its own `h1` is `title`, else the
  * collection's name. A fixed filter that cannot be sent shows `list-misconfigured` and requests
- * nothing: the list never widens past what the route asks for. Test ids: `record-list`, `data-table`, `row-<i>`, `header-<field>`, `filter-<field>`,
+ * nothing: the list never widens past what the route asks for. A `{"$user": "id"}` fixed value is
+ * the signed-in user's id; with nobody signed in the list shows empty and reads nothing. Wherever it
+ * renders (a route, a view or a slot) it holds its collection's realtime subscription, so it
+ * follows the collection live (kn-dev spec p3/12 C11). Test ids: `record-list`, `data-table`, `row-<i>`, `header-<field>`, `filter-<field>`,
  * `search-input`, `pagination`, `empty-state`, `new-button`, `edit-button-<i>`,
  * `delete-button-<i>`, `confirm-dialog-confirm`, `list-misconfigured`.
  */
 export function RecordList(props: RecordListProps): ReactNode {
   const t = useT();
+  const { userId } = useBlocks();
   const schema = useCollectionDefinition(props.collection);
   const renderers = useRenderers();
+  useHeldCollection(props.collection);
+  const fixedFilters = userFilters(props.fixedFilters ?? NO_FIXED_FILTERS, userId);
+  if (fixedFilters === null) {
+    // A filter on the signed-in user, and nobody is signed in: nothing to read.
+    return (
+      <Page testId="record-list">
+        <PageHeader title={props.title ?? (schema.data === undefined ? '' : collectionLabel(schema.data))} />
+        <EmptyState title={t('blocks.list.empty')} />
+      </Page>
+    );
+  }
   if (schema.isError) {
     return (
       <Page testId="record-list">
@@ -121,7 +145,7 @@ export function RecordList(props: RecordListProps): ReactNode {
       </Page>
     );
   }
-  const fixed = fixedCriteria(props.fixedFilters ?? NO_FIXED_FILTERS, schema.data);
+  const fixed = fixedCriteria(fixedFilters, schema.data);
   if (fixed === null) {
     return (
       <Page testId="record-list">
@@ -225,8 +249,30 @@ function filterCriteria(
 
 type Criteria = NonNullable<CollectionQuery['filter']>;
 
+/** The fixed filters with each user token replaced by `userId`; null when one needs a user and there is none. */
+function userFilters(filters: readonly FixedFilter[], userId: string | null): readonly FixedFilter[] | null {
+  if (!filters.some((filter) => isUserToken(filter.value))) {
+    return filters;
+  }
+  const filled: FixedFilter[] = [];
+  for (const filter of filters) {
+    const value = withUser(filter.value, userId);
+    if (value === undefined) {
+      return null;
+    }
+    filled.push({ ...filter, value });
+  }
+  return filled;
+}
+
 /** The operand a fixed filter sends, or null when the operator cannot take its value. */
-function fixedOperand(filter: FixedFilter, field: CollectionSchemaField | undefined): FixedFilter['value'] | null {
+function fixedOperand(
+  filter: FixedFilter,
+  field: CollectionSchemaField | undefined,
+): Exclude<FixedFilter['value'], UserToken> | null {
+  if (isUserToken(filter.value)) {
+    return null;
+  }
   const operand = field?.operators?.find((operator) => operator.name === filter.op)?.operand;
   const list = ['in', 'containsAny', 'containsAll'].includes(filter.op) || operand === 'string-array';
   if (typeof filter.value === 'string' || typeof filter.value === 'number' || typeof filter.value === 'boolean') {
@@ -297,13 +343,8 @@ function RecordListBody({
   const canDelete = writable && allowed.canDelete && rowActions.includes('delete');
   const shown = useMemo(() => listColumns(schema, permissions, columns), [schema, permissions, columns]);
   const label = collectionLabel(schema);
-  const linkParams = (record: JsonApiResource): Readonly<Record<string, string>> => ({
-    collection,
-    id: record.id,
-    ...Object.fromEntries(
-      Object.entries(rowParams ?? {}).map(([param, field]) => [param, String(record.attributes?.[field] ?? '')]),
-    ),
-  });
+  const linkParams = (record: JsonApiResource): Readonly<Record<string, string>> =>
+    rowLinkParams(collection, record, rowParams);
 
   // Search: the display field by `icontains` when it is text, `id` by `eq` without one, else none.
   const displayField = schema.fields.find((field) => field.name === schema.displayField);

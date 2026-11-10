@@ -25,12 +25,14 @@ import {
 } from 'react';
 import { BlocksProvider, useBlocks } from '../context.tsx';
 import type { RecordFormControls } from '../RecordForm.tsx';
+import { isUserToken } from '../userToken.ts';
 import { compatible, contractProblems, isBinding } from './check.ts';
 import {
   type ActionFailureCode,
   type InertAction,
   type ToastSeverity,
   type ViewAdapters,
+  type ViewConfirmPrompt,
   ViewController,
 } from './controller.ts';
 import { type FormulaLoader, loadSharedFormula } from './formula.ts';
@@ -281,6 +283,10 @@ function resolveValue(
   schema: ValueSchema,
   value: unknown,
 ): PropsOutcome | { value: unknown } {
+  // A user token is a literal here: the component replaces it (kn-dev spec p3/12 D4).
+  if (isUserToken(value)) {
+    return { value };
+  }
   if (isBinding(value)) {
     const result = controller.resolve(value);
     if (result.kind === 'value') {
@@ -564,6 +570,53 @@ function ControlErrors(): ReactNode {
     ));
 }
 
+interface Asked {
+  readonly prompt: ViewConfirmPrompt;
+  answer(yes: boolean): void;
+}
+
+/**
+ * An adapter's question (spec p2/41 R19): the title and buttons are copy, the name is the server's
+ * data in its own element, never inside a message. Escape and the close button cancel.
+ */
+function ConfirmPrompt({
+  prompt,
+  message,
+  onAnswer,
+}: {
+  readonly prompt: ViewConfirmPrompt;
+  readonly message: ViewRuntimeProps['message'];
+  readonly onAnswer: (yes: boolean) => void;
+}): ReactNode {
+  const copy = (key: string): string => message?.(key, {}) ?? key;
+  return (
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) {
+          onAnswer(false);
+        }
+      }}
+      title={copy(prompt.title)}
+      testId={`${prompt.testId}-dialog`}
+      footer={
+        <>
+          <Button variant="secondary" testId={`${prompt.testId}-cancel`} onClick={() => onAnswer(false)}>
+            {copy(prompt.cancel)}
+          </Button>
+          <Button testId={`${prompt.testId}-confirm`} onClick={() => onAnswer(true)}>
+            {copy(prompt.confirm)}
+          </Button>
+        </>
+      }
+    >
+      <p data-testid={`${prompt.testId}-name`} className="m-0 font-medium">
+        {prompt.name}
+      </p>
+    </Dialog>
+  );
+}
+
 function MountedView(props: ViewRuntimeProps): ReactNode {
   const api = useApi();
   const { preview } = props;
@@ -572,6 +625,23 @@ function MountedView(props: ViewRuntimeProps): ReactNode {
   const latest = useRef({ navigation, message: props.message });
   useLayoutEffect(() => {
     latest.current = { navigation, message: props.message };
+  });
+  const [asked, setAsked] = useState<Asked | null>(null);
+  const live = useRef(true);
+  const confirm = useRef((prompt: ViewConfirmPrompt): Promise<boolean> => {
+    if (!live.current) {
+      return Promise.resolve(false);
+    }
+    return new Promise<boolean>((resolve) => {
+      setAsked((current) => {
+        // One question at a time: a second one while the first is open is a no.
+        if (current !== null) {
+          resolve(false);
+          return current;
+        }
+        return { prompt, answer: resolve };
+      });
+    });
   });
   const [controller] = useState(
     () =>
@@ -583,13 +653,20 @@ function MountedView(props: ViewRuntimeProps): ReactNode {
         loadFormula: props.loadFormula ?? loadSharedFormula,
         formulaEnvironment: props.formulaEnvironment ?? defaultEnvironment,
         adapters: props.adapters,
+        confirm: (prompt) => confirm.current(prompt),
         inert: preview?.onInert,
       }),
   );
   useLayoutEffect(() => {
     controller.start();
-    return () => controller.stop();
+    live.current = true;
+    return () => {
+      live.current = false;
+      controller.stop();
+    };
   }, [controller]);
+  // A question left open when the view goes away is a no.
+  useLayoutEffect(() => () => asked?.answer(false), [asked]);
   useLayoutEffect(() => {
     controller.setRoute(stringParams(props.routeParams));
   }, [controller, props.routeParams]);
@@ -608,6 +685,16 @@ function MountedView(props: ViewRuntimeProps): ReactNode {
       <div data-testid="view-runtime" className="contents">
         <ControlErrors />
         <NodeList nodes={props.view.definition.nodes} />
+        {asked === null ? null : (
+          <ConfirmPrompt
+            prompt={asked.prompt}
+            message={props.message}
+            onAnswer={(yes) => {
+              setAsked(null);
+              asked.answer(yes);
+            }}
+          />
+        )}
       </div>
     </Runtime.Provider>
   );

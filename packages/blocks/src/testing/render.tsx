@@ -1,10 +1,10 @@
 /** `renderBlock`: a block under every provider it needs, over a fake server, for Vitest. */
 import type { PrincipalPermissions } from '@kn/sdk';
-import { I18nProvider, Toaster, uiMessages } from '@kn/ui';
+import { I18nProvider, type Messages, Toaster, uiMessages } from '@kn/ui';
 import { type RenderResult, render } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { type Mock, vi } from 'vitest';
-import type { BlocksNavigation, ClientSettings, RecordAction } from '../context.tsx';
+import type { BlocksNavigation, BlocksRealtime, ClientSettings, RecordAction } from '../context.tsx';
 import { blocksMessages } from '../messages.ts';
 import { RecordPageProvider } from '../record-page.tsx';
 import type { FakeServer } from './fakeServer.ts';
@@ -25,6 +25,11 @@ export function renderBlock(
     readonly recordActions?: Readonly<Record<string, RecordAction>>;
     readonly recordRoute?: BlocksNavigation['recordRoute'];
     readonly settings?: ClientSettings;
+    /** The signed-in user's id; default none. */
+    readonly userId?: string | null;
+    readonly realtime?: BlocksRealtime;
+    /** More messages over the blocks' own (data copy a host loads). */
+    readonly messages?: Messages;
     /** The page's query parameters. */
     readonly query?: Readonly<Record<string, string>>;
     /** The host route's open tab. */
@@ -43,13 +48,15 @@ export function renderBlock(
     ...(options.current === undefined ? {} : { current: () => options.current ?? null }),
   };
   const result = render(
-    <I18nProvider messages={MESSAGES}>
+    <I18nProvider messages={options.messages === undefined ? MESSAGES : { ...MESSAGES, ...options.messages }}>
       <FakeBlocks
         server={server}
         navigation={navigation}
         permissions={options.permissions}
         recordActions={options.recordActions}
         settings={options.settings}
+        userId={options.userId}
+        realtime={options.realtime}
       >
         {options.tab === undefined ? ui : <RecordPageProvider tab={options.tab}>{ui}</RecordPageProvider>}
       </FakeBlocks>

@@ -23,6 +23,7 @@ import { sampleServer } from '../testing/harness.tsx';
 import { renderBlock } from '../testing/render.tsx';
 import { structureProblems } from './check.ts';
 import type { ViewAdapters } from './controller.ts';
+import { createFlowAdapter } from './flow.ts';
 import { createViewRegistry, VIEW_COMPONENT_KEYS, type ViewRegistryEntry } from './registry.tsx';
 import { type AdmittedView, admittedView, readView, viewRenderProblems } from './render.ts';
 import { createViewState } from './state.ts';
@@ -82,6 +83,7 @@ const name = (source: string) => ({ $source: source, path: ['data', 0, 'attribut
 interface Call {
   readonly url: URL;
   readonly method: string;
+  readonly body: unknown;
   readonly signal: AbortSignal | null;
   answer(rows: readonly Readonly<Record<string, unknown>>[]): void;
   fail(status: number): void;
@@ -97,6 +99,7 @@ function scripted(): { readonly server: FakeServer; readonly calls: Call[] } {
       calls.push({
         url: new URL(String(input)),
         method: init?.method ?? 'GET',
+        body: typeof init?.body === 'string' ? JSON.parse(init.body) : undefined,
         signal: init?.signal ?? null,
         answer: (rows) =>
           resolve(
@@ -856,7 +859,7 @@ describe('actions', () => {
     await settled();
     expect(screen.getByRole('button', { name: 'Run' })).toBeDisabled();
     expect(calls).toHaveLength(1);
-    expect(invoke).toHaveBeenCalledWith({ rank: 2 });
+    expect(invoke).toHaveBeenCalledWith({ rank: 2 }, expect.anything());
 
     calls[0]?.fail(503);
     await settled();
@@ -979,6 +982,136 @@ describe('actions', () => {
     await waitFor(() => expect(box).toHaveValue('kept'));
     await userEvent.type(box, '!');
     expect(write).toHaveBeenLastCalledWith('form', expect.objectContaining({ title: 'kept!' }));
+  });
+});
+
+describe('flow.launch (kn-dev spec p3/12 C13)', () => {
+  const COPY: Readonly<Record<string, string>> = {
+    'core.flows.launch.title': 'Run this flow?',
+    'core.flows.launch.run': 'Run',
+    'core.flows.launch.cancel': 'Cancel',
+  };
+  const message = (key: string) => COPY[key];
+
+  // Each case its own toast text: the toaster outlives a test.
+  function launchView(started: string): AdmittedView {
+    return view({
+      actions: {
+        run: {
+          kind: 'invoke',
+          adapter: 'flow',
+          operation: 'flow.launch',
+          input: { flow: 'close_claim', collection: { $route: 'collection' }, id: { $route: 'id' } },
+        },
+        done: { kind: 'toast', message: started, severity: 'success' },
+      },
+      nodes: [button('go', 'Run flow', ['run', 'done'])],
+    });
+  }
+
+  async function clickRun(started: string): Promise<{ readonly calls: Call[] }> {
+    const { server, calls } = scripted();
+    mount(launchView(started), server, {
+      adapters: { flow: createFlowAdapter() },
+      routeParams: { collection: 'claims', id: 'c1' },
+      message,
+    });
+    await settled();
+    fireEvent.click(screen.getByRole('button', { name: 'Run flow' }));
+    await settled();
+    return { calls };
+  }
+
+  it('flow.launch reads the flow, confirms with its display name and launches with the record', async () => {
+    const { calls } = await clickRun('Flow started');
+    // The read first, by name, for its display name only; nothing is asked before it answers.
+    expect(calls).toHaveLength(1);
+    expect(calls[0]?.method).toBe('GET');
+    expect(calls[0]?.url.pathname).toBe('/example/api/flows');
+    expect(calls[0]?.url.searchParams.get('filter[name][eq]')).toBe('close_claim');
+    expect(calls[0]?.url.searchParams.get('fields[flows]')).toBe('displayName');
+    expect(screen.queryByTestId('flow-launch-dialog')).not.toBeInTheDocument();
+
+    calls[0]?.answer([{ displayName: 'Close the {claim}' }]);
+    await settled();
+    const dialog = await screen.findByTestId('flow-launch-dialog');
+    expect(within(dialog).getByRole('heading', { name: 'Run this flow?' })).toBeInTheDocument();
+    // The server's name, as text in its own element: never a message, so `{claim}` stays.
+    expect(within(dialog).getByTestId('flow-launch-name')).toHaveTextContent('Close the {claim}');
+    expect(within(dialog).getByTestId('flow-launch-cancel')).toHaveTextContent('Cancel');
+    expect(calls).toHaveLength(1);
+
+    fireEvent.click(within(dialog).getByTestId('flow-launch-confirm'));
+    await settled();
+    expect(screen.queryByTestId('flow-launch-dialog')).not.toBeInTheDocument();
+    expect(calls).toHaveLength(2);
+    expect(calls[1]?.method).toBe('POST');
+    expect(calls[1]?.url.pathname).toBe('/example/api/flow-runs');
+    expect(calls[1]?.body).toEqual({
+      data: {
+        type: 'flow-runs',
+        attributes: { input: {} },
+        relationships: {
+          flow: { data: { type: 'flows', id: 'row-0' } },
+          record: { data: { type: 'claims', id: 'c1' } },
+        },
+      },
+    });
+    // It resolves on the launch's answer, not on the run: the next action follows.
+    expect(screen.queryByText('Flow started')).not.toBeInTheDocument();
+    calls[1]?.answer([]);
+    await settled();
+    expect(await screen.findByText('Flow started')).toBeInTheDocument();
+    expect(calls).toHaveLength(2);
+  });
+
+  it('flow.launch stops at a refused read with no dialog and no launch', async () => {
+    const { calls } = await clickRun('Started after a read');
+    // A member without MANAGE_WORKFLOWS: the read answers 403.
+    calls[0]?.fail(403);
+    await settled();
+    await settled();
+    expect(screen.queryByTestId('flow-launch-dialog')).not.toBeInTheDocument();
+    expect(calls).toHaveLength(1);
+    const notice = screen.getByTestId('view-node-go-error');
+    expect(notice.closest('[data-code]')).toHaveAttribute('data-code', 'VIEW_ACTION_FAILED');
+    expect(notice).not.toHaveTextContent('secret');
+    expect(screen.queryByText('Started after a read')).not.toBeInTheDocument();
+  });
+
+  it('cancel ends the action list with no launch', async () => {
+    const { calls } = await clickRun('Started after a cancel');
+    calls[0]?.answer([{ displayName: 'Close the claim' }]);
+    await settled();
+    fireEvent.click(await screen.findByTestId('flow-launch-cancel'));
+    await settled();
+    expect(screen.queryByTestId('flow-launch-dialog')).not.toBeInTheDocument();
+    expect(calls).toHaveLength(1);
+    // No error and no next action: the event simply ends, and the button is free again.
+    expect(screen.queryByTestId('view-node-go-error')).not.toBeInTheDocument();
+    expect(screen.queryByText('Started after a cancel')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Run flow' })).toBeEnabled();
+  });
+
+  it('a refused launch fails the action and is never resubmitted', async () => {
+    const { calls } = await clickRun('Started after a refusal');
+    calls[0]?.answer([{ displayName: 'Close the claim' }]);
+    await settled();
+    fireEvent.click(await screen.findByTestId('flow-launch-confirm'));
+    await settled();
+    calls[1]?.fail(409);
+    await settled();
+    await settled();
+    expect(calls).toHaveLength(2);
+    const notice = screen.getByTestId('view-node-go-error');
+    expect(notice.closest('[data-code]')).toHaveAttribute('data-code', 'VIEW_ACTION_FAILED');
+    expect(screen.queryByText('Started after a refusal')).not.toBeInTheDocument();
+    // Only the user's Retry runs it again, from the read and the confirmation.
+    fireEvent.click(within(notice).getByRole('button', { name: 'Retry' }));
+    await settled();
+    expect(calls).toHaveLength(3);
+    expect(calls[2]?.method).toBe('GET');
+    expect(screen.queryByTestId('flow-launch-dialog')).not.toBeInTheDocument();
   });
 });
 

@@ -45,6 +45,7 @@ export function createTranslate(messages: Messages, locale = 'en'): Translate {
 }
 
 const TranslateContext = createContext<Translate | null>(null);
+const MessagesContext = createContext<Messages | null>(null);
 
 export interface I18nProviderProps {
   readonly messages: Messages;
@@ -54,7 +55,11 @@ export interface I18nProviderProps {
 
 export function I18nProvider({ messages, locale, children }: I18nProviderProps): ReactNode {
   const translate = useMemo(() => createTranslate(messages, locale), [messages, locale]);
-  return <TranslateContext.Provider value={translate}>{children}</TranslateContext.Provider>;
+  return (
+    <MessagesContext.Provider value={messages}>
+      <TranslateContext.Provider value={translate}>{children}</TranslateContext.Provider>
+    </MessagesContext.Provider>
+  );
 }
 
 /** The current `t`. Outside an `I18nProvider` it reads `uiMessages` only. */
@@ -64,3 +69,24 @@ export function useT(): Translate {
 }
 
 const fallback: Translate = createTranslate(uiMessages);
+
+/**
+ * The catalog `useT` reads, for a caller that must know whether a key has a message before it
+ * translates one (a key chosen from data). Outside an `I18nProvider`, `uiMessages`. Read a key with
+ * `Object.hasOwn`: the catalog may grow after the first render (a host adds data copy to it).
+ */
+export function useMessages(): Messages {
+  return useContext(MessagesContext) ?? uiMessages;
+}
+
+/** The `{name}` placeholders of a message, each once, in order (a plural message: all its forms). */
+export function messagePlaceholders(message: Message): readonly string[] {
+  const forms = typeof message === 'string' ? [message] : Object.values(message);
+  const names = new Set<string>();
+  for (const form of forms) {
+    for (const match of (form ?? '').matchAll(/\{(\w+)\}/g)) {
+      names.add(match[1] ?? '');
+    }
+  }
+  return [...names];
+}

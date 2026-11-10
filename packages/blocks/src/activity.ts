@@ -1,4 +1,5 @@
 import { fieldValue, type JsonApiResource } from '@kn/sdk';
+import { type Messages, messagePlaceholders, type Translate } from '@kn/ui';
 
 /** A row of `activity-sources` (spec p2/30 → Activity sources). */
 export interface ActivitySource {
@@ -10,6 +11,19 @@ export interface ActivitySource {
   readonly timeField?: string | undefined;
   readonly actorField?: string | undefined;
   readonly titleField?: string | undefined;
+  /** A `ui-messages` key titling each entry (kn-dev spec p3/12 C9); before `titleField`. */
+  readonly titleMessage?: string | undefined;
+  /** An attribute whose value picks the message `<titleMessage>.<value>`, when that one exists. */
+  readonly titleVariant?: string | undefined;
+  /** An attribute shown as a second line of text. */
+  readonly detailField?: string | undefined;
+}
+
+/** An entry's message title: the key, the variant's value and the result's attributes as text. */
+export interface EntryMessage {
+  readonly key: string;
+  readonly variant: string | null;
+  readonly values: Readonly<Record<string, string>>;
 }
 
 export type ChangeType = 'CREATED' | 'UPDATED' | 'DELETED';
@@ -23,8 +37,12 @@ export interface ActivityEntry {
   readonly actor: string | null;
   /** A `versions` result. */
   readonly version?: { readonly number: number; readonly type: ChangeType; readonly fields: readonly string[] };
-  /** An `entries` result, shown as text. */
+  /** An `entries` result's `titleField`, shown as text. */
   readonly title?: string | undefined;
+  /** An `entries` result's `titleMessage`, chosen at render against the catalog (`entryTitle`). */
+  readonly message?: EntryMessage | undefined;
+  /** An `entries` result's `detailField`, a second line of text. */
+  readonly detail?: string | undefined;
   /** The record's own stamp, when it has no versions (R22). */
   readonly stamp?: 'created' | 'updated' | undefined;
 }
@@ -90,7 +108,31 @@ export function toSource(row: JsonApiResource): ActivitySource | null {
     timeField: text(a.timeField) ?? undefined,
     actorField: text(a.actorField) ?? undefined,
     titleField: text(a.titleField) ?? undefined,
+    titleMessage: text(a.titleMessage) ?? undefined,
+    titleVariant: text(a.titleVariant) ?? undefined,
+    detailField: text(a.detailField) ?? undefined,
   };
+}
+
+/** A value as text: a string, number or boolean; anything else is no text. */
+function asText(value: unknown): string | null {
+  return typeof value === 'string'
+    ? value
+    : typeof value === 'number' || typeof value === 'boolean'
+      ? String(value)
+      : null;
+}
+
+/** The result's attributes that read as text, for a message's placeholders. */
+function textValues(row: JsonApiResource): Readonly<Record<string, string>> {
+  const values: Record<string, string> = {};
+  for (const [name, value] of Object.entries(row.attributes)) {
+    const shown = asText(value);
+    if (shown !== null) {
+      values[name] = shown;
+    }
+  }
+  return values;
 }
 
 /** A source's result as a timeline entry. */
@@ -110,12 +152,40 @@ export function toEntry(source: ActivitySource, row: JsonApiResource): ActivityE
     };
   }
   const value = (field: string | undefined): unknown => (field === undefined ? null : fieldValue(row, field));
+  const variant = source.titleVariant === undefined ? null : asText(value(source.titleVariant));
+  const detail = text(value(source.detailField));
   return {
     ...base,
     time: text(value(source.timeField)),
     actor: text(value(source.actorField)),
     title: text(value(source.titleField)) ?? undefined,
+    ...(source.titleMessage === undefined
+      ? {}
+      : { message: { key: source.titleMessage, variant, values: textValues(row) } }),
+    ...(detail === null ? {} : { detail }),
   };
+}
+
+/**
+ * An `entries` result's title (kn-dev spec p3/12 C9): the message `<titleMessage>.<variant value>`
+ * when the catalog has it, else `<titleMessage>`, each `{name}` filled with the result's attribute
+ * as text (a missing one is empty); then the `titleField` value; then the source's name.
+ */
+export function entryTitle(entry: ActivityEntry, messages: Messages, translate: Translate): string {
+  const { message } = entry;
+  if (message !== undefined) {
+    const keys = [...(message.variant === null ? [] : [`${message.key}.${message.variant}`]), message.key];
+    const key = keys.find((candidate) => Object.hasOwn(messages, candidate));
+    const found = key === undefined ? undefined : messages[key];
+    if (key !== undefined && found !== undefined) {
+      const vars: Record<string, string> = {};
+      for (const name of messagePlaceholders(found)) {
+        vars[name] = Object.hasOwn(message.values, name) ? (message.values[name] ?? '') : '';
+      }
+      return translate(key, vars);
+    }
+  }
+  return entry.title ?? entry.source;
 }
 
 /** What an untracked record's own stamps say (R22). A hidden stamp is simply absent. */

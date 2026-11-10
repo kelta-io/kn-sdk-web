@@ -5,6 +5,7 @@
  * no check here. kn-protocol's `view-corpus.v1.json` keeps these checks in step with Core.
  */
 import type { ViewRenderDocumentEffectiveLimits } from '@kn/sdk';
+import { isUserToken } from '../userToken.ts';
 import { FORBIDDEN_NAMES, isRecord, type ValueSchema, valueProblem } from './values.ts';
 
 export interface ViewProblem {
@@ -399,6 +400,25 @@ function literalOrBinding(value: unknown, pointer: string, scope: Scope): ViewPr
   return isBinding(value) ? bindingProblems(value, pointer, scope) : [];
 }
 
+function isFlowLaunch(action: Readonly<Record<string, unknown>>): boolean {
+  return action.adapter === 'flow' && action.operation === 'flow.launch';
+}
+
+/**
+ * `flow.launch` names its flow literally (kn-dev spec p3/12 C13): a missing or bound `flow` is
+ * `VIEW_ACTION_INVALID` at `input/flow`. Whether the name resolves is the server's check
+ * (`VIEW_ACTION_UNRESOLVED`); the runtime's read fails closed on an unknown one.
+ */
+function flowLaunchProblems(action: Readonly<Record<string, unknown>>, pointer: string): ViewProblem[] {
+  if (!isFlowLaunch(action)) {
+    return [];
+  }
+  const flow = isRecord(action.input) ? action.input.flow : undefined;
+  return typeof flow === 'string' && flow !== ''
+    ? []
+    : [{ code: 'VIEW_ACTION_INVALID', pointer: `${pointer}/input/flow` }];
+}
+
 function actionProblems(
   actions: Readonly<Record<string, unknown>>,
   scope: Scope,
@@ -469,8 +489,11 @@ function actionProblems(
         ) {
           invalid();
         }
+        problems.push(...flowLaunchProblems(action, pointer));
         for (const [input, value] of Object.entries(isRecord(action.input) ? action.input : {})) {
-          problems.push(...literalOrBinding(value, `${pointer}/input/${input}`, scope));
+          if (!(isFlowLaunch(action) && input === 'flow')) {
+            problems.push(...literalOrBinding(value, `${pointer}/input/${input}`, scope));
+          }
         }
         break;
       default:
@@ -573,6 +596,10 @@ function bindingsInProps(value: unknown, pointer: string, scope: Scope, depth = 
   if (depth > MAX_WALK_DEPTH) {
     return [{ code: 'VIEW_INVALID', pointer }];
   }
+  if (isUserToken(value)) {
+    // Not a binding: the component contract decides where it may stand (contractProblems).
+    return [];
+  }
   if (isBinding(value)) {
     return bindingProblems(value, pointer, scope);
   }
@@ -629,6 +656,10 @@ export function compatible(contract: ViewComponentContract, componentVersion: un
 }
 
 function propBindingProblems(schema: ValueSchema, value: unknown, pointer: string): ViewProblem[] {
+  if (isUserToken(value)) {
+    // A literal, not a binding (kn-dev spec p3/12 D4): the prop's schema decides (VIEW_PROP_INVALID).
+    return [];
+  }
   if (isBinding(value)) {
     return schema['x-kn-bindable'] === true ? [] : [{ code: 'VIEW_BINDING_POSITION', pointer }];
   }
@@ -648,6 +679,9 @@ function propBindingProblems(schema: ValueSchema, value: unknown, pointer: strin
 
 /** A value with every binding removed: what can be checked before any binding resolves. */
 function hasBinding(value: unknown): boolean {
+  if (isUserToken(value)) {
+    return false;
+  }
   if (isBinding(value)) {
     return true;
   }

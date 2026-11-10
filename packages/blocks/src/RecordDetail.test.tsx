@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest';
 import type { RecordAction, RecordActionProps } from './context.tsx';
 import { RecordDetail } from './RecordDetail.tsx';
 import { createFakeServer } from './testing/fakeServer.ts';
-import { etagOfFixture, FIELD_TYPES, id, READINGS, resource, TASK_RECORDS } from './testing/fixtures.ts';
-import { ROUTES, type sampleServer } from './testing/harness.tsx';
+import { etagOfFixture, FIELD_TYPES, id, READINGS, resource, TASK_RECORDS, TASKS } from './testing/fixtures.ts';
+import { ROUTES, sampleServer } from './testing/harness.tsx';
 import { renderBlock } from './testing/render.tsx';
 
 function ActionDialog({ record, close }: RecordActionProps) {
@@ -222,5 +222,67 @@ describe('RecordDetail', () => {
     expect(requests(server, 'PATCH')[0]?.body).toEqual({
       data: { type: 'venues', id: id(201), attributes: { fee: 1234.5, fee_currency_code: 'GBP' } },
     });
+  });
+  it('shows the approval badge and hides edit and delete when locked', async () => {
+    const user = userEvent.setup();
+    const served = (pending: unknown) =>
+      sampleServer({
+        collections: [
+          {
+            schema: TASKS,
+            records: TASK_RECORDS.map((task) =>
+              task.id === id(1) ? { ...task, meta: { approval: { submittable: false, pending } } } : task,
+            ),
+          },
+        ],
+      });
+    const pending = {
+      request: 'req-1',
+      submittedBy: 'user-1',
+      currentStep: 'Review',
+      recallable: true,
+      cancellable: false,
+      locked: { update: true, delete: true },
+    };
+
+    // Locked on both: the badge with its lock, no Edit, no inline edit, no Delete.
+    const locked = renderBlock(<RecordDetail collection="tasks" id={id(1)} routes={ROUTES} />, {
+      server: served(pending),
+    });
+    const badge = await screen.findByTestId('record-approval-badge');
+    expect(badge).toHaveTextContent('Pending approval');
+    expect(badge).toHaveTextContent('(locked while pending)');
+    expect(badge.querySelector('svg')).not.toBeNull();
+    expect(screen.queryByTestId('edit-button')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('inline-field-title')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /more actions/i })).not.toBeInTheDocument();
+    locked.unmount();
+
+    // Locked on update only: Delete stays in the menu.
+    const updateOnly = renderBlock(<RecordDetail collection="tasks" id={id(1)} routes={ROUTES} />, {
+      server: served({ ...pending, locked: { update: true, delete: false } }),
+    });
+    await screen.findByTestId('record-approval-badge');
+    expect(screen.queryByTestId('edit-button')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /more actions/i }));
+    expect(await screen.findByTestId('delete-button')).toBeInTheDocument();
+    updateOnly.unmount();
+
+    // Pending but not locked (an owner-exempt editor): the badge without a lock, and Edit.
+    const open = renderBlock(<RecordDetail collection="tasks" id={id(1)} routes={ROUTES} />, {
+      server: served({ ...pending, locked: { update: false, delete: false } }),
+    });
+    const plain = await screen.findByTestId('record-approval-badge');
+    expect(plain).toHaveTextContent('Pending approval');
+    expect(plain).not.toHaveTextContent('locked');
+    expect(plain.querySelector('svg')).toBeNull();
+    expect(screen.getByTestId('edit-button')).toBeInTheDocument();
+    expect(screen.getByTestId('inline-field-title')).toBeInTheDocument();
+    open.unmount();
+
+    // Nothing pending: no badge.
+    renderBlock(<RecordDetail collection="tasks" id={id(1)} routes={ROUTES} />, { server: served(null) });
+    await screen.findByTestId('edit-button');
+    expect(screen.queryByTestId('record-approval-badge')).not.toBeInTheDocument();
   });
 });
