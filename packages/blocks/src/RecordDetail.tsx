@@ -10,6 +10,7 @@ import {
 } from '@kn/sdk';
 import { useCollectionDefinition, useDeleteRecord, useRecord, useUpdateRecord } from '@kn/sdk/react';
 import {
+  Badge,
   Button,
   cn,
   Icon,
@@ -25,6 +26,7 @@ import {
   VisuallyHidden,
 } from '@kn/ui';
 import { type KeyboardEvent, type ReactNode, useCallback, useContext, useMemo, useRef, useState } from 'react';
+import { approvalState } from './approval.ts';
 import { BlockError } from './BlockError.tsx';
 import { ConfirmDialog } from './ConfirmDialog.tsx';
 import { type RecordAction, RouteLink, type RouteNames, useBlocks } from './context.tsx';
@@ -85,6 +87,11 @@ export interface RecordDetailProps {
  * Delete (`delete-button`) and the route's record actions, then one related list per
  * `relatedLists` entry (`related-list`). The slots arrange the page (spec p2/34 R4): each is the
  * default while empty, and the blocks in them read this block's record, never their own.
+ *
+ * A record with a pending approval (`meta.approval.pending`, kn-dev spec p3/12 C3) shows the badge
+ * `record-approval-badge`, with a lock icon when `locked.update`. A lock on update hides Edit and
+ * turns inline editing off; a lock on delete leaves Delete out of the menu. The server enforces
+ * both (`409 RECORD_LOCKED`); the page only stops offering them.
  */
 export function RecordDetail({
   collection,
@@ -200,10 +207,11 @@ function RecordDetailBody({
     }),
     [version, onTabChange],
   );
-  const canEdit = !schema.readOnly && allowed.canEdit;
+  const pending = approvalState(record)?.pending ?? null;
+  const canEdit = !schema.readOnly && allowed.canEdit && pending?.locked.update !== true;
   const editRoute = routes.edit;
   const listRoute = routes.list;
-  const canDelete = !schema.readOnly && allowed.canDelete && listRoute !== undefined;
+  const canDelete = !schema.readOnly && allowed.canDelete && listRoute !== undefined && pending?.locked.delete !== true;
 
   const menu: MenuItem[] = [
     ...(canDelete
@@ -247,6 +255,13 @@ function RecordDetailBody({
   const ActionDialog = openAction?.Dialog;
   const headerActions = (
     <>
+      {pending === null ? null : (
+        <Badge tone="warning" testId="record-approval-badge" className="gap-1">
+          {pending.locked.update ? <Icon name="lock" className="size-3" /> : null}
+          {t('blocks.detail.approvalPending')}
+          {pending.locked.update ? <VisuallyHidden>{t('blocks.detail.approvalLocked')}</VisuallyHidden> : null}
+        </Badge>
+      )}
       <FavoriteToggle />
       {canEdit && editRoute !== undefined ? (
         <Button asChild variant="secondary" testId="edit-button">

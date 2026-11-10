@@ -1,8 +1,10 @@
 import type { JsonApiResource } from '@kn/sdk';
+import { createTranslate, type Messages } from '@kn/ui';
 import { describe, expect, it } from 'vitest';
 import {
   type ActivityEntry,
   type ActivitySource,
+  entryTitle,
   mergeActivity,
   sourceRequest,
   stampEntries,
@@ -135,6 +137,68 @@ describe('toEntry', () => {
       row({ createdAt: at(1), subject: 'Hello' }, { sentBy: { data: { type: 'users', id: 'u2' } } }),
     );
     expect(shown).toMatchObject({ time: at(1), title: 'Hello', actor: 'u2' });
+  });
+});
+
+describe('entryTitle', () => {
+  const decisions: ActivitySource = {
+    name: 'approval-decisions',
+    order: 30,
+    kind: 'entries',
+    path: '/api/approval-assignments',
+    params: { 'filter[collection][eq]': '{collection}', 'filter[record][eq]': '{id}' },
+    timeField: 'decidedAt',
+    actorField: 'approver',
+    titleMessage: 'core.activity.approvalDecision',
+    titleVariant: 'status',
+    detailField: 'comment',
+  };
+  const messages: Messages = {
+    'core.activity.approvalDecision.APPROVED': 'Approved at {step}',
+    'core.activity.approvalDecision': 'Decided at {step} by {nobody}',
+    'core.activity.flowRun.SUCCEEDED': '{flowDisplayName} succeeded',
+  };
+  const title = (source: ActivitySource, attributes: Record<string, unknown>, catalog = messages): string =>
+    entryTitle(toEntry(source, row(attributes)), catalog, createTranslate(catalog));
+
+  it('titles from a message and its variant, then titleField', () => {
+    const decided = { decidedAt: at(1), status: 'APPROVED', step: 'Review', comment: 'Fine', subject: 'S' };
+    // The variant's message, filled from the result's attributes as text.
+    expect(title(decisions, decided)).toBe('Approved at Review');
+    // A variant without its own message takes the base message; a missing placeholder is empty.
+    expect(title(decisions, { ...decided, status: 'REJECTED' })).toBe('Decided at Review by ');
+    // No variant value: the base message.
+    expect(title(decisions, { ...decided, status: null })).toBe('Decided at Review by ');
+    // Numbers and booleans read as text; an object or null is empty.
+    expect(title(decisions, { ...decided, step: 2 })).toBe('Approved at 2');
+    expect(title(decisions, { ...decided, step: { name: 'x' } })).toBe('Approved at ');
+    // No message for the key at all: the titleField, then the source's name.
+    const titled = { ...decisions, titleField: 'subject' };
+    expect(title(titled, decided, {})).toBe('S');
+    expect(title(decisions, decided, {})).toBe('approval-decisions');
+    // A row without titleMessage keeps its titleField (spec p2/30).
+    expect(title(mail, { createdAt: at(1), subject: 'Hello' })).toBe('Hello');
+    // toSource reads the three attributes.
+    expect(
+      toSource(
+        row({
+          name: 'r',
+          kind: 'entries',
+          path: '/api/x',
+          titleMessage: 'k',
+          titleVariant: 'status',
+          detailField: 'c',
+        }),
+      ),
+    ).toMatchObject({ titleMessage: 'k', titleVariant: 'status', detailField: 'c' });
+  });
+
+  it('a detail line from detailField', () => {
+    const shown = toEntry(decisions, row({ decidedAt: at(1), status: 'APPROVED', comment: 'Over budget' }));
+    expect(shown.detail).toBe('Over budget');
+    // An empty or absent detail adds no line.
+    expect(toEntry(decisions, row({ decidedAt: at(1), comment: '' })).detail).toBeUndefined();
+    expect(toEntry(mail, row({ createdAt: at(1), subject: 'Hello' })).detail).toBeUndefined();
   });
 });
 

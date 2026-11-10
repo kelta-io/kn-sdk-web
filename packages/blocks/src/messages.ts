@@ -173,6 +173,8 @@ export const blocksMessages: Messages = {
   'blocks.detail.details': 'Details',
   'blocks.detail.tabs': 'Record tabs',
   'blocks.detail.rail': 'Related information',
+  'blocks.detail.approvalPending': 'Pending approval',
+  'blocks.detail.approvalLocked': '(locked while pending)',
   'blocks.history.tab': 'History',
   'blocks.history.failed': 'Failed to load record history.',
   'blocks.history.empty': 'No versions recorded yet.',

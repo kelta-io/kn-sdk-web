@@ -65,6 +65,7 @@ import { SearchBox } from '../SearchBox.tsx';
 import { ColumnChooser } from './ColumnChooser.tsx';
 import { FilterBuilder } from './FilterBuilder.tsx';
 import { ListModePicker } from './ListModePicker.tsx';
+import { rowLinkParams } from './links.ts';
 import { Pagination } from './Pagination.tsx';
 import { type Criteria, conditionCriteria, groupKey, useAggregate } from './query.ts';
 import { RecordTable, type TableGroup } from './RecordTable.tsx';
@@ -318,13 +319,8 @@ export function RecordListViews({
     [],
   );
 
-  const linkParams = (record: JsonApiResource): Readonly<Record<string, string>> => ({
-    collection,
-    id: record.id,
-    ...Object.fromEntries(
-      Object.entries(rowParams ?? {}).map(([param, field]) => [param, String(record.attributes?.[field] ?? '')]),
-    ),
-  });
+  const linkParams = (record: JsonApiResource): Readonly<Record<string, string>> =>
+    rowLinkParams(collection, record, rowParams);
 
   // A page past the end (after a delete) moves back to the last page.
   useEffect(() => {

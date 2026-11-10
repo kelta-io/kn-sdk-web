@@ -1,4 +1,5 @@
 export { ActionButton, type ActionButtonProps } from './ActionButton.tsx';
+export { type ApprovalState, approvalState, type PendingApproval } from './approval.ts';
 export { ConfirmDialog, type ConfirmDialogProps } from './ConfirmDialog.tsx';
 export {
   type BlocksContextValue,
@@ -6,6 +7,7 @@ export {
   type BlocksNavigation,
   BlocksProvider,
   type BlocksProviderProps,
+  type BlocksRealtime,
   type ClientSettings,
   type RecordAction,
   type RecordActionProps,
@@ -14,6 +16,7 @@ export {
   type RouteNames,
   type RouteParams,
   useBlocks,
+  useHeldCollection,
 } from './context.tsx';
 export { FavoriteToggle, type FavoriteToggleProps } from './FavoriteToggle.tsx';
 export { FieldControl, type FieldControlProps } from './FieldControl.tsx';
@@ -59,7 +62,13 @@ export { RecordDetail, type RecordDetailProps } from './RecordDetail.tsx';
 export { RecordField, type RecordFieldProps } from './RecordField.tsx';
 export { type FieldControlOptions, RecordForm, type RecordFormControls, type RecordFormProps } from './RecordForm.tsx';
 export { RecordHeader, type RecordHeaderProps } from './RecordHeader.tsx';
-export { type FilterOption, type FilterSpec, RecordList, type RecordListProps } from './RecordList.tsx';
+export {
+  type FilterOption,
+  type FilterSpec,
+  type FixedFilter,
+  RecordList,
+  type RecordListProps,
+} from './RecordList.tsx';
 export { RecordSection, type RecordSectionProps } from './RecordSection.tsx';
 export { RelatedList, type RelatedListProps } from './RelatedList.tsx';
 export {
@@ -71,3 +80,4 @@ export {
 export { defaultRecordView } from './record-view.ts';
 export { SearchBox, type SearchBoxProps } from './SearchBox.tsx';
 export { ThemeTokens, type ThemeTokensProps } from './ThemeTokens.tsx';
+export { isUserToken, type UserToken, withUser } from './userToken.ts';

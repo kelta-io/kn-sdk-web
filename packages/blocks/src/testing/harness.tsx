@@ -8,6 +8,7 @@ import {
   type BlocksFallbacks,
   type BlocksNavigation,
   BlocksProvider,
+  type BlocksRealtime,
   type ClientSettings,
   type RecordAction,
 } from '../context.tsx';
@@ -77,6 +78,8 @@ export interface FakeBlocksProps {
   readonly permissions?: PrincipalPermissions | undefined;
   readonly recordActions?: Readonly<Record<string, RecordAction>> | undefined;
   readonly settings?: ClientSettings | undefined;
+  readonly userId?: string | null | undefined;
+  readonly realtime?: BlocksRealtime | null | undefined;
   readonly children: ReactNode;
 }
 
@@ -86,6 +89,8 @@ export function FakeBlocks({
   permissions = ALL_ALLOWED,
   recordActions,
   settings,
+  userId = null,
+  realtime = null,
   children,
 }: FakeBlocksProps): ReactNode {
   const [queries] = useState(
@@ -99,6 +104,8 @@ export function FakeBlocks({
           permissions={permissions}
           fallbacks={FALLBACKS}
           settings={settings}
+          userId={userId}
+          realtime={realtime}
           {...(recordActions === undefined ? {} : { recordActions })}
         >
           {children}

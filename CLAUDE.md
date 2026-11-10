@@ -152,6 +152,15 @@ with a read-only deploy key in its `KN_DEPLOY_KEYS`. Inside this workspace `@kn/
   does for a send without a locale: `users.locale.default` (read from `GET /api/admin/settings`), its
   language, then `notify.templates.default-locale`.
 
+- Approvals in the app (kn-dev spec p3/12): `approvalState(record)` reads `meta.approval` (a
+  hand-written type until kn-protocol's `records.yaml` serves it; then follow the generated
+  `RecordResource['meta']`); `RecordDetail` shows `record-approval-badge` and honours
+  `pending.locked`. `RecordList` fills `{"$user": "id"}` fixed values from `BlocksProvider`'s
+  `userId` (none: empty, no read), takes relationship ids in `rowParams`, and holds its collection on
+  `BlocksProvider`'s `realtime` wherever it renders. Timeline rows may title entries with
+  `titleMessage`/`titleVariant` and add `detailField` (`entryTitle`, `@kn/ui`'s `useMessages`).
+- View adapters get `(input, {client, confirm})`; `ADAPTER_CANCELLED` ends an event quietly.
+  `createFlowAdapter()` is `flow.launch` (read, confirm, launch); the shell registers it.
 - The view runtime never imports a descriptor or a catalog. `compiled.json` carries the
   validation keywords of each `view`-placed component, under `props`, so no `propsSchema` or
   description reaches a chunk (K7, B9). A new `view` component needs its descriptor placement, an

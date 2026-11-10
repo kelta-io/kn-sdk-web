@@ -1,4 +1,6 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import type { ViewRenderDocumentEffectiveLimits } from '@kn/sdk';
+import { useQueryClient } from '@tanstack/react-query';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { type FilterSpec, RecordList } from './RecordList.tsx';
@@ -6,6 +8,8 @@ import { errorResponse } from './testing/fakeServer.ts';
 import { field, id, READINGS, TASK_RECORDS, TASKS } from './testing/fixtures.ts';
 import { dealsServer, ROUTES, sampleServer } from './testing/harness.tsx';
 import { renderBlock } from './testing/render.tsx';
+import type { AdmittedView } from './view-runtime/render.ts';
+import { ViewRuntime } from './view-runtime/ViewRuntime.tsx';
 
 // The board's module, counted: a table list must never load it (spec p2/28 C9).
 const board = vi.hoisted(() => ({ loads: 0 }));
@@ -521,4 +525,138 @@ it('uses generated many-string operands for filters and leaves the column unsort
   await userEvent.type(input, 'oops');
   expect(input).toHaveAttribute('aria-invalid', 'true');
   expect(screen.getByRole('alert')).toHaveTextContent('JSON array of strings');
+});
+
+const LIMITS: ViewRenderDocumentEffectiveLimits = {
+  maxBytes: 262144,
+  maxNodes: 500,
+  maxDepth: 32,
+  maxSources: 12,
+  maxActions: 64,
+  maxSourceConcurrency: 4,
+  maxSourcePageSize: 200,
+  maxBindingSegments: 16,
+  sourceTimeoutMs: 5000,
+  maxActionsPerEvent: 8,
+};
+
+/** One `kn.record-list` node in an admitted view. */
+function listView(props: Readonly<Record<string, unknown>>): AdmittedView {
+  return {
+    name: 'core.sample',
+    area: 'app',
+    contentHash: 'a'.repeat(64),
+    definition: {
+      schemaVersion: 1,
+      state: {},
+      sources: {},
+      actions: {},
+      nodes: [
+        {
+          kind: 'component',
+          id: 'list',
+          type: 'kn.record-list',
+          componentVersion: '1.5.0',
+          props: { collection: 'tasks', routes: ROUTES, ...props },
+          slots: {},
+          events: {},
+        },
+      ],
+    },
+    limits: LIMITS,
+    subjectId: 'subject',
+    tenantId: 'tenant',
+  } as AdmittedView;
+}
+
+/** What the shell does on a realtime event: refetch the queries (spec p2/02 S2). */
+const shell = { refetch: async (): Promise<void> => undefined };
+function ShellInvalidation() {
+  const queries = useQueryClient();
+  shell.refetch = () => queries.invalidateQueries();
+  return null;
+}
+
+describe('RecordList in Phase 3 (kn-dev spec p3/12 C11)', () => {
+  it('$user fills a fixed filter', async () => {
+    const mine = [{ field: 'owner', op: 'eq', value: { $user: 'id' } } as const];
+    const signedIn = renderBlock(<RecordList collection="tasks" routes={ROUTES} fixedFilters={mine} />, {
+      userId: id(101),
+    });
+    await screen.findByTestId('data-table');
+    expect(lastList(signedIn.server).get('filter[owner][eq]')).toBe(id(101));
+    expect(listRequests(signedIn.server).every((request) => request.url.searchParams.has('filter[owner][eq]'))).toBe(
+      true,
+    );
+    signedIn.unmount();
+
+    // Nobody signed in: an empty list that reads no record.
+    const { server } = renderBlock(<RecordList collection="tasks" routes={ROUTES} fixedFilters={mine} />);
+    expect(await screen.findByTestId('empty-state')).toBeInTheDocument();
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(listRequests(server)).toHaveLength(0);
+    expect(screen.queryByTestId('list-misconfigured')).not.toBeInTheDocument();
+  });
+
+  it('rowParams take a relationship id', async () => {
+    const user = userEvent.setup();
+    // A row that points at another record: `collection` and `id` filled from the row's fields.
+    const { navigate } = renderBlock(
+      <RecordList collection="tasks" routes={ROUTES} rowParams={{ collection: 'title', id: 'owner', who: 'owner' }} />,
+    );
+    const row = await screen.findByTestId('row-0');
+    await user.click(within(row).getAllByRole('cell')[3] as HTMLElement);
+    expect(navigate).toHaveBeenCalledWith('app.record', {
+      collection: 'Write the release notes',
+      id: id(101),
+      who: id(101),
+    });
+    // An unset relationship fills nothing.
+    await user.click(within(screen.getByTestId('row-2')).getAllByRole('cell')[3] as HTMLElement);
+    expect(navigate).toHaveBeenLastCalledWith('app.record', expect.objectContaining({ id: '', who: '' }));
+  });
+
+  it('title is a bound message', async () => {
+    const message = (key: string) => (key === 'core.approvals.waiting' ? 'Waiting on me' : undefined);
+    renderBlock(
+      <ViewRuntime
+        view={listView({ title: { $message: 'core.approvals.waiting' } })}
+        routeParams={{}}
+        principalKey="tenant:one"
+        message={message}
+      />,
+    );
+    expect(await screen.findByRole('heading', { level: 1, name: 'Waiting on me' })).toBeInTheDocument();
+  });
+
+  it("a list in a view follows its collection's events", async () => {
+    const releases: string[] = [];
+    const hold = vi.fn((collection: string) => () => {
+      releases.push(collection);
+    });
+    const view = listView({ fixedFilters: [{ field: 'owner', op: 'eq', value: { $user: 'id' } }] });
+    const { server, unmount } = renderBlock(
+      <>
+        <ViewRuntime view={view} routeParams={{}} principalKey="tenant:one" />
+        <ShellInvalidation />
+      </>,
+      { realtime: { hold }, userId: id(101) },
+    );
+    await screen.findByTestId('data-table');
+    expect(hold).toHaveBeenCalledWith('tasks');
+    // The token reached the list through the view untouched, and the list filled it.
+    expect(lastList(server).get('filter[owner][eq]')).toBe(id(101));
+
+    // The shell refetches the collection's queries on an event: the list shows the change.
+    server.touch('tasks', id(1), { title: 'Changed elsewhere' });
+    await act(async () => {
+      await shell.refetch();
+    });
+    expect(await screen.findByText('Changed elsewhere')).toBeInTheDocument();
+
+    unmount();
+    expect(releases).toEqual(['tasks']);
+  });
 });

@@ -7,7 +7,17 @@ export {
   type ViewComponentContract,
   type ViewProblem,
 } from './check.ts';
-export type { ActionFailure, InertAction, ToastSeverity, ViewAdapter, ViewAdapters } from './controller.ts';
+export {
+  type ActionFailure,
+  ADAPTER_CANCELLED,
+  type InertAction,
+  type ToastSeverity,
+  type ViewAdapter,
+  type ViewAdapterContext,
+  type ViewAdapters,
+  type ViewConfirmPrompt,
+} from './controller.ts';
+export { createFlowAdapter, FLOW_LAUNCH, FLOW_LAUNCH_PROMPT } from './flow.ts';
 export type { FormulaLoader } from './formula.ts';
 export {
   createViewRegistry,

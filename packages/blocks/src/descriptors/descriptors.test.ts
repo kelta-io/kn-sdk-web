@@ -37,6 +37,8 @@ describeDescriptors({
       navigation: "The shell's router: href and navigate by route name.",
       recordActions: 'Record action implementations by key: code the shell and its bundles register.',
       fallbacks: "The shell's access-denied and not-found pages, rendered in place.",
+      userId: "The signed-in user's id, from the shell's session: never configuration.",
+      realtime: "The shell's realtime registry: code the shell provides.",
     },
   },
 });

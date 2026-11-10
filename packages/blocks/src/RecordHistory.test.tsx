@@ -175,6 +175,39 @@ describe('the timeline', () => {
     expect(reads(fake, '/api/notify/email-messages')[0]?.url.searchParams.get('filter[record]')).toBe(RECORD);
   });
 
+  it('titles an entry from data copy and shows its detail line (kn-dev spec p3/12 C9)', async () => {
+    const decisions = source('approval-decisions', 30, 'entries', '/api/approval-assignments', {
+      timeField: 'decidedAt',
+      titleMessage: 'core.activity.approvalDecision',
+      titleVariant: 'status',
+      detailField: 'comment',
+    });
+    const fake = server([decisions], (request) =>
+      request.path === '/api/approval-assignments'
+        ? list([
+            {
+              type: 'approval-assignments',
+              id: 'a1',
+              attributes: {
+                decidedAt: '2026-02-01T00:00:00Z',
+                status: 'REJECTED',
+                step: 'Review',
+                comment: 'Over budget',
+              },
+            },
+          ])
+        : undefined,
+    );
+    renderBlock(<RecordDetail collection="tasks" id={RECORD} routes={ROUTES} />, {
+      server: fake,
+      messages: { 'core.activity.approvalDecision.REJECTED': 'Rejected at {step}' },
+    });
+    const entry = (await screen.findByText('Rejected at Review')).closest('[data-testid="activity-entry"]');
+    expect(entry).not.toBeNull();
+    expect(entry).toHaveTextContent('Over budget');
+    expect(within(screen.getByTestId('record-activity')).getAllByTestId('activity-entry')).toContain(entry);
+  });
+
   it('leaves a 403 out silently, and tells of a 500 beside what loaded (C11, C12)', async () => {
     const answer = (status: number) => (request: FakeRequest) =>
       request.path === '/api/notify/email-messages' ? jsonResponse(status, { errors: [] }) : history(request);
