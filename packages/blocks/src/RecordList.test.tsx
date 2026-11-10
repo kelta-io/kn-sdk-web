@@ -214,7 +214,7 @@ describe('RecordList', () => {
     });
     await screen.findByTestId('data-table');
     const pagination = screen.getByTestId('pagination');
-    expect(pagination).toHaveAccessibleName('Pagination');
+    expect(pagination).toHaveAccessibleName('Pagination, Tasks');
     expect(pagination).toHaveTextContent('Page 1 of 2, 3 records');
     expect(within(pagination).getByRole('button', { name: /previous/i })).toBeDisabled();
 
@@ -222,6 +222,20 @@ describe('RecordList', () => {
     await waitFor(() => expect(screen.getAllByTestId(/^row-/)).toHaveLength(1));
     expect(lastList(server).get('page[number]')).toBe('2');
     expect(within(pagination).getByRole('button', { name: /next/i })).toBeDisabled();
+  });
+
+  it("names its pagination by the list's heading, so two lists are two landmarks", async () => {
+    renderBlock(
+      <>
+        <RecordList collection="tasks" routes={ROUTES} title="Open tasks" />
+        <RecordList collection="tasks" routes={ROUTES} title="Done tasks" />
+      </>,
+    );
+    await waitFor(() => expect(screen.getAllByTestId('pagination')).toHaveLength(2));
+    expect(screen.getAllByRole('navigation').map((nav) => nav.getAttribute('aria-label'))).toEqual([
+      'Pagination, Open tasks',
+      'Pagination, Done tasks',
+    ]);
   });
 
   it('opens the detail route on a row click and links the first cell', async () => {

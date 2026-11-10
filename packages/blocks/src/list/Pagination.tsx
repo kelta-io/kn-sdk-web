@@ -12,6 +12,11 @@ export interface PaginationProps {
   /** The page's size, for the size control. */
   readonly size?: number | undefined;
   readonly onSize?: ((size: number) => void) | undefined;
+  /**
+   * The list's heading. It names the `nav` ("Pagination, Open tasks"), so two lists on one page
+   * are two distinct landmarks (axe `landmark-unique`).
+   */
+  readonly list?: string | undefined;
 }
 
 /** `pagination`: where the list is, Previous and Next, and the rows per page. ARIA: a labelled `nav`. */
@@ -24,6 +29,7 @@ export function Pagination({
   sizes,
   size,
   onSize,
+  list,
 }: PaginationProps): ReactNode {
   const t = useT();
   const id = useId();
@@ -38,7 +44,9 @@ export function Pagination({
   return (
     <nav
       data-testid="pagination"
-      aria-label={t('blocks.pagination.label')}
+      aria-label={
+        list === undefined || list === '' ? t('blocks.pagination.label') : t('blocks.pagination.labelOf', { list })
+      }
       className="flex flex-wrap items-center justify-between gap-3 px-1 py-1 text-muted-fg text-sm tabular-nums"
     >
       <p className="m-0">
