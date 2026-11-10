@@ -548,6 +548,7 @@ function RecordListBody({
               count={meta.total}
               clampedSize={meta.clamped === true ? meta.size : null}
               onPage={setPage}
+              list={title ?? label}
             />
           )}
         </div>

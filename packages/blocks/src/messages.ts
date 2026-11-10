@@ -63,6 +63,7 @@ export const blocksMessages: Messages = {
   'blocks.list.loading': 'Loading records',
   'blocks.list.misconfigured': 'This list is not set up correctly',
   'blocks.pagination.label': 'Pagination',
+  'blocks.pagination.labelOf': 'Pagination, {list}',
   'blocks.pagination.previous': 'Previous',
   'blocks.pagination.next': 'Next',
   'blocks.pagination.summary': {

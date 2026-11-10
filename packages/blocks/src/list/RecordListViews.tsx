@@ -600,6 +600,7 @@ export function RecordListViews({
             sizes={sizes}
             size={pageSize ?? meta.size ?? defaultPageSize(settings)}
             onSize={(size) => change({ pageSize: size })}
+            list={title ?? label}
           />
         )}
       </div>
