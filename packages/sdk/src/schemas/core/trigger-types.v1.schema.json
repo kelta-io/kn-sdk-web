@@ -173,6 +173,10 @@
           "minLength": 1,
           "type": "string"
         },
+        "inputSchemaAllowed": {
+          "description": "True: a flow of this type may declare its launch input with `inputSchema` (`manual`, `webhook`). False: the trigger supplies `$.input` itself (`record`, `event`), so a flow that sets `inputSchema` is `400 inputSchemaNotAllowed` at `/data/attributes/inputSchema` (kn-dev spec p3/13 C10, D6), and the designer hides the input-schema editor.",
+          "type": "boolean"
+        },
         "key": {
           "pattern": "^[a-z][a-z0-9-]{0,49}$",
           "type": "string"
@@ -191,7 +195,16 @@
           "type": "string"
         }
       },
-      "required": ["key", "displayName", "description", "configSchema", "requiresRunAs", "runState", "since"],
+      "required": [
+        "key",
+        "displayName",
+        "description",
+        "configSchema",
+        "requiresRunAs",
+        "inputSchemaAllowed",
+        "runState",
+        "since"
+      ],
       "title": "Trigger-types catalog entry v1",
       "type": "object"
     }
@@ -226,6 +239,14 @@
       "x-kn-field-type": "STRING",
       "x-kn-order": 1
     },
+    "inputSchemaAllowed": {
+      "default": false,
+      "description": "True: a flow of this type may declare its launch input with inputSchema. False: the trigger supplies $.input, so a flow that sets inputSchema is refused (inputSchemaNotAllowed, spec p3/13 C10).",
+      "title": "inputSchemaAllowed",
+      "type": "boolean",
+      "x-kn-field-type": "BOOLEAN",
+      "x-kn-order": 5
+    },
     "key": {
       "description": "The natural key a flow's trigger.type names.",
       "maxLength": 50,
@@ -250,7 +271,7 @@
       "description": "The JSON Schema of what the trigger puts in the run state (spec p3/03).",
       "title": "runState",
       "x-kn-field-type": "JSON",
-      "x-kn-order": 5
+      "x-kn-order": 6
     },
     "since": {
       "description": "The slice that added it.",
@@ -259,7 +280,7 @@
       "title": "since",
       "type": "string",
       "x-kn-field-type": "STRING",
-      "x-kn-order": 6
+      "x-kn-order": 7
     }
   },
   "readOnly": true,
