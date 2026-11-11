@@ -4,7 +4,7 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { RecordList } from './RecordList.tsx';
-import { errorResponse, type FakeServer } from './testing/fakeServer.ts';
+import { errorResponse, type FakeServer, type FakeServerOptions } from './testing/fakeServer.ts';
 import { ALL_ALLOWED, DEAL_RECORDS, id, listView } from './testing/fixtures.ts';
 import { dealsServer, ROUTES, sampleServer } from './testing/harness.tsx';
 import { renderBlock } from './testing/render.tsx';
@@ -370,6 +370,77 @@ describe('RecordList with views', () => {
     expect(server.requests.some((request) => request.method === 'PATCH' && request.path.includes('list-views'))).toBe(
       false,
     );
+  });
+
+  describe('a switch before the views answer', () => {
+    /** A server whose `list-views` reads wait for `release()`. */
+    function slowViews(listViews: NonNullable<FakeServerOptions['listViews']>) {
+      let release = (): void => undefined;
+      const answered = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      const server = dealsServer({
+        listViews,
+        intercept: async (request) => {
+          if (request.path === '/api/list-views' || request.path === '/api/me/list-views') await answered;
+          return undefined;
+        },
+      });
+      return { server, release: () => act(release) };
+    }
+
+    async function switchToGallery(user: ReturnType<typeof userEvent.setup>): Promise<void> {
+      await user.click(await screen.findByTestId('mode-switcher'));
+      await user.click(await screen.findByTestId('mode-gallery'));
+    }
+
+    it('is stored for the view the URL names once it is known (spec p2/28 R7)', async () => {
+      const user = userEvent.setup();
+      const { server, release } = slowViews({
+        shared: [listView(id(901), 'deals', { name: 'all', displayName: 'Everything', columns: ['title'] })],
+      });
+      const { navigate } = renderBlock(<RecordList collection="deals" routes={ROUTES} views />, {
+        server,
+        current: PAGE,
+        query: { view: id(901) },
+      });
+      await switchToGallery(user);
+      expect(screen.getByTestId('mode-switcher')).toHaveTextContent('Gallery');
+      expect(server.ownSettings()).toEqual([]);
+      expect(navigate).not.toHaveBeenCalled();
+      await release();
+      expect(await screen.findByTestId('gallery-grid')).toBeInTheDocument();
+      expect(lastQuery(navigate)).toEqual({ view: id(901), mode: 'gallery' });
+      await waitFor(() => expect(server.ownSettings()).toHaveLength(1));
+      expect(server.ownSettings()[0]?.attributes).toEqual({
+        key: 'ui.list.mode-choices',
+        value: { [id(901)]: 'gallery' },
+      });
+    });
+
+    it('keeps the default view a clean URL opens, and is stored for it', async () => {
+      const user = userEvent.setup();
+      const { server, release } = slowViews({
+        shared: [
+          listView(id(901), 'deals', { name: 'all', displayName: 'Everything', isDefault: true, columns: ['title'] }),
+        ],
+      });
+      const { navigate } = renderBlock(<RecordList collection="deals" routes={ROUTES} views />, {
+        server,
+        current: PAGE,
+      });
+      await switchToGallery(user);
+      await release();
+      expect(await screen.findByTestId('gallery-grid')).toBeInTheDocument();
+      expect(screen.getByTestId('view-selector')).toHaveTextContent('Everything');
+      expect(lastQuery(navigate)).toEqual({ view: id(901), mode: 'gallery' });
+      await waitFor(() =>
+        expect(server.ownSettings()[0]?.attributes).toEqual({
+          key: 'ui.list.mode-choices',
+          value: { [id(901)]: 'gallery' },
+        }),
+      );
+    });
   });
 
   it("opens a view in the user's chosen mode", async () => {

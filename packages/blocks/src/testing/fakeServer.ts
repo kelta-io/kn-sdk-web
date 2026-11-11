@@ -27,7 +27,8 @@ export interface FakeRequest {
   readonly body: unknown;
 }
 
-export type Intercept = (request: FakeRequest) => Response | Promise<Response> | undefined;
+/** Answers a request, or `undefined` (now or once its promise settles) to let the routes answer. */
+export type Intercept = (request: FakeRequest) => Response | Promise<Response | undefined> | undefined;
 
 export interface FakeFieldType {
   readonly key: string;
