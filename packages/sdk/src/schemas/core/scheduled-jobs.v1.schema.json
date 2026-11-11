@@ -1,0 +1,149 @@
+{
+  "$id": "https://schemas.kelta.io/kn-protocol/schemas/config/types/scheduled-jobs.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "A job type run on a cron schedule in an IANA time zone (spec p3/01). nextRunAt, lastRunAt and lastStatus are the scheduler's: not config, never in the tree.",
+  "properties": {
+    "active": {
+      "default": true,
+      "description": "An inactive job runs no slot; run now still runs it.",
+      "title": "active",
+      "type": "boolean",
+      "x-kn-field-type": "BOOLEAN",
+      "x-kn-order": 6
+    },
+    "cron": {
+      "description": "A 5-field cron expression or @hourly, @daily, @weekly, @monthly, @yearly.",
+      "maxLength": 100,
+      "title": "cron",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 4
+    },
+    "description": {
+      "description": "What the job is for.",
+      "maxLength": 500,
+      "title": "description",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 1
+    },
+    "jobType": {
+      "description": "The job type it runs: a job-types key.",
+      "maxLength": 100,
+      "title": "jobType",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 2,
+      "x-kn-ref": {
+        "by": "key",
+        "onDelete": "restrict",
+        "scope": "tenant",
+        "type": "job-types"
+      }
+    },
+    "lastRunAt": {
+      "description": "When the last run ended.",
+      "format": "date-time",
+      "readOnly": true,
+      "title": "lastRunAt",
+      "type": "string",
+      "x-kn-field-type": "DATETIME",
+      "x-kn-order": 12
+    },
+    "lastStatus": {
+      "description": "The last final run's status.",
+      "maxLength": 20,
+      "readOnly": true,
+      "title": "lastStatus",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 13
+    },
+    "missedRuns": {
+      "default": "once",
+      "description": "once: missed slots collapse into one run; skip: one SKIPPED (MISSED) run records them.",
+      "maxLength": 10,
+      "pattern": "^(once|skip)$",
+      "title": "missedRuns",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 8
+    },
+    "name": {
+      "description": "The job's key.",
+      "maxLength": 63,
+      "pattern": "^[a-z][a-z0-9-]{0,62}$",
+      "title": "name",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 0,
+      "x-kn-unique": true
+    },
+    "nextRunAt": {
+      "description": "The next slot; empty when inactive.",
+      "format": "date-time",
+      "readOnly": true,
+      "title": "nextRunAt",
+      "type": "string",
+      "x-kn-field-type": "DATETIME",
+      "x-kn-order": 11
+    },
+    "overlap": {
+      "default": "skip",
+      "description": "skip: a slot due while a run is in progress is SKIPPED (OVERLAP); allow: it is queued.",
+      "maxLength": 10,
+      "pattern": "^(skip|allow)$",
+      "title": "overlap",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 7
+    },
+    "parameters": {
+      "default": {},
+      "description": "The parameters, checked against the type's parametersSchema.",
+      "title": "parameters",
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 3,
+      "x-kn-schema-from": {
+        "pointer": "/parametersSchema",
+        "ref": "jobType"
+      }
+    },
+    "runAs": {
+      "description": "The user a user type runs as: an active user's email. Refused on a system type.",
+      "maxLength": 320,
+      "title": "runAs",
+      "type": "string",
+      "x-kn-access": true,
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 10
+    },
+    "timeZone": {
+      "default": "UTC",
+      "description": "The IANA time zone the cron is read in.",
+      "maxLength": 64,
+      "title": "timeZone",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 5
+    },
+    "timeoutSeconds": {
+      "description": "Lowers the type's timeout; never above it.",
+      "maximum": 86400,
+      "minimum": 1,
+      "title": "timeoutSeconds",
+      "type": "integer",
+      "x-kn-field-type": "INTEGER",
+      "x-kn-order": 9
+    }
+  },
+  "required": ["name", "jobType", "cron"],
+  "title": "Scheduled jobs",
+  "type": "object",
+  "x-kn-display-field": "name",
+  "x-kn-natural-key": ["name"],
+  "x-kn-natural-key-separator": ":",
+  "x-kn-package": "core",
+  "x-kn-type": "scheduled-jobs"
+}

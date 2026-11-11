@@ -1,0 +1,274 @@
+{
+  "$defs": {
+    "definition-schema.v1": {
+      "$defs": {
+        "count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "schema": {
+          "additionalProperties": false,
+          "patternProperties": {
+            "^x-kn-": true
+          },
+          "properties": {
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "$ref": "#/$defs/schema"
+                }
+              ]
+            },
+            "const": true,
+            "description": {
+              "type": "string"
+            },
+            "enum": {
+              "minItems": 1,
+              "type": "array"
+            },
+            "examples": {
+              "type": "array"
+            },
+            "exclusiveMaximum": {
+              "type": "number"
+            },
+            "exclusiveMinimum": {
+              "type": "number"
+            },
+            "format": {
+              "enum": ["uri", "email", "hostname", "ipv4", "ipv6", "cidr"]
+            },
+            "items": {
+              "$ref": "#/$defs/schema"
+            },
+            "maxItems": {
+              "$ref": "#/$defs/count"
+            },
+            "maxLength": {
+              "$ref": "#/$defs/count"
+            },
+            "maximum": {
+              "type": "number"
+            },
+            "minItems": {
+              "$ref": "#/$defs/count"
+            },
+            "minLength": {
+              "$ref": "#/$defs/count"
+            },
+            "minimum": {
+              "type": "number"
+            },
+            "multipleOf": {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "pattern": {
+              "description": "A pattern in kn's regex syntax (fancy-regex, spec p1/03 Q16; backtracking capped by `metadata.validation.regex-backtrack-limit`). As JSON Schema says, it matches anywhere in the string unless anchored.",
+              "type": "string"
+            },
+            "properties": {
+              "additionalProperties": {
+                "$ref": "#/$defs/schema"
+              },
+              "type": "object"
+            },
+            "required": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array",
+              "uniqueItems": true
+            },
+            "title": {
+              "type": "string"
+            },
+            "type": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/typeName"
+                },
+                {
+                  "items": {
+                    "$ref": "#/$defs/typeName"
+                  },
+                  "minItems": 1,
+                  "type": "array",
+                  "uniqueItems": true
+                }
+              ]
+            },
+            "uniqueItems": {
+              "type": "boolean"
+            },
+            "x-kn-check": {
+              "description": "A value check beyond JSON Schema (see the schema description).",
+              "oneOf": [
+                {
+                  "enum": [
+                    "tier-code",
+                    "time-zone",
+                    "formula-time-zone",
+                    "log-filter",
+                    "core-profile",
+                    "response-header-profiles",
+                    "oidc-clients",
+                    "at-most-inherited",
+                    "rate-limit-rules",
+                    "git-ref-name"
+                  ]
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "atLeast": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "name": {
+                      "const": "window-of"
+                    },
+                    "sibling": {
+                      "pattern": "^[a-z][a-z0-9-]*$",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["name", "sibling"],
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "typeName": {
+          "enum": ["null", "boolean", "integer", "number", "string", "array", "object"]
+        }
+      },
+      "$id": "https://schemas.kelta.io/kn-protocol/schemas/settings/definition-schema.v1.schema.json",
+      "$ref": "#/$defs/schema",
+      "description": "The JSON Schema 2020-12 subset a setting definition's `schema` may use (spec p1/04 → Definition contract, Q11): `type` (one type or a type array, where `null` may appear), `enum`, `const`, the numeric bounds, `multipleOf`, the string lengths, `pattern`, `format` (`uri`, `email`, `hostname`, `ipv4`, `ipv6`, and the kn format `cidr`), `items`, the array bounds, `uniqueItems`, `properties`, `required`, `additionalProperties`, the annotations `title`, `description`, `examples`, and `x-kn-` annotations. `x-kn-check` names a value check beyond JSON Schema that the server runs after the schema passes (build 2026-11-01): `tier-code` (a string naming a `tier` row, any case; code `enum`), `time-zone` (an IANA time zone; code `format`), `log-filter` (a `tracing` filter directive list; code `format`), `core-profile` (a string naming a profile the core package ships, exact case; code `enum`; spec p1/06 C8), `response-header-profiles` (an object of profiles whose header names are HTTP tokens and none of `Set-Cookie`, `Content-Type`, `Content-Length`, `Transfer-Encoding`, `Location`, `Kn-*`, `Access-Control-*`, any case; code `format`; spec p1/10 Security headers), `oidc-clients` (an `identity.clients` value, spec p1/09a → Clients: a `clientId` used twice, code `unique`; a member the client's rule needs and lacks: `redirectUris` for `exact` and `origin-tenant-callback`, `postLogoutRedirectUris` for the post-logout `exact`, `tokenEndpointAuthMethods` on a confidential client, `openid` in `scopes`, `refreshTokens` with `refreshTokenCookie`, code `required`; a value the client's type refuses: `requirePkce` false or `tokenEndpointAuthMethods` on a public client, `refreshTokenCookie` on a confidential one, code `enum`; `accessTokenTtlSeconds` above 3600 with `refreshTokens`, code `maxValue`; a redirect or post-logout URI that is not absolute, not `https` (`http` only on `localhost`, `*.localhost`, `127.0.0.1` or `[::1]`), or holds a fragment, userinfo, `*`, an upper-case scheme or host, an explicit default port, a trailing-dot host, a backslash, an encoded slash or dot, or a dot segment, code `format`; one error per problem, at the member), `at-most-inherited` (an integer that, at tenant scope or narrower, is at most the value the context would get without it: its tier's, else the platform's, else the default; a platform or tier value is free; code `maxValue`; spec p1/09b finding 19), `rate-limit-rules` (a rule list of `edge.rate-limit.ip-path-budgets`, kn-dev spec p2/18: `burst` above `requestsPerMinute` or a method in two rules of one surface and prefix, or a prefix that is not normalized; codes `maxValue`, `unique`, `format`), `git-ref-name` (a string none of whose `/`-separated parts ends in `.lock`, which git refuses in a ref name and the subset cannot say without `not`; the schema's `pattern` carries the rest of the grammar; code `format`; kn-dev spec p3/15 C1), or `{\"name\": \"window-of\", \"sibling\": <last key segment>, \"atLeast\": <integer>}` (an integer at most the sibling key's effective value and at least `atLeast`, or the sibling's value when smaller; codes `maxValue`, `minValue`). Other `x-kn-` annotations are hints for the editor. Every other keyword (`$ref`, `$defs`, `allOf`, `anyOf`, `oneOf`, `not`, `if`, `patternProperties`, …) is refused, so the generic editor can render every setting. A failing value is answered with one field error per failing keyword (keyword → constraint code: `type` → `type`, or `nullable` for a null value; `enum`, `const` → `enum`; `minimum`, `exclusiveMinimum` → `minValue`; `maximum`, `exclusiveMaximum` → `maxValue`; every other keyword → its own name). Formula time zones use x-kn-check formula-time-zone: UTC, fixed offsets or an IANA name from the formula engine pinned tzdb; unknown names and invalid offsets fail format validation.",
+      "title": "Setting definition schema subset v1"
+    },
+    "trigger-types.v1": {
+      "$id": "https://schemas.kelta.io/kn-protocol/schemas/catalogs/trigger-types.v1.schema.json",
+      "additionalProperties": false,
+      "description": "One entry of the `trigger-types` catalog (kn-dev spec p3/02 C14): what can start a flow. Entries come from packages and join with the engine that fires them (slice p3/02 ships `manual`, whose optional `collection` (kn-dev spec p3/12 C8) lets a launch name a record of it; slices p3/07 `record`, p3/09 `event`, p3/14 `webhook`); a tenant reads them and cannot write them. A flow's `trigger.type` names one by `key` and its `trigger.config` must satisfy `configSchema`.",
+      "properties": {
+        "configSchema": {
+          "$ref": "https://schemas.kelta.io/kn-protocol/schemas/settings/definition-schema.v1.schema.json",
+          "description": "The JSON Schema (spec p1/04's subset) of a flow's `trigger.config`; the designer renders it."
+        },
+        "description": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "displayName": {
+          "maxLength": 100,
+          "minLength": 1,
+          "type": "string"
+        },
+        "key": {
+          "pattern": "^[a-z][a-z0-9-]{0,49}$",
+          "type": "string"
+        },
+        "requiresRunAs": {
+          "description": "True: an active flow of this type needs `runAs`, an active user of the tenant (spec p3/02 C7). False: the run acts as its caller (a launch) or the scheduled job's `runAs`.",
+          "type": "boolean"
+        },
+        "runState": {
+          "$ref": "https://schemas.kelta.io/kn-protocol/schemas/settings/definition-schema.v1.schema.json",
+          "description": "The JSON Schema of what this trigger puts in the run state (`trigger`, `input`, `record`; spec p3/03). A trigger whose `configSchema` has a `collection` lists `record`: a `record` trigger's run always has it, a `manual` one's only when its launch named a record (kn-dev spec p3/12 C8)."
+        },
+        "since": {
+          "description": "The slice that added it.",
+          "pattern": "^p[0-9]+/[0-9a-z]+$",
+          "type": "string"
+        }
+      },
+      "required": ["key", "displayName", "description", "configSchema", "requiresRunAs", "runState", "since"],
+      "title": "Trigger-types catalog entry v1",
+      "type": "object"
+    }
+  },
+  "$id": "https://schemas.kelta.io/kn-protocol/schemas/config/types/trigger-types.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "What can start a flow (spec p3/02 C14), each with the schema of a flow's trigger config. Only packages write it; every API caller may read it.",
+  "properties": {
+    "configSchema": {
+      "$ref": "https://schemas.kelta.io/kn-protocol/schemas/catalogs/trigger-types.v1.schema.json#/properties/configSchema",
+      "description": "The JSON Schema (spec p1/04's subset) of a flow's trigger.config.",
+      "title": "configSchema",
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 3
+    },
+    "description": {
+      "description": "What starts a flow of this type.",
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "description",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 2
+    },
+    "displayName": {
+      "description": "The label the designer shows.",
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "displayName",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 1
+    },
+    "key": {
+      "description": "The natural key a flow's trigger.type names.",
+      "maxLength": 50,
+      "pattern": "^[a-z][a-z0-9-]{0,49}$",
+      "title": "key",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-immutable": true,
+      "x-kn-order": 0,
+      "x-kn-unique": true
+    },
+    "requiresRunAs": {
+      "default": false,
+      "description": "True: an active flow of this type needs runAs, an active user of the tenant.",
+      "title": "requiresRunAs",
+      "type": "boolean",
+      "x-kn-field-type": "BOOLEAN",
+      "x-kn-order": 4
+    },
+    "runState": {
+      "$ref": "https://schemas.kelta.io/kn-protocol/schemas/catalogs/trigger-types.v1.schema.json#/properties/runState",
+      "description": "The JSON Schema of what the trigger puts in the run state (spec p3/03).",
+      "title": "runState",
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 5
+    },
+    "since": {
+      "description": "The slice that added it.",
+      "maxLength": 20,
+      "pattern": "^p[0-9]+/[0-9a-z]+$",
+      "title": "since",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 6
+    }
+  },
+  "readOnly": true,
+  "required": ["key", "displayName", "description", "configSchema", "runState", "since"],
+  "title": "Trigger types",
+  "type": "object",
+  "x-kn-display-field": "displayName",
+  "x-kn-natural-key": ["key"],
+  "x-kn-natural-key-separator": ":",
+  "x-kn-package": "core",
+  "x-kn-type": "trigger-types"
+}

@@ -264,7 +264,7 @@
       "x-kn-unique": true
     },
     "path": {
-      "description": "Relative to /{slug}: / or segments, each a literal or a :parameter. The first segment is not api, auth, login, ui, ws, internal or actuator.",
+      "description": "Relative to /{slug}: / or segments, each a literal or a :parameter. The first segment is not api, auth, hooks, login, ui, ws, internal or actuator.",
       "maxLength": 200,
       "pattern": "^(/|(/([a-z0-9][a-z0-9._-]*|:[a-z][a-zA-Z0-9]*))+)$",
       "title": "path",

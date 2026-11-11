@@ -12,6 +12,14 @@
       "x-kn-field-type": "STRING",
       "x-kn-order": 6
     },
+    "detailField": {
+      "description": "The attribute of a result shown as a second line of text (`entries`).",
+      "maxLength": 100,
+      "title": "detailField",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 10
+    },
     "kind": {
       "description": "`versions` renders record versions; `entries` renders generic results through the attribute names below.",
       "enum": ["versions", "entries"],
@@ -70,6 +78,22 @@
       "type": "string",
       "x-kn-field-type": "STRING",
       "x-kn-order": 7
+    },
+    "titleMessage": {
+      "description": "A `ui-messages` key of area `app` that titles an entry (`entries`): `<titleMessage>.<titleVariant's value>` when that message exists, else `<titleMessage>`; its `{name}` placeholders take the result's attribute values.",
+      "maxLength": 200,
+      "title": "titleMessage",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 8
+    },
+    "titleVariant": {
+      "description": "An enum attribute of the result whose value picks the message `<titleMessage>.<value>`; needs `titleMessage`.",
+      "maxLength": 100,
+      "title": "titleVariant",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 9
     }
   },
   "readOnly": true,

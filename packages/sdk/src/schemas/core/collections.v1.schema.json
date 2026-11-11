@@ -97,6 +97,17 @@
       "x-kn-field-type": "STRING",
       "x-kn-order": 1
     },
+    "flowAccess": {
+      "default": "write",
+      "description": "Which record tools of a flow may use the records: write (create, update, delete, query and aggregate), read (query and aggregate) or none. A system collection takes its package's.",
+      "enum": ["write", "read", "none"],
+      "maxLength": 5,
+      "title": "flowAccess",
+      "type": "string",
+      "x-kn-access": true,
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 15
+    },
     "name": {
       "description": "API name of the collection; it forms the path /api/<name>.",
       "maxLength": 100,

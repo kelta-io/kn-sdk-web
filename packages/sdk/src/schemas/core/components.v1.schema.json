@@ -764,12 +764,38 @@
                   }
                 }
               }
+            },
+            {
+              "if": {
+                "required": ["credentialTypes"]
+              },
+              "then": {
+                "properties": {
+                  "by": {
+                    "const": "key"
+                  },
+                  "type": {
+                    "enum": ["credentials", "platform-credentials"]
+                  }
+                }
+              }
             }
           ],
-          "description": "x-kn-ref: the value is the natural key of an item of `type` (a config type, or a platform resource when scope is platform). `by: id` means the database stores the target's UUID and the item form shows its key; `by: key` means the key is stored. `onDelete`: restrict refuses deleting the target while this reference exists (`409 IN_USE`); cascade deletes this item with its target. The first four members are always written; `within` only when it applies.",
+          "description": "x-kn-ref: the value is the natural key of an item of `type` (a config type, or a platform resource when scope is platform). `by: id` means the database stores the target's UUID and the item form shows its key; `by: key` means the key is stored. `onDelete`: restrict refuses deleting the target while this reference exists (`409 IN_USE`); cascade deletes this item with its target. The first four members are always written; `within` only when it applies. `credentialTypes` only on a reference to `credentials` or `platform-credentials`.",
           "properties": {
             "by": {
               "enum": ["id", "key"]
+            },
+            "credentialTypes": {
+              "description": "Only when `type` is `credentials` or `platform-credentials` (kn-dev spec p3/05 C12): the `credential-types` keys the referenced credential may have. A credential of another type is `400 reference` at the referencing pointer, and the detail names the accepted types.",
+              "items": {
+                "maxLength": 100,
+                "pattern": "^[a-z][a-z0-9-]*$",
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array",
+              "uniqueItems": true
             },
             "onDelete": {
               "enum": ["restrict", "cascade"]
@@ -781,7 +807,7 @@
               "$ref": "#/$defs/typeName"
             },
             "within": {
-              "description": "self scopes the target to this item. {attribute} resolves the owning item reference attribute to the first natural-key part of the target, never splitting composed keys. Only by:key, scope:tenant. Package validation checks the attribute reference target.",
+              "description": "self scopes the target to this item. {attribute} resolves the owning item reference attribute to the first natural-key part of the target, never splitting composed keys. {member} takes the first natural-key part from a sibling member: the member of that name in the object that holds the reference (for an array item, the object that holds the array), itself a tenant reference by key to the first part's type (kn-dev spec p3/07 C2). Only by:key, scope:tenant. Package validation checks the attribute reference target.",
               "oneOf": [
                 {
                   "const": "self"
@@ -794,6 +820,16 @@
                     }
                   },
                   "required": ["attribute"],
+                  "type": "object"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "member": {
+                      "$ref": "#/$defs/propertyName"
+                    }
+                  },
+                  "required": ["member"],
                   "type": "object"
                 }
               ]
