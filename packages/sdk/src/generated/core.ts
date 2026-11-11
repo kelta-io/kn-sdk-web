@@ -3,26 +3,26 @@
  * activity-sources: 560d9a22685b8789c9325d737f45056d0f59fefa98cd4ea0ac9fc29ccfb1134c
  * approval-processes: 04815f5f1b7fa313bb3d9d498a89f656388a8b989230e4726ed59f89a5d94ac3
  * collections: 8ea4aac2b1bf002be6d1cca8d5b22b0c8dac9d612ea8d9ece5222119f442f328
- * components: 458ac3c344ebecaf690d27ca4dbd7dbf8cfdbafbab39ede189f8f6022c63a379
+ * components: 82e17d339f287ce3ab8b24116eeb7f05d0ec8104195e43351cbcb46addb1d1bf
  * credential-types: 5b95d0444e3191e8f57383de5b5d92def514ab17e7e17fbad3005df840236ad3
  * credentials: f38f943acda601ba5ef82d952b057adb0bc18905c35fa26925b9ff0daf1abfd5
- * event-types: 7bbd187367dbd03bdfd4f81e0fed3435282d945fe0c4f520d05994c96b577d9d
+ * event-types: 5b7aeb4fb1619471e31d71dd043418c0358d65d47f8afe7622f2c1e81ffdee9d
  * field-types: 6733c01f44284f48ac16c9585c88d43e4d21bf1e558922310d8c7ec98860a2b0
  * fields: 8d917cb477a0b41c148dea57a5041e8c5fb511787f45fa460a65c4e70144e46b
  * flow-tools: 285bf56dd39cb5829885e1983b74d744ac56901029e3feb82a093691bfe0227f
- * flows: f4aeef216ea1d60a4e975f29e1572d6f525c22128940575a9656ee9963039fb7
+ * flows: 46a57109b05d4358b2e00c1bf74e4bdbd14f18ca0c7574cb92ca80bd5db7ef1b
  * global-picklists: 53f3253bf0bcbd9aa934a553502229d08dd3d1b977750a065c550bfd518626db
  * job-types: 18dd6d7854246f3cb07eb1423bb836de701752790aea7f5f15158967cfe84f66
  * list-views: 8e5351193b56a12aca44ab766c4299019d18945ab199787bca2d81e8a52502e5
  * message-templates: c93f8c9b28430ef48b2c6adedbcdfd9e6155677013258320b436d44aa023b009
  * permissions: e33af6063791e29b917183922a106524d8913a1a880505dc96a57367f25903b3
- * profile-field-permissions: 8c582279351c6fa47fa870f3e58f913aaa45ac095f13f235ee7eb601d255eea8
+ * profile-field-permissions: 400da7cd2aaec684a651543cf8cce18dd2128b10ed53e7792d4f3d14751a6e13
  * profile-object-permissions: 8bf476a63e0246ab3826a67ffd8cbd22510888c8d17e7d833969f376383ea0c5
  * profile-system-permissions: a7b80c11c8a4702ddf232b911119bb3eeb86ee477f05c4a87b907e9a207db4d5
  * profiles: adf22e7ea44963050942f8d7f233559f633a39ee6a967db86202d78488082873
  * scheduled-jobs: 7fd4bceed7b558c8dd6d71ac9859a2d781a1f8333f7c5848d29110ec45e23ff7
  * setting-values: 0d32f226ad2e39f08b6c33fae16d22f295d26dbc0af50b0f626eeec00d102baf
- * trigger-types: d2877f41f465a7d209459131be7ea88a8addac28dc09ce560c1cb07ac8874080
+ * trigger-types: 389a261d87e84b8c5affc9be3cdbc3314437ed871d3e2d91fb8535ead475c5d1
  * ui-menus: 30fc3dee49f235f5c5a9fbba3128089c6db7ef59547cb4b5b7669194a114c312
  * ui-messages: b04681540a04cbc8b59733a893213054bb9da794e605a910e629524c71169d27
  * ui-routes: 58d5c745beb1f189bdc295f895b6299d090b3fea0ee2795d0579680191cfe654
@@ -1013,6 +1013,23 @@ export interface EventTypesAttributes {
    * On an audit entry: the JSON Schema of details.
    */
   readonly detailsSchema: NonNullable<JsonValue> | null;
+  /**
+   * triggerable
+   * A flow may start on its events (kn-dev spec p3/09 C2).
+   * @default false
+   */
+  readonly triggerable: boolean | null;
+  /**
+   * readPermission
+   * On a triggerable entry: the system permission a flow's writer needs to start a flow on it.
+   * @maxLength 100
+   */
+  readonly readPermission: string | null;
+  /**
+   * inputSchema
+   * On a triggerable entry: the JSON Schema of $.input of the runs it starts.
+   */
+  readonly inputSchema: NonNullable<JsonValue> | null;
   /**
    * since
    * The slice that added it.
@@ -2216,7 +2233,7 @@ export interface FlowsAttributes {
   readonly retentionDays: number | null;
   /**
    * layout
-   * The designer's canvas positions. The engine never reads it.
+   * The designer's canvas positions (kn-protocol flow-layout.v1, spec p3/13 C5): each state's x and y keyed by its pointer in definition. The engine never reads it.
    */
   readonly layout: NonNullable<JsonValue> | null;
   readonly createdAt: string;
@@ -2311,7 +2328,7 @@ export interface FlowsCreate {
     readonly retentionDays?: number | null;
   /**
    * layout
-   * The designer's canvas positions. The engine never reads it.
+   * The designer's canvas positions (kn-protocol flow-layout.v1, spec p3/13 C5): each state's x and y keyed by its pointer in definition. The engine never reads it.
    */
     readonly layout?: NonNullable<JsonValue> | null;
   };
@@ -2392,7 +2409,7 @@ export interface FlowsUpdate {
     readonly retentionDays?: number | null;
   /**
    * layout
-   * The designer's canvas positions. The engine never reads it.
+   * The designer's canvas positions (kn-protocol flow-layout.v1, spec p3/13 C5): each state's x and y keyed by its pointer in definition. The engine never reads it.
    */
     readonly layout?: NonNullable<JsonValue> | null;
   };
@@ -3710,6 +3727,12 @@ export interface TriggerTypesAttributes {
    * @default false
    */
   readonly requiresRunAs: boolean | null;
+  /**
+   * inputSchemaAllowed
+   * True: a flow of this type may declare its launch input with inputSchema. False: the trigger supplies $.input, so a flow that sets inputSchema is refused (inputSchemaNotAllowed, spec p3/13 C10).
+   * @default false
+   */
+  readonly inputSchemaAllowed: boolean | null;
   /**
    * runState
    * The JSON Schema of what the trigger puts in the run state (spec p3/03).

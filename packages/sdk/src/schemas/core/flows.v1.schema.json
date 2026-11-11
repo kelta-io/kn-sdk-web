@@ -1290,6 +1290,44 @@
       "description": "The flow language of Kelta Next (kn-dev spec p3/02 C1, C2, C8, C15-C17): a state machine in the style of the Amazon States Language, with camelCase members. A definition names its first state (`startAt`) and a map of named states; each state has a lower-case `type`. Every non-terminal state other than `choice` has exactly one of `next` and `end`; `succeed` and `fail` end the run; `choice` leaves through its rules' `next` or `default`. Values read from the run state are dynamic keys: a member of `parameters`, `resultSelector` or `itemContext` whose name ends in `.$` holds one RFC 9535 JSONPath query, and a literal string is never parsed. kn-core checks a flow completely on save: this schema's structure, then every transition, reachability, each task's tool in `flow-tools` and its parameters against the tool's `inputSchema`, every query, and the limits `flows.definition.*` (spec p3/02 C3, C12). The queries a server accepts are a subset of RFC 9535 (no filter selectors); `resultPath`, `variable`, `valuePath`, `secondsPath` and `timestampPath` are singular queries (names and indexes only). A wait (kn-dev spec p3/08) waits for a number of seconds, until a time, or for a signal the flow declares in its `signals`; a signal wait's `signal.name` must name a declared signal (`FLOW_SIGNAL_UNDECLARED`), and a literal `seconds` or a signal wait's `timeoutSeconds` is at most `flows.wait.max-seconds` (`FLOW_LIMIT_EXCEEDED`).",
       "title": "Flow definition v1"
     },
+    "flow-layout.v1": {
+      "$id": "https://schemas.kelta.io/kn-protocol/schemas/flows/flow-layout.v1.schema.json",
+      "additionalProperties": false,
+      "description": "A flow's `layout` (kn-dev spec p3/13 C5): where the designer draws each state, keyed by the state's JSON pointer within `definition` (`/states/Check`, `/states/Fan/branches/0/states/A`). The designer writes positions of existing states only and lays out a state without one automatically. The engine never reads it (spec p3/02). A layout outside this schema is `400` at `/data/attributes/layout` with the schema's constraint code.",
+      "properties": {
+        "positions": {
+          "additionalProperties": {
+            "additionalProperties": false,
+            "properties": {
+              "x": {
+                "maximum": 1000000,
+                "minimum": -1000000,
+                "type": "number"
+              },
+              "y": {
+                "maximum": 1000000,
+                "minimum": -1000000,
+                "type": "number"
+              }
+            },
+            "required": ["x", "y"],
+            "type": "object"
+          },
+          "maxProperties": 2000,
+          "propertyNames": {
+            "maxLength": 1000,
+            "pattern": "^(/states/[A-Za-z][A-Za-z0-9_-]{0,79})((/branches/[0-9]+|/iterator)/states/[A-Za-z][A-Za-z0-9_-]{0,79})*$"
+          },
+          "type": "object"
+        },
+        "version": {
+          "const": 1
+        }
+      },
+      "required": ["version", "positions"],
+      "title": "Flow layout v1",
+      "type": "object"
+    },
     "flow-signals.v1": {
       "$id": "https://schemas.kelta.io/kn-protocol/schemas/flows/flow-signals.v1.schema.json",
       "additionalProperties": {
@@ -1389,7 +1427,8 @@
       "x-kn-order": 5
     },
     "layout": {
-      "description": "The designer's canvas positions. The engine never reads it.",
+      "$ref": "https://schemas.kelta.io/kn-protocol/schemas/flows/flow-layout.v1.schema.json",
+      "description": "The designer's canvas positions (kn-protocol flow-layout.v1, spec p3/13 C5): each state's x and y keyed by its pointer in definition. The engine never reads it.",
       "title": "layout",
       "x-kn-field-type": "JSON",
       "x-kn-order": 13

@@ -620,8 +620,35 @@
               "description": "A tenant `secret` field (spec p2/21): the item form takes a value, no read serves one."
             },
             "x-kn-access": {
-              "const": true,
-              "description": "A change of this attribute changes access: it is an access step of a plan (kn-dev spec p2/31 R21)."
+              "description": "A change of this attribute changes access: it is an access step of a plan (kn-dev spec p2/31 R21). `true`: every change. `{\"when\": {\"pointer\", \"in\"}}`: only a change where the old or the new value has, at the RFC 6901 `pointer` into the attribute's value, one of the `in` values (a flow's `trigger` whose `/type` is `webhook`, kn-dev spec p3/14 C1); a create compares with no old value, a delete with no new one.",
+              "oneOf": [
+                {
+                  "const": true
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "when": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "in": {
+                          "minItems": 1,
+                          "type": "array",
+                          "uniqueItems": true
+                        },
+                        "pointer": {
+                          "pattern": "^(/([^~/]|~[01])*)+$",
+                          "type": "string"
+                        }
+                      },
+                      "required": ["pointer", "in"],
+                      "type": "object"
+                    }
+                  },
+                  "required": ["when"],
+                  "type": "object"
+                }
+              ]
             },
             "x-kn-classification": {
               "description": "How sensitive the value is (spec p2/21). Absent on an unclassified field.",
