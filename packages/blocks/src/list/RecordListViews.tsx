@@ -181,6 +181,8 @@ export function RecordListViews({
   const [url, setUrl] = useUrlState();
   const [searchText, setSearchText] = useState('');
   const [modeFields, setModeFields] = useState<ModeFields>({});
+  // A mode switched before the views answered (see `onMode`).
+  const [queuedMode, setQueuedMode] = useState<ListMode | null>(null);
   const [dialog, setDialog] = useState<Dialogs>(null);
   const [deleting, setDeleting] = useState<JsonApiResource | null>(null);
   const remove = useDeleteRecord(collection);
@@ -342,10 +344,26 @@ export function RecordListViews({
     setUrl(selected === null ? { view: null } : { view: selected.id });
   }
 
+  /**
+   * A switch is the user's choice for the view (spec p2/28 R7). Before the views answer, the view
+   * it belongs to is not known yet, so the switch waits for them; it is never written to the URL
+   * alone, which would also drop a default view the clean URL was about to open.
+   */
   function onMode(next: ListMode): void {
+    if (!views.ready) {
+      setQueuedMode(next);
+      return;
+    }
     change({ mode: next }, true);
     if (view !== null) choose(view.id, next);
   }
+  const switchMode = useRef(onMode);
+  switchMode.current = onMode;
+  useEffect(() => {
+    if (queuedMode === null || !views.ready) return;
+    setQueuedMode(null);
+    switchMode.current(queuedMode);
+  }, [queuedMode, views.ready]);
 
   function openRecord(event: MouseEvent<HTMLTableRowElement>, record: JsonApiResource): void {
     if ((event.target as Element).closest('a, button, input, select, textarea') !== null) return;
@@ -737,7 +755,7 @@ export function RecordListViews({
               </NativeSelect>
             </div>
           ) : null}
-          <ListModePicker value={mode} onChange={onMode} />
+          <ListModePicker value={queuedMode ?? mode} onChange={onMode} />
           <ColumnChooser
             collection={collection}
             value={shown.map((field) => field.name)}

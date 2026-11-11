@@ -1,0 +1,114 @@
+{
+  "$id": "https://schemas.kelta.io/kn-protocol/schemas/config/types/job-types.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "What a scheduled job can run (spec p3/01 C2): key, parameter and output schemas, timeout, retry, scopes and the principal it runs as. Only packages write it.",
+  "properties": {
+    "description": {
+      "description": "What a run does.",
+      "maxLength": 500,
+      "title": "description",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 2
+    },
+    "displayName": {
+      "description": "The label.",
+      "maxLength": 100,
+      "title": "displayName",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 1
+    },
+    "key": {
+      "description": "The type's key: a scheduled job's jobType.",
+      "maxLength": 100,
+      "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+      "title": "key",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-immutable": true,
+      "x-kn-order": 0,
+      "x-kn-unique": true
+    },
+    "outputSchema": {
+      "description": "The JSON Schema of a run's output.",
+      "title": "outputSchema",
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 7
+    },
+    "owner": {
+      "description": "core, or module:<id> for a module's type.",
+      "maxLength": 100,
+      "pattern": "^(core|module:[a-z][a-z0-9-]*)$",
+      "title": "owner",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 3
+    },
+    "parametersSchema": {
+      "description": "The JSON Schema of a scheduled job's parameters.",
+      "title": "parametersSchema",
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 6
+    },
+    "retry": {
+      "description": "maxAttempts and backoffSeconds (doubled per attempt) for a transient failure.",
+      "title": "retry",
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 9
+    },
+    "runsAs": {
+      "description": "system (a platform writer) or user (the scheduled job's runAs user).",
+      "maxLength": 10,
+      "pattern": "^(system|user)$",
+      "title": "runsAs",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 5
+    },
+    "scopes": {
+      "description": "Where a row may schedule it: tenant, platform.",
+      "title": "scopes",
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 4
+    },
+    "since": {
+      "description": "The slice that added it.",
+      "maxLength": 20,
+      "title": "since",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 10
+    },
+    "timeoutSeconds": {
+      "description": "How long a run may take; a scheduled job may lower it.",
+      "maximum": 86400,
+      "minimum": 1,
+      "title": "timeoutSeconds",
+      "type": "integer",
+      "x-kn-field-type": "INTEGER",
+      "x-kn-order": 8
+    }
+  },
+  "readOnly": true,
+  "required": [
+    "key",
+    "displayName",
+    "description",
+    "owner",
+    "scopes",
+    "runsAs",
+    "parametersSchema",
+    "outputSchema",
+    "timeoutSeconds",
+    "retry"
+  ],
+  "title": "Job types",
+  "type": "object",
+  "x-kn-display-field": "displayName",
+  "x-kn-natural-key": ["key"],
+  "x-kn-natural-key-separator": ":",
+  "x-kn-package": "core",
+  "x-kn-type": "job-types"
+}

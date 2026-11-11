@@ -2,6 +2,71 @@
   "$defs": {
     "ui-menu-items.v1": {
       "$defs": {
+        "count": {
+          "additionalProperties": false,
+          "description": "A link's count badge (kn-dev spec p3/12 C10): for a signed-in user the shell asks `GET /api/{collection}/_aggregate` with these filters, `{\"$user\": \"id\"}` replaced by the user's id, and shows the one group's `count` on the link (`nav-count-<key>`). kn-core checks it at write under the author's read scope, each `400` at its pointer under `/data/attributes/items/<n>/count`: `collection` names a collection the author reads (`reference`), each `field` is one it serves and filters by `eq` (`unknownAttribute`), `op` is `eq` (`enum`), a `value` object is exactly `{\"$user\": \"id\"}` (`invalidToken`); and a menu holds at most `ui.menus.max-counts` counts (`maxItems` at `/data/attributes/items`).",
+          "properties": {
+            "collection": {
+              "description": "The collection counted, by name.",
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string",
+              "x-kn-ref": {
+                "by": "key",
+                "onDelete": "restrict",
+                "scope": "tenant",
+                "type": "collections"
+              }
+            },
+            "filters": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "field": {
+                    "maxLength": 100,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "op": {
+                    "const": "eq"
+                  },
+                  "value": {
+                    "anyOf": [
+                      {
+                        "maxLength": 500,
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "$user": {
+                            "const": "id"
+                          }
+                        },
+                        "required": ["$user"],
+                        "type": "object"
+                      }
+                    ],
+                    "description": "A string, number or boolean, or the closed token `{\"$user\": \"id\"}`: the signed-in user's id."
+                  }
+                },
+                "required": ["field", "op", "value"],
+                "type": "object"
+              },
+              "maxItems": 3,
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          "required": ["collection", "filters"],
+          "type": "object"
+        },
         "item": {
           "additionalProperties": false,
           "oneOf": [
@@ -32,6 +97,9 @@
                   },
                   {
                     "required": ["query"]
+                  },
+                  {
+                    "required": ["count"]
                   },
                   {
                     "required": ["source"]
@@ -65,6 +133,9 @@
                     "required": ["query"]
                   },
                   {
+                    "required": ["count"]
+                  },
+                  {
                     "required": ["children"]
                   },
                   {
@@ -85,6 +156,9 @@
                   },
                   {
                     "required": ["query"]
+                  },
+                  {
+                    "required": ["count"]
                   },
                   {
                     "required": ["children"]
@@ -123,6 +197,9 @@
               },
               "minItems": 1,
               "type": "array"
+            },
+            "count": {
+              "$ref": "#/$defs/count"
             },
             "icon": {
               "description": "A name of the catalog's icon set. Absent on a source.",
@@ -185,7 +262,7 @@
         }
       },
       "$id": "https://schemas.kelta.io/kn-protocol/schemas/ui/ui-menu-items.v1.schema.json",
-      "description": "A menu's whole tree (spec p2/22 → The config type ui-menus), in display order. An item is exactly one of a link (`route`), a group (`label` and `children`), a source (`source`) or an action (`action`). A group holds one level of links and `collections` sources. `key` is unique in the menu. A link names a route by its stable `name`, never a path, so a path rename changes nothing. `params` holds exactly the route's `:parameters`, which kn-core checks at write with one error pointer per item, as it checks the catalog below: this schema states the shape, and carries the route reference for the config graph. The manifest serves the same shape after filtering for the caller: sources expanded to links and groups, and every link's `label` filled in.",
+      "description": "A menu's whole tree (spec p2/22 → The config type ui-menus), in display order. An item is exactly one of a link (`route`, with an optional `count` badge, kn-dev spec p3/12 C10), a group (`label` and `children`), a source (`source`) or an action (`action`). A group holds one level of links and `collections` sources. `key` is unique in the menu. A link names a route by its stable `name`, never a path, so a path rename changes nothing. `params` holds exactly the route's `:parameters`, which kn-core checks at write with one error pointer per item, as it checks the catalog below: this schema states the shape, and carries the route reference for the config graph. The manifest serves the same shape after filtering for the caller: sources expanded to links and groups, and every link's `label` filled in.",
       "items": {
         "$ref": "#/$defs/item"
       },
