@@ -1923,7 +1923,8 @@
                 "type": "string"
               },
               "value": {
-                "description": "A scalar, a list of strings for a list operator, or `{\"$user\": \"id\"}`: the signed-in user's id (with nobody signed in, the list reads nothing)."
+                "description": "A scalar, a list of strings for a list operator, `{\"$user\": \"id\"}`: the signed-in user's id (with nobody signed in, the list reads nothing), or `{\"$route\": \"<param>\"}`: the current route's parameter (without it, the list reads nothing).",
+                "x-kn-bindable": true
               }
             },
             "required": [
@@ -2267,7 +2268,7 @@
       ],
       "root": "record-list"
     },
-    "version": "1.5.0"
+    "version": "1.6.0"
   },
   {
     "a11y": {
