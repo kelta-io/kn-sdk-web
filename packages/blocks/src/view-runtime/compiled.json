@@ -147,6 +147,56 @@
   {
     "bundle": null,
     "events": [],
+    "key": "kn.module-route-button",
+    "props": {
+      "additionalProperties": false,
+      "properties": {
+        "body": {
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ],
+            "x-kn-bindable": true
+          },
+          "type": "object"
+        },
+        "confirm": {
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 200,
+          "type": "string"
+        },
+        "module": {
+          "pattern": "^[a-z][a-z0-9-]{1,62}$",
+          "type": "string"
+        },
+        "route": {
+          "pattern": "^[a-z][a-z0-9-]{0,55}$",
+          "type": "string"
+        },
+        "type": {
+          "maxLength": 100,
+          "type": "string"
+        }
+      },
+      "required": [
+        "module",
+        "route",
+        "label",
+        "type"
+      ],
+      "type": "object"
+    },
+    "slots": [],
+    "version": "1.0.0"
+  },
+  {
+    "bundle": null,
+    "events": [],
     "key": "kn.page",
     "props": {
       "additionalProperties": false,

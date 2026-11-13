@@ -9,6 +9,7 @@ import {
   useEffect,
   useMemo,
 } from 'react';
+import type { ModuleRouteRef } from './module-route-button/redirect.ts';
 
 export type RouteParams = Readonly<Record<string, string>>;
 
@@ -34,6 +35,11 @@ export interface BlocksNavigation {
   current?(): { readonly route: string; readonly params: RouteParams } | null;
   /** A query parameter of the page the shell is on (spec p2/30 R20). */
   query?(name: string): string | null;
+  /**
+   * Leaves the shell for an outside page (`kn.module-route-button`, kn-dev spec p4/12 C20). The
+   * block has already checked the URL; without it the block assigns `window.location`.
+   */
+  openUrl?(url: string): void;
 }
 
 export interface RecordActionProps {
@@ -94,6 +100,8 @@ export interface BlocksContextValue {
   readonly userId: string | null;
   /** Null outside a realtime host: blocks then hold nothing and refetch only on their own. */
   readonly realtime: BlocksRealtime | null;
+  /** The UI manifest's `moduleRoutes`: the module routes this user may call (spec p4/12 C34). */
+  readonly moduleRoutes: readonly ModuleRouteRef[];
 }
 
 /** Effective `client` settings by key, as `GET /api/me/settings` serves them (spec p1/04). */
@@ -119,11 +127,17 @@ export interface BlocksProviderProps {
   readonly userId?: string | null | undefined;
   /** The shell's realtime registry: a `kn.record-list` holds its collection wherever it renders. */
   readonly realtime?: BlocksRealtime | null | undefined;
+  /**
+   * The UI manifest's `moduleRoutes` (`GET /api/ui/manifest`, kn-dev spec p4/12 C34). A
+   * `kn.module-route-button` shows only for a route listed here; without it none shows.
+   */
+  readonly moduleRoutes?: readonly ModuleRouteRef[] | undefined;
   readonly children: ReactNode;
 }
 
 const NO_ACTIONS: Readonly<Record<string, RecordAction>> = {};
 const NO_SETTINGS: ClientSettings = {};
+const NO_MODULE_ROUTES: readonly ModuleRouteRef[] = [];
 
 /** What every block needs from the shell. Render it inside `ApiProvider`, `QueryClientProvider` and `I18nProvider`. */
 export function BlocksProvider({
@@ -134,11 +148,12 @@ export function BlocksProvider({
   settings = NO_SETTINGS,
   userId = null,
   realtime = null,
+  moduleRoutes = NO_MODULE_ROUTES,
   children,
 }: BlocksProviderProps): ReactNode {
   const value = useMemo(
-    () => ({ navigation, permissions, recordActions, fallbacks, settings, userId, realtime }),
-    [navigation, permissions, recordActions, fallbacks, settings, userId, realtime],
+    () => ({ navigation, permissions, recordActions, fallbacks, settings, userId, realtime, moduleRoutes }),
+    [navigation, permissions, recordActions, fallbacks, settings, userId, realtime, moduleRoutes],
   );
   return <BlocksContext.Provider value={value}>{children}</BlocksContext.Provider>;
 }

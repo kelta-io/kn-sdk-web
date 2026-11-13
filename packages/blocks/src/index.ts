@@ -56,6 +56,8 @@ export {
 } from './list/views.ts';
 export { MenuTree, type MenuTreeProps } from './MenuTree.tsx';
 export { blocksMessages } from './messages.ts';
+export { ModuleRouteButton, type ModuleRouteButtonProps } from './module-route-button/ModuleRouteButton.tsx';
+export type { ModuleRouteRef } from './module-route-button/redirect.ts';
 export { RecordConflictDialog, type RecordConflictDialogProps } from './RecordConflictDialog.tsx';
 export { RecordControl, type RecordControlProps } from './RecordControl.tsx';
 export { RecordDetail, type RecordDetailProps } from './RecordDetail.tsx';

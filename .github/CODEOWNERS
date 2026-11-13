@@ -6,6 +6,8 @@
 /packages/sdk/src/http/   @cklinker
 /packages/mfe-vite/       @cklinker
 /packages/shell-api/      @cklinker
+# The browser's host check of a module route's redirect answer (kn-dev spec p4/12 C20, C30).
+/packages/blocks/src/module-route-button/   @cklinker
 package.json              @cklinker
 /pnpm-lock.yaml           @cklinker
 /.github/                 @cklinker
