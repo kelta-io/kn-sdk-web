@@ -18,7 +18,8 @@
       "!**/catalog.json",
       "!**/view-runtime/compiled.json",
       "!packages/formula/wasm",
-      "!packages/formula/node"
+      "!packages/formula/node",
+      "!packages/mfe-vite/node"
     ]
   },
   "formatter": {

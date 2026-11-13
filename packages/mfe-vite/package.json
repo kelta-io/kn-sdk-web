@@ -5,11 +5,15 @@
   "type": "module",
   "description": "The Vite plugins of Kelta Next UI bundles (kn-dev spec p2/09a, p4/08): knMfe builds a first-party bundle and its ui-manifest.json; knShellHost gives the shell its facades, import map, CSP hash include and bundle map; SHARED_SPECIFIERS is the shared list. Build-time only.",
   "exports": {
-    ".": "./src/index.ts",
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./node/index.js"
+    },
     "./module-surface.json": "./src/module-surface.json"
   },
   "files": [
-    "src"
+    "src",
+    "node"
   ],
   "peerDependencies": {
     "vite": "^8.3.0"
