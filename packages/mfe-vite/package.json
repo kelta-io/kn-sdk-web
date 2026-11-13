@@ -1,6 +1,6 @@
 {
   "name": "@kn/mfe-vite",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "license": "MIT",
   "type": "module",
   "description": "The Vite plugins of Kelta Next UI bundles (kn-dev spec p2/09a, p4/08): knMfe builds a first-party bundle and its ui-manifest.json; knShellHost gives the shell its facades, import map, CSP hash include and bundle map; knModule builds a module's UI and its components records; packModule (bin kn-module-pack) makes a publishable module directory; SHARED_SPECIFIERS is the shared list. Build-time only.",

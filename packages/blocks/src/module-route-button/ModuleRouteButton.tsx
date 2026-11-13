@@ -3,7 +3,7 @@ import { Button, useMessages, useT } from '@kn/ui';
 import { type ReactNode, useRef, useState } from 'react';
 import { ConfirmDialog } from '../ConfirmDialog.tsx';
 import { useBlocks } from '../context.tsx';
-import { findModuleRoute, firstErrorCode, type ModuleRouteRef, redirectTarget } from './redirect.ts';
+import { errorMessageKey, findModuleRoute, firstError, type ModuleRouteRef, redirectTarget } from './redirect.ts';
 
 const JSON_API = 'application/vnd.api+json';
 /** Core caps a redirect answer at 16 KiB (spec p4/12 C19); an error document is small too. */
@@ -45,7 +45,7 @@ function urlOf(document: unknown): unknown {
  * route for this user. A click `POST`s `{data: {type, attributes: body}}` to the route with a fresh
  * `Idempotency-Key`; on `200` the window goes to `data.attributes.url`, only when that is an
  * `https` URL on a host the route declares. A module error shows the module's message for its
- * code (`module.<module>.error.<code>`), else a generic one. Disabled while the call is in flight.
+ * code (`module.<module>.error.<CODE>`, `_` as `-`), else the error's detail, else a generic one. Disabled while the call is in flight.
  */
 export function ModuleRouteButton({
   module,
@@ -97,10 +97,13 @@ export function ModuleRouteButton({
           return;
         }
       } else {
-        const code = firstErrorCode(document);
-        const key = code === null ? null : `module.${found.module}.error.${code}`;
-        if (key !== null && Object.hasOwn(messages, key)) {
-          setError(t(key));
+        // The module's message for the code, else the error's detail as plain text, else the
+        // generic message (kn-protocol `module/openapi.yaml` → Routes).
+        const { code, detail } = firstError(document);
+        const key = code === null ? null : errorMessageKey(found.module, code);
+        const shown = key !== null && Object.hasOwn(messages, key) ? t(key) : detail;
+        if (shown !== null) {
+          setError(shown);
           inFlight.current = false;
           setBusy(false);
           return;

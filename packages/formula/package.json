@@ -1,6 +1,6 @@
 {
   "name": "@kn/formula",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "license": "MIT",
   "type": "module",
   "description": "One exact, bounded Kelta formula engine for Node 24 and browsers.",

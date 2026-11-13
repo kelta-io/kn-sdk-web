@@ -256,9 +256,9 @@ module route and sends the window to the page it answers with: a hosted checkout
 - On `200` it navigates to `data.attributes.url` only when that is an `https` URL with no
   userinfo and no port, on a host the route's `answer` declares with `kind: redirect`
   (`redirect.ts`). Anything else shows the generic error and navigates nowhere.
-- An error document shows the message `module.<module>.error.<code>` of the first error's code
-  when the catalog has one, else the generic `blocks.moduleRoute.failed`. The module's own text
-  is never shown.
+- An error document shows the message `module.<module>.error.<CODE>` of the first error's code,
+  with each `_` of the code as `-` (a `ui-messages` key holds no underscore), when the catalog has
+  one; else the error's `detail` as plain text; else the generic `blocks.moduleRoute.failed`.
 - `BlocksNavigation.openUrl`, when the shell gives one, does the navigation; otherwise the block
   assigns `window.location`.
 
