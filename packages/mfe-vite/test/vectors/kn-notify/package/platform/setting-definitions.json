@@ -1,0 +1,376 @@
+{
+  "resource": "setting-definitions",
+  "records": [
+    {
+      "key": "notify.smtp.host",
+      "label": "SMTP relay host",
+      "description": "The SMTP relay kn-notify delivers through. Null: no relay, and every delivery fails with RELAY_NOT_CONFIGURED. A guard setting (kn-dev spec p3/05 C11): a personal access token cannot change it.",
+      "category": "notify",
+      "schema": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "hostname",
+        "maxLength": 253
+      },
+      "default": null,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform",
+      "guard": true
+    },
+    {
+      "key": "notify.smtp.port",
+      "label": "SMTP relay port",
+      "description": "The relay's port. A guard setting (kn-dev spec p3/05 C11): a personal access token cannot change it.",
+      "category": "notify",
+      "schema": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 65535
+      },
+      "default": 587,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform",
+      "guard": true
+    },
+    {
+      "key": "notify.smtp.tls",
+      "label": "SMTP TLS",
+      "description": "none: plaintext (a relay inside the deployment, such as Mailpit); starttls: upgrade on the plain port; tls: TLS from the first byte. A guard setting (kn-dev spec p3/05 C11): a personal access token cannot change it.",
+      "category": "notify",
+      "schema": {
+        "enum": [
+          "none",
+          "starttls",
+          "tls"
+        ]
+      },
+      "default": "starttls",
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform",
+      "guard": true
+    },
+    {
+      "key": "notify.smtp.credential",
+      "label": "SMTP credential",
+      "description": "The name of the platform credential (`/api/admin/platform-credentials`, type `smtp-login`) kn-notify authenticates with; null: no authentication. Never the password itself. Core opens it only when its `host` equals `notify.smtp.host` and `notify.smtp.tls` is `starttls` or `tls` (kn-dev spec p3/05 C14); otherwise every delivery fails with CREDENTIAL_UNAVAILABLE, CREDENTIAL_BINDING_MISMATCH or CREDENTIAL_NEEDS_TLS. A guard setting: a personal access token cannot change it.",
+      "category": "notify",
+      "schema": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^[a-z0-9][a-z0-9._-]{0,99}$",
+        "x-kn-ref": {
+          "type": "platform-credentials",
+          "by": "key",
+          "scope": "platform",
+          "onDelete": "restrict",
+          "credentialTypes": [
+            "smtp-login"
+          ]
+        }
+      },
+      "default": null,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform",
+      "guard": true
+    },
+    {
+      "key": "notify.smtp.timeout-ms",
+      "label": "SMTP timeout",
+      "description": "The bound on connecting, each SMTP command and the data transfer of one delivery.",
+      "category": "notify",
+      "schema": {
+        "type": "integer",
+        "minimum": 1000,
+        "maximum": 120000
+      },
+      "default": 30000,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "notify.from.address",
+      "label": "From address",
+      "description": "The From address of every mail. Null: every delivery fails with RELAY_NOT_CONFIGURED.",
+      "category": "notify",
+      "schema": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "email",
+        "maxLength": 254
+      },
+      "default": null,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "notify.from.name",
+      "label": "From name",
+      "description": "The display name of the From address; a tenant may set its own. Null: the address alone.",
+      "category": "notify",
+      "schema": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 100,
+        "pattern": "^[^\\r\\n]*$"
+      },
+      "default": null,
+      "allowedScopes": [
+        "platform",
+        "tenant"
+      ],
+      "exposure": "admin"
+    },
+    {
+      "key": "notify.api.max-sends-per-hour",
+      "label": "API sends per hour",
+      "description": "How many mails a tenant's users may send through the API in a rolling hour; 0 turns API sends off. A tenant may only lower it. System mail sent through notify.send and flow mail (notify.flows.max-sends-per-hour) are never counted.",
+      "category": "notify",
+      "schema": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 100000,
+        "x-kn-check": "at-most-inherited"
+      },
+      "default": 200,
+      "allowedScopes": [
+        "platform",
+        "tier",
+        "tenant"
+      ],
+      "exposure": "admin"
+    },
+    {
+      "key": "notify.flows.max-sends-per-hour",
+      "label": "Flow mails per hour",
+      "description": "How many mails a tenant's flows may queue with the email step in a rolling hour; 0 turns flow mail off. A step past it fails Notify.LimitExceeded and queues nothing; a replayed step is not counted. A tenant may only lower it. API sends and system mail are counted apart (kn-dev spec p3/10 C13).",
+      "category": "notify",
+      "schema": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 100000,
+        "x-kn-check": "at-most-inherited"
+      },
+      "default": 1000,
+      "allowedScopes": [
+        "platform",
+        "tier",
+        "tenant"
+      ],
+      "exposure": "admin"
+    },
+    {
+      "key": "notify.templates.default-locale",
+      "label": "Default template locale",
+      "description": "The locale used when neither the recipient's locale nor its language has a template variant.",
+      "category": "notify",
+      "schema": {
+        "type": "string",
+        "maxLength": 35,
+        "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+      },
+      "default": "en",
+      "allowedScopes": [
+        "platform",
+        "tenant"
+      ],
+      "exposure": "admin"
+    },
+    {
+      "key": "notify.variables.max-bytes",
+      "label": "Variables size limit",
+      "description": "The largest variables object a send may pass, as compact JSON.",
+      "category": "notify",
+      "schema": {
+        "type": "integer",
+        "minimum": 1024,
+        "maximum": 262144
+      },
+      "default": 65536,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "notify.message.max-bytes",
+      "label": "Message size limit",
+      "description": "The largest rendered message (subject and parts); a larger one fails the send with TEMPLATE_RENDER_FAILED.",
+      "category": "notify",
+      "schema": {
+        "type": "integer",
+        "minimum": 65536,
+        "maximum": 10485760
+      },
+      "default": 1048576,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "notify.render.fuel",
+      "label": "Template render fuel",
+      "description": "The work one render may do (minijinja fuel); a template that needs more fails with TEMPLATE_RENDER_FAILED.",
+      "category": "notify",
+      "schema": {
+        "type": "integer",
+        "minimum": 1000,
+        "maximum": 10000000
+      },
+      "default": 100000,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "notify.delivery.max-attempts",
+      "label": "Delivery attempts",
+      "description": "How many times a message is handed to the relay before it fails with ATTEMPTS_EXHAUSTED.",
+      "category": "notify",
+      "schema": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 20
+      },
+      "default": 5,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "notify.delivery.backoff-seconds",
+      "label": "Delivery backoff",
+      "description": "The delay before the second attempt; each later attempt waits twice as long, at most one hour.",
+      "category": "notify",
+      "schema": {
+        "type": "integer",
+        "minimum": 5,
+        "maximum": 3600
+      },
+      "default": 60,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "notify.delivery.lease-seconds",
+      "label": "Delivery lease",
+      "description": "How long a worker holds a message it is delivering before another may take it.",
+      "category": "notify",
+      "schema": {
+        "type": "integer",
+        "minimum": 30,
+        "maximum": 600
+      },
+      "default": 120,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "notify.delivery.concurrency",
+      "label": "Delivery concurrency",
+      "description": "Messages one kn-notify process delivers at once.",
+      "category": "notify",
+      "schema": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 64
+      },
+      "default": 8,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "notify.stream.max-bytes",
+      "label": "Delivery stream size",
+      "description": "The max_bytes of the KN_NOTIFY stream, applied when kn-notify's migrate step provisions it.",
+      "category": "notify",
+      "schema": {
+        "type": "integer",
+        "minimum": 1048576,
+        "maximum": 4294967296
+      },
+      "default": 268435456,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "notify.core-call.timeout-ms",
+      "label": "Core call timeout",
+      "description": "The timeout of every call kn-notify makes to core.",
+      "category": "notify",
+      "schema": {
+        "type": "integer",
+        "minimum": 100,
+        "maximum": 30000
+      },
+      "default": 2000,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "notify.log-retention.max-age-days",
+      "label": "Email log retention",
+      "description": "Sent and failed messages created longer ago than this are deleted by notify.email-log.retention; queued and sending messages stay (kn-dev spec p3/04 C14).",
+      "category": "retention",
+      "schema": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 3650
+      },
+      "default": 90,
+      "allowedScopes": [
+        "platform",
+        "tier",
+        "tenant"
+      ],
+      "exposure": "admin"
+    },
+    {
+      "key": "notify.log-retention.dry-run",
+      "label": "Email log retention dry run",
+      "description": "notify.email-log.retention counts what it would delete and deletes nothing (kn-dev spec p3/04 C14).",
+      "category": "retention",
+      "schema": {
+        "type": "boolean"
+      },
+      "default": true,
+      "allowedScopes": [
+        "platform",
+        "tenant"
+      ],
+      "exposure": "admin"
+    }
+  ]
+}

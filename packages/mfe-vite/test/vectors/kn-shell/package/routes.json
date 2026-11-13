@@ -1,0 +1,66 @@
+{
+  "formatVersion": 1,
+  "owner": "kn-shell",
+  "routes": [
+    {
+      "id": "shell.root",
+      "base": "root",
+      "tenant": false,
+      "path": "/",
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "target": {
+        "service": "kn-shell"
+      },
+      "auth": "public",
+      "responseHeaders": "shell"
+    },
+    {
+      "id": "shell.assets",
+      "base": "root",
+      "tenant": false,
+      "path": "/ui/shell/**",
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "target": {
+        "service": "kn-shell"
+      },
+      "auth": "public",
+      "responseHeaders": "shell"
+    },
+    {
+      "id": "shell.setup",
+      "base": "root",
+      "tenant": false,
+      "path": "/ui/setup/**",
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "target": {
+        "service": "kn-shell"
+      },
+      "auth": "public",
+      "responseHeaders": "shell"
+    },
+    {
+      "id": "shell.pages",
+      "base": "root",
+      "tenant": true,
+      "path": "/**",
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "target": {
+        "service": "kn-shell"
+      },
+      "auth": "public",
+      "responseHeaders": "shell"
+    }
+  ]
+}

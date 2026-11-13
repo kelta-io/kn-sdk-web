@@ -1,0 +1,119 @@
+{
+  "collection": "message-templates",
+  "records": [
+    {
+      "key": "user.invite",
+      "locale": "en",
+      "name": "User invite",
+      "subject": "You are invited to {{ tenant.name }}",
+      "html": "<!doctype html><html><body><p>Hi {{ firstName|default('there') }},</p><h2>Welcome to {{ tenant.name }}</h2><p><a href=\"{{ actionUrl }}\">Accept invite</a></p><p>Expires: {{ expiresAt }}</p></body></html>",
+      "text": "Hi {{ firstName|default('there') }},\n\nWelcome to {{ tenant.name }}\n\n{{ actionUrl }}\n\nExpires: {{ expiresAt }}",
+      "variables": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "actionUrl": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2000,
+            "x-kn-secret": true
+          },
+          "expiresAt": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "actionUrl",
+          "expiresAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "key": "user.password_reset",
+      "locale": "en",
+      "name": "Password reset",
+      "subject": "Reset your {{ tenant.name }} password",
+      "html": "<!doctype html><html><body><p>Hi {{ firstName|default('there') }},</p><p><a href=\"{{ actionUrl }}\">Reset password</a></p><p>Expires: {{ expiresAt }}</p></body></html>",
+      "text": "Hi {{ firstName|default('there') }},\n\nReset your {{ tenant.name }} password\n\n{{ actionUrl }}\n\nExpires: {{ expiresAt }}",
+      "variables": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "actionUrl": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2000,
+            "x-kn-secret": true
+          },
+          "expiresAt": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "actionUrl",
+          "expiresAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "key": "user.password_changed",
+      "locale": "en",
+      "name": "Password changed",
+      "subject": "Your {{ tenant.name }} password changed",
+      "html": "<!doctype html><html><body><p>Hi {{ firstName|default('there') }},</p><p>Your {{ tenant.name }} password changed at {{ changedAt }}.</p><p>If this was not you, contact your administrator.</p></body></html>",
+      "text": "Hi {{ firstName|default('there') }},\n\nYour {{ tenant.name }} password changed at {{ changedAt }}.\n\nIf this was not you, contact your administrator.",
+      "variables": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "changedAt": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "changedAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "key": "user.account_locked",
+      "locale": "en",
+      "name": "Account locked",
+      "subject": "Your {{ tenant.name }} account is locked",
+      "html": "<!doctype html><html><body><p>Hi {{ firstName|default('there') }},</p><p>Your {{ tenant.name }} account is locked until {{ unlockAt }}.</p></body></html>",
+      "text": "Hi {{ firstName|default('there') }},\n\nYour {{ tenant.name }} account is locked until {{ unlockAt }}.",
+      "variables": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "unlockAt": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "unlockAt"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

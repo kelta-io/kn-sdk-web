@@ -1,0 +1,50 @@
+{
+  "formatVersion": 1,
+  "owner": "kn-edge",
+  "routes": [
+    {
+      "id": "edge.robots",
+      "base": "root",
+      "tenant": false,
+      "path": "/robots.txt",
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "target": {
+        "handler": "robots"
+      },
+      "auth": "public"
+    },
+    {
+      "id": "edge.internal",
+      "base": "root",
+      "tenant": false,
+      "path": "/internal/**",
+      "target": {
+        "handler": "not-found"
+      },
+      "auth": "public"
+    },
+    {
+      "id": "edge.actuator",
+      "base": "root",
+      "tenant": false,
+      "path": "/actuator/**",
+      "target": {
+        "handler": "not-found"
+      },
+      "auth": "public"
+    },
+    {
+      "id": "edge.api",
+      "base": "root",
+      "tenant": false,
+      "path": "/api/**",
+      "target": {
+        "handler": "not-found"
+      },
+      "auth": "public"
+    }
+  ]
+}

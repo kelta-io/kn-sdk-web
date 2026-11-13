@@ -43,10 +43,10 @@ export function expectedNode(): Map<string, string> {
       if (diagnostics !== undefined && diagnostics.length > 0) {
         throw new Error(`${name}: ${ts.flattenDiagnosticMessageText(diagnostics[0]?.messageText ?? '', '\n')}`);
       }
-      out.set(
-        name.replace(/\.ts$/, '.js'),
-        `// Generated from src/${name} by scripts/mfe-vite-node.ts. Do not edit: change the source, then run it with --write.\n${outputText}`,
-      );
+      const header = `// Generated from src/${name} by scripts/mfe-vite-node.ts. Do not edit: change the source, then run it with --write.\n`;
+      // A bin's `#!` stays the first line.
+      const shebang = outputText.startsWith('#!') ? outputText.slice(0, outputText.indexOf('\n') + 1) : '';
+      out.set(name.replace(/\.ts$/, '.js'), `${shebang}${header}${outputText.slice(shebang.length)}`);
     }
   }
   return out;
@@ -76,7 +76,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     rmSync(NODE_DIR, { recursive: true, force: true });
     mkdirSync(NODE_DIR, { recursive: true });
     for (const [name, text] of expectedNode()) {
-      writeFileSync(join(NODE_DIR, name), text);
+      // A bin (`#!`) stays executable.
+      writeFileSync(join(NODE_DIR, name), text, { mode: text.startsWith('#!') ? 0o755 : 0o644 });
     }
   } else {
     const stale = staleNode();

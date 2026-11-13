@@ -1,0 +1,120 @@
+{
+  "collection": "flow-tools",
+  "records": [
+    {
+      "key": "notify.email",
+      "displayName": "Send an email",
+      "description": "Queues one mail of a message template to one recipient, logged with the run and the record it is about (kn-dev spec p3/10). The step succeeds once the mail is queued; delivery is on the email log.",
+      "category": "messaging",
+      "kind": "port",
+      "owner": "module:kn-notify",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "to",
+          "templateKey"
+        ],
+        "properties": {
+          "to": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254,
+            "description": "One addr-spec, without a display name. A recipient under `.invalid` is queued and its message ends `FAILED` `RESERVED_RECIPIENT`; the step still succeeds."
+          },
+          "templateKey": {
+            "type": "string",
+            "maxLength": 100,
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$",
+            "description": "The `message-templates` key (spec p2/07's grammar). Not a reference: deleting the template is not refused, and a run that names a deleted key fails `Notify.UnknownTemplate`. A key with a secret variable in any variant is refused for a flow.",
+            "x-kn-widget": "template-key"
+          },
+          "locale": {
+            "type": "string",
+            "maxLength": 35,
+            "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
+            "description": "The locale that picks the variant (`de-CH` falls back to `de`); absent: the tenant's `users.locale.default`, then spec p2/07's fallbacks."
+          },
+          "variables": {
+            "type": "object",
+            "description": "The template's variables, checked against the chosen variant's `variables` schema; `tenant` and `recipient` are reserved. Absent: `{}`.",
+            "x-kn-widget": "template-variables",
+            "x-kn-template-from": "templateKey"
+          },
+          "record": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "id"
+            ],
+            "description": "The record the mail is about, stored as given and not read. Absent: the run's record (`$.record`), or none; `null`: none.",
+            "properties": {
+              "type": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$",
+                "maxLength": 63,
+                "description": "A collection name."
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                "description": "The record's id, a UUID."
+              }
+            }
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "status",
+          "locale"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The `email-messages` resource's id."
+          },
+          "status": {
+            "enum": [
+              "QUEUED",
+              "SENDING",
+              "SENT",
+              "FAILED"
+            ],
+            "description": "The message's status when the step ran."
+          },
+          "locale": {
+            "type": "string",
+            "description": "The locale of the variant that was sent."
+          }
+        }
+      },
+      "errors": [
+        "Notify.UnknownTemplate",
+        "Notify.Invalid",
+        "Notify.LimitExceeded",
+        "Port.Unavailable"
+      ],
+      "timeoutSeconds": 10,
+      "maxTimeoutSeconds": 30,
+      "retry": [
+        {
+          "errorEquals": [
+            "Port.Unavailable",
+            "States.Timeout"
+          ],
+          "maxRetries": 2
+        }
+      ],
+      "idempotent": true,
+      "since": "p3/10"
+    }
+  ]
+}

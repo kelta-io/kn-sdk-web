@@ -1,0 +1,1200 @@
+{
+  "resource": "setting-definitions",
+  "records": [
+    {
+      "key": "identity.clients",
+      "label": "OIDC clients",
+      "description": "The relying parties of the tenant issuers: ids, redirect rules, scopes, lifetimes and token audiences. Secrets are set with `kn identity-client-secret`, never here.",
+      "category": "identity",
+      "schema": {
+        "type": "array",
+        "maxItems": 64,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "clientId",
+            "name",
+            "type",
+            "redirectRule",
+            "scopes",
+            "accessTokenTtlSeconds",
+            "idTokenTtlSeconds"
+          ],
+          "properties": {
+            "clientId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._-]{1,100}$"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "type": {
+              "enum": [
+                "public",
+                "confidential"
+              ]
+            },
+            "tokenEndpointAuthMethods": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "client_secret_basic",
+                  "client_secret_post"
+                ]
+              }
+            },
+            "redirectRule": {
+              "enum": [
+                "exact",
+                "origin-tenant-callback",
+                "loopback-tenant-callback"
+              ]
+            },
+            "redirectUris": {
+              "type": "array",
+              "maxItems": 32,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2048
+              }
+            },
+            "scopes": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "openid",
+                  "profile",
+                  "email"
+                ]
+              }
+            },
+            "requirePkce": {
+              "type": "boolean"
+            },
+            "accessTokenTtlSeconds": {
+              "type": "integer",
+              "minimum": 60,
+              "maximum": 86400
+            },
+            "idTokenTtlSeconds": {
+              "type": "integer",
+              "minimum": 60,
+              "maximum": 86400
+            },
+            "apiAccess": {
+              "type": "boolean"
+            },
+            "idTokenClaims": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "email",
+                  "name",
+                  "preferred_username",
+                  "tenant_id",
+                  "profile_id",
+                  "user_type",
+                  "profile_name"
+                ]
+              }
+            },
+            "refreshTokens": {
+              "type": "boolean"
+            },
+            "postLogoutRedirectRule": {
+              "enum": [
+                "exact",
+                "redirect-origin"
+              ]
+            },
+            "postLogoutRedirectUris": {
+              "type": "array",
+              "maxItems": 32,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2048
+              }
+            },
+            "refreshTokenCookie": {
+              "type": "boolean"
+            }
+          }
+        },
+        "x-kn-check": "oidc-clients"
+      },
+      "default": [
+        {
+          "clientId": "kelta-platform",
+          "name": "Kelta Platform",
+          "type": "public",
+          "redirectRule": "origin-tenant-callback",
+          "redirectUris": [
+            "http://localhost:5173/auth/callback"
+          ],
+          "scopes": [
+            "openid",
+            "profile",
+            "email"
+          ],
+          "requirePkce": true,
+          "accessTokenTtlSeconds": 3600,
+          "idTokenTtlSeconds": 1800,
+          "apiAccess": true,
+          "idTokenClaims": [
+            "email",
+            "name",
+            "preferred_username",
+            "tenant_id",
+            "profile_id",
+            "user_type",
+            "profile_name"
+          ],
+          "refreshTokens": true,
+          "postLogoutRedirectRule": "redirect-origin",
+          "refreshTokenCookie": true
+        },
+        {
+          "clientId": "kelta-cli",
+          "name": "Kelta CLI",
+          "type": "public",
+          "redirectRule": "loopback-tenant-callback",
+          "redirectUris": [],
+          "scopes": [
+            "openid",
+            "profile",
+            "email"
+          ],
+          "requirePkce": true,
+          "accessTokenTtlSeconds": 900,
+          "idTokenTtlSeconds": 1800,
+          "apiAccess": true,
+          "idTokenClaims": []
+        }
+      ],
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform",
+      "protected": true
+    },
+    {
+      "key": "identity.cors.allowed-origins",
+      "label": "Identity CORS origins",
+      "description": "Origins allowed to call discovery, JWKS, token, userinfo and the claim-link mint from a browser.",
+      "category": "identity",
+      "schema": {
+        "type": "array",
+        "maxItems": 64,
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "pattern": "^https?://[^/?#*@]+$",
+          "maxLength": 300
+        }
+      },
+      "default": [
+        "http://localhost:5173"
+      ],
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "identity.direct-login.enabled",
+      "label": "Direct login",
+      "description": "Test only. Takes effect only when the deployment also sets KN_IDENTITY_DIRECT_LOGIN_ALLOWED=true.",
+      "category": "identity",
+      "schema": {
+        "type": "boolean"
+      },
+      "default": false,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform",
+      "protected": true
+    },
+    {
+      "key": "identity.direct-login.client-id",
+      "label": "Direct-login client",
+      "description": "The client whose audience, lifetimes and ID-token claims direct login issues.",
+      "category": "identity",
+      "schema": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9._-]{1,100}$"
+      },
+      "default": "kelta-platform",
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "identity.authorize.pending-ttl-seconds",
+      "label": "Sign-in request lifetime",
+      "description": "How long an authorization request waits for its sign-in form.",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 60,
+        "maximum": 3600
+      },
+      "default": 1800,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "identity.authorize.max-request-bytes",
+      "label": "Authorization request size",
+      "description": "The largest authorization request (query or form body).",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 2048,
+        "maximum": 4096
+      },
+      "default": 4096,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "identity.authorize.max-parameter-bytes",
+      "label": "Authorization parameter size",
+      "description": "The largest authorization parameter other than claims and id_token_hint.",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 128,
+        "maximum": 2048
+      },
+      "default": 512,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "identity.stream.kn-identity-pending.max-bytes",
+      "label": "Pending-request bucket size",
+      "description": "max_bytes of the KN_IDENTITY_PENDING bucket.",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 1048576,
+        "maximum": 4294967296
+      },
+      "default": 67108864,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "identity.stream.kn-identity-codes.max-bytes",
+      "label": "Code bucket size",
+      "description": "max_bytes of the KN_IDENTITY_CODES bucket.",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 1048576,
+        "maximum": 4294967296
+      },
+      "default": 67108864,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "identity.stream.kn-identity-sessions.max-bytes",
+      "label": "Session bucket size",
+      "description": "max_bytes of the KN_IDENTITY_SESSIONS bucket.",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 1048576,
+        "maximum": 4294967296
+      },
+      "default": 268435456,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "identity.stream.kn-identity-tickets.max-bytes",
+      "label": "Change-ticket bucket size",
+      "description": "max_bytes of the KN_IDENTITY_TICKETS bucket.",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 1048576,
+        "maximum": 4294967296
+      },
+      "default": 67108864,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "identity.kv.timeout-ms",
+      "label": "KV call timeout",
+      "description": "The timeout of every NATS KV call kn-identity makes.",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 50,
+        "maximum": 10000
+      },
+      "default": 1000,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "identity.session.cookie-name",
+      "label": "Session cookie name",
+      "description": "The session cookie is __Host-<name>-<tenant id> on https.",
+      "category": "identity",
+      "schema": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_]{1,40}$"
+      },
+      "default": "kelta_auth_session",
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "identity.session.cookie-same-site",
+      "label": "Session cookie SameSite",
+      "description": "SameSite of the session cookie.",
+      "category": "identity",
+      "schema": {
+        "enum": [
+          "Lax",
+          "Strict"
+        ]
+      },
+      "default": "Lax",
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "identity.session.max-age-seconds",
+      "label": "Session lifetime",
+      "description": "The absolute lifetime of a sign-in session. A tenant value may only shorten it.",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 300,
+        "maximum": 2592000,
+        "x-kn-check": "at-most-inherited"
+      },
+      "default": 28800,
+      "allowedScopes": [
+        "platform",
+        "tier",
+        "tenant"
+      ],
+      "exposure": "admin",
+      "writePermission": "MANAGE_USERS",
+      "guard": true
+    },
+    {
+      "key": "identity.session.idle-timeout-seconds",
+      "label": "Session idle timeout",
+      "description": "How long a sign-in session lasts without use; each authorization request that uses it starts a new window, never past the session lifetime. Read when the session is used, so a change applies to live sessions at once. A tenant value may only shorten it: a tenant value above the platform or tier value is refused, and readers take the smaller of the two.",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 300,
+        "maximum": 86400,
+        "x-kn-check": "at-most-inherited"
+      },
+      "default": 1800,
+      "allowedScopes": [
+        "platform",
+        "tier",
+        "tenant"
+      ],
+      "exposure": "admin",
+      "writePermission": "MANAGE_USERS",
+      "guard": true
+    },
+    {
+      "key": "identity.refresh.idle-timeout-seconds",
+      "label": "Refresh idle timeout",
+      "description": "How long a refresh token stays valid without use; each refresh issues a token with a new window, never past the refresh family lifetime. Read when a refresh token is issued, so a change applies to tokens issued afterwards. A tenant value may only shorten it: a tenant value above the platform or tier value is refused, and readers take the smaller of the two.",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 300,
+        "maximum": 7776000,
+        "x-kn-check": "at-most-inherited"
+      },
+      "default": 2592000,
+      "allowedScopes": [
+        "platform",
+        "tier",
+        "tenant"
+      ],
+      "exposure": "admin",
+      "writePermission": "MANAGE_USERS",
+      "guard": true
+    },
+    {
+      "key": "identity.refresh.max-age-seconds",
+      "label": "Refresh family lifetime",
+      "description": "The absolute lifetime of a refresh token family, from the sign-in; no refresh extends it. Read when a family's first refresh token is issued, so a change applies to sign-ins afterwards. A tenant value may only shorten it: a tenant value above the platform or tier value is refused, and readers take the smaller of the two.",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 3600,
+        "maximum": 31536000,
+        "x-kn-check": "at-most-inherited"
+      },
+      "default": 7776000,
+      "allowedScopes": [
+        "platform",
+        "tier",
+        "tenant"
+      ],
+      "exposure": "admin",
+      "writePermission": "MANAGE_USERS",
+      "guard": true
+    },
+    {
+      "key": "identity.password.lockout-threshold",
+      "label": "Lockout threshold",
+      "description": "Failed sign-ins that lock an account.",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 3,
+        "maximum": 10
+      },
+      "default": 5,
+      "allowedScopes": [
+        "platform",
+        "tier",
+        "tenant"
+      ],
+      "exposure": "admin",
+      "writePermission": "MANAGE_USERS",
+      "guard": true
+    },
+    {
+      "key": "identity.password.lockout-duration-seconds",
+      "label": "Lockout duration",
+      "description": "How long a locked account stays locked.",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 600,
+        "maximum": 86400
+      },
+      "default": 1800,
+      "allowedScopes": [
+        "platform",
+        "tier",
+        "tenant"
+      ],
+      "exposure": "admin",
+      "writePermission": "MANAGE_USERS",
+      "guard": true
+    },
+    {
+      "key": "identity.password.min-length",
+      "label": "Password minimum length",
+      "description": "The shortest new password, in characters.",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 12,
+        "maximum": 64
+      },
+      "default": 15,
+      "allowedScopes": [
+        "platform",
+        "tier",
+        "tenant"
+      ],
+      "exposure": "admin",
+      "writePermission": "MANAGE_USERS",
+      "guard": true
+    },
+    {
+      "key": "identity.password.max-length",
+      "label": "Password maximum length",
+      "description": "The longest new password, in characters.",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 64,
+        "maximum": 128
+      },
+      "default": 128,
+      "allowedScopes": [
+        "platform",
+        "tier",
+        "tenant"
+      ],
+      "exposure": "admin",
+      "writePermission": "MANAGE_USERS",
+      "guard": true
+    },
+    {
+      "key": "identity.password.dictionary-check",
+      "label": "Common-password check",
+      "description": "Refuse a new password that is a common password.",
+      "category": "identity",
+      "schema": {
+        "type": "boolean"
+      },
+      "default": true,
+      "allowedScopes": [
+        "platform",
+        "tier",
+        "tenant"
+      ],
+      "exposure": "admin",
+      "writePermission": "MANAGE_USERS",
+      "guard": true
+    },
+    {
+      "key": "identity.password.personal-data-check",
+      "label": "Personal-data check",
+      "description": "Refuse a new password that contains part of the email or name.",
+      "category": "identity",
+      "schema": {
+        "type": "boolean"
+      },
+      "default": true,
+      "allowedScopes": [
+        "platform",
+        "tier",
+        "tenant"
+      ],
+      "exposure": "admin",
+      "writePermission": "MANAGE_USERS",
+      "guard": true
+    },
+    {
+      "key": "identity.password.argon2",
+      "label": "Argon2id parameters",
+      "description": "The cost of new password hashes; never below the OWASP floor.",
+      "category": "identity",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "memoryKib",
+          "iterations",
+          "parallelism"
+        ],
+        "properties": {
+          "memoryKib": {
+            "type": "integer",
+            "minimum": 19456,
+            "maximum": 1048576
+          },
+          "iterations": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 10
+          },
+          "parallelism": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          }
+        }
+      },
+      "default": {
+        "memoryKib": 19456,
+        "iterations": 2,
+        "parallelism": 1
+      },
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "identity.password.hash-queue",
+      "label": "Hashing queue",
+      "description": "Sign-in attempts that may wait for the hashing pool.",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1024
+      },
+      "default": 64,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "identity.sign-in.min-failure-ms",
+      "label": "Minimum failure time",
+      "description": "Every failed sign-in answers no earlier than this plus 0-50 ms.",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 100,
+        "maximum": 5000
+      },
+      "default": 400,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "identity.claim-link.ttl-seconds",
+      "label": "Claim-link lifetime",
+      "description": "How long a sign-in link stays valid.",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 300,
+        "maximum": 604800
+      },
+      "default": 86400,
+      "allowedScopes": [
+        "platform",
+        "tier"
+      ],
+      "exposure": "admin",
+      "writePermission": "MANAGE_USERS"
+    },
+    {
+      "key": "identity.bootstrap.claim-link-ttl-minutes",
+      "label": "Bootstrap link lifetime",
+      "description": "How long the link kn bootstrap writes stays valid.",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 5,
+        "maximum": 1440
+      },
+      "default": 60,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "identity.core-call.timeout-ms",
+      "label": "Core call timeout",
+      "description": "The timeout of every call kn-identity makes to core.",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 100,
+        "maximum": 30000
+      },
+      "default": 2000,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "identity.outbox.relay.tasks",
+      "label": "Identity relay drain tasks",
+      "description": "kn-identity's outbox drain tasks per process.",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 64
+      },
+      "default": 1,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "identity.outbox.relay.batch-size",
+      "label": "Identity relay batch size",
+      "description": "kn-identity's outbox rows per drain iteration.",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10000
+      },
+      "default": 500,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "identity.outbox.relay.poll-ms",
+      "label": "Identity relay poll interval",
+      "description": "How long an idle drain task of kn-identity's outbox waits before it looks again.",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 10,
+        "maximum": 60000
+      },
+      "default": 100,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "identity.outbox.relay.ack-timeout-ms",
+      "label": "Identity relay ack timeout",
+      "description": "The limit on each publish and each ack of kn-identity's relay.",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 100,
+        "maximum": 60000
+      },
+      "default": 5000,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "identity.outbox.relay.idle-in-transaction-timeout-ms",
+      "label": "Identity relay transaction guard",
+      "description": "idle_in_transaction_session_timeout of a kn-identity relay transaction.",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 1000,
+        "maximum": 600000
+      },
+      "default": 15000,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "identity.outbox.stats-interval-ms",
+      "label": "Identity outbox stats interval",
+      "description": "How often the depth and oldest-age gauges of kn-identity's outbox are read.",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 1000,
+        "maximum": 600000
+      },
+      "default": 15000,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "identity.audit.coalesce-seconds",
+      "label": "Audit coalescing window",
+      "description": "How long kn-identity folds repeats of one coalesced failure (sign-in.failed except wrong-password, claim-link.redeem-failed; same tenant, reason, account or link, login and client address) into a first event; a closed event carries the count when the window ends (spec p2/11 → Coalescing). A changed value applies to windows opened after it.",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 10,
+        "maximum": 3600
+      },
+      "default": 300,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "identity.audit.max-open-windows",
+      "label": "Audit open windows",
+      "description": "A tenant's open identified coalescing windows; past it an attempt joins the aggregate window, which stores no login, account or address (spec p2/11 → Coalescing).",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 10,
+        "maximum": 100000
+      },
+      "default": 100,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "identity.audit.admission.tenant-in-flight",
+      "label": "Password attempts in flight per tenant",
+      "description": "A tenant's password attempts in flight, per process. A permit is held through the failure floor, so this also bounds the failure rate (spec p2/11 → Pre-authentication admission). At or above identity.password.hash-queue it voids tenant isolation.",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1024
+      },
+      "default": 8,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "identity.audit.admission.address-in-flight",
+      "label": "Password attempts in flight per address",
+      "description": "One client address's password attempts in flight at a tenant, per process; an IPv6 address counts by its /64 (spec p2/11 → Pre-authentication admission).",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1024
+      },
+      "default": 4,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "identity.password.hash-workers",
+      "label": "Password hash workers",
+      "description": "Concurrent password hash operations; zero uses half the available CPUs, at least one. Running hashes finish when lowered.",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 256
+      },
+      "default": 0,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "identity.sweep.principal-reads-in-flight",
+      "label": "Concurrent sweep principal reads",
+      "description": "The most principal reads the next gap sweep runs concurrently.",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 64
+      },
+      "default": 8,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "identity.sweep.retry-delay-ms",
+      "label": "Sweep event retry delay",
+      "description": "The redelivery delay after a failed principal or tenant event.",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 100,
+        "maximum": 60000
+      },
+      "default": 1000,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "identity.auto-invite-on-create",
+      "label": "Automatic user invitations",
+      "description": "Invite ordinary runtime-created users. Runtime first-admin invitations remain independent; PAT-origin writes never issue credentials automatically.",
+      "category": "identity",
+      "schema": {
+        "type": "boolean"
+      },
+      "default": true,
+      "allowedScopes": [
+        "platform",
+        "tenant"
+      ],
+      "exposure": "admin",
+      "writePermission": "MANAGE_USERS"
+    },
+    {
+      "key": "identity.delivery.poll-ms",
+      "label": "identity.delivery.poll-ms",
+      "description": "Bounded P2/17 identity delivery worker configuration.",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 10,
+        "maximum": 60000
+      },
+      "default": 1000,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "identity.delivery.batch-size",
+      "label": "identity.delivery.batch-size",
+      "description": "Bounded P2/17 identity delivery worker configuration.",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000
+      },
+      "default": 100,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "identity.delivery.retry-delay-ms",
+      "label": "identity.delivery.retry-delay-ms",
+      "description": "Bounded P2/17 identity delivery worker configuration.",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 10,
+        "maximum": 60000
+      },
+      "default": 1000,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "identity.delivery.call-timeout-ms",
+      "label": "identity.delivery.call-timeout-ms",
+      "description": "Bounded P2/17 identity delivery worker configuration.",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 10,
+        "maximum": 30000
+      },
+      "default": 5000,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "identity.delivery.work-retention-seconds",
+      "label": "identity.delivery.work-retention-seconds",
+      "description": "Bounded P2/17 identity delivery worker configuration.",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 86400,
+        "maximum": 31536000
+      },
+      "default": 2592000,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "identity.delivery.max-request-bytes",
+      "label": "identity.delivery.max-request-bytes",
+      "description": "Bounded P2/17 identity delivery worker configuration.",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 1024,
+        "maximum": 1048576
+      },
+      "default": 65536,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "identity.delivery.decision-deadline-ms",
+      "label": "identity.delivery.decision-deadline-ms",
+      "description": "Bounded P2/17 identity delivery worker configuration.",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 1000,
+        "maximum": 30000
+      },
+      "default": 30000,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "identity.delivery.stream-max-bytes",
+      "label": "identity.delivery.stream-max-bytes",
+      "description": "Bounded P2/17 identity delivery worker configuration.",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 1048576,
+        "maximum": 1073741824
+      },
+      "default": 268435456,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "identity.delivery.quarantine-max-bytes",
+      "label": "Identity delivery quarantine size",
+      "description": "Byte ceiling for durable secret-free broker quarantine. No automatic expiry; full storage leaves the source message unacknowledged for retry. Operator review/removal is separate.",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 1048576,
+        "maximum": 268435456
+      },
+      "default": 16777216,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "identity.rate-limit.login-page-per-minute",
+      "label": "Sign-in page loads per address",
+      "description": "GET and HEAD of the sign-in page one address may make a minute, enforced by the edge (kn-dev spec p2/18). The form's POST is not counted. Empty (null) is no limit.",
+      "category": "identity",
+      "schema": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 1,
+        "maximum": 1000000
+      },
+      "default": null,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "identity.service-tokens.ttl-seconds",
+      "label": "Service token lifetime",
+      "description": "The lifetime of a module install's service principal token, minted by the internal JWT bearer grant (kn-dev spec p4/02 C21). Read at each mint.",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 300,
+        "maximum": 3600
+      },
+      "default": 900,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform",
+      "guard": true
+    },
+    {
+      "key": "identity.service-tokens.audit-window-seconds",
+      "label": "Service token audit window",
+      "description": "The window over which kn-identity coalesces the audit entry `service-token.issued` per principal, with `repeats` (kn-dev spec p4/02 C25).",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 60,
+        "maximum": 86400
+      },
+      "default": 3600,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform",
+      "guard": true
+    },
+    {
+      "key": "identity.service-tokens.retention-hours",
+      "label": "Service token row retention",
+      "description": "How long after a service token's expiry the background task `service token cleanup` keeps its `grant_token` row (kn-dev spec p4/02 C21).",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 720
+      },
+      "default": 24,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform",
+      "guard": true
+    },
+    {
+      "key": "identity.core-keys.refresh-interval-seconds",
+      "label": "Core grant key refresh",
+      "description": "The backstop interval at which kn-identity re-reads core's `principal-grant` keys; a `ConfigChanged` for `module-signing-keys` refetches at once (kn-dev spec p4/02 C20).",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 30,
+        "maximum": 3600
+      },
+      "default": 300,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform",
+      "guard": true
+    },
+    {
+      "key": "identity.core-keys.min-refresh-interval-seconds",
+      "label": "Core grant key refresh floor",
+      "description": "The least time between two refreshes of core's `principal-grant` keys that an unknown `kid` starts (kn-dev spec p4/02 C20).",
+      "category": "identity",
+      "schema": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 3600
+      },
+      "default": 10,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform",
+      "guard": true
+    }
+  ]
+}

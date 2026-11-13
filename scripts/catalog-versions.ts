@@ -138,6 +138,31 @@ export function breakingChanges(before: ComponentDescriptor, after: ComponentDes
   return found;
 }
 
+/** The contract members (`propsSchema`, `events`, `slots`, `placements`, `testIds`) that differ. */
+export function contractChanges(before: ComponentDescriptor, after: ComponentDescriptor): string[] {
+  return CONTRACT.filter((member) => canonicalPretty(before[member]) !== canonicalPretty(after[member]));
+}
+
+/**
+ * K8's verdict on one released descriptor and its successor (kn-protocol
+ * `schemas/ui/component-compat-vectors.json` `k8`): `raise-version` when the contract changed and
+ * `version` is not higher, `raise-major` when a breaking change has no higher major, else `ok`.
+ */
+export function k8Verdict(
+  before: ComponentDescriptor,
+  after: ComponentDescriptor,
+): 'ok' | 'raise-version' | 'raise-major' {
+  if (contractChanges(before, after).length === 0) {
+    return 'ok';
+  }
+  if (compareVersions(after.version, before.version) <= 0) {
+    return 'raise-version';
+  }
+  return breakingChanges(before, after).length > 0 && semver(after.version)[0] <= semver(before.version)[0]
+    ? 'raise-major'
+    : 'ok';
+}
+
 /** What is wrong with the versions of `current` against the released `baseline`. */
 export function versionProblems(
   baseline: readonly ComponentDescriptor[],
@@ -158,7 +183,7 @@ export function versionProblems(
       problems.push(`${entry.key}: version ${entry.version} is lower than the released ${before.version}`);
       continue;
     }
-    const changed = CONTRACT.filter((member) => canonicalPretty(before[member]) !== canonicalPretty(entry[member]));
+    const changed = contractChanges(before, entry);
     if (changed.length === 0) {
       continue;
     }

@@ -1,0 +1,13 @@
+{
+  "collection": "profile-system-permissions",
+  "records": [
+    {
+      "profileId": "System Administrator",
+      "permissionName": "SEND_EMAIL"
+    },
+    {
+      "profileId": "System Administrator",
+      "permissionName": "VIEW_EMAIL_LOG"
+    }
+  ]
+}
