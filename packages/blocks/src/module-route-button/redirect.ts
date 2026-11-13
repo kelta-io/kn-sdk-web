@@ -44,13 +44,25 @@ export function redirectTarget(url: unknown, route: ModuleRouteRef): string | nu
   return route.answer.hosts.includes(parsed.hostname) ? parsed.toString() : null;
 }
 
-/** The first error's `code` of a JSON:API error document, or null. */
-export function firstErrorCode(document: unknown): string | null {
-  if (typeof document !== 'object' || document === null) {
-    return null;
-  }
-  const errors = (document as { errors?: unknown }).errors;
+/** The first error's `code` and `detail` of a JSON:API error document. */
+export function firstError(document: unknown): { readonly code: string | null; readonly detail: string | null } {
+  const errors = typeof document === 'object' && document !== null ? (document as { errors?: unknown }).errors : null;
   const first: unknown = Array.isArray(errors) ? errors[0] : undefined;
-  const code = typeof first === 'object' && first !== null ? (first as { code?: unknown }).code : undefined;
-  return typeof code === 'string' && /^[A-Z][A-Z0-9_]{0,99}$/.test(code) ? code : null;
+  if (typeof first !== 'object' || first === null) {
+    return { code: null, detail: null };
+  }
+  const { code, detail } = first as { code?: unknown; detail?: unknown };
+  return {
+    code: typeof code === 'string' && /^[A-Z][A-Z0-9_]{0,99}$/.test(code) ? code : null,
+    detail: typeof detail === 'string' && detail.trim() !== '' ? detail.slice(0, 500) : null,
+  };
+}
+
+/**
+ * The message key of a module's error code: `module.<module>.error.<CODE>` with each `_` of the
+ * code as `-`, since a `ui-messages` key holds no underscore (kn-protocol `module/openapi.yaml` →
+ * Routes).
+ */
+export function errorMessageKey(module: string, code: string): string {
+  return `module.${module}.error.${code.replaceAll('_', '-')}`;
 }

@@ -6,7 +6,7 @@ import { sampleServer } from '../testing/harness.tsx';
 import { MESSAGES } from '../testing/render.tsx';
 import type { ModuleRouteButtonProps } from './ModuleRouteButton.tsx';
 import { Mounted } from './mount.tsx';
-import { findModuleRoute, firstErrorCode, type ModuleRouteRef, redirectTarget } from './redirect.ts';
+import { errorMessageKey, findModuleRoute, firstError, type ModuleRouteRef, redirectTarget } from './redirect.ts';
 
 const ROUTE: ModuleRouteRef = {
   module: 'acc-billing',
@@ -177,9 +177,16 @@ describe('kn.module-route-button (kn-dev spec p4/12 C20)', () => {
     expect(moduleRoute).toHaveBeenCalledTimes(1);
   });
 
-  it("shows the module's message for an error code, else the generic one", async () => {
+  it("shows the module's message for an error code, else the error's detail, else the generic one", async () => {
+    // A `ui-messages` key holds no underscore: the code's `_` is `-` in the key.
+    expect(errorMessageKey('acc-billing', 'BILLING_ALREADY_SUBSCRIBED')).toBe(
+      'module.acc-billing.error.BILLING-ALREADY-SUBSCRIBED',
+    );
     const known = mount({
-      messages: { 'module.acc-billing.error.BILLING_ALREADY_SUBSCRIBED': 'You already have a plan.' },
+      messages: {
+        'module.acc-billing.error.BILLING-ALREADY-SUBSCRIBED': 'You already have a plan.',
+        'module.acc-billing.error.BILLING_ALREADY_SUBSCRIBED': 'never read',
+      },
       moduleRoute: () =>
         Promise.resolve(answer(409, { errors: [{ code: 'BILLING_ALREADY_SUBSCRIBED', detail: 'raw module text' }] })),
     });
@@ -188,20 +195,33 @@ describe('kn.module-route-button (kn-dev spec p4/12 C20)', () => {
     expect(known.openUrl).not.toHaveBeenCalled();
     cleanup();
 
+    // No message for the code: the error's detail, as plain text.
+    mount({
+      moduleRoute: () =>
+        Promise.resolve(answer(409, { errors: [{ code: 'UNLISTED', detail: '<b>The plan</b> is gone' }] })),
+    });
+    fireEvent.click(screen.getByTestId('module-route-button'));
+    const detail = await screen.findByTestId('module-route-button-error');
+    expect(detail.textContent).toBe('<b>The plan</b> is gone');
+    expect(detail.querySelector('b')).toBeNull();
+    cleanup();
+
+    // No message and no detail, an answer that is no document, or no answer: the generic message.
     for (const moduleRoute of [
-      () => Promise.resolve(answer(409, { errors: [{ code: 'UNLISTED', detail: 'raw module text' }] })),
       () => Promise.resolve(answer(502, { errors: [{ code: 'MODULE_ERROR' }] })),
+      () => Promise.resolve(answer(409, { errors: [{ code: 'UNLISTED', detail: '   ' }] })),
+      () => Promise.resolve(answer(500, 'not a document')),
       () => Promise.reject(new Error('network')),
     ]) {
       mount({ moduleRoute });
       fireEvent.click(screen.getByTestId('module-route-button'));
-      const shown = await screen.findByTestId('module-route-button-error');
-      expect(shown.textContent).toBe(MESSAGES['blocks.moduleRoute.failed']);
-      expect(shown.textContent).not.toContain('raw module text');
+      expect((await screen.findByTestId('module-route-button-error')).textContent).toBe(
+        MESSAGES['blocks.moduleRoute.failed'],
+      );
       cleanup();
     }
-    expect(firstErrorCode({ errors: [{ code: 'lower' }] })).toBeNull();
-    expect(firstErrorCode('nope')).toBeNull();
+    expect(firstError({ errors: [{ code: 'lower', detail: 7 }] })).toEqual({ code: null, detail: null });
+    expect(firstError('nope')).toEqual({ code: null, detail: null });
   });
 
   it('asks first when a confirmation is set', async () => {

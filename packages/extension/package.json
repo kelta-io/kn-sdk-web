@@ -1,6 +1,6 @@
 {
   "name": "@kn/extension",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "license": "MIT",
   "type": "module",
   "description": "The JavaScript guest SDK of Kelta Next's wasm runtime (kn-dev spec p4/11): the types of the JavaScript binding of kn:extension, defineExtension, and the bin kn-extension, which bundles a capability into one ES module and runs a bundle on the platform's pinned JavaScript engine. Build-time only.",
