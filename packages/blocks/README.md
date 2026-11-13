@@ -22,6 +22,9 @@ Kelta Next's record blocks (spec kn-dev `specs/p1/11-catalog-shell.md`): `Record
   attribute, or a to-one relationship's related id (`fieldValue`). It may fill `collection` and
   `id` too, for rows that point at another record: the approvals inbox opens each request's
   record with `{"collection": "collection", "id": "record"}` (kn-dev spec p3/12 C11).
+  The field name `id` is the row's own id, so a child row links under its parent:
+  `{"id": "tenantModule", "letter": "id"}` fills `/modules/:id/dead-letters/:letter` (kn-dev
+  spec p4/09).
 
 `fixedFilters` values may be the token `{"$user": "id"}`: the list sends the signed-in user's id
 (`BlocksProvider`'s `userId`) in its place. With nobody signed in the list shows `empty-state` and

@@ -150,7 +150,7 @@ export const recordListDescriptor: ComponentDescriptor = {
         type: 'object',
         title: 'Row parameters',
         description:
-          "More link parameters: a route parameter's name to the field that fills it, an attribute or a to-one relationship (its related id). It may fill `collection` and `id`, for rows that point at another record.",
+          "More link parameters: a route parameter's name to the field that fills it, an attribute or a to-one relationship (its related id). It may fill `collection` and `id`, for rows that point at another record. The field name `id` is the row's own id.",
         additionalProperties: { type: 'string' },
         'x-kn-order': 8,
       },
