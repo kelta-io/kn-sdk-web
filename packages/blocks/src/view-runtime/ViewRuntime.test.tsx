@@ -684,6 +684,7 @@ describe('faults', () => {
         'kn.favorite-toggle',
         'kn.grid',
         'kn.menu-tree',
+        'kn.module-route-button',
         'kn.page',
         'kn.page-header',
         'kn.record-control',

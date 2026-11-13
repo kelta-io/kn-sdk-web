@@ -1093,6 +1093,103 @@
     "a11y": {
       "keyboard": [
         {
+          "action": "Calls the route, or opens the confirmation when one is set.",
+          "keys": "Enter, Space"
+        }
+      ],
+      "notes": "A native button, disabled and `aria-busy` while the call is in flight. An error is announced with `role=\"alert\"`. The confirmation is an alert dialog.",
+      "pattern": "button"
+    },
+    "category": "actions",
+    "codeExport": {
+      "module": "@kn/blocks",
+      "name": "ModuleRouteButton"
+    },
+    "description": "A button that calls a module route and opens the page it answers with, such as a hosted checkout. It shows only when the user may call the route, and it opens only an https page on a host the route declares.",
+    "displayName": "Module route button",
+    "events": [],
+    "icon": "external-link",
+    "key": "kn.module-route-button",
+    "placements": [
+      "view",
+      "slot"
+    ],
+    "propsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "body": {
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ],
+            "x-kn-bindable": true
+          },
+          "description": "Sent as the request's data attributes.",
+          "title": "Request attributes",
+          "type": "object",
+          "x-kn-order": 4
+        },
+        "confirm": {
+          "description": "A message key. When set, the button asks before it calls the route.",
+          "title": "Confirmation message",
+          "type": "string",
+          "x-kn-order": 5
+        },
+        "label": {
+          "maxLength": 200,
+          "title": "Label",
+          "type": "string",
+          "x-kn-order": 2
+        },
+        "module": {
+          "description": "The id of the installed module.",
+          "pattern": "^[a-z][a-z0-9-]{1,62}$",
+          "title": "Module",
+          "type": "string",
+          "x-kn-order": 0
+        },
+        "route": {
+          "description": "The route's key in the module's routes file.",
+          "pattern": "^[a-z][a-z0-9-]{0,55}$",
+          "title": "Route",
+          "type": "string",
+          "x-kn-order": 1
+        },
+        "type": {
+          "description": "The JSON:API type of the request's data.",
+          "maxLength": 100,
+          "title": "Request type",
+          "type": "string",
+          "x-kn-order": 3
+        }
+      },
+      "required": [
+        "module",
+        "route",
+        "label",
+        "type"
+      ],
+      "type": "object"
+    },
+    "slots": [],
+    "testIds": {
+      "parts": [
+        {
+          "description": "The module's message for its error code, or a generic message.",
+          "id": "module-route-button-error"
+        }
+      ],
+      "root": "module-route-button"
+    },
+    "version": "1.0.0"
+  },
+  {
+    "a11y": {
+      "keyboard": [
+        {
           "action": "Cycles Close, Keep editing and Reload latest.",
           "keys": "Tab"
         },

@@ -257,6 +257,7 @@ export const blocksMessages: Messages = {
   'blocks.conflict.keep': 'Keep editing',
   'blocks.error.busy': 'The service is busy. Try again.',
   'blocks.error.title': 'Something went wrong',
+  'blocks.moduleRoute.failed': 'That did not work. Try again.',
   'blocks.search.label': 'Search',
   'blocks.favorite.add': 'Add to favorites',
   'blocks.favorite.remove': 'Remove from favorites',

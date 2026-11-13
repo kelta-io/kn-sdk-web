@@ -39,6 +39,7 @@ describeDescriptors({
       fallbacks: "The shell's access-denied and not-found pages, rendered in place.",
       userId: "The signed-in user's id, from the shell's session: never configuration.",
       realtime: "The shell's realtime registry: code the shell provides.",
+      moduleRoutes: "The UI manifest's module routes for this user, from the shell's boot load.",
     },
   },
 });

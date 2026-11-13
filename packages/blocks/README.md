@@ -188,6 +188,7 @@ parent's record, never their own:
 | `kn.record-header` | The `h1` from `titleFields`, `avatarField`, `metaFields` |
 | `kn.related-list` | Child records, a list filter on `field`; nothing for a caller without read |
 | `kn.action-button` | A link to a route by name |
+| `kn.module-route-button` | A button that calls a module route and opens the page it answers with (below) |
 
 Layout never widens access: `visibleFields` decides what renders, `readOnly` only narrows, and
 `required` only adds a client check.
@@ -237,3 +238,27 @@ on the launch's answer and never waits for the run.
 
 `previewViewUpgrade` runs pure component upgraders over a definition; `applyViewUpgrade` saves the
 result with `If-Match`, and a concurrent edit reaches the caller as `412`.
+
+## `kn.module-route-button`
+
+`ModuleRouteButton` (kn-dev spec p4/12 C20; `src/module-route-button/`, a security path) calls a
+module route and sends the window to the page it answers with: a hosted checkout, a consent page.
+
+- Props: `module` (a module id), `route` (the route's key), `label`, `type` (the JSON:API
+  `data.type`), `body` (sent as `data.attributes`; each value may be a binding such as
+  `{"$route": "id"}`) and an optional `confirm` (a message key: the button asks first).
+- It shows only when `BlocksProvider`'s `moduleRoutes` lists the route with `POST`. The shell
+  passes the UI manifest's `moduleRoutes` there (`GET /api/ui/manifest`, spec p4/12 C34), which
+  holds only the routes the user may call.
+- A click sends `POST /{slug}/modules/{module}{path}` through the client's `moduleRoute`, with
+  `Content-Type: application/vnd.api+json` and a fresh `Idempotency-Key`. The button is disabled
+  until the answer.
+- On `200` it navigates to `data.attributes.url` only when that is an `https` URL with no
+  userinfo and no port, on a host the route's `answer` declares with `kind: redirect`
+  (`redirect.ts`). Anything else shows the generic error and navigates nowhere.
+- An error document shows the message `module.<module>.error.<code>` of the first error's code
+  when the catalog has one, else the generic `blocks.moduleRoute.failed`. The module's own text
+  is never shown.
+- `BlocksNavigation.openUrl`, when the shell gives one, does the navigation; otherwise the block
+  assigns `window.location`.
+

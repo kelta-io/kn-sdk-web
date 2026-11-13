@@ -15,6 +15,7 @@ import { formulaEditorDescriptor } from './formula-editor.ts';
 import { jsonSchemaFormDescriptor } from './json-schema-form.ts';
 import { listModePickerDescriptor } from './list-mode-picker.ts';
 import { menuTreeDescriptor } from './menu-tree.ts';
+import { moduleRouteButtonDescriptor } from './module-route-button.ts';
 import { recordConflictDialogDescriptor } from './record-conflict-dialog.ts';
 import { recordControlDescriptor } from './record-control.ts';
 import { recordDetailDescriptor } from './record-detail.ts';
@@ -42,6 +43,7 @@ export {
   jsonSchemaFormDescriptor,
   listModePickerDescriptor,
   menuTreeDescriptor,
+  moduleRouteButtonDescriptor,
   recordConflictDialogDescriptor,
   recordControlDescriptor,
   recordDetailDescriptor,
@@ -71,6 +73,7 @@ export const DESCRIPTORS: readonly ComponentDescriptor[] = [
   formulaEditorDescriptor,
   jsonSchemaFormDescriptor,
   menuTreeDescriptor,
+  moduleRouteButtonDescriptor,
   recordConflictDialogDescriptor,
   recordControlDescriptor,
   recordDetailDescriptor,

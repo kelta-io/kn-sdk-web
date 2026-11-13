@@ -12,6 +12,7 @@ import {
   type ClientSettings,
   type RecordAction,
 } from '../context.tsx';
+import type { ModuleRouteRef } from '../module-route-button/redirect.ts';
 import { createFakeServer, type FakeServer, type FakeServerOptions } from './fakeServer.ts';
 import {
   ALL_ALLOWED,
@@ -80,6 +81,7 @@ export interface FakeBlocksProps {
   readonly settings?: ClientSettings | undefined;
   readonly userId?: string | null | undefined;
   readonly realtime?: BlocksRealtime | null | undefined;
+  readonly moduleRoutes?: readonly ModuleRouteRef[] | undefined;
   readonly children: ReactNode;
 }
 
@@ -91,6 +93,7 @@ export function FakeBlocks({
   settings,
   userId = null,
   realtime = null,
+  moduleRoutes,
   children,
 }: FakeBlocksProps): ReactNode {
   const [queries] = useState(
@@ -106,6 +109,7 @@ export function FakeBlocks({
           settings={settings}
           userId={userId}
           realtime={realtime}
+          moduleRoutes={moduleRoutes}
           {...(recordActions === undefined ? {} : { recordActions })}
         >
           {children}

@@ -24,6 +24,7 @@ import { ActionButton, type ActionButtonProps } from '../ActionButton.tsx';
 import type { RouteNames } from '../context.tsx';
 import { FavoriteToggle } from '../FavoriteToggle.tsx';
 import { MenuTree } from '../MenuTree.tsx';
+import { ModuleRouteButton, type ModuleRouteButtonProps } from '../module-route-button/ModuleRouteButton.tsx';
 import { RecordControl, type RecordControlProps } from '../RecordControl.tsx';
 import { RecordDetail } from '../RecordDetail.tsx';
 import { RecordField, type RecordFieldProps } from '../RecordField.tsx';
@@ -191,6 +192,9 @@ const IMPLEMENTATIONS: Readonly<
   'kn.record-header': { Component: ({ props }) => <RecordHeader {...as<RecordHeaderProps>(props)} /> },
   'kn.related-list': { Component: ({ props }) => <RelatedList {...as<RelatedListProps>(props)} /> },
   'kn.action-button': { Component: ({ props }) => <ActionButton {...as<ActionButtonProps>(props)} /> },
+  'kn.module-route-button': {
+    Component: ({ props }) => <ModuleRouteButton {...as<ModuleRouteButtonProps>(props)} />,
+  },
 };
 
 interface CompiledEntry {
