@@ -135,6 +135,16 @@ importers:
 
   packages/formula: {}
 
+  packages/mfe-vite:
+    dependencies:
+      vite:
+        specifier: ^8.3.0
+        version: 8.3.5(@types/node@24.19.2)(jiti@2.7.0)
+    devDependencies:
+      '@kn/sdk':
+        specifier: workspace:*
+        version: link:../sdk
+
   packages/sdk:
     dependencies:
       '@tanstack/react-query':
@@ -143,6 +153,25 @@ importers:
       react:
         specifier: ^19.2.0
         version: 19.2.9
+
+  packages/shell-api:
+    dependencies:
+      '@tanstack/react-query':
+        specifier: ^5.104.0
+        version: 5.104.5(@types/react@19.2.18)(react@19.2.9)
+      react:
+        specifier: ^19.2.0
+        version: 19.2.9
+    devDependencies:
+      '@kn/blocks':
+        specifier: workspace:*
+        version: link:../blocks
+      '@kn/sdk':
+        specifier: workspace:*
+        version: link:../sdk
+      '@kn/ui':
+        specifier: workspace:*
+        version: link:../ui
 
   packages/ui:
     dependencies:

@@ -1,8 +1,11 @@
 # Security paths need Craig's review and are never auto-merged (kn-dev CLAUDE.md, rule 10;
-# spec p1/11 Q6): the HTTP client every token passes through, the dependency manifests and the
-# lockfile (every runtime dependency runs with the tokens in reach; package.json's
-# pnpm.onlyBuiltDependencies lists who may run install scripts), and CI.
+# spec p1/11 Q6): the HTTP client every token passes through, the module UI SDK (spec p4/08 C19:
+# `@kn/mfe-vite` decides what a bundle may load, `@kn/shell-api` what it may reach of the shell),
+# the dependency manifests and the lockfile (every runtime dependency runs with the tokens in
+# reach; package.json's pnpm.onlyBuiltDependencies lists who may run install scripts), and CI.
 /packages/sdk/src/http/   @cklinker
+/packages/mfe-vite/       @cklinker
+/packages/shell-api/      @cklinker
 package.json              @cklinker
 /pnpm-lock.yaml           @cklinker
 /.github/                 @cklinker

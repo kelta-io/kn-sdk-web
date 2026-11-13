@@ -27,6 +27,15 @@
       "x-kn-field-type": "STRING",
       "x-kn-order": 0,
       "x-kn-unique": true
+    },
+    "servicePrincipal": {
+      "default": false,
+      "description": "Whether the profile is a module install's service profile, which only its module changes.",
+      "readOnly": true,
+      "title": "servicePrincipal",
+      "type": "boolean",
+      "x-kn-field-type": "BOOLEAN",
+      "x-kn-order": 3
     }
   },
   "required": ["name"],

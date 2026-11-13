@@ -2,7 +2,7 @@
   "$id": "https://schemas.kelta.io/kn-protocol/schemas/config/types/job-types.v1.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
-  "description": "What a scheduled job can run (spec p3/01 C2): key, parameter and output schemas, timeout, retry, scopes and the principal it runs as. Only packages write it.",
+  "description": "What a scheduled job can run (spec p3/01 C2): key, parameter and output schemas, timeout, retry, scopes and the principal it runs as. Only packages write it: core's, a system module's, and an installed module's job types (kn-dev spec p4/04 C15).",
   "properties": {
     "description": {
       "description": "What a run does.",

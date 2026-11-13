@@ -6,23 +6,23 @@
  * components: 82e17d339f287ce3ab8b24116eeb7f05d0ec8104195e43351cbcb46addb1d1bf
  * credential-types: 5b95d0444e3191e8f57383de5b5d92def514ab17e7e17fbad3005df840236ad3
  * credentials: f38f943acda601ba5ef82d952b057adb0bc18905c35fa26925b9ff0daf1abfd5
- * event-types: 5b7aeb4fb1619471e31d71dd043418c0358d65d47f8afe7622f2c1e81ffdee9d
+ * event-types: 4f47745f946829454b0da32e8778f606ad7f500ecdd5a6dec58050bc4e544fe5
  * field-types: 6733c01f44284f48ac16c9585c88d43e4d21bf1e558922310d8c7ec98860a2b0
  * fields: 8d917cb477a0b41c148dea57a5041e8c5fb511787f45fa460a65c4e70144e46b
- * flow-tools: 285bf56dd39cb5829885e1983b74d744ac56901029e3feb82a093691bfe0227f
- * flows: 46a57109b05d4358b2e00c1bf74e4bdbd14f18ca0c7574cb92ca80bd5db7ef1b
+ * flow-tools: ebe2461958e159af65196383623e067f0084ab807de0822f31803d8a156fbf64
+ * flows: 7613c3ba16034409bd5d2d0054f800c36275f50e25e3c524a8f2e2ccc13c422c
  * global-picklists: 53f3253bf0bcbd9aa934a553502229d08dd3d1b977750a065c550bfd518626db
- * job-types: 18dd6d7854246f3cb07eb1423bb836de701752790aea7f5f15158967cfe84f66
+ * job-types: 262466b02cd27399a252f6a9457a3368bab8df8967c0f4ec0a01522777c4b8f1
  * list-views: 8e5351193b56a12aca44ab766c4299019d18945ab199787bca2d81e8a52502e5
- * message-templates: c93f8c9b28430ef48b2c6adedbcdfd9e6155677013258320b436d44aa023b009
- * permissions: e33af6063791e29b917183922a106524d8913a1a880505dc96a57367f25903b3
+ * message-templates: 3d2457abf39004a9921c51ad5bba478b28d6b808523a510dd775e32470c0ee6d
+ * permissions: 14e9099d83bce6fc6062ac31d36adc9cb23f96b20ad45c060a5251cd284c1f83
  * profile-field-permissions: 400da7cd2aaec684a651543cf8cce18dd2128b10ed53e7792d4f3d14751a6e13
  * profile-object-permissions: 8bf476a63e0246ab3826a67ffd8cbd22510888c8d17e7d833969f376383ea0c5
  * profile-system-permissions: a7b80c11c8a4702ddf232b911119bb3eeb86ee477f05c4a87b907e9a207db4d5
- * profiles: adf22e7ea44963050942f8d7f233559f633a39ee6a967db86202d78488082873
- * scheduled-jobs: 7fd4bceed7b558c8dd6d71ac9859a2d781a1f8333f7c5848d29110ec45e23ff7
+ * profiles: 3d77a40d2a9dae31cde7a6e538ce15d3d32e8b1e1493f0e94d796132d9dcfdae
+ * scheduled-jobs: 385edbe5c8621120d9b54c737a1d40267bd6cce1a431647ed98a75f5a638693e
  * setting-values: 0d32f226ad2e39f08b6c33fae16d22f295d26dbc0af50b0f626eeec00d102baf
- * trigger-types: 389a261d87e84b8c5affc9be3cdbc3314437ed871d3e2d91fb8535ead475c5d1
+ * trigger-types: 0a8df7d4ada500dc64eb8d3018171313350fff3995bc9732847f1182aa228bdc
  * ui-menus: 30fc3dee49f235f5c5a9fbba3128089c6db7ef59547cb4b5b7669194a114c312
  * ui-messages: b04681540a04cbc8b59733a893213054bb9da794e605a910e629524c71169d27
  * ui-routes: 58d5c745beb1f189bdc295f895b6299d090b3fea0ee2795d0579680191cfe654
@@ -984,12 +984,18 @@ export interface EventTypesAttributes {
    * The kn-protocol schema file of the payload.
    * @maxLength 200
    */
-  readonly payloadSchema: string;
+  readonly payloadSchema: string | null;
   /**
    * producers
    * The services that emit it.
    */
   readonly producers: NonNullable<JsonValue>;
+  /**
+   * owner
+   * The module that owns the entry (`module:<id>`, kn-dev spec p4/05 C20); absent on the distribution's entries.
+   * @maxLength 100
+   */
+  readonly owner: string | null;
   /**
    * audit
    * Stored in the audit log.
@@ -1868,7 +1874,7 @@ export interface FlowToolsAttributes {
   readonly category: string | null;
   /**
    * kind
-   * How it runs: core, a kn-core handler; port, a system module's port; flow, a tenant subflow. module, api-operation and script are reserved. A tenant writes only flow rows. Immutable.
+   * How it runs: core, a kn-core handler; port, a system module's port; flow, a tenant subflow; module, an installed module's action (kn-dev spec p4/04 C1). api-operation and script are reserved. A tenant writes only flow rows. Immutable.
    * @x-kn-immutable true
    */
   readonly kind: "core" | "port" | "flow" | "module" | "api-operation" | "script";
@@ -1982,7 +1988,7 @@ export interface FlowToolsCreate {
     readonly category?: string | null;
   /**
    * kind
-   * How it runs: core, a kn-core handler; port, a system module's port; flow, a tenant subflow. module, api-operation and script are reserved. A tenant writes only flow rows. Immutable.
+   * How it runs: core, a kn-core handler; port, a system module's port; flow, a tenant subflow; module, an installed module's action (kn-dev spec p4/04 C1). api-operation and script are reserved. A tenant writes only flow rows. Immutable.
    * @x-kn-immutable true
    */
     readonly kind: "core" | "port" | "flow" | "module" | "api-operation" | "script";
@@ -3032,6 +3038,12 @@ export interface PermissionsAttributes {
    * @default []
    */
   readonly copies: NonNullable<JsonValue> | null;
+  /**
+   * serviceGrantable
+   * False: a module's service principal is never granted it, so a module's consent cannot ask for it (kn-dev spec p4/02 C15a). False on the permissions that would let a principal create a credential or an identity, change another user, or act as one. Code reads the flag from the embedded catalog, never from this row.
+   * @default true
+   */
+  readonly serviceGrantable: boolean | null;
   readonly createdAt: string;
   readonly updatedAt: string;
 }
@@ -3304,6 +3316,13 @@ export interface ProfilesAttributes {
    * @default false
    */
   readonly isSystem: boolean | null;
+  /**
+   * servicePrincipal
+   * Whether the profile is a module install's service profile, which only its module changes.
+   * @readOnly true
+   * @default false
+   */
+  readonly servicePrincipal: boolean | null;
   readonly createdAt: string;
   readonly updatedAt: string;
 }
