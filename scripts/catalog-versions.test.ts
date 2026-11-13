@@ -2,8 +2,15 @@
 import { describe, expect, it } from 'vitest';
 import { recordListDescriptor } from '../packages/blocks/src/descriptors/record-list.ts';
 import type { ComponentDescriptor } from '../packages/sdk/src/protocol.ts';
+import compat from '../packages/sdk/src/schemas/component-compat-vectors.json' with { type: 'json' };
 import { buttonDescriptor as currentButton } from '../packages/ui/src/descriptors/button.ts';
-import { checkAgainstLatestTag, versionProblems } from './catalog-versions.ts';
+import {
+  breakingChanges,
+  checkAgainstLatestTag,
+  contractChanges,
+  k8Verdict,
+  versionProblems,
+} from './catalog-versions.ts';
 
 /** The fixture's released button: these cases fix its version, whatever the current one is. */
 const buttonDescriptor: ComponentDescriptor = { ...currentButton, version: '1.0.0' };
@@ -138,5 +145,17 @@ describe('component versions', () => {
   it('the committed catalogs agree with the latest release', { timeout: 120_000 }, () => {
     const { problems } = checkAgainstLatestTag();
     expect(problems).toEqual([]);
+  });
+});
+
+// kn-protocol's compat vectors (kn-dev spec p4/08 C17), shared with kn-core's module upgrade plan.
+describe("kn-protocol's component compat vectors", () => {
+  it.each(compat.vectors.map((vector) => [vector.name, vector] as const))('%s', (_name, vector) => {
+    const before = vector.before as unknown as ComponentDescriptor;
+    const after = vector.after as unknown as ComponentDescriptor;
+    expect(contractChanges(before, after)).toEqual(vector.verdict.changed);
+    expect(breakingChanges(before, after)).toEqual(vector.verdict.breaking);
+    expect(k8Verdict(before, after)).toBe(vector.verdict.k8);
+    expect(versionProblems([before], [after]).length === 0).toBe(vector.verdict.k8 === 'ok');
   });
 });

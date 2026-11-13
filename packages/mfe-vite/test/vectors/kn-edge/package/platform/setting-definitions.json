@@ -1,0 +1,1078 @@
+{
+  "resource": "setting-definitions",
+  "records": [
+    {
+      "key": "edge.trusted-proxies",
+      "label": "Trusted proxies",
+      "description": "Peers whose X-Forwarded-For hops the edge believes, walked right to left (spec p1/10 Listeners and trust). Also: whose X-Forwarded-Proto is believed when PROXY is off.",
+      "category": "edge",
+      "schema": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "cidr"
+        },
+        "uniqueItems": true,
+        "maxItems": 1000
+      },
+      "default": [],
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform",
+      "protected": true
+    },
+    {
+      "key": "edge.proxy-protocol.trusted-senders",
+      "label": "PROXY protocol senders",
+      "description": "Peers that may send a PROXY header when KN_EDGE_PROXY_PROTOCOL is required (Traefik). Every other peer is closed at accept.",
+      "category": "edge",
+      "schema": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "cidr"
+        },
+        "uniqueItems": true,
+        "maxItems": 1000
+      },
+      "default": [],
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform",
+      "protected": true
+    },
+    {
+      "key": "edge.proxy-protocol.header-timeout-ms",
+      "label": "PROXY header timeout",
+      "description": "How long a trusted sender has to send its PROXY header.",
+      "category": "edge",
+      "schema": {
+        "type": "integer",
+        "minimum": 100,
+        "maximum": 30000
+      },
+      "default": 3000,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "edge.principal-cache.ttl-seconds",
+      "label": "Principal cache TTL",
+      "description": "How long the edge caches a principal read from core; NATS invalidations drop entries sooner.",
+      "category": "edge",
+      "schema": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 3600
+      },
+      "default": 300,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "edge.principal-cache.max-entries",
+      "label": "Principal cache capacity",
+      "description": "The most principals the edge caches.",
+      "category": "edge",
+      "schema": {
+        "type": "integer",
+        "minimum": 1000,
+        "maximum": 10000000
+      },
+      "default": 100000,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "edge.principal-cache.negative-ttl-seconds",
+      "label": "Principal cache negative TTL",
+      "description": "How long the edge caches core's 404 for a principal.",
+      "category": "edge",
+      "schema": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 3600
+      },
+      "default": 30,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "edge.pat.cache-ttl-seconds",
+      "label": "PAT cache TTL",
+      "description": "How long the edge caches a personal access token read from core (spec p2/01 → Edge). A revocation marker evicts an entry at once. Its maximum plus edge.internal-call.timeout-ms stays below KN_REVOCATIONS' max_age, so a marker outlives every cached entry.",
+      "category": "edge",
+      "schema": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 3600
+      },
+      "default": 300,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "edge.pat.negative-ttl-seconds",
+      "label": "PAT cache negative TTL",
+      "description": "How long the edge caches core's 404 for a personal access token (spec p2/01 → Edge).",
+      "category": "edge",
+      "schema": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 3600
+      },
+      "default": 30,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "edge.pat.cache-max-entries",
+      "label": "PAT cache capacity",
+      "description": "The most personal access tokens the edge caches (spec p2/01 → Edge).",
+      "category": "edge",
+      "schema": {
+        "type": "integer",
+        "minimum": 1000,
+        "maximum": 10000000
+      },
+      "default": 100000,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "edge.pat.last-used-window-seconds",
+      "label": "PAT last-used window",
+      "description": "How often the edge reports the personal access tokens it admitted, in one batched POST /internal/pats/last-used (spec p2/01 → Edge, C11). A changed value applies at once.",
+      "category": "edge",
+      "schema": {
+        "type": "integer",
+        "minimum": 10,
+        "maximum": 86400
+      },
+      "default": 300,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "edge.pat.last-used-max-tokens",
+      "label": "PAT last-used batch size",
+      "description": "The most tokens one last-used report carries; a larger window is sent in several calls (spec p2/01 → Edge).",
+      "category": "edge",
+      "schema": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100000
+      },
+      "default": 10000,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "edge.quota.usage-window-seconds",
+      "label": "Quota usage window",
+      "description": "How often the edge reports the API calls it forwarded per tenant and UTC day, in batched POST /internal/quota-usage calls (spec p2/06 → Usage). A changed value applies at once.",
+      "category": "edge",
+      "schema": {
+        "type": "integer",
+        "minimum": 10,
+        "maximum": 3600
+      },
+      "default": 60,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "edge.jwt.clock-skew-seconds",
+      "label": "Access-token clock skew",
+      "description": "Skew allowed on exp, nbf and iat. At most 60, inside the revocation markers' 120 s margin.",
+      "category": "edge",
+      "schema": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 60
+      },
+      "default": 30,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "edge.jwks.refresh-interval-seconds",
+      "label": "Key refresh interval",
+      "description": "How often the edge refreshes kn-identity's public keys.",
+      "category": "edge",
+      "schema": {
+        "type": "integer",
+        "minimum": 30,
+        "maximum": 86400
+      },
+      "default": 300,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "edge.jwks.min-refresh-interval-seconds",
+      "label": "Key refresh minimum interval",
+      "description": "The shortest time between two refreshes an unknown kid may start.",
+      "category": "edge",
+      "schema": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 3600
+      },
+      "default": 10,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "edge.internal-call.timeout-ms",
+      "label": "Internal call timeout",
+      "description": "Timeout of the edge's calls to core and kn-identity (tenants, routes, policies, principals, keys).",
+      "category": "edge",
+      "schema": {
+        "type": "integer",
+        "minimum": 100,
+        "maximum": 30000
+      },
+      "default": 2000,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "edge.upstream.connect-timeout-ms",
+      "label": "Upstream connect timeout",
+      "description": "Default connect timeout to an upstream; a route may override it.",
+      "category": "edge",
+      "schema": {
+        "type": "integer",
+        "minimum": 100,
+        "maximum": 60000
+      },
+      "default": 5000,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "edge.upstream.response-timeout-ms",
+      "label": "Upstream read timeout",
+      "description": "Default time to the next response bytes from an upstream; a route may override it.",
+      "category": "edge",
+      "schema": {
+        "type": "integer",
+        "minimum": 1000,
+        "maximum": 600000
+      },
+      "default": 120000,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "edge.upstream.write-timeout-ms",
+      "label": "Upstream write timeout",
+      "description": "Default write timeout to an upstream; a route may override it.",
+      "category": "edge",
+      "schema": {
+        "type": "integer",
+        "minimum": 1000,
+        "maximum": 600000
+      },
+      "default": 30000,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "edge.upstream.sse-idle-timeout-ms",
+      "label": "SSE idle timeout",
+      "description": "Default idle timeout of an sse route.",
+      "category": "edge",
+      "schema": {
+        "type": "integer",
+        "minimum": 1000,
+        "maximum": 86400000
+      },
+      "default": 300000,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "edge.upstream.ws-idle-timeout-ms",
+      "label": "WebSocket idle timeout",
+      "description": "Default idle timeout of a ws route (Phase 2).",
+      "category": "edge",
+      "schema": {
+        "type": "integer",
+        "minimum": 1000,
+        "maximum": 86400000
+      },
+      "default": 3600000,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "edge.upstream.idle-timeout-ms",
+      "label": "Pooled upstream idle timeout",
+      "description": "A pooled upstream connection idle this long is closed.",
+      "category": "edge",
+      "schema": {
+        "type": "integer",
+        "minimum": 1000,
+        "maximum": 600000
+      },
+      "default": 30000,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "edge.downstream.keepalive-timeout-ms",
+      "label": "Client keep-alive timeout",
+      "description": "A client connection idle this long between requests is closed. Keep it above Traefik's backend idle timeout.",
+      "category": "edge",
+      "schema": {
+        "type": "integer",
+        "minimum": 1000,
+        "maximum": 600000
+      },
+      "default": 120000,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "edge.downstream.header-read-timeout-ms",
+      "label": "Request head deadline",
+      "description": "The whole request head must arrive within this time, else the connection is closed without an answer.",
+      "category": "edge",
+      "schema": {
+        "type": "integer",
+        "minimum": 1000,
+        "maximum": 60000
+      },
+      "default": 10000,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "edge.downstream.body-read-idle-timeout-ms",
+      "label": "Request body idle timeout",
+      "description": "A request body read that waits longer closes the connection.",
+      "category": "edge",
+      "schema": {
+        "type": "integer",
+        "minimum": 1000,
+        "maximum": 600000
+      },
+      "default": 30000,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "edge.downstream.write-idle-timeout-ms",
+      "label": "Response write idle timeout",
+      "description": "A response write that makes no progress this long closes the client connection and discards the upstream one.",
+      "category": "edge",
+      "schema": {
+        "type": "integer",
+        "minimum": 1000,
+        "maximum": 600000
+      },
+      "default": 30000,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "edge.downstream.max-connections",
+      "label": "Client connection cap",
+      "description": "A new client connection over this many is closed at accept.",
+      "category": "edge",
+      "schema": {
+        "type": "integer",
+        "minimum": 100,
+        "maximum": 1000000
+      },
+      "default": 10000,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "edge.request.max-body-bytes",
+      "label": "Request body limit",
+      "description": "The largest request body the edge forwards (413 above). A route may set its own. Core's own limit follows it.",
+      "category": "edge",
+      "schema": {
+        "type": "integer",
+        "minimum": 1024,
+        "maximum": 1073741824
+      },
+      "default": 10485760,
+      "allowedScopes": [
+        "platform",
+        "tier",
+        "tenant"
+      ],
+      "exposure": "admin",
+      "protected": true
+    },
+    {
+      "key": "edge.request.max-target-bytes",
+      "label": "Request target limit",
+      "description": "The longest request target (path and query) the edge accepts (414 above). The assertion carries the target, and its 8 KiB cap bounds the maximum; identity.authorize.max-request-bytes follows the same bound.",
+      "category": "edge",
+      "schema": {
+        "type": "integer",
+        "minimum": 1024,
+        "maximum": 4096
+      },
+      "default": 4096,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "edge.request.max-header-bytes",
+      "label": "Request header limit",
+      "description": "The largest request head the edge accepts (431 above).",
+      "category": "edge",
+      "schema": {
+        "type": "integer",
+        "minimum": 1024,
+        "maximum": 65536
+      },
+      "default": 16384,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "edge.cors.allowed-origin-patterns",
+      "label": "CORS allowed origins",
+      "description": "Origins allowed to call edge-CORS routes cross-origin: scheme://host[:port], where * may only be the whole leftmost host label. A tenant value replaces the platform value.",
+      "category": "edge",
+      "schema": {
+        "type": "array",
+        "x-kn-env": true,
+        "items": {
+          "type": "string",
+          "pattern": "^https?://(\\*\\.)?[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*(:[0-9]{1,5})?$",
+          "maxLength": 300
+        },
+        "uniqueItems": true,
+        "maxItems": 100
+      },
+      "default": [],
+      "allowedScopes": [
+        "platform",
+        "tenant"
+      ],
+      "exposure": "admin",
+      "guard": true
+    },
+    {
+      "key": "edge.cors.allowed-headers",
+      "label": "CORS allowed request headers",
+      "description": "Request headers a cross-origin caller may send.",
+      "category": "edge",
+      "schema": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[!#$%&'*+.^_`|~0-9A-Za-z-]+$",
+          "maxLength": 128
+        },
+        "uniqueItems": true,
+        "maxItems": 200
+      },
+      "default": [
+        "Authorization",
+        "Content-Type",
+        "Accept",
+        "X-Requested-With",
+        "If-Match",
+        "traceparent",
+        "tracestate",
+        "baggage",
+        "b3",
+        "X-B3-TraceId",
+        "X-B3-SpanId",
+        "X-B3-ParentSpanId",
+        "X-B3-Sampled"
+      ],
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "edge.cors.exposed-headers",
+      "label": "CORS exposed response headers",
+      "description": "Response headers a cross-origin caller may read.",
+      "category": "edge",
+      "schema": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[!#$%&'*+.^_`|~0-9A-Za-z-]+$",
+          "maxLength": 128
+        },
+        "uniqueItems": true,
+        "maxItems": 200
+      },
+      "default": [
+        "X-RateLimit-Limit",
+        "X-RateLimit-Remaining",
+        "X-RateLimit-Reset",
+        "Retry-After",
+        "ETag",
+        "X-Request-Id"
+      ],
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "edge.cors.max-age-seconds",
+      "label": "CORS preflight max age",
+      "description": "Access-Control-Max-Age of a preflight answer.",
+      "category": "edge",
+      "schema": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 86400
+      },
+      "default": 3600,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "edge.response-headers",
+      "label": "Response-header profiles",
+      "description": "Profile name to header name to value. A route names its profile; the edge sets every header of it on every response, replacing the upstream's. A value may contain {issuerOrigin} (the issuer's origin), {scriptHashes} (the hashes of the inline scripts the upstream names in its Kn-Script-Hashes response header, spec p2/09a; empty when it names none) and {imageOrigins} (edge.image-origins, space-separated, spec p2/05; empty when it lists none). The `module` profile (kn-dev spec p4/06 C11) is the one every module route answers under: a sandboxed, non-sniffed, uncached answer that cannot run script as the platform's origin, be framed or be read from another site; a stored value without it falls back to `api`, whose policy has no sandbox, so add it. Set-Cookie, Content-Type, Content-Length, Transfer-Encoding, Location, Kn-* and Access-Control-* are refused.",
+      "category": "edge",
+      "schema": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 4096,
+            "pattern": "^(?:[\\t\\x20-\\x7a\\x7c\\x7e]|\\{issuerOrigin\\}|\\{scriptHashes\\}|\\{imageOrigins\\})*$"
+          }
+        },
+        "x-kn-check": "response-header-profiles"
+      },
+      "default": {
+        "api": {
+          "X-Content-Type-Options": "nosniff",
+          "X-Frame-Options": "DENY",
+          "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+          "Referrer-Policy": "strict-origin-when-cross-origin",
+          "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+          "Cache-Control": "no-store",
+          "Pragma": "no-cache",
+          "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'"
+        },
+        "cacheable": {
+          "X-Content-Type-Options": "nosniff",
+          "X-Frame-Options": "DENY",
+          "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+          "Referrer-Policy": "strict-origin-when-cross-origin",
+          "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+          "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'"
+        },
+        "identity": {
+          "X-Content-Type-Options": "nosniff",
+          "X-Frame-Options": "DENY",
+          "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+          "Permissions-Policy": "camera=(), microphone=(), geolocation=()"
+        },
+        "module": {
+          "Content-Security-Policy": "sandbox; default-src 'none'; frame-ancestors 'none'",
+          "X-Content-Type-Options": "nosniff",
+          "X-Frame-Options": "DENY",
+          "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+          "Referrer-Policy": "no-referrer",
+          "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+          "Cross-Origin-Resource-Policy": "same-origin",
+          "Cache-Control": "no-store",
+          "Pragma": "no-cache"
+        },
+        "shell": {
+          "Content-Security-Policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' {scriptHashes}; style-src 'self' 'unsafe-inline'; img-src 'self' data: {imageOrigins}; font-src 'self'; connect-src 'self' {issuerOrigin}; form-action 'self' {issuerOrigin}; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; require-trusted-types-for 'script'; trusted-types default",
+          "X-Content-Type-Options": "nosniff",
+          "X-Frame-Options": "DENY",
+          "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+          "Referrer-Policy": "no-referrer",
+          "Cross-Origin-Opener-Policy": "same-origin",
+          "Permissions-Policy": "camera=(), microphone=(), geolocation=()"
+        }
+      },
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "edge.image-origins",
+      "label": "Image origins",
+      "description": "Origins the shell may load images from (spec p2/05 D11): https://host[:port], no wildcard. The shell profile's Content-Security-Policy lists them in img-src through {imageOrigins}. An operator who sets ui.map.image-url adds its origin here.",
+      "category": "edge",
+      "schema": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^https://[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*(:[0-9]{1,5})?$",
+          "maxLength": 300
+        },
+        "uniqueItems": true,
+        "maxItems": 50
+      },
+      "default": [],
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "edge.revocation.max-stale-seconds",
+      "label": "Revocation view staleness limit",
+      "description": "Above 0: while the revocation view is staler than this, authenticated routes answer 503. 0 disables it.",
+      "category": "edge",
+      "schema": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 3600
+      },
+      "default": 0,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "edge.audit.coalesce-seconds",
+      "label": "Audit coalescing window",
+      "description": "How long the edge folds repeats of one access.denied event (same tenant, user, client address, route, method, authentication method and permission or policy) into a first event; a closed event carries the count when the window ends (spec p2/11 → Coalescing). A changed value applies to windows opened after it.",
+      "category": "edge",
+      "schema": {
+        "type": "integer",
+        "minimum": 10,
+        "maximum": 3600
+      },
+      "default": 300,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "edge.audit.max-open-windows",
+      "label": "Audit open windows",
+      "description": "The most open access.denied windows one edge process holds; opening one past it closes the oldest. This bounds memory, it is not flood protection, which is the intake lane (spec p2/11 → Coalescing).",
+      "category": "edge",
+      "schema": {
+        "type": "integer",
+        "minimum": 100,
+        "maximum": 1000000
+      },
+      "default": 10000,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "edge.audit.flush-ms",
+      "label": "Audit report interval",
+      "description": "How often the edge sends its buffered audit events to core in one POST /internal/audit-events (spec p2/11 → Edge reports). A changed value applies at once.",
+      "category": "edge",
+      "schema": {
+        "type": "integer",
+        "minimum": 200,
+        "maximum": 60000
+      },
+      "default": 1000,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "edge.audit.batch-max",
+      "label": "Audit report batch size",
+      "description": "The most audit events in one report; a full batch is sent at once (spec p2/11 → Edge reports).",
+      "category": "edge",
+      "schema": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000
+      },
+      "default": 500,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "edge.audit.buffer-max",
+      "label": "Audit report buffer",
+      "description": "The most audit events the edge holds while core does not answer; a denial that finds the buffer full is dropped and counted (kn_edge_audit_dropped_total, spec p2/11 → Edge reports).",
+      "category": "edge",
+      "schema": {
+        "type": "integer",
+        "minimum": 100,
+        "maximum": 100000
+      },
+      "default": 10000,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "edge.robots-txt",
+      "label": "Robots policy",
+      "description": "The robots.txt body returned by the edge on the next request.",
+      "category": "edge",
+      "schema": {
+        "type": "string",
+        "maxLength": 4096
+      },
+      "default": "User-agent: *\nDisallow: /",
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "edge.upstream.dns-ttl-seconds",
+      "label": "Upstream DNS cache lifetime",
+      "description": "How long a resolved upstream address is cached; zero resolves every new connection.",
+      "category": "edge",
+      "schema": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 300
+      },
+      "default": 10,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "edge.tenant-policies.retry-delay-ms",
+      "label": "Tenant policy catch-up retry delay",
+      "description": "Delay between tenant-policy503 catch-up reads inside one existing bounded internal-call deadline. No request-side fetch, stale fallback or extended timeout. Other failures do not retry.",
+      "category": "edge",
+      "schema": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000
+      },
+      "default": 25,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "edge.tenant-policies.refresh-wait-ms",
+      "label": "Tenant policy refresh wait",
+      "description": "How long a request waits for a pending tenant policy refresh to publish before answering 503 with Retry-After (spec p2/14, convergence window). No fetch, stale fallback or grace period: the check runs only on a current snapshot. 0 disables the wait.",
+      "category": "edge",
+      "schema": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 5000
+      },
+      "default": 5000,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "edge.rate-limit.user-share",
+      "label": "Member share of the tenant budget",
+      "description": "The share of a tenant's API rate and burst one member may use (kn-dev spec p2/18). Empty (null) is no member cap. It does nothing until quota.api-calls-per-day is finite.",
+      "category": "edge",
+      "schema": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "minimum": 0.001,
+        "exclusiveMaximum": 1
+      },
+      "default": null,
+      "allowedScopes": [
+        "platform",
+        "tenant"
+      ],
+      "exposure": "admin",
+      "protected": true
+    },
+    {
+      "key": "edge.rate-limit.burst-seconds",
+      "label": "Rate burst",
+      "description": "How many seconds of a finite rate may arrive at once, shared by every replica (kn-dev spec p2/18). A value of D calls a day allows D / 86400 a second with a burst of about D x this / 86400. A shape, not a budget.",
+      "category": "edge",
+      "schema": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 300
+      },
+      "default": 10,
+      "allowedScopes": [
+        "platform",
+        "tenant"
+      ],
+      "exposure": "admin",
+      "protected": true
+    },
+    {
+      "key": "edge.rate-limit.guest-burst-seconds",
+      "label": "Guest rate burst",
+      "description": "How many seconds of a finite guest budget may arrive at once (kn-dev spec p2/18 -> Guest budget). The default of an hour keeps a day's total within about 4 % of the budget. A shape, not a budget.",
+      "category": "edge",
+      "schema": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 86400
+      },
+      "default": 3600,
+      "allowedScopes": [
+        "platform",
+        "tenant"
+      ],
+      "exposure": "admin",
+      "protected": true
+    },
+    {
+      "key": "edge.rate-limit.exempt-cidrs",
+      "label": "Rate-limit exempt networks",
+      "description": "Literal networks that bypass tenant, member and app or global address budgets (kn-dev spec p2/18, D3). They never bypass the sign-in page limit, the PAT lookup budget, an issuer rule, a guest budget, authentication or authorization.",
+      "category": "edge",
+      "schema": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "cidr"
+        },
+        "uniqueItems": true,
+        "maxItems": 1000
+      },
+      "default": [],
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform",
+      "protected": true
+    },
+    {
+      "key": "edge.rate-limit.ip-path-budgets",
+      "label": "Address budgets by path",
+      "description": "Per-address budgets on path prefixes (kn-dev spec p2/18). The longest matching prefix of the surface wins; a rule whose methods exclude the request does not match. An IPv6 address counts by its /64. Empty is no limit.",
+      "category": "edge",
+      "schema": {
+        "type": "array",
+        "maxItems": 256,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "surface",
+            "pathPrefix",
+            "requestsPerMinute",
+            "burst"
+          ],
+          "properties": {
+            "surface": {
+              "enum": [
+                "app",
+                "issuer",
+                "global"
+              ]
+            },
+            "pathPrefix": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024,
+              "pattern": "^/"
+            },
+            "methods": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "GET",
+                  "HEAD",
+                  "POST",
+                  "PUT",
+                  "PATCH",
+                  "DELETE",
+                  "OPTIONS"
+                ]
+              }
+            },
+            "requestsPerMinute": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000
+            },
+            "burst": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000
+            }
+          }
+        },
+        "x-kn-check": "rate-limit-rules"
+      },
+      "default": [],
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "edge.rate-limit.pat-lookup-per-minute",
+      "label": "PAT lookups per address",
+      "description": "Real personal access token lookups one address may cause a minute, spent before the lookup (kn-dev spec p2/18 -> Refused PATs). Every reloaded delivery empties the PAT cache, so size it for all the live tokens behind one address. Empty (null) is no limit.",
+      "category": "edge",
+      "schema": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 1,
+        "maximum": 1000000
+      },
+      "default": null,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    },
+    {
+      "key": "edge.rate-limit.admission-timeout-ms",
+      "label": "Admission timeout",
+      "description": "One total timeout per Core admission call, pool, locks and commit included (kn-dev spec p2/18). A call past it answers 503.",
+      "category": "edge",
+      "schema": {
+        "type": "integer",
+        "minimum": 10,
+        "maximum": 5000
+      },
+      "default": 250,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform",
+      "protected": true
+    },
+    {
+      "key": "edge.rate-limit.max-active-keys",
+      "label": "Active rate keys",
+      "description": "Active keys and deny-memo entries one replica holds (kn-dev spec p2/18). An evicted memo entry only costs a Core call; in-flight results are never dropped.",
+      "category": "edge",
+      "schema": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 4096
+      },
+      "default": 1024,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform",
+      "protected": true
+    },
+    {
+      "key": "edge.rate-limit.authority-installed",
+      "label": "Rate authority installed",
+      "description": "Written by kn rate-admission install. True tells an edge to create its admission context. It is a signal and not a budget; history is the install marker, so this value opens nothing.",
+      "category": "edge",
+      "schema": {
+        "type": "boolean"
+      },
+      "default": false,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform",
+      "protected": true
+    },
+    {
+      "key": "edge.rate-limit.idle-seconds",
+      "label": "Rate key idle time",
+      "description": "How long a fully refilled rate key stays before it may be collected (kn-dev spec p2/18).",
+      "category": "edge",
+      "schema": {
+        "type": "integer",
+        "minimum": 60,
+        "maximum": 86400
+      },
+      "default": 300,
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform"
+    }
+  ]
+}

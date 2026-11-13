@@ -1,0 +1,18 @@
+{
+  "collection": "activity-sources",
+  "records": [
+    {
+      "name": "email-messages",
+      "order": 20,
+      "kind": "entries",
+      "path": "/api/notify/email-messages",
+      "params": {
+        "filter[record]": "{id}",
+        "filter[recordType]": "{collection}"
+      },
+      "timeField": "createdAt",
+      "actorField": "sentBy",
+      "titleField": "subject"
+    }
+  ]
+}

@@ -1,0 +1,730 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.kelta.io/kn-protocol/schemas/ui/component.v1.schema.json",
+  "title": "Component v1 (a component descriptor)",
+  "description": "The attributes of a `components` record (kn-dev spec p2/09 → The descriptor): one entry of the component catalog, the descriptor of a UI component that metadata may name by `key` or that code may import. A config collection that only packages write (`readOnly`); every API caller reads it. Natural key `key`. Descriptors are written next to their components (kn-sdk-web `@kn/ui/descriptors`, `@kn/blocks/descriptors`; kn-shell's own pages and the setup bundle's) and generated into kn-shell's `catalog/components.json`, which `packages/system-modules/kn-shell/components.json` copies and kn-core's package installs. `propsSchema` holds only the serializable props a route or view may set; callbacks are `events`, React nodes are `slots`, and the common `testId` prop is described by `testIds`. Prop names are never `links` or `relationships` at any depth (JSON:API 1.1 forbids them inside a complex attribute value; `type` and `id` are forbidden only as top-level attribute names, which props never are). `version` is the component's own semver: any change to `propsSchema`, `events`, `slots`, `placements` or `testIds` changes it, and a removal or a newly required prop is a major change. The record API serves an unset optional field as `null` and adds the four audit attributes.",
+  "type": "object",
+  "required": [
+    "key",
+    "displayName",
+    "category",
+    "version",
+    "placements",
+    "propsSchema",
+    "events",
+    "slots",
+    "testIds",
+    "a11y"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "key": {
+      "type": "string",
+      "maxLength": 100,
+      "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+      "description": "The natural key, as a route's `target.ref`, a record action key and (slice 29) a view node's `type` name it. The first segment names who owns the component: `kn.` kn-sdk-web's catalog, `shell.` the shell, `core.` core's pages (whose code is the setup bundle's or the shell's), `<module id>.` a module (Phase 4). Immutable."
+    },
+    "displayName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "description": "The catalog page's and the builder palette's label."
+    },
+    "description": {
+      "type": ["string", "null"],
+      "maxLength": 1000,
+      "description": "What the component is for, in one or two sentences."
+    },
+    "category": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 50,
+      "description": "Groups the catalog page and the palette: `primitives`, `layout`, `data`, `pages`, `actions`, `providers` for core's entries; a module may add its own."
+    },
+    "icon": {
+      "type": ["string", "null"],
+      "maxLength": 50,
+      "description": "An icon name of `@kn/ui`'s set; an unknown name shows the default icon."
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+      "description": "The component's contract version (semver)."
+    },
+    "placements": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/placement"
+      },
+      "description": "Where metadata may name the component. Empty: code only (documented, importable through `codeExport`, never named by metadata)."
+    },
+    "bundle": {
+      "enum": ["setup", null],
+      "description": "`setup`: the component's code ships in the setup bundle (kn-dev spec p2/33 C7, generated from `mfe/setup/exposes.json`). A view of area `app` may not hold one (`VIEW_SETUP_CODE`, spec p2/41), and the runtime loads it only under a setup route. Absent or null: the shell's own code."
+    },
+    "authorPermission": {
+      "type": ["string", "null"],
+      "maxLength": 100,
+      "pattern": "^[A-Z][A-Z0-9_]*$",
+      "description": "The system permission an author must hold now to place the component or record action (kn-dev spec p2/41 R16, author limits): on a create, `PATCH`, revert or apply of `ui-views`, `ui-routes` or `ui-slot-assignments` that adds or changes a view node, a view `actions` entry, a route `target` or a slot `target` naming this key, core refuses a caller without it (`403 VIEW_AUTHOR_NOT_PERMITTED`, pointer at the node or target). It grants the viewer nothing. Absent or null: no extra permission. A prop marked `x-kn-writes` adds the named collection's or config type's `writePermission` to the check."
+    },
+    "codeExport": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/codeExport"
+        }
+      ],
+      "description": "How code imports the component, or null for a page or action that only the shell or a bundle loads by key."
+    },
+    "propsSchema": {
+      "$ref": "#/$defs/propsSchema"
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/event"
+      },
+      "description": "What the component reports, each through the callback prop `on<Name>`; ordered by `name`."
+    },
+    "slots": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/slot"
+      },
+      "description": "Where the component renders other components; ordered by `name`."
+    },
+    "testIds": {
+      "$ref": "#/$defs/testIds"
+    },
+    "a11y": {
+      "$ref": "#/$defs/a11y"
+    }
+  },
+  "$defs": {
+    "placement": {
+      "description": "`route`: a `ui-routes` target of kind `component` (a page). `record-action`: a key in `kn.record-detail`'s `actions` prop (a record action). `view`: a node of a `ui-views` definition (kn-dev spec p2/29): only components safe as declarative nodes, never a provider, a hook or a router-only component. `slot`: a `ui-slot-assignments` target of kind `component` (kn-dev spec p2/34 C2), opted into per component; it receives no token and no action power beyond its descriptor.",
+      "enum": ["route", "record-action", "view", "slot"]
+    },
+    "codeExport": {
+      "type": "object",
+      "required": ["module", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "module": {
+          "type": "string",
+          "pattern": "^@kn/[a-z][a-z0-9-]*$",
+          "description": "The package specifier, one of the shell's shared specifiers."
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Za-z0-9]*$",
+          "description": "The named export."
+        }
+      }
+    },
+    "propName": {
+      "type": "string",
+      "pattern": "^[a-z][a-zA-Z0-9]*$",
+      "maxLength": 100,
+      "not": {
+        "enum": ["links", "relationships"]
+      },
+      "description": "A prop name: camelCase, never `links` or `relationships`, the members JSON:API 1.1 forbids inside a complex attribute value (spec p2/40 rule 4, D7). `type` and `id` are forbidden only as top-level attribute names, and props always sit inside a complex value (a route's `params`, a view node), so `id` is a valid prop name (`kn.record-detail`'s record id)."
+    },
+    "propMap": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/propName"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/prop"
+      }
+    },
+    "prop": {
+      "description": "One prop (or a nested value) in the props dialect: a JSON Schema 2020-12 subset with no `$ref`, `if`/`then`, `allOf`, `oneOf` or `patternProperties`, plus the x-kn- annotations of config type schemas (`x-kn-ref`, `x-kn-widget`, `x-kn-order`), `x-kn-bindable` and `x-kn-writes` (kn-dev spec p2/41 R16). Every x-kn- keyword is an annotation: it never changes what validates.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "anyOf": [
+            {
+              "enum": ["string", "integer", "number", "boolean", "object", "array", "null"]
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "enum": ["string", "integer", "number", "boolean", "object", "array", "null"]
+              }
+            }
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "The inspector's label for the prop."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "default": true,
+        "examples": {
+          "type": "array",
+          "minItems": 1
+        },
+        "enum": {
+          "type": "array",
+          "minItems": 1
+        },
+        "const": true,
+        "minLength": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxLength": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pattern": {
+          "type": "string"
+        },
+        "minimum": {
+          "type": "number"
+        },
+        "maximum": {
+          "type": "number"
+        },
+        "format": {
+          "enum": ["date", "date-time", "uri", "email"]
+        },
+        "items": {
+          "$ref": "#/$defs/prop"
+        },
+        "minItems": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxItems": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "uniqueItems": {
+          "type": "boolean"
+        },
+        "properties": {
+          "$ref": "#/$defs/propMap"
+        },
+        "required": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/propName"
+          }
+        },
+        "additionalProperties": {
+          "anyOf": [
+            {
+              "const": false
+            },
+            {
+              "$ref": "#/$defs/prop"
+            }
+          ]
+        },
+        "anyOf": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/prop"
+          }
+        },
+        "x-kn-ref": {
+          "$ref": "https://schemas.kelta.io/kn-protocol/schemas/config/config-type-schema.v1.schema.json#/$defs/ref"
+        },
+        "x-kn-widget": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9.-]*$",
+          "maxLength": 100,
+          "description": "The inspector control to edit the value with (spec p2/08's vocabulary, slice 19's form)."
+        },
+        "x-kn-order": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The prop's position in the inspector, from 0."
+        },
+        "x-kn-writes": {
+          "enum": ["collection", "configType"],
+          "description": "The prop's literal value names what the component writes (kn-dev spec p2/41 R16): `collection` a collection name, `configType` a config type name. An author who places the component with a literal value must pass that collection's or type's `writePermission`; a value given by a binding needs `MODIFY_ALL_DATA`. A string prop only. An annotation: it never changes what validates."
+        },
+        "x-kn-bindable": {
+          "const": true,
+          "description": "A view or route may bind the value instead of giving it literally (spec p1/11's `{\"$route\": …}`; slice 29 adds binding kinds). Absent: the builder offers literals only."
+        }
+      }
+    },
+    "propsSchema": {
+      "description": "The serializable props as one object schema in the props dialect: what a route's `target.params` (and from slice 29 a view node's props) may hold.",
+      "type": "object",
+      "required": ["type", "properties", "additionalProperties"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "object"
+        },
+        "properties": {
+          "$ref": "#/$defs/propMap"
+        },
+        "required": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/propName"
+          }
+        },
+        "additionalProperties": {
+          "const": false
+        }
+      }
+    },
+    "event": {
+      "type": "object",
+      "required": ["name", "description", "payloadSchema"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9]*$",
+          "maxLength": 100,
+          "description": "The event; its callback prop is `on` + the name with its first letter upper-cased."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "payloadSchema": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/prop"
+            }
+          ],
+          "description": "The callback's argument in the props dialect, or null when it has none."
+        }
+      }
+    },
+    "slot": {
+      "type": "object",
+      "required": ["name", "description", "multiple"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9]*$",
+          "maxLength": 100,
+          "description": "`children`, or the node prop's name."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "multiple": {
+          "type": "boolean",
+          "description": "Whether the slot holds a list of components or one."
+        }
+      }
+    },
+    "testIds": {
+      "type": "object",
+      "required": ["root", "parts"],
+      "additionalProperties": false,
+      "properties": {
+        "root": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "maxLength": 100,
+          "description": "The root element's `data-testid` when the `testId` prop is not given; null when the component sets none by default."
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "description"],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*(-\\{[a-z][a-zA-Z]*\\})?$",
+                "maxLength": 100,
+                "description": "A part's test id, fixed or with one placeholder: `{index}` (0-based row), `{field}` (a field name), `{name}` (a prop's value)."
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              }
+            }
+          },
+          "description": "The test ids the component derives for its parts (spec p1/11 → Catalog v0: no per-instance overrides); ordered by `id`."
+        }
+      }
+    },
+    "a11y": {
+      "type": "object",
+      "required": ["pattern", "keyboard"],
+      "additionalProperties": false,
+      "properties": {
+        "pattern": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "The ARIA pattern or role (WAI-ARIA APG name, `button`, `grid`, `dialog`, `none` for a pure layout)."
+        },
+        "keyboard": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["keys", "action"],
+            "additionalProperties": false,
+            "properties": {
+              "keys": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "action": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              }
+            }
+          }
+        },
+        "notes": {
+          "type": ["string", "null"],
+          "maxLength": 1000
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "key": "kn.button",
+      "displayName": "Button",
+      "description": "A button with the catalog's variants and sizes.",
+      "category": "primitives",
+      "icon": "square-mouse-pointer",
+      "version": "1.0.0",
+      "placements": [],
+      "codeExport": {
+        "module": "@kn/ui",
+        "name": "Button"
+      },
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "disabled": {
+            "type": "boolean",
+            "title": "Disabled",
+            "default": false,
+            "x-kn-bindable": true,
+            "x-kn-order": 2
+          },
+          "size": {
+            "enum": ["default", "icon", "lg", "sm"],
+            "title": "Size",
+            "default": "default",
+            "x-kn-order": 1
+          },
+          "variant": {
+            "enum": ["default", "destructive", "ghost", "link", "outline", "secondary"],
+            "title": "Variant",
+            "default": "default",
+            "x-kn-order": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "events": [
+        {
+          "name": "click",
+          "description": "The button was activated by pointer or keyboard.",
+          "payloadSchema": null
+        }
+      ],
+      "slots": [
+        {
+          "name": "children",
+          "description": "The label, and an optional icon.",
+          "multiple": true
+        }
+      ],
+      "testIds": {
+        "root": null,
+        "parts": []
+      },
+      "a11y": {
+        "pattern": "button",
+        "keyboard": [
+          {
+            "keys": "Enter, Space",
+            "action": "Activates the button."
+          }
+        ],
+        "notes": "A native button with type=\"button\" unless given. An icon-only button needs aria-label."
+      }
+    },
+    {
+      "key": "core.users.sign-in-link",
+      "displayName": "Create sign-in link",
+      "description": "A record action on a user: mints a one-time sign-in link the admin hands over.",
+      "category": "actions",
+      "icon": "link",
+      "version": "1.0.0",
+      "placements": ["record-action"],
+      "codeExport": null,
+      "propsSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "events": [],
+      "slots": [],
+      "testIds": {
+        "root": null,
+        "parts": []
+      },
+      "a11y": {
+        "pattern": "dialog",
+        "keyboard": [
+          {
+            "keys": "Escape",
+            "action": "Closes the dialog."
+          }
+        ],
+        "notes": null
+      }
+    },
+    {
+      "key": "kn.record-list",
+      "displayName": "Record list",
+      "description": "A collection's records with server-side search, filters, sort, pagination and row actions. Its own h1 is the collection's name.",
+      "category": "data",
+      "icon": "table",
+      "version": "1.0.0",
+      "placements": ["route"],
+      "codeExport": {
+        "module": "@kn/blocks",
+        "name": "RecordList"
+      },
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "collection": {
+            "type": "string",
+            "title": "Collection",
+            "x-kn-ref": {
+              "type": "collections",
+              "by": "key",
+              "scope": "tenant",
+              "onDelete": "restrict"
+            },
+            "x-kn-bindable": true,
+            "x-kn-order": 0
+          },
+          "columns": {
+            "type": "array",
+            "title": "Columns",
+            "description": "Field names; default the display field, then up to seven others without the audit fields.",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true,
+            "x-kn-order": 2
+          },
+          "filters": {
+            "type": "array",
+            "title": "Filters",
+            "x-kn-order": 3,
+            "items": {
+              "type": "object",
+              "properties": {
+                "control": {
+                  "enum": ["select", "text", "toggle"]
+                },
+                "field": {
+                  "type": "string"
+                },
+                "filterValue": {
+                  "description": "The value the filter sends (any JSON value)."
+                },
+                "label": {
+                  "type": "string"
+                },
+                "op": {
+                  "type": "string"
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "filterValue": {
+                        "description": "The value this option sends."
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      }
+                    },
+                    "required": ["label", "value"],
+                    "additionalProperties": false
+                  }
+                },
+                "whenOff": {
+                  "description": "A toggle's value when off."
+                }
+              },
+              "required": ["control", "field", "op"],
+              "additionalProperties": false
+            }
+          },
+          "routes": {
+            "type": "object",
+            "title": "Routes",
+            "description": "The names of the sibling list, detail, new and edit routes; the shell fills their `collection` and `id` parameters.",
+            "properties": {
+              "detail": {
+                "type": "string",
+                "x-kn-ref": {
+                  "type": "ui-routes",
+                  "by": "key",
+                  "scope": "tenant",
+                  "onDelete": "restrict"
+                }
+              },
+              "edit": {
+                "type": "string",
+                "x-kn-ref": {
+                  "type": "ui-routes",
+                  "by": "key",
+                  "scope": "tenant",
+                  "onDelete": "restrict"
+                }
+              },
+              "list": {
+                "type": "string",
+                "x-kn-ref": {
+                  "type": "ui-routes",
+                  "by": "key",
+                  "scope": "tenant",
+                  "onDelete": "restrict"
+                }
+              },
+              "new": {
+                "type": "string",
+                "x-kn-ref": {
+                  "type": "ui-routes",
+                  "by": "key",
+                  "scope": "tenant",
+                  "onDelete": "restrict"
+                }
+              }
+            },
+            "required": ["list"],
+            "additionalProperties": false,
+            "x-kn-order": 1
+          },
+          "rowActions": {
+            "type": "array",
+            "title": "Row actions",
+            "items": {
+              "enum": ["delete", "edit"]
+            },
+            "uniqueItems": true,
+            "x-kn-order": 4
+          }
+        },
+        "required": ["collection", "routes"],
+        "additionalProperties": false
+      },
+      "events": [],
+      "slots": [],
+      "testIds": {
+        "root": "record-list",
+        "parts": [
+          {
+            "id": "confirm-dialog-confirm",
+            "description": "The delete confirmation's confirm button."
+          },
+          {
+            "id": "data-table",
+            "description": "The table of records."
+          },
+          {
+            "id": "delete-button-{index}",
+            "description": "A row's delete action."
+          },
+          {
+            "id": "edit-button-{index}",
+            "description": "A row's edit action."
+          },
+          {
+            "id": "empty-state",
+            "description": "Shown when there are no records."
+          },
+          {
+            "id": "filter-{field}",
+            "description": "A filter control."
+          },
+          {
+            "id": "header-{field}",
+            "description": "A column header; a button that sorts."
+          },
+          {
+            "id": "new-button",
+            "description": "Opens the new route; hidden when the caller may not create."
+          },
+          {
+            "id": "pagination",
+            "description": "The pager."
+          },
+          {
+            "id": "row-{index}",
+            "description": "A row; a click opens the detail route."
+          },
+          {
+            "id": "search-input",
+            "description": "Searches the display field."
+          }
+        ]
+      },
+      "a11y": {
+        "pattern": "table",
+        "keyboard": [
+          {
+            "keys": "Tab",
+            "action": "Moves through search, filters, sortable headers, rows' actions and the pager."
+          },
+          {
+            "keys": "Enter",
+            "action": "On a header, sorts by its column; on a row, opens its record."
+          }
+        ],
+        "notes": "Sorted headers carry aria-sort. The search input is labelled by the collection's display field."
+      }
+    }
+  ]
+}

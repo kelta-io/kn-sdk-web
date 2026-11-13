@@ -1,0 +1,92 @@
+{
+  "formatVersion": 1,
+  "owner": "kn-identity",
+  "routes": [
+    {
+      "id": "identity.tenant",
+      "base": "issuer",
+      "tenant": true,
+      "path": "/**",
+      "target": {
+        "service": "kn-identity"
+      },
+      "auth": "public",
+      "forwardCredentials": true,
+      "cors": "upstream",
+      "responseHeaders": "identity"
+    },
+    {
+      "id": "identity.claim-links",
+      "base": "issuer",
+      "tenant": true,
+      "path": "/claim-links",
+      "methods": [
+        "POST",
+        "OPTIONS"
+      ],
+      "target": {
+        "service": "kn-identity"
+      },
+      "auth": "required",
+      "tags": [
+        "credential-issuance"
+      ],
+      "cors": "upstream",
+      "responseHeaders": "identity"
+    },
+    {
+      "id": "identity.user-invitations",
+      "base": "issuer",
+      "tenant": true,
+      "path": "/user-invitations",
+      "methods": [
+        "POST",
+        "OPTIONS"
+      ],
+      "target": {
+        "service": "kn-identity"
+      },
+      "auth": "required",
+      "cors": "upstream",
+      "responseHeaders": "identity",
+      "tags": [
+        "credential-issuance"
+      ]
+    },
+    {
+      "id": "identity.admin-password-resets",
+      "base": "issuer",
+      "tenant": true,
+      "path": "/admin-password-resets",
+      "methods": [
+        "POST",
+        "OPTIONS"
+      ],
+      "target": {
+        "service": "kn-identity"
+      },
+      "auth": "required",
+      "cors": "upstream",
+      "responseHeaders": "identity",
+      "tags": [
+        "credential-issuance"
+      ]
+    },
+    {
+      "id": "identity.user-delivery-work",
+      "base": "issuer",
+      "tenant": true,
+      "path": "/user-delivery-work/*",
+      "methods": [
+        "GET",
+        "OPTIONS"
+      ],
+      "target": {
+        "service": "kn-identity"
+      },
+      "auth": "required",
+      "cors": "upstream",
+      "responseHeaders": "identity"
+    }
+  ]
+}

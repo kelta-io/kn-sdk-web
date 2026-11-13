@@ -19,7 +19,8 @@
       "!**/view-runtime/compiled.json",
       "!packages/formula/wasm",
       "!packages/formula/node",
-      "!packages/mfe-vite/node"
+      "!packages/mfe-vite/node",
+      "!packages/mfe-vite/test/vectors"
     ]
   },
   "formatter": {

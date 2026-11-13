@@ -1,0 +1,1916 @@
+{
+  "description": "kn-dev spec p2/09 K8 and p4/08 C17: descriptor pairs and the verdict of each. `changed` lists the contract members (`propsSchema`, `events`, `slots`, `placements`, `testIds`) that differ by canonical value; `breaking` each breaking change as a sentence (a removed prop, event, slot, placement or test-id part, a changed root test id, a newly required prop, a narrowed `type` or `enum`; a prop is named by its dotted path). `k8` is kn-sdk-web's release rule: `raise-version` when the contract changed and `version` is not higher, `raise-major` when a breaking change has no higher major, else `ok`. `module` is a module upgrade's rule (`MODULE_COMPONENT_BREAKING`): `blocked` when the contract changed without a higher `version` or on any breaking change, else `ok`. kn-core's plan and kn-sdk-web's K8 test both pass every vector.",
+  "vectors": [
+    {
+      "name": "unchanged",
+      "before": {
+        "key": "acc-example.plan-card",
+        "displayName": "Plan card",
+        "description": "Shows a plan.",
+        "category": "modules",
+        "icon": null,
+        "version": "1.0.0",
+        "placements": ["view", "slot"],
+        "bundle": null,
+        "authorPermission": null,
+        "codeExport": null,
+        "propsSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "plan": {
+              "type": "string",
+              "maxLength": 80,
+              "title": "Plan",
+              "description": "The plan name."
+            },
+            "size": {
+              "type": "string",
+              "enum": ["s", "m", "l"],
+              "default": "m",
+              "description": "How large."
+            }
+          }
+        },
+        "events": [
+          {
+            "name": "selected",
+            "description": "A plan was picked.",
+            "payloadSchema": {
+              "type": "object"
+            }
+          }
+        ],
+        "slots": [
+          {
+            "name": "footer",
+            "description": "Below the card.",
+            "multiple": false
+          }
+        ],
+        "testIds": {
+          "root": null,
+          "parts": [
+            {
+              "id": "plan-card-name",
+              "description": "The name."
+            }
+          ]
+        },
+        "a11y": {
+          "pattern": "none",
+          "keyboard": [],
+          "notes": null
+        }
+      },
+      "after": {
+        "key": "acc-example.plan-card",
+        "displayName": "Plan card",
+        "description": "Shows a plan.",
+        "category": "modules",
+        "icon": null,
+        "version": "1.0.0",
+        "placements": ["view", "slot"],
+        "bundle": null,
+        "authorPermission": null,
+        "codeExport": null,
+        "propsSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "plan": {
+              "type": "string",
+              "maxLength": 80,
+              "title": "Plan",
+              "description": "The plan name."
+            },
+            "size": {
+              "type": "string",
+              "enum": ["s", "m", "l"],
+              "default": "m",
+              "description": "How large."
+            }
+          }
+        },
+        "events": [
+          {
+            "name": "selected",
+            "description": "A plan was picked.",
+            "payloadSchema": {
+              "type": "object"
+            }
+          }
+        ],
+        "slots": [
+          {
+            "name": "footer",
+            "description": "Below the card.",
+            "multiple": false
+          }
+        ],
+        "testIds": {
+          "root": null,
+          "parts": [
+            {
+              "id": "plan-card-name",
+              "description": "The name."
+            }
+          ]
+        },
+        "a11y": {
+          "pattern": "none",
+          "keyboard": [],
+          "notes": null
+        }
+      },
+      "verdict": {
+        "changed": [],
+        "breaking": [],
+        "k8": "ok",
+        "module": "ok"
+      }
+    },
+    {
+      "name": "description only: not a contract change",
+      "before": {
+        "key": "acc-example.plan-card",
+        "displayName": "Plan card",
+        "description": "Shows a plan.",
+        "category": "modules",
+        "icon": null,
+        "version": "1.0.0",
+        "placements": ["view", "slot"],
+        "bundle": null,
+        "authorPermission": null,
+        "codeExport": null,
+        "propsSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "plan": {
+              "type": "string",
+              "maxLength": 80,
+              "title": "Plan",
+              "description": "The plan name."
+            },
+            "size": {
+              "type": "string",
+              "enum": ["s", "m", "l"],
+              "default": "m",
+              "description": "How large."
+            }
+          }
+        },
+        "events": [
+          {
+            "name": "selected",
+            "description": "A plan was picked.",
+            "payloadSchema": {
+              "type": "object"
+            }
+          }
+        ],
+        "slots": [
+          {
+            "name": "footer",
+            "description": "Below the card.",
+            "multiple": false
+          }
+        ],
+        "testIds": {
+          "root": null,
+          "parts": [
+            {
+              "id": "plan-card-name",
+              "description": "The name."
+            }
+          ]
+        },
+        "a11y": {
+          "pattern": "none",
+          "keyboard": [],
+          "notes": null
+        }
+      },
+      "after": {
+        "key": "acc-example.plan-card",
+        "displayName": "Plan card",
+        "description": "Shows a plan, now in words.",
+        "category": "modules",
+        "icon": null,
+        "version": "1.0.0",
+        "placements": ["view", "slot"],
+        "bundle": null,
+        "authorPermission": null,
+        "codeExport": null,
+        "propsSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "plan": {
+              "type": "string",
+              "maxLength": 80,
+              "title": "Plan",
+              "description": "The plan name."
+            },
+            "size": {
+              "type": "string",
+              "enum": ["s", "m", "l"],
+              "default": "m",
+              "description": "How large."
+            }
+          }
+        },
+        "events": [
+          {
+            "name": "selected",
+            "description": "A plan was picked.",
+            "payloadSchema": {
+              "type": "object"
+            }
+          }
+        ],
+        "slots": [
+          {
+            "name": "footer",
+            "description": "Below the card.",
+            "multiple": false
+          }
+        ],
+        "testIds": {
+          "root": null,
+          "parts": [
+            {
+              "id": "plan-card-name",
+              "description": "The name."
+            }
+          ]
+        },
+        "a11y": {
+          "pattern": "none",
+          "keyboard": [],
+          "notes": null
+        }
+      },
+      "verdict": {
+        "changed": [],
+        "breaking": [],
+        "k8": "ok",
+        "module": "ok"
+      }
+    },
+    {
+      "name": "an added optional prop without a higher version",
+      "before": {
+        "key": "acc-example.plan-card",
+        "displayName": "Plan card",
+        "description": "Shows a plan.",
+        "category": "modules",
+        "icon": null,
+        "version": "1.0.0",
+        "placements": ["view", "slot"],
+        "bundle": null,
+        "authorPermission": null,
+        "codeExport": null,
+        "propsSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "plan": {
+              "type": "string",
+              "maxLength": 80,
+              "title": "Plan",
+              "description": "The plan name."
+            },
+            "size": {
+              "type": "string",
+              "enum": ["s", "m", "l"],
+              "default": "m",
+              "description": "How large."
+            }
+          }
+        },
+        "events": [
+          {
+            "name": "selected",
+            "description": "A plan was picked.",
+            "payloadSchema": {
+              "type": "object"
+            }
+          }
+        ],
+        "slots": [
+          {
+            "name": "footer",
+            "description": "Below the card.",
+            "multiple": false
+          }
+        ],
+        "testIds": {
+          "root": null,
+          "parts": [
+            {
+              "id": "plan-card-name",
+              "description": "The name."
+            }
+          ]
+        },
+        "a11y": {
+          "pattern": "none",
+          "keyboard": [],
+          "notes": null
+        }
+      },
+      "after": {
+        "key": "acc-example.plan-card",
+        "displayName": "Plan card",
+        "description": "Shows a plan.",
+        "category": "modules",
+        "icon": null,
+        "version": "1.0.0",
+        "placements": ["view", "slot"],
+        "bundle": null,
+        "authorPermission": null,
+        "codeExport": null,
+        "propsSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "plan": {
+              "type": "string",
+              "maxLength": 80,
+              "title": "Plan",
+              "description": "The plan name."
+            },
+            "size": {
+              "type": "string",
+              "enum": ["s", "m", "l"],
+              "default": "m",
+              "description": "How large."
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "events": [
+          {
+            "name": "selected",
+            "description": "A plan was picked.",
+            "payloadSchema": {
+              "type": "object"
+            }
+          }
+        ],
+        "slots": [
+          {
+            "name": "footer",
+            "description": "Below the card.",
+            "multiple": false
+          }
+        ],
+        "testIds": {
+          "root": null,
+          "parts": [
+            {
+              "id": "plan-card-name",
+              "description": "The name."
+            }
+          ]
+        },
+        "a11y": {
+          "pattern": "none",
+          "keyboard": [],
+          "notes": null
+        }
+      },
+      "verdict": {
+        "changed": ["propsSchema"],
+        "breaking": [],
+        "k8": "raise-version",
+        "module": "blocked"
+      }
+    },
+    {
+      "name": "an added optional prop with a higher minor",
+      "before": {
+        "key": "acc-example.plan-card",
+        "displayName": "Plan card",
+        "description": "Shows a plan.",
+        "category": "modules",
+        "icon": null,
+        "version": "1.0.0",
+        "placements": ["view", "slot"],
+        "bundle": null,
+        "authorPermission": null,
+        "codeExport": null,
+        "propsSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "plan": {
+              "type": "string",
+              "maxLength": 80,
+              "title": "Plan",
+              "description": "The plan name."
+            },
+            "size": {
+              "type": "string",
+              "enum": ["s", "m", "l"],
+              "default": "m",
+              "description": "How large."
+            }
+          }
+        },
+        "events": [
+          {
+            "name": "selected",
+            "description": "A plan was picked.",
+            "payloadSchema": {
+              "type": "object"
+            }
+          }
+        ],
+        "slots": [
+          {
+            "name": "footer",
+            "description": "Below the card.",
+            "multiple": false
+          }
+        ],
+        "testIds": {
+          "root": null,
+          "parts": [
+            {
+              "id": "plan-card-name",
+              "description": "The name."
+            }
+          ]
+        },
+        "a11y": {
+          "pattern": "none",
+          "keyboard": [],
+          "notes": null
+        }
+      },
+      "after": {
+        "key": "acc-example.plan-card",
+        "displayName": "Plan card",
+        "description": "Shows a plan.",
+        "category": "modules",
+        "icon": null,
+        "version": "1.1.0",
+        "placements": ["view", "slot"],
+        "bundle": null,
+        "authorPermission": null,
+        "codeExport": null,
+        "propsSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "plan": {
+              "type": "string",
+              "maxLength": 80,
+              "title": "Plan",
+              "description": "The plan name."
+            },
+            "size": {
+              "type": "string",
+              "enum": ["s", "m", "l"],
+              "default": "m",
+              "description": "How large."
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "events": [
+          {
+            "name": "selected",
+            "description": "A plan was picked.",
+            "payloadSchema": {
+              "type": "object"
+            }
+          }
+        ],
+        "slots": [
+          {
+            "name": "footer",
+            "description": "Below the card.",
+            "multiple": false
+          }
+        ],
+        "testIds": {
+          "root": null,
+          "parts": [
+            {
+              "id": "plan-card-name",
+              "description": "The name."
+            }
+          ]
+        },
+        "a11y": {
+          "pattern": "none",
+          "keyboard": [],
+          "notes": null
+        }
+      },
+      "verdict": {
+        "changed": ["propsSchema"],
+        "breaking": [],
+        "k8": "ok",
+        "module": "ok"
+      }
+    },
+    {
+      "name": "a removed prop",
+      "before": {
+        "key": "acc-example.plan-card",
+        "displayName": "Plan card",
+        "description": "Shows a plan.",
+        "category": "modules",
+        "icon": null,
+        "version": "1.0.0",
+        "placements": ["view", "slot"],
+        "bundle": null,
+        "authorPermission": null,
+        "codeExport": null,
+        "propsSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "plan": {
+              "type": "string",
+              "maxLength": 80,
+              "title": "Plan",
+              "description": "The plan name."
+            },
+            "size": {
+              "type": "string",
+              "enum": ["s", "m", "l"],
+              "default": "m",
+              "description": "How large."
+            }
+          }
+        },
+        "events": [
+          {
+            "name": "selected",
+            "description": "A plan was picked.",
+            "payloadSchema": {
+              "type": "object"
+            }
+          }
+        ],
+        "slots": [
+          {
+            "name": "footer",
+            "description": "Below the card.",
+            "multiple": false
+          }
+        ],
+        "testIds": {
+          "root": null,
+          "parts": [
+            {
+              "id": "plan-card-name",
+              "description": "The name."
+            }
+          ]
+        },
+        "a11y": {
+          "pattern": "none",
+          "keyboard": [],
+          "notes": null
+        }
+      },
+      "after": {
+        "key": "acc-example.plan-card",
+        "displayName": "Plan card",
+        "description": "Shows a plan.",
+        "category": "modules",
+        "icon": null,
+        "version": "2.0.0",
+        "placements": ["view", "slot"],
+        "bundle": null,
+        "authorPermission": null,
+        "codeExport": null,
+        "propsSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "plan": {
+              "type": "string",
+              "maxLength": 80,
+              "title": "Plan",
+              "description": "The plan name."
+            }
+          }
+        },
+        "events": [
+          {
+            "name": "selected",
+            "description": "A plan was picked.",
+            "payloadSchema": {
+              "type": "object"
+            }
+          }
+        ],
+        "slots": [
+          {
+            "name": "footer",
+            "description": "Below the card.",
+            "multiple": false
+          }
+        ],
+        "testIds": {
+          "root": null,
+          "parts": [
+            {
+              "id": "plan-card-name",
+              "description": "The name."
+            }
+          ]
+        },
+        "a11y": {
+          "pattern": "none",
+          "keyboard": [],
+          "notes": null
+        }
+      },
+      "verdict": {
+        "changed": ["propsSchema"],
+        "breaking": ["prop size removed"],
+        "k8": "ok",
+        "module": "blocked"
+      }
+    },
+    {
+      "name": "a newly required prop",
+      "before": {
+        "key": "acc-example.plan-card",
+        "displayName": "Plan card",
+        "description": "Shows a plan.",
+        "category": "modules",
+        "icon": null,
+        "version": "1.0.0",
+        "placements": ["view", "slot"],
+        "bundle": null,
+        "authorPermission": null,
+        "codeExport": null,
+        "propsSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "plan": {
+              "type": "string",
+              "maxLength": 80,
+              "title": "Plan",
+              "description": "The plan name."
+            },
+            "size": {
+              "type": "string",
+              "enum": ["s", "m", "l"],
+              "default": "m",
+              "description": "How large."
+            }
+          }
+        },
+        "events": [
+          {
+            "name": "selected",
+            "description": "A plan was picked.",
+            "payloadSchema": {
+              "type": "object"
+            }
+          }
+        ],
+        "slots": [
+          {
+            "name": "footer",
+            "description": "Below the card.",
+            "multiple": false
+          }
+        ],
+        "testIds": {
+          "root": null,
+          "parts": [
+            {
+              "id": "plan-card-name",
+              "description": "The name."
+            }
+          ]
+        },
+        "a11y": {
+          "pattern": "none",
+          "keyboard": [],
+          "notes": null
+        }
+      },
+      "after": {
+        "key": "acc-example.plan-card",
+        "displayName": "Plan card",
+        "description": "Shows a plan.",
+        "category": "modules",
+        "icon": null,
+        "version": "2.0.0",
+        "placements": ["view", "slot"],
+        "bundle": null,
+        "authorPermission": null,
+        "codeExport": null,
+        "propsSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "plan": {
+              "type": "string",
+              "maxLength": 80,
+              "title": "Plan",
+              "description": "The plan name."
+            },
+            "size": {
+              "type": "string",
+              "enum": ["s", "m", "l"],
+              "default": "m",
+              "description": "How large."
+            }
+          },
+          "required": ["plan"]
+        },
+        "events": [
+          {
+            "name": "selected",
+            "description": "A plan was picked.",
+            "payloadSchema": {
+              "type": "object"
+            }
+          }
+        ],
+        "slots": [
+          {
+            "name": "footer",
+            "description": "Below the card.",
+            "multiple": false
+          }
+        ],
+        "testIds": {
+          "root": null,
+          "parts": [
+            {
+              "id": "plan-card-name",
+              "description": "The name."
+            }
+          ]
+        },
+        "a11y": {
+          "pattern": "none",
+          "keyboard": [],
+          "notes": null
+        }
+      },
+      "verdict": {
+        "changed": ["propsSchema"],
+        "breaking": ["prop plan newly required"],
+        "k8": "ok",
+        "module": "blocked"
+      }
+    },
+    {
+      "name": "a narrowed enum",
+      "before": {
+        "key": "acc-example.plan-card",
+        "displayName": "Plan card",
+        "description": "Shows a plan.",
+        "category": "modules",
+        "icon": null,
+        "version": "1.0.0",
+        "placements": ["view", "slot"],
+        "bundle": null,
+        "authorPermission": null,
+        "codeExport": null,
+        "propsSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "plan": {
+              "type": "string",
+              "maxLength": 80,
+              "title": "Plan",
+              "description": "The plan name."
+            },
+            "size": {
+              "type": "string",
+              "enum": ["s", "m", "l"],
+              "default": "m",
+              "description": "How large."
+            }
+          }
+        },
+        "events": [
+          {
+            "name": "selected",
+            "description": "A plan was picked.",
+            "payloadSchema": {
+              "type": "object"
+            }
+          }
+        ],
+        "slots": [
+          {
+            "name": "footer",
+            "description": "Below the card.",
+            "multiple": false
+          }
+        ],
+        "testIds": {
+          "root": null,
+          "parts": [
+            {
+              "id": "plan-card-name",
+              "description": "The name."
+            }
+          ]
+        },
+        "a11y": {
+          "pattern": "none",
+          "keyboard": [],
+          "notes": null
+        }
+      },
+      "after": {
+        "key": "acc-example.plan-card",
+        "displayName": "Plan card",
+        "description": "Shows a plan.",
+        "category": "modules",
+        "icon": null,
+        "version": "1.1.0",
+        "placements": ["view", "slot"],
+        "bundle": null,
+        "authorPermission": null,
+        "codeExport": null,
+        "propsSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "plan": {
+              "type": "string",
+              "maxLength": 80,
+              "title": "Plan",
+              "description": "The plan name."
+            },
+            "size": {
+              "type": "string",
+              "enum": ["s", "m"],
+              "default": "m",
+              "description": "How large."
+            }
+          }
+        },
+        "events": [
+          {
+            "name": "selected",
+            "description": "A plan was picked.",
+            "payloadSchema": {
+              "type": "object"
+            }
+          }
+        ],
+        "slots": [
+          {
+            "name": "footer",
+            "description": "Below the card.",
+            "multiple": false
+          }
+        ],
+        "testIds": {
+          "root": null,
+          "parts": [
+            {
+              "id": "plan-card-name",
+              "description": "The name."
+            }
+          ]
+        },
+        "a11y": {
+          "pattern": "none",
+          "keyboard": [],
+          "notes": null
+        }
+      },
+      "verdict": {
+        "changed": ["propsSchema"],
+        "breaking": ["prop size's enum narrowed"],
+        "k8": "raise-major",
+        "module": "blocked"
+      }
+    },
+    {
+      "name": "a widened enum with a higher minor",
+      "before": {
+        "key": "acc-example.plan-card",
+        "displayName": "Plan card",
+        "description": "Shows a plan.",
+        "category": "modules",
+        "icon": null,
+        "version": "1.0.0",
+        "placements": ["view", "slot"],
+        "bundle": null,
+        "authorPermission": null,
+        "codeExport": null,
+        "propsSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "plan": {
+              "type": "string",
+              "maxLength": 80,
+              "title": "Plan",
+              "description": "The plan name."
+            },
+            "size": {
+              "type": "string",
+              "enum": ["s", "m", "l"],
+              "default": "m",
+              "description": "How large."
+            }
+          }
+        },
+        "events": [
+          {
+            "name": "selected",
+            "description": "A plan was picked.",
+            "payloadSchema": {
+              "type": "object"
+            }
+          }
+        ],
+        "slots": [
+          {
+            "name": "footer",
+            "description": "Below the card.",
+            "multiple": false
+          }
+        ],
+        "testIds": {
+          "root": null,
+          "parts": [
+            {
+              "id": "plan-card-name",
+              "description": "The name."
+            }
+          ]
+        },
+        "a11y": {
+          "pattern": "none",
+          "keyboard": [],
+          "notes": null
+        }
+      },
+      "after": {
+        "key": "acc-example.plan-card",
+        "displayName": "Plan card",
+        "description": "Shows a plan.",
+        "category": "modules",
+        "icon": null,
+        "version": "1.1.0",
+        "placements": ["view", "slot"],
+        "bundle": null,
+        "authorPermission": null,
+        "codeExport": null,
+        "propsSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "plan": {
+              "type": "string",
+              "maxLength": 80,
+              "title": "Plan",
+              "description": "The plan name."
+            },
+            "size": {
+              "type": "string",
+              "enum": ["s", "m", "l", "xl"],
+              "default": "m",
+              "description": "How large."
+            }
+          }
+        },
+        "events": [
+          {
+            "name": "selected",
+            "description": "A plan was picked.",
+            "payloadSchema": {
+              "type": "object"
+            }
+          }
+        ],
+        "slots": [
+          {
+            "name": "footer",
+            "description": "Below the card.",
+            "multiple": false
+          }
+        ],
+        "testIds": {
+          "root": null,
+          "parts": [
+            {
+              "id": "plan-card-name",
+              "description": "The name."
+            }
+          ]
+        },
+        "a11y": {
+          "pattern": "none",
+          "keyboard": [],
+          "notes": null
+        }
+      },
+      "verdict": {
+        "changed": ["propsSchema"],
+        "breaking": [],
+        "k8": "ok",
+        "module": "ok"
+      }
+    },
+    {
+      "name": "a narrowed type",
+      "before": {
+        "key": "acc-example.plan-card",
+        "displayName": "Plan card",
+        "description": "Shows a plan.",
+        "category": "modules",
+        "icon": null,
+        "version": "1.0.0",
+        "placements": ["view", "slot"],
+        "bundle": null,
+        "authorPermission": null,
+        "codeExport": null,
+        "propsSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "plan": {
+              "type": ["string", "null"]
+            },
+            "size": {
+              "type": "string",
+              "enum": ["s", "m", "l"],
+              "default": "m",
+              "description": "How large."
+            }
+          }
+        },
+        "events": [
+          {
+            "name": "selected",
+            "description": "A plan was picked.",
+            "payloadSchema": {
+              "type": "object"
+            }
+          }
+        ],
+        "slots": [
+          {
+            "name": "footer",
+            "description": "Below the card.",
+            "multiple": false
+          }
+        ],
+        "testIds": {
+          "root": null,
+          "parts": [
+            {
+              "id": "plan-card-name",
+              "description": "The name."
+            }
+          ]
+        },
+        "a11y": {
+          "pattern": "none",
+          "keyboard": [],
+          "notes": null
+        }
+      },
+      "after": {
+        "key": "acc-example.plan-card",
+        "displayName": "Plan card",
+        "description": "Shows a plan.",
+        "category": "modules",
+        "icon": null,
+        "version": "1.1.0",
+        "placements": ["view", "slot"],
+        "bundle": null,
+        "authorPermission": null,
+        "codeExport": null,
+        "propsSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "plan": {
+              "type": "string"
+            },
+            "size": {
+              "type": "string",
+              "enum": ["s", "m", "l"],
+              "default": "m",
+              "description": "How large."
+            }
+          }
+        },
+        "events": [
+          {
+            "name": "selected",
+            "description": "A plan was picked.",
+            "payloadSchema": {
+              "type": "object"
+            }
+          }
+        ],
+        "slots": [
+          {
+            "name": "footer",
+            "description": "Below the card.",
+            "multiple": false
+          }
+        ],
+        "testIds": {
+          "root": null,
+          "parts": [
+            {
+              "id": "plan-card-name",
+              "description": "The name."
+            }
+          ]
+        },
+        "a11y": {
+          "pattern": "none",
+          "keyboard": [],
+          "notes": null
+        }
+      },
+      "verdict": {
+        "changed": ["propsSchema"],
+        "breaking": ["prop plan's type narrowed"],
+        "k8": "raise-major",
+        "module": "blocked"
+      }
+    },
+    {
+      "name": "a removed event",
+      "before": {
+        "key": "acc-example.plan-card",
+        "displayName": "Plan card",
+        "description": "Shows a plan.",
+        "category": "modules",
+        "icon": null,
+        "version": "1.0.0",
+        "placements": ["view", "slot"],
+        "bundle": null,
+        "authorPermission": null,
+        "codeExport": null,
+        "propsSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "plan": {
+              "type": "string",
+              "maxLength": 80,
+              "title": "Plan",
+              "description": "The plan name."
+            },
+            "size": {
+              "type": "string",
+              "enum": ["s", "m", "l"],
+              "default": "m",
+              "description": "How large."
+            }
+          }
+        },
+        "events": [
+          {
+            "name": "selected",
+            "description": "A plan was picked.",
+            "payloadSchema": {
+              "type": "object"
+            }
+          }
+        ],
+        "slots": [
+          {
+            "name": "footer",
+            "description": "Below the card.",
+            "multiple": false
+          }
+        ],
+        "testIds": {
+          "root": null,
+          "parts": [
+            {
+              "id": "plan-card-name",
+              "description": "The name."
+            }
+          ]
+        },
+        "a11y": {
+          "pattern": "none",
+          "keyboard": [],
+          "notes": null
+        }
+      },
+      "after": {
+        "key": "acc-example.plan-card",
+        "displayName": "Plan card",
+        "description": "Shows a plan.",
+        "category": "modules",
+        "icon": null,
+        "version": "2.0.0",
+        "placements": ["view", "slot"],
+        "bundle": null,
+        "authorPermission": null,
+        "codeExport": null,
+        "propsSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "plan": {
+              "type": "string",
+              "maxLength": 80,
+              "title": "Plan",
+              "description": "The plan name."
+            },
+            "size": {
+              "type": "string",
+              "enum": ["s", "m", "l"],
+              "default": "m",
+              "description": "How large."
+            }
+          }
+        },
+        "events": [],
+        "slots": [
+          {
+            "name": "footer",
+            "description": "Below the card.",
+            "multiple": false
+          }
+        ],
+        "testIds": {
+          "root": null,
+          "parts": [
+            {
+              "id": "plan-card-name",
+              "description": "The name."
+            }
+          ]
+        },
+        "a11y": {
+          "pattern": "none",
+          "keyboard": [],
+          "notes": null
+        }
+      },
+      "verdict": {
+        "changed": ["events"],
+        "breaking": ["event selected removed"],
+        "k8": "ok",
+        "module": "blocked"
+      }
+    },
+    {
+      "name": "a removed slot",
+      "before": {
+        "key": "acc-example.plan-card",
+        "displayName": "Plan card",
+        "description": "Shows a plan.",
+        "category": "modules",
+        "icon": null,
+        "version": "1.0.0",
+        "placements": ["view", "slot"],
+        "bundle": null,
+        "authorPermission": null,
+        "codeExport": null,
+        "propsSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "plan": {
+              "type": "string",
+              "maxLength": 80,
+              "title": "Plan",
+              "description": "The plan name."
+            },
+            "size": {
+              "type": "string",
+              "enum": ["s", "m", "l"],
+              "default": "m",
+              "description": "How large."
+            }
+          }
+        },
+        "events": [
+          {
+            "name": "selected",
+            "description": "A plan was picked.",
+            "payloadSchema": {
+              "type": "object"
+            }
+          }
+        ],
+        "slots": [
+          {
+            "name": "footer",
+            "description": "Below the card.",
+            "multiple": false
+          }
+        ],
+        "testIds": {
+          "root": null,
+          "parts": [
+            {
+              "id": "plan-card-name",
+              "description": "The name."
+            }
+          ]
+        },
+        "a11y": {
+          "pattern": "none",
+          "keyboard": [],
+          "notes": null
+        }
+      },
+      "after": {
+        "key": "acc-example.plan-card",
+        "displayName": "Plan card",
+        "description": "Shows a plan.",
+        "category": "modules",
+        "icon": null,
+        "version": "1.1.0",
+        "placements": ["view", "slot"],
+        "bundle": null,
+        "authorPermission": null,
+        "codeExport": null,
+        "propsSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "plan": {
+              "type": "string",
+              "maxLength": 80,
+              "title": "Plan",
+              "description": "The plan name."
+            },
+            "size": {
+              "type": "string",
+              "enum": ["s", "m", "l"],
+              "default": "m",
+              "description": "How large."
+            }
+          }
+        },
+        "events": [
+          {
+            "name": "selected",
+            "description": "A plan was picked.",
+            "payloadSchema": {
+              "type": "object"
+            }
+          }
+        ],
+        "slots": [],
+        "testIds": {
+          "root": null,
+          "parts": [
+            {
+              "id": "plan-card-name",
+              "description": "The name."
+            }
+          ]
+        },
+        "a11y": {
+          "pattern": "none",
+          "keyboard": [],
+          "notes": null
+        }
+      },
+      "verdict": {
+        "changed": ["slots"],
+        "breaking": ["slot footer removed"],
+        "k8": "raise-major",
+        "module": "blocked"
+      }
+    },
+    {
+      "name": "a removed placement",
+      "before": {
+        "key": "acc-example.plan-card",
+        "displayName": "Plan card",
+        "description": "Shows a plan.",
+        "category": "modules",
+        "icon": null,
+        "version": "1.0.0",
+        "placements": ["view", "slot"],
+        "bundle": null,
+        "authorPermission": null,
+        "codeExport": null,
+        "propsSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "plan": {
+              "type": "string",
+              "maxLength": 80,
+              "title": "Plan",
+              "description": "The plan name."
+            },
+            "size": {
+              "type": "string",
+              "enum": ["s", "m", "l"],
+              "default": "m",
+              "description": "How large."
+            }
+          }
+        },
+        "events": [
+          {
+            "name": "selected",
+            "description": "A plan was picked.",
+            "payloadSchema": {
+              "type": "object"
+            }
+          }
+        ],
+        "slots": [
+          {
+            "name": "footer",
+            "description": "Below the card.",
+            "multiple": false
+          }
+        ],
+        "testIds": {
+          "root": null,
+          "parts": [
+            {
+              "id": "plan-card-name",
+              "description": "The name."
+            }
+          ]
+        },
+        "a11y": {
+          "pattern": "none",
+          "keyboard": [],
+          "notes": null
+        }
+      },
+      "after": {
+        "key": "acc-example.plan-card",
+        "displayName": "Plan card",
+        "description": "Shows a plan.",
+        "category": "modules",
+        "icon": null,
+        "version": "1.1.0",
+        "placements": ["view"],
+        "bundle": null,
+        "authorPermission": null,
+        "codeExport": null,
+        "propsSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "plan": {
+              "type": "string",
+              "maxLength": 80,
+              "title": "Plan",
+              "description": "The plan name."
+            },
+            "size": {
+              "type": "string",
+              "enum": ["s", "m", "l"],
+              "default": "m",
+              "description": "How large."
+            }
+          }
+        },
+        "events": [
+          {
+            "name": "selected",
+            "description": "A plan was picked.",
+            "payloadSchema": {
+              "type": "object"
+            }
+          }
+        ],
+        "slots": [
+          {
+            "name": "footer",
+            "description": "Below the card.",
+            "multiple": false
+          }
+        ],
+        "testIds": {
+          "root": null,
+          "parts": [
+            {
+              "id": "plan-card-name",
+              "description": "The name."
+            }
+          ]
+        },
+        "a11y": {
+          "pattern": "none",
+          "keyboard": [],
+          "notes": null
+        }
+      },
+      "verdict": {
+        "changed": ["placements"],
+        "breaking": ["placement slot removed"],
+        "k8": "raise-major",
+        "module": "blocked"
+      }
+    },
+    {
+      "name": "an added placement with a higher minor",
+      "before": {
+        "key": "acc-example.plan-card",
+        "displayName": "Plan card",
+        "description": "Shows a plan.",
+        "category": "modules",
+        "icon": null,
+        "version": "1.0.0",
+        "placements": ["view"],
+        "bundle": null,
+        "authorPermission": null,
+        "codeExport": null,
+        "propsSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "plan": {
+              "type": "string",
+              "maxLength": 80,
+              "title": "Plan",
+              "description": "The plan name."
+            },
+            "size": {
+              "type": "string",
+              "enum": ["s", "m", "l"],
+              "default": "m",
+              "description": "How large."
+            }
+          }
+        },
+        "events": [
+          {
+            "name": "selected",
+            "description": "A plan was picked.",
+            "payloadSchema": {
+              "type": "object"
+            }
+          }
+        ],
+        "slots": [
+          {
+            "name": "footer",
+            "description": "Below the card.",
+            "multiple": false
+          }
+        ],
+        "testIds": {
+          "root": null,
+          "parts": [
+            {
+              "id": "plan-card-name",
+              "description": "The name."
+            }
+          ]
+        },
+        "a11y": {
+          "pattern": "none",
+          "keyboard": [],
+          "notes": null
+        }
+      },
+      "after": {
+        "key": "acc-example.plan-card",
+        "displayName": "Plan card",
+        "description": "Shows a plan.",
+        "category": "modules",
+        "icon": null,
+        "version": "1.1.0",
+        "placements": ["view", "slot"],
+        "bundle": null,
+        "authorPermission": null,
+        "codeExport": null,
+        "propsSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "plan": {
+              "type": "string",
+              "maxLength": 80,
+              "title": "Plan",
+              "description": "The plan name."
+            },
+            "size": {
+              "type": "string",
+              "enum": ["s", "m", "l"],
+              "default": "m",
+              "description": "How large."
+            }
+          }
+        },
+        "events": [
+          {
+            "name": "selected",
+            "description": "A plan was picked.",
+            "payloadSchema": {
+              "type": "object"
+            }
+          }
+        ],
+        "slots": [
+          {
+            "name": "footer",
+            "description": "Below the card.",
+            "multiple": false
+          }
+        ],
+        "testIds": {
+          "root": null,
+          "parts": [
+            {
+              "id": "plan-card-name",
+              "description": "The name."
+            }
+          ]
+        },
+        "a11y": {
+          "pattern": "none",
+          "keyboard": [],
+          "notes": null
+        }
+      },
+      "verdict": {
+        "changed": ["placements"],
+        "breaking": [],
+        "k8": "ok",
+        "module": "ok"
+      }
+    },
+    {
+      "name": "a removed test-id part",
+      "before": {
+        "key": "acc-example.plan-card",
+        "displayName": "Plan card",
+        "description": "Shows a plan.",
+        "category": "modules",
+        "icon": null,
+        "version": "1.0.0",
+        "placements": ["view", "slot"],
+        "bundle": null,
+        "authorPermission": null,
+        "codeExport": null,
+        "propsSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "plan": {
+              "type": "string",
+              "maxLength": 80,
+              "title": "Plan",
+              "description": "The plan name."
+            },
+            "size": {
+              "type": "string",
+              "enum": ["s", "m", "l"],
+              "default": "m",
+              "description": "How large."
+            }
+          }
+        },
+        "events": [
+          {
+            "name": "selected",
+            "description": "A plan was picked.",
+            "payloadSchema": {
+              "type": "object"
+            }
+          }
+        ],
+        "slots": [
+          {
+            "name": "footer",
+            "description": "Below the card.",
+            "multiple": false
+          }
+        ],
+        "testIds": {
+          "root": null,
+          "parts": [
+            {
+              "id": "plan-card-name",
+              "description": "The name."
+            }
+          ]
+        },
+        "a11y": {
+          "pattern": "none",
+          "keyboard": [],
+          "notes": null
+        }
+      },
+      "after": {
+        "key": "acc-example.plan-card",
+        "displayName": "Plan card",
+        "description": "Shows a plan.",
+        "category": "modules",
+        "icon": null,
+        "version": "1.0.1",
+        "placements": ["view", "slot"],
+        "bundle": null,
+        "authorPermission": null,
+        "codeExport": null,
+        "propsSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "plan": {
+              "type": "string",
+              "maxLength": 80,
+              "title": "Plan",
+              "description": "The plan name."
+            },
+            "size": {
+              "type": "string",
+              "enum": ["s", "m", "l"],
+              "default": "m",
+              "description": "How large."
+            }
+          }
+        },
+        "events": [
+          {
+            "name": "selected",
+            "description": "A plan was picked.",
+            "payloadSchema": {
+              "type": "object"
+            }
+          }
+        ],
+        "slots": [
+          {
+            "name": "footer",
+            "description": "Below the card.",
+            "multiple": false
+          }
+        ],
+        "testIds": {
+          "root": null,
+          "parts": []
+        },
+        "a11y": {
+          "pattern": "none",
+          "keyboard": [],
+          "notes": null
+        }
+      },
+      "verdict": {
+        "changed": ["testIds"],
+        "breaking": ["test-id part plan-card-name removed"],
+        "k8": "raise-major",
+        "module": "blocked"
+      }
+    },
+    {
+      "name": "a changed root test id",
+      "before": {
+        "key": "acc-example.plan-card",
+        "displayName": "Plan card",
+        "description": "Shows a plan.",
+        "category": "modules",
+        "icon": null,
+        "version": "1.0.0",
+        "placements": ["view", "slot"],
+        "bundle": null,
+        "authorPermission": null,
+        "codeExport": null,
+        "propsSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "plan": {
+              "type": "string",
+              "maxLength": 80,
+              "title": "Plan",
+              "description": "The plan name."
+            },
+            "size": {
+              "type": "string",
+              "enum": ["s", "m", "l"],
+              "default": "m",
+              "description": "How large."
+            }
+          }
+        },
+        "events": [
+          {
+            "name": "selected",
+            "description": "A plan was picked.",
+            "payloadSchema": {
+              "type": "object"
+            }
+          }
+        ],
+        "slots": [
+          {
+            "name": "footer",
+            "description": "Below the card.",
+            "multiple": false
+          }
+        ],
+        "testIds": {
+          "root": null,
+          "parts": [
+            {
+              "id": "plan-card-name",
+              "description": "The name."
+            }
+          ]
+        },
+        "a11y": {
+          "pattern": "none",
+          "keyboard": [],
+          "notes": null
+        }
+      },
+      "after": {
+        "key": "acc-example.plan-card",
+        "displayName": "Plan card",
+        "description": "Shows a plan.",
+        "category": "modules",
+        "icon": null,
+        "version": "1.1.0",
+        "placements": ["view", "slot"],
+        "bundle": null,
+        "authorPermission": null,
+        "codeExport": null,
+        "propsSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "plan": {
+              "type": "string",
+              "maxLength": 80,
+              "title": "Plan",
+              "description": "The plan name."
+            },
+            "size": {
+              "type": "string",
+              "enum": ["s", "m", "l"],
+              "default": "m",
+              "description": "How large."
+            }
+          }
+        },
+        "events": [
+          {
+            "name": "selected",
+            "description": "A plan was picked.",
+            "payloadSchema": {
+              "type": "object"
+            }
+          }
+        ],
+        "slots": [
+          {
+            "name": "footer",
+            "description": "Below the card.",
+            "multiple": false
+          }
+        ],
+        "testIds": {
+          "root": "plan-card",
+          "parts": [
+            {
+              "id": "plan-card-name",
+              "description": "The name."
+            }
+          ]
+        },
+        "a11y": {
+          "pattern": "none",
+          "keyboard": [],
+          "notes": null
+        }
+      },
+      "verdict": {
+        "changed": ["testIds"],
+        "breaking": ["root test id changed from null to plan-card"],
+        "k8": "raise-major",
+        "module": "blocked"
+      }
+    }
+  ]
+}

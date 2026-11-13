@@ -1,0 +1,12 @@
+{
+  "protocolVersion": 2,
+  "id": "kn-shell",
+  "version": "1.0.0",
+  "name": "Kelta shell",
+  "description": "The micro-frontend shell: its pages, its assets and the setup bundle.",
+  "tier": "system",
+  "package": {
+    "path": "kn-package.json",
+    "sha256": "a571055e64bb96a84a8d47c1d5b17d18d0159940c1dc8bc8a0cbfcf5b5fc25ad"
+  }
+}

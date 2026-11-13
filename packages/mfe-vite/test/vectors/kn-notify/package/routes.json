@@ -1,0 +1,60 @@
+{
+  "formatVersion": 1,
+  "owner": "kn-notify",
+  "routes": [
+    {
+      "id": "notify.email-messages.list",
+      "base": "root",
+      "tenant": true,
+      "path": "/api/notify/email-messages",
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "target": {
+        "service": "kn-notify"
+      },
+      "auth": "required",
+      "permission": "VIEW_EMAIL_LOG"
+    },
+    {
+      "id": "notify.email-messages.send",
+      "base": "root",
+      "tenant": true,
+      "path": "/api/notify/email-messages",
+      "methods": [
+        "POST"
+      ],
+      "target": {
+        "service": "kn-notify"
+      },
+      "auth": "required",
+      "permission": "SEND_EMAIL"
+    },
+    {
+      "id": "notify.email-messages.get",
+      "base": "root",
+      "tenant": true,
+      "path": "/api/notify/email-messages/*",
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "target": {
+        "service": "kn-notify"
+      },
+      "auth": "required",
+      "permission": "VIEW_EMAIL_LOG"
+    },
+    {
+      "id": "notify.api",
+      "base": "root",
+      "tenant": true,
+      "path": "/api/notify/**",
+      "target": {
+        "service": "kn-notify"
+      },
+      "auth": "required"
+    }
+  ]
+}

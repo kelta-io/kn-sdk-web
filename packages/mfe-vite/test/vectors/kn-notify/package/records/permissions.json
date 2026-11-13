@@ -1,0 +1,26 @@
+{
+  "collection": "permissions",
+  "records": [
+    {
+      "name": "SEND_EMAIL",
+      "displayName": "Send email",
+      "description": "Submit templated email through the public API",
+      "category": "Email",
+      "sortOrder": 10,
+      "setupGrade": false,
+      "platformOnly": false,
+      "dataActions": []
+    },
+    {
+      "name": "VIEW_EMAIL_LOG",
+      "displayName": "View email log",
+      "description": "Read the tenant-wide email log without rendered bodies or variables",
+      "category": "Email",
+      "sortOrder": 20,
+      "setupGrade": true,
+      "platformOnly": false,
+      "dataActions": [],
+      "copies": ["users.email", "users.firstName"]
+    }
+  ]
+}

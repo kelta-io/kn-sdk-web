@@ -1,0 +1,698 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.kelta.io/kn-protocol/schemas/config/config-type-schema.v1.schema.json",
+  "title": "Config type schema v1 (meta-schema)",
+  "description": "The shape of a config type's JSON Schema (kn-dev spec p2/08 → Schema generation, The x-kn- vocabulary; conventions in schemas/config/README.md). kn-core generates one per config type from its collection definition; core's are published as schemas/config/types/<type>.v<N>.schema.json, and validate.mjs checks each against this document. A config type schema describes the item form: attributes only, references as natural keys, no id, audit field, server-only or derived value, nulls left out. Every x-kn- keyword is an annotation and never changes what validates. The examples are the schemas the generator writes for `profile-system-permissions` and `setting-values` at kn-core e3d25b9 plus this slice's reference declarations.",
+  "type": "object",
+  "required": [
+    "$schema",
+    "$id",
+    "title",
+    "type",
+    "additionalProperties",
+    "properties",
+    "x-kn-type",
+    "x-kn-package",
+    "x-kn-natural-key",
+    "x-kn-natural-key-separator"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "const": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "$id": {
+      "description": "https://schemas.kelta.io/<repo>/…/<type>.v<N>.schema.json; core's types: https://schemas.kelta.io/kn-protocol/schemas/config/types/<type>.v<N>.schema.json. N increments on a breaking change (README → Versioning).",
+      "type": "string",
+      "pattern": "^https://schemas\\.kelta\\.io/[a-z][a-z0-9-]*/([a-z0-9-]+/)*[a-z][a-z0-9-]*\\.v[1-9][0-9]*\\.schema\\.json$"
+    },
+    "title": {
+      "description": "The collection's displayName.",
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string"
+    },
+    "type": {
+      "const": "object"
+    },
+    "additionalProperties": {
+      "const": false
+    },
+    "readOnly": {
+      "description": "Present, and true, only when the record API refuses writes to the type.",
+      "const": true
+    },
+    "required": {
+      "description": "The fields that are required, have no default and are neither system-maintained nor derived, in field order.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/propertyName"
+      },
+      "uniqueItems": true
+    },
+    "properties": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "#/$defs/propertyName"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/property"
+      }
+    },
+    "$defs": {
+      "description": "Embedded kn-protocol schemas a property $refs (README → Self-contained), keyed by file name without .schema.json, each with its own $id.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9-]*\\.v[1-9][0-9]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["$id"],
+        "properties": {
+          "$id": {
+            "type": "string",
+            "pattern": "^https://schemas\\.kelta\\.io/"
+          }
+        }
+      }
+    },
+    "x-kn-type": {
+      "description": "The config type: the collection's name.",
+      "$ref": "#/$defs/typeName"
+    },
+    "x-kn-package": {
+      "description": "The package that defines the type (not who made an item: that is the item's provenance).",
+      "$ref": "#/$defs/packageKey"
+    },
+    "x-kn-natural-key": {
+      "description": "The fields whose values compose an item's natural key (spec p1/03 R30).",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/propertyName"
+      },
+      "uniqueItems": true
+    },
+    "x-kn-natural-key-separator": {
+      "description": "Joins the natural key's parts; written out even when it is the default `:`.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 3
+    },
+    "x-kn-display-field": {
+      "$ref": "#/$defs/propertyName"
+    },
+    "x-kn-personal": {
+      "description": "The field (a lookup to users) that makes an item one user's: an item with a non-null value there is never in a config tree.",
+      "$ref": "#/$defs/propertyName"
+    },
+    "x-kn-grants": {
+      "description": "Every item of the type grants access: a plan lists it in its access section and needs consent (spec p2/31 R21).",
+      "const": true
+    }
+  },
+  "$defs": {
+    "typeName": {
+      "description": "A collection name (spec p1/07 R2): system collections use hyphens, a tenant's own collections may use underscores. Shared with collection-type-schema.v1 (spec p2/10).",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*$",
+      "maxLength": 100
+    },
+    "propertyName": {
+      "type": "string",
+      "pattern": "^[a-zA-Z][a-zA-Z0-9_]*$",
+      "maxLength": 100
+    },
+    "packageKey": {
+      "type": "string",
+      "pattern": "^(core|module:[a-z][a-z0-9-]*)$"
+    },
+    "jsonPointer": {
+      "type": "string",
+      "pattern": "^(/([^~/]|~[01])*)*$"
+    },
+    "ref": {
+      "description": "x-kn-ref: the value is the natural key of an item of `type` (a config type, or a platform resource when scope is platform). `by: id` means the database stores the target's UUID and the item form shows its key; `by: key` means the key is stored. `onDelete`: restrict refuses deleting the target while this reference exists (`409 IN_USE`); cascade deletes this item with its target. The first four members are always written; `within` only when it applies. `credentialTypes` only on a reference to `credentials` or `platform-credentials`.",
+      "type": "object",
+      "required": ["type", "by", "scope", "onDelete"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/typeName"
+        },
+        "by": {
+          "enum": ["id", "key"]
+        },
+        "scope": {
+          "enum": ["tenant", "platform"]
+        },
+        "onDelete": {
+          "enum": ["restrict", "cascade"]
+        },
+        "within": {
+          "description": "self scopes the target to this item. {attribute} resolves the owning item reference attribute to the first natural-key part of the target, never splitting composed keys. {member} takes the first natural-key part from a sibling member: the member of that name in the object that holds the reference (for an array item, the object that holds the array), itself a tenant reference by key to the first part's type (kn-dev spec p3/07 C2). Only by:key, scope:tenant. Package validation checks the attribute reference target.",
+          "oneOf": [
+            {
+              "const": "self"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["attribute"],
+              "properties": {
+                "attribute": {
+                  "$ref": "#/$defs/propertyName"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["member"],
+              "properties": {
+                "member": {
+                  "$ref": "#/$defs/propertyName"
+                }
+              }
+            }
+          ]
+        },
+        "credentialTypes": {
+          "description": "Only when `type` is `credentials` or `platform-credentials` (kn-dev spec p3/05 C12): the `credential-types` keys the referenced credential may have. A credential of another type is `400 reference` at the referencing pointer, and the detail names the accepted types.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 100
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "scope": {
+                "const": "platform"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "by": {
+                "const": "key"
+              },
+              "onDelete": {
+                "const": "restrict"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["within"]
+          },
+          "then": {
+            "properties": {
+              "by": {
+                "const": "key"
+              },
+              "scope": {
+                "const": "tenant"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["credentialTypes"]
+          },
+          "then": {
+            "properties": {
+              "type": {
+                "enum": ["credentials", "platform-credentials"]
+              },
+              "by": {
+                "const": "key"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "schemaFrom": {
+      "description": "x-kn-schema-from: the value validates against the schema at `pointer` in the item (or platform row) that the sibling reference property `ref` names; that schema's x-kn- annotations apply to the value.",
+      "type": "object",
+      "required": ["ref", "pointer"],
+      "additionalProperties": false,
+      "properties": {
+        "ref": {
+          "$ref": "#/$defs/propertyName"
+        },
+        "pointer": {
+          "$ref": "#/$defs/jsonPointer"
+        }
+      }
+    },
+    "items": {
+      "description": "The items of an array property: a scalar subschema, optionally a reference.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": ["string", "integer", "number", "boolean"]
+        },
+        "enum": {
+          "type": "array",
+          "minItems": 1
+        },
+        "minLength": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxLength": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pattern": {
+          "type": "string"
+        },
+        "minimum": {
+          "type": "number"
+        },
+        "maximum": {
+          "type": "number"
+        },
+        "format": {
+          "enum": ["date", "date-time", "uri", "email"]
+        },
+        "x-kn-ref": {
+          "$ref": "#/$defs/ref"
+        }
+      }
+    },
+    "property": {
+      "description": "One field of the type. JSON fields have no `type`: any JSON value, or a `$ref` to an embedded kn-protocol schema, or `x-kn-schema-from`. A formula field (kn-dev spec p2/16 C4) is `readOnly` and `x-kn-computed`, and its result may be null: a TEXT or BOOLEAN result is a `type` pair with `null`, a NUMBER result the `anyOf` of a number, a numeric string and null.",
+      "type": "object",
+      "required": ["x-kn-order", "x-kn-field-type"],
+      "additionalProperties": false,
+      "dependentRequired": {
+        "anyOf": ["x-kn-computed"],
+        "x-kn-formula-return-type": ["x-kn-computed"],
+        "x-kn-computed": ["readOnly", "x-kn-formula-return-type"]
+      },
+      "properties": {
+        "type": {
+          "anyOf": [
+            {
+              "enum": ["string", "integer", "number", "boolean", "array"]
+            },
+            {
+              "description": "A formula's nullable TEXT or BOOLEAN result.",
+              "type": "array",
+              "prefixItems": [{ "enum": ["string", "boolean"] }, { "const": "null" }],
+              "items": false,
+              "minItems": 2
+            }
+          ]
+        },
+        "anyOf": {
+          "description": "A formula's nullable NUMBER result: a number, a normalized numeric string (`x-kn-numeric-string`) and null.",
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type"],
+            "properties": {
+              "type": { "enum": ["number", "string", "null"] },
+              "pattern": { "type": "string" }
+            }
+          }
+        },
+        "x-kn-computed": {
+          "description": "A formula field (kn-dev spec p2/16 C4): the server computes it on every read; no write, filter or sort takes it, and no item form holds it.",
+          "const": true
+        },
+        "x-kn-formula-return-type": {
+          "description": "The formula's declared result type (metadata/formula.v1 `returnType`).",
+          "enum": ["TEXT", "NUMBER", "BOOLEAN"]
+        },
+        "x-kn-numeric-string": {
+          "description": "A long exact decimal is served as a normalized numeric string (kn-dev spec p2/16, p2/27).",
+          "const": true
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "default": true,
+        "enum": {
+          "type": "array",
+          "minItems": 1
+        },
+        "minLength": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxLength": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pattern": {
+          "type": "string"
+        },
+        "minimum": {
+          "type": "number"
+        },
+        "maximum": {
+          "type": "number"
+        },
+        "format": {
+          "enum": ["date", "date-time", "uri", "email"]
+        },
+        "items": {
+          "$ref": "#/$defs/items"
+        },
+        "readOnly": {
+          "description": "System-maintained: editors show it, the item form never holds it, a write refuses it.",
+          "const": true
+        },
+        "writeOnly": {
+          "description": "A tenant `secret` field (spec p2/21): the item form takes a value, no read serves one.",
+          "const": true
+        },
+        "$ref": {
+          "type": "string",
+          "pattern": "^https://schemas\\.kelta\\.io/"
+        },
+        "contentMediaType": {
+          "type": "string",
+          "pattern": "^[a-z]+/[a-zA-Z0-9.+-]+$"
+        },
+        "x-kn-order": {
+          "description": "The field's position in its definition, from 0.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "x-kn-field-type": {
+          "description": "The field-types catalog key.",
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+        },
+        "x-kn-ref": {
+          "$ref": "#/$defs/ref"
+        },
+        "x-kn-schema-from": {
+          "$ref": "#/$defs/schemaFrom"
+        },
+        "x-kn-immutable": {
+          "const": true
+        },
+        "x-kn-unique": {
+          "const": true
+        },
+        "x-kn-derived": {
+          "description": "Computed from other attributes: a body may send it only with the computed value; never in the item form.",
+          "const": true
+        },
+        "x-kn-env": {
+          "description": "Environment-specific: a config tree keeps the value in the per-environment overlay.",
+          "const": true
+        },
+        "x-kn-replace-on-change": {
+          "description": "A plan replaces the item when this attribute changes (kn-dev spec p2/31 R16). Read only by the plan.",
+          "const": true
+        },
+        "x-kn-filled": {
+          "description": "A hook fills this attribute: omitted from a file, a plan keeps the stored value (kn-dev spec p2/31 R12).",
+          "const": true
+        },
+        "x-kn-access": {
+          "description": "A change of this attribute changes access: it is an access step of a plan (kn-dev spec p2/31 R21). `true`: every change. `{\"when\": {\"pointer\", \"in\"}}`: only a change where the old or the new value has, at the RFC 6901 `pointer` into the attribute's value, one of the `in` values (a flow's `trigger` whose `/type` is `webhook`, kn-dev spec p3/14 C1); a create compares with no old value, a delete with no new one.",
+          "oneOf": [
+            {
+              "const": true
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["when"],
+              "properties": {
+                "when": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["pointer", "in"],
+                  "properties": {
+                    "pointer": {
+                      "type": "string",
+                      "pattern": "^(/([^~/]|~[01])*)+$"
+                    },
+                    "in": {
+                      "type": "array",
+                      "minItems": 1,
+                      "uniqueItems": true
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "x-kn-widget": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9.-]*$",
+          "maxLength": 100
+        },
+        "x-kn-picklist": {
+          "type": "object",
+          "description": "Resolved ordered source options, restriction and optional dependency (p2/15)."
+        },
+        "x-kn-encrypted": {
+          "description": "The stored value is ciphertext (spec p2/21). `x-kn-operators` is then empty.",
+          "const": true
+        },
+        "x-kn-classification": {
+          "description": "How sensitive the value is (spec p2/21). Absent on an unclassified field.",
+          "enum": ["pii", "sensitive", "secret"]
+        },
+        "x-kn-operators": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "operand"],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "operand": {
+                "enum": ["value", "boolean", "string", "string-array", "values"]
+              }
+            }
+          }
+        },
+        "x-kn-sidecar": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["extension"],
+          "properties": {
+            "extension": {
+              "type": "string",
+              "pattern": "^[a-z0-9]{1,12}$",
+              "maxLength": 12
+            }
+          },
+          "description": "P2/20 sidecar annotation for resolved authored string values only. Always externalize strings including empty; null is not a string. Never changes08 logical validation. Owner emits matching x-kn-sidecar; codec validates declaration after schema-from/branch resolution."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": ["x-kn-ref"]
+          },
+          "then": {
+            "required": ["type"],
+            "properties": {
+              "type": {
+                "const": "string"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["items"]
+          },
+          "then": {
+            "required": ["type"],
+            "properties": {
+              "type": {
+                "const": "array"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["x-kn-schema-from"]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": ["type"]
+                },
+                {
+                  "required": ["$ref"]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["$ref"]
+          },
+          "then": {
+            "not": {
+              "required": ["type"]
+            }
+          }
+        }
+      ]
+    }
+  },
+  "examples": [
+    {
+      "$id": "https://schemas.kelta.io/kn-protocol/schemas/config/types/profile-system-permissions.v1.schema.json",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "description": "A system permission a profile holds (spec p2/04 → Grants): the row is the grant; a revoke deletes it. A built-in profile's rows are its package's.",
+      "properties": {
+        "permissionName": {
+          "description": "A permissions entry that is not platformOnly, e.g. API_ACCESS. A reference by name (spec p2/08 x-kn-ref): an entry a grant names cannot be deleted.",
+          "maxLength": 100,
+          "pattern": "^[A-Z][A-Z0-9_]*$",
+          "title": "permissionName",
+          "type": "string",
+          "x-kn-field-type": "STRING",
+          "x-kn-immutable": true,
+          "x-kn-order": 1,
+          "x-kn-ref": {
+            "by": "key",
+            "onDelete": "restrict",
+            "scope": "tenant",
+            "type": "permissions"
+          }
+        },
+        "profileId": {
+          "description": "The profile that holds the permission.",
+          "title": "profileId",
+          "type": "string",
+          "x-kn-field-type": "MASTER_DETAIL",
+          "x-kn-immutable": true,
+          "x-kn-order": 0,
+          "x-kn-ref": {
+            "by": "id",
+            "onDelete": "cascade",
+            "scope": "tenant",
+            "type": "profiles"
+          }
+        }
+      },
+      "required": ["profileId", "permissionName"],
+      "title": "Profile system permissions",
+      "type": "object",
+      "x-kn-grants": true,
+      "x-kn-natural-key": ["profileId", "permissionName"],
+      "x-kn-natural-key-separator": ":",
+      "x-kn-package": "core",
+      "x-kn-type": "profile-system-permissions"
+    },
+    {
+      "$id": "https://schemas.kelta.io/kn-protocol/schemas/config/types/setting-values.v1.schema.json",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "description": "A value of one setting at the tenant, a profile or one user (spec p1/04, p2/23). A user value is a personal row: `/api/me/setting-values` is the one way to it.",
+      "properties": {
+        "key": {
+          "description": "The setting key: a defined key whose allowedScopes holds scope.",
+          "maxLength": 128,
+          "title": "key",
+          "type": "string",
+          "x-kn-field-type": "STRING",
+          "x-kn-immutable": true,
+          "x-kn-order": 3,
+          "x-kn-ref": {
+            "by": "key",
+            "onDelete": "restrict",
+            "scope": "platform",
+            "type": "setting-definitions"
+          }
+        },
+        "profileId": {
+          "description": "The profile of a `profile` value; empty otherwise.",
+          "title": "profileId",
+          "type": "string",
+          "x-kn-field-type": "LOOKUP",
+          "x-kn-immutable": true,
+          "x-kn-order": 1,
+          "x-kn-ref": {
+            "by": "id",
+            "onDelete": "cascade",
+            "scope": "tenant",
+            "type": "profiles"
+          }
+        },
+        "scope": {
+          "description": "Where the value applies. `user` values are written only through `/api/me/setting-values`.",
+          "enum": ["tenant", "profile", "user"],
+          "title": "scope",
+          "type": "string",
+          "x-kn-field-type": "STRING",
+          "x-kn-immutable": true,
+          "x-kn-order": 0
+        },
+        "userId": {
+          "description": "The user of a `user` value; empty otherwise. The server sets it.",
+          "title": "userId",
+          "type": "string",
+          "x-kn-field-type": "LOOKUP",
+          "x-kn-immutable": true,
+          "x-kn-order": 2,
+          "x-kn-ref": {
+            "by": "id",
+            "onDelete": "restrict",
+            "scope": "tenant",
+            "type": "users"
+          }
+        },
+        "value": {
+          "description": "The value; it passes the definition's schema and is at most settings.value-max-bytes as compact JSON.",
+          "title": "value",
+          "x-kn-field-type": "JSON",
+          "x-kn-order": 4,
+          "x-kn-schema-from": {
+            "pointer": "/schema",
+            "ref": "key"
+          }
+        }
+      },
+      "required": ["scope", "key", "value"],
+      "title": "Setting values",
+      "type": "object",
+      "x-kn-natural-key": ["scope", "profileId", "key"],
+      "x-kn-natural-key-separator": ":",
+      "x-kn-package": "core",
+      "x-kn-personal": "userId",
+      "x-kn-type": "setting-values"
+    }
+  ]
+}
