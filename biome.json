@@ -19,7 +19,7 @@
       "!**/view-runtime/compiled.json",
       "!packages/formula/wasm",
       "!packages/formula/node",
-      "!packages/mfe-vite/dist"
+      "!packages/mfe-vite/node"
     ]
   },
   "formatter": {
