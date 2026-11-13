@@ -29,6 +29,15 @@ reads no record. The token is a literal, not a view binding: in a view, the view
 to the list untouched, and only a prop whose schema takes an object accepts it (`isUserToken`,
 `withUser`; spec p3/12 D4).
 
+A `fixedFilters` value may also be `{"$route": "<param>"}`: the current route's parameter (kn-dev
+spec p4/09 C13), for a page that lists one record's children, such as
+`[{"field": "tenantModule", "op": "eq", "value": {"$route": "id"}}]` on a detail route
+`/modules/:id`. In a view it is the view runtime's `$route` binding (the value is
+`x-kn-bindable`), resolved before the list sees it; on a route that targets the list directly, the
+list reads the parameter from `BlocksNavigation.current()`. A route without that parameter shows
+`list-misconfigured` and requests nothing. The value stays out of the user's hands like any fixed
+filter.
+
 Wherever a `RecordList` renders (a route page, a view or a slot) it holds its collection on
 `BlocksProvider`'s `realtime` registry while mounted (`useHeldCollection`), so the shell refetches
 it on the collection's events: a list in a view is live as a route page's is.

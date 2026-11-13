@@ -8,7 +8,7 @@ export const recordListDescriptor: ComponentDescriptor = {
     "A collection's records with server-side search, filters, sort, pagination and row actions. Its own h1 is its title, else the collection's name.",
   category: 'data',
   icon: 'table',
-  version: '1.5.0',
+  version: '1.6.0',
   placements: ['route', 'view'],
   codeExport: {
     module: '@kn/blocks',
@@ -177,7 +177,8 @@ export const recordListDescriptor: ComponentDescriptor = {
             },
             value: {
               description:
-                'A scalar, a list of strings for a list operator, or `{"$user": "id"}`: the signed-in user\'s id (with nobody signed in, the list reads nothing).',
+                'A scalar, a list of strings for a list operator, `{"$user": "id"}`: the signed-in user\'s id (with nobody signed in, the list reads nothing), or `{"$route": "<param>"}`: the current route\'s parameter (without it, the list reads nothing).',
+              'x-kn-bindable': true,
             },
           },
           additionalProperties: false,

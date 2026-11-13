@@ -614,6 +614,34 @@ describe('RecordList in Phase 3 (kn-dev spec p3/12 C11)', () => {
     expect(screen.queryByTestId('list-misconfigured')).not.toBeInTheDocument();
   });
 
+  it('a fixed filter bound to a route parameter', async () => {
+    const bound = [{ field: 'owner', op: 'eq', value: { $route: 'id' } } as const];
+    const { server } = renderBlock(<RecordList collection="tasks" routes={ROUTES} fixedFilters={bound} />, {
+      current: { route: 'core.modules.detail', params: { id: id(101) } },
+    });
+    await screen.findByTestId('data-table');
+    expect(lastList(server).get('filter[owner][eq]')).toBe(id(101));
+    expect(listRequests(server).every((request) => request.url.searchParams.has('filter[owner][eq]'))).toBe(true);
+    expect(screen.queryByTestId('list-misconfigured')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['the route has no such parameter', { $route: 'id' }, { route: 'core.modules', params: {} }],
+    ['there is no current route', { $route: 'id' }, undefined],
+    ['a view resolved the binding to nothing', undefined, { route: 'core.modules', params: {} }],
+  ])('a missing parameter is list-misconfigured (%s)', async (_name, value, current) => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const bound = [{ field: 'owner', op: 'eq', value }];
+    const { server } = renderBlock(
+      <RecordList collection="tasks" routes={ROUTES} fixedFilters={bound} />,
+      current === undefined ? {} : { current },
+    );
+    expect(await screen.findByTestId('list-misconfigured')).toBeInTheDocument();
+    expect(screen.queryByTestId('data-table')).not.toBeInTheDocument();
+    expect(listRequests(server)).toHaveLength(0);
+    warn.mockRestore();
+  });
+
   it('rowParams take a relationship id', async () => {
     const user = userEvent.setup();
     // A row that points at another record: `collection` and `id` filled from the row's fields.

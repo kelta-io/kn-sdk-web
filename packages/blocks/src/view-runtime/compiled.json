@@ -525,7 +525,9 @@
               "op": {
                 "type": "string"
               },
-              "value": {}
+              "value": {
+                "x-kn-bindable": true
+              }
             },
             "required": [
               "field",
@@ -596,7 +598,7 @@
       "type": "object"
     },
     "slots": [],
-    "version": "1.5.0"
+    "version": "1.6.0"
   },
   {
     "bundle": null,

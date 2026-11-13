@@ -59,6 +59,24 @@ export interface FilterSpec {
   readonly whenOff?: string | undefined;
 }
 
+/** The token `{"$route": "<param>"}`: a fixed filter's value read from the current route's parameters. */
+export interface RouteToken {
+  readonly $route: string;
+}
+
+/** Exactly `{"$route": "<name>"}`: one own member, a non-empty string. */
+function isRouteToken(value: unknown): value is RouteToken {
+  return (
+    value !== null &&
+    typeof value === 'object' &&
+    !Array.isArray(value) &&
+    Object.keys(value).length === 1 &&
+    Object.hasOwn(value, '$route') &&
+    typeof (value as { readonly $route: unknown }).$route === 'string' &&
+    (value as { readonly $route: string }).$route !== ''
+  );
+}
+
 /** A filter always sent and never shown (route `params.fixedFilters`). */
 export interface FixedFilter {
   readonly field: string;
@@ -66,9 +84,11 @@ export interface FixedFilter {
   readonly op: string;
   /**
    * A list for `in`, `containsAny`, `containsAll` and a string-array operand; else a scalar, or
-   * `{"$user": "id"}`, the signed-in user's id (kn-dev spec p3/12 C11).
+   * `{"$user": "id"}`, the signed-in user's id (kn-dev spec p3/12 C11), or `{"$route": "<param>"}`,
+   * the current route's parameter (kn-dev spec p4/09 C13). A view resolves the route token before
+   * the list sees it, and one without its parameter arrives as no value at all.
    */
-  readonly value: string | number | boolean | readonly string[] | UserToken;
+  readonly value: string | number | boolean | readonly string[] | UserToken | RouteToken | undefined;
 }
 
 export interface RecordListProps {
@@ -115,11 +135,12 @@ export interface RecordListProps {
  */
 export function RecordList(props: RecordListProps): ReactNode {
   const t = useT();
-  const { userId } = useBlocks();
+  const { userId, navigation } = useBlocks();
   const schema = useCollectionDefinition(props.collection);
   const renderers = useRenderers();
   useHeldCollection(props.collection);
-  const fixedFilters = userFilters(props.fixedFilters ?? NO_FIXED_FILTERS, userId);
+  const routed = routeFilters(props.fixedFilters ?? NO_FIXED_FILTERS, navigation.current?.()?.params);
+  const fixedFilters = userFilters(routed, userId);
   if (fixedFilters === null) {
     // A filter on the signed-in user, and nobody is signed in: nothing to read.
     return (
@@ -249,6 +270,27 @@ function filterCriteria(
 
 type Criteria = NonNullable<CollectionQuery['filter']>;
 
+/**
+ * The fixed filters with each route token replaced by the current route's parameter. One whose
+ * parameter the route does not have keeps no value, so the list shows `list-misconfigured`.
+ */
+function routeFilters(
+  filters: readonly FixedFilter[],
+  params: Readonly<Record<string, unknown>> | undefined,
+): readonly FixedFilter[] {
+  if (!filters.some((filter) => isRouteToken(filter.value))) {
+    return filters;
+  }
+  return filters.map((filter) => {
+    if (!isRouteToken(filter.value)) {
+      return filter;
+    }
+    const param =
+      params !== undefined && Object.hasOwn(params, filter.value.$route) ? params[filter.value.$route] : undefined;
+    return { ...filter, value: typeof param === 'string' && param !== '' ? param : undefined };
+  });
+}
+
 /** The fixed filters with each user token replaced by `userId`; null when one needs a user and there is none. */
 function userFilters(filters: readonly FixedFilter[], userId: string | null): readonly FixedFilter[] | null {
   if (!filters.some((filter) => isUserToken(filter.value))) {
@@ -269,8 +311,8 @@ function userFilters(filters: readonly FixedFilter[], userId: string | null): re
 function fixedOperand(
   filter: FixedFilter,
   field: CollectionSchemaField | undefined,
-): Exclude<FixedFilter['value'], UserToken> | null {
-  if (isUserToken(filter.value)) {
+): Exclude<FixedFilter['value'], UserToken | RouteToken | undefined> | null {
+  if (filter.value === undefined || isUserToken(filter.value) || isRouteToken(filter.value)) {
     return null;
   }
   const operand = field?.operators?.find((operator) => operator.name === filter.op)?.operand;
