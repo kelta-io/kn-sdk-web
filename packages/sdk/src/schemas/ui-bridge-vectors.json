@@ -1,0 +1,1061 @@
+{
+  "description": "Valid and invalid ui-bridge.v1 messages (kn-dev spec p4/14 Annex B, C13, C16). Each valid vector names the `$defs` entry it is and who sends it (`frame`, `host`); each invalid one fails the whole schema (`ui-bridge.v1.schema.json`) and says why. An object `{\"$arrayBuffer\": \"<base64>\"}` stands for an `ArrayBuffer` of those bytes: a consumer replaces it before validating, since an `ArrayBuffer` is not JSON. kn-protocol's `scripts/validate.mjs` and `scripts/ui-bridge-contract.test.mjs` check every vector; kn-shell's bridge host and kn-sdk-web's frame side use them too.",
+  "valid": [
+    {
+      "name": "hello",
+      "def": "handshake",
+      "from": "frame",
+      "message": {
+        "kn": "bridge",
+        "type": "hello",
+        "protocol": 1
+      }
+    },
+    {
+      "name": "connect",
+      "def": "handshake",
+      "from": "host",
+      "message": {
+        "kn": "bridge",
+        "type": "connect",
+        "protocol": 1
+      }
+    },
+    {
+      "name": "init",
+      "def": "init",
+      "from": "host",
+      "message": {
+        "type": "init",
+        "key": "acc-example.chart",
+        "testId": "view-node-n1",
+        "props": {
+          "label": "Revenue"
+        },
+        "theme": {
+          "colorScheme": "light",
+          "tokens": {
+            "bg": "#ffffff",
+            "fg": "#1a1a1a",
+            "accent": "#2563eb"
+          }
+        },
+        "locale": "en",
+        "direction": "ltr",
+        "messages": {
+          "module.acc-example.chart.title": "Revenue",
+          "module.acc-example.chart.empty": "No data yet"
+        }
+      }
+    },
+    {
+      "name": "init with plural copy and rtl",
+      "def": "init",
+      "from": "host",
+      "message": {
+        "type": "init",
+        "key": "acc-example.chart",
+        "testId": "view-node-n2",
+        "props": {},
+        "theme": {
+          "colorScheme": "dark",
+          "tokens": {}
+        },
+        "locale": "ar",
+        "direction": "rtl",
+        "messages": {
+          "module.acc-example.rows": {
+            "one": "{count} row",
+            "other": "{count} rows"
+          }
+        }
+      }
+    },
+    {
+      "name": "props",
+      "def": "propsMessage",
+      "from": "host",
+      "message": {
+        "type": "props",
+        "props": {
+          "label": "Costs",
+          "limit": 5
+        }
+      }
+    },
+    {
+      "name": "context",
+      "def": "context",
+      "from": "host",
+      "message": {
+        "type": "context",
+        "theme": {
+          "colorScheme": "light",
+          "tokens": {
+            "bg": "#ffffff",
+            "fg": "#1a1a1a",
+            "accent": "#2563eb"
+          }
+        },
+        "locale": "nl-NL",
+        "direction": "ltr",
+        "messages": {}
+      }
+    },
+    {
+      "name": "reply to navigate",
+      "def": "reply",
+      "from": "host",
+      "message": {
+        "type": "reply",
+        "id": 3,
+        "ok": true,
+        "result": {}
+      }
+    },
+    {
+      "name": "reply to call",
+      "def": "reply",
+      "from": "host",
+      "message": {
+        "type": "reply",
+        "id": 1,
+        "ok": true,
+        "result": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "$arrayBuffer": "eyJzZXJpZXMiOlsxLDIsM119"
+          }
+        }
+      }
+    },
+    {
+      "name": "reply to call with a module 401",
+      "def": "reply",
+      "from": "host",
+      "message": {
+        "type": "reply",
+        "id": 2,
+        "ok": true,
+        "result": {
+          "status": 401,
+          "headers": {},
+          "body": {
+            "$arrayBuffer": ""
+          }
+        }
+      }
+    },
+    {
+      "name": "reply with every answer header",
+      "def": "reply",
+      "from": "host",
+      "message": {
+        "type": "reply",
+        "id": 7,
+        "ok": true,
+        "result": {
+          "status": 503,
+          "headers": {
+            "content-type": "text/plain",
+            "content-disposition": "inline",
+            "content-language": "en",
+            "retry-after": "5"
+          },
+          "body": {
+            "$arrayBuffer": "YnVzeQ=="
+          }
+        }
+      }
+    },
+    {
+      "name": "error reply BRIDGE_INVALID",
+      "def": "reply",
+      "from": "host",
+      "message": {
+        "type": "reply",
+        "id": 10,
+        "ok": false,
+        "error": {
+          "code": "BRIDGE_INVALID",
+          "detail": ""
+        }
+      }
+    },
+    {
+      "name": "error reply BRIDGE_NOT_ALLOWED",
+      "def": "reply",
+      "from": "host",
+      "message": {
+        "type": "reply",
+        "id": 11,
+        "ok": false,
+        "error": {
+          "code": "BRIDGE_NOT_ALLOWED",
+          "detail": ""
+        }
+      }
+    },
+    {
+      "name": "error reply BRIDGE_BUSY",
+      "def": "reply",
+      "from": "host",
+      "message": {
+        "type": "reply",
+        "id": 12,
+        "ok": false,
+        "error": {
+          "code": "BRIDGE_BUSY",
+          "detail": ""
+        }
+      }
+    },
+    {
+      "name": "error reply BRIDGE_TOO_LARGE",
+      "def": "reply",
+      "from": "host",
+      "message": {
+        "type": "reply",
+        "id": 13,
+        "ok": false,
+        "error": {
+          "code": "BRIDGE_TOO_LARGE",
+          "detail": ""
+        }
+      }
+    },
+    {
+      "name": "error reply BRIDGE_UNSUPPORTED",
+      "def": "reply",
+      "from": "host",
+      "message": {
+        "type": "reply",
+        "id": 14,
+        "ok": false,
+        "error": {
+          "code": "BRIDGE_UNSUPPORTED",
+          "detail": ""
+        }
+      }
+    },
+    {
+      "name": "error reply ROUTE_UNKNOWN",
+      "def": "reply",
+      "from": "host",
+      "message": {
+        "type": "reply",
+        "id": 15,
+        "ok": false,
+        "error": {
+          "code": "ROUTE_UNKNOWN",
+          "detail": ""
+        }
+      }
+    },
+    {
+      "name": "error reply SESSION_ENDED",
+      "def": "reply",
+      "from": "host",
+      "message": {
+        "type": "reply",
+        "id": 16,
+        "ok": false,
+        "error": {
+          "code": "SESSION_ENDED",
+          "detail": ""
+        }
+      }
+    },
+    {
+      "name": "error reply NETWORK",
+      "def": "reply",
+      "from": "host",
+      "message": {
+        "type": "reply",
+        "id": 17,
+        "ok": false,
+        "error": {
+          "code": "NETWORK",
+          "detail": ""
+        }
+      }
+    },
+    {
+      "name": "resize",
+      "def": "resize",
+      "from": "frame",
+      "message": {
+        "type": "resize",
+        "height": 320
+      }
+    },
+    {
+      "name": "resize past the clamp (the host clamps)",
+      "def": "resize",
+      "from": "frame",
+      "message": {
+        "type": "resize",
+        "height": 100000
+      }
+    },
+    {
+      "name": "emit",
+      "def": "emit",
+      "from": "frame",
+      "message": {
+        "type": "emit",
+        "event": "selected",
+        "payload": {
+          "point": 3
+        }
+      }
+    },
+    {
+      "name": "emit with a null payload",
+      "def": "emit",
+      "from": "frame",
+      "message": {
+        "type": "emit",
+        "event": "cleared",
+        "payload": null
+      }
+    },
+    {
+      "name": "navigate",
+      "def": "navigate",
+      "from": "frame",
+      "message": {
+        "type": "navigate",
+        "id": 3,
+        "route": "acc-example.report",
+        "params": {
+          "period": "2026-q1"
+        }
+      }
+    },
+    {
+      "name": "call GET",
+      "def": "call",
+      "from": "frame",
+      "message": {
+        "type": "call",
+        "id": 1,
+        "method": "GET",
+        "path": "/series",
+        "query": [["from", "2026-01-01"], ["to", "2026-03-31"]],
+        "headers": {
+          "accept": "application/json"
+        }
+      }
+    },
+    {
+      "name": "call the bare prefix",
+      "def": "call",
+      "from": "frame",
+      "message": {
+        "type": "call",
+        "id": 4,
+        "method": "HEAD",
+        "path": "/",
+        "query": [],
+        "headers": {}
+      }
+    },
+    {
+      "name": "call POST with a string body",
+      "def": "call",
+      "from": "frame",
+      "message": {
+        "type": "call",
+        "id": 5,
+        "method": "POST",
+        "path": "/notes",
+        "query": [],
+        "headers": {
+          "content-type": "application/json",
+          "idempotency-key": "k-1"
+        },
+        "body": "{\"text\":\"hi\"}"
+      }
+    },
+    {
+      "name": "call PUT with an ArrayBuffer body",
+      "def": "call",
+      "from": "frame",
+      "message": {
+        "type": "call",
+        "id": 6,
+        "method": "PUT",
+        "path": "/files/a.bin",
+        "query": [],
+        "headers": {
+          "content-type": "application/octet-stream"
+        },
+        "body": {
+          "$arrayBuffer": "AAEC"
+        }
+      }
+    },
+    {
+      "name": "call DELETE with a body",
+      "def": "call",
+      "from": "frame",
+      "message": {
+        "type": "call",
+        "id": 8,
+        "method": "DELETE",
+        "path": "/notes/1",
+        "query": [],
+        "headers": {},
+        "body": ""
+      }
+    },
+    {
+      "name": "call with the longest path",
+      "def": "call",
+      "from": "frame",
+      "message": {
+        "type": "call",
+        "id": 2147483647,
+        "method": "GET",
+        "path": "/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "query": [],
+        "headers": {}
+      }
+    },
+    {
+      "name": "cancel",
+      "def": "cancel",
+      "from": "frame",
+      "message": {
+        "type": "cancel",
+        "id": 1
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "hello with another protocol version",
+      "why": "a hello whose protocol is not 1",
+      "message": {
+        "kn": "bridge",
+        "type": "hello",
+        "protocol": 2
+      }
+    },
+    {
+      "name": "hello with an extra member",
+      "why": "the handshake shapes are exact",
+      "message": {
+        "kn": "bridge",
+        "type": "hello",
+        "protocol": 1,
+        "token": "x"
+      }
+    },
+    {
+      "name": "hello without kn",
+      "why": "the handshake carries kn: bridge",
+      "message": {
+        "type": "hello",
+        "protocol": 1
+      }
+    },
+    {
+      "name": "connect as a port message type",
+      "why": "connect is a window message: it has kn and protocol",
+      "message": {
+        "type": "connect"
+      }
+    },
+    {
+      "name": "unknown type",
+      "why": "a capability exists only when a message for it does (C16)",
+      "message": {
+        "type": "fetch",
+        "id": 1,
+        "url": "https://example.com/"
+      }
+    },
+    {
+      "name": "records message",
+      "why": "there is no record API through the bridge (C16)",
+      "message": {
+        "type": "records",
+        "id": 1,
+        "collection": "accounts"
+      }
+    },
+    {
+      "name": "token request",
+      "why": "no message carries a token (C16)",
+      "message": {
+        "type": "token",
+        "id": 1
+      }
+    },
+    {
+      "name": "no type",
+      "why": "every port message has a string type",
+      "message": {
+        "id": 1
+      }
+    },
+    {
+      "name": "init without messages",
+      "why": "init holds every member of Annex B",
+      "message": {
+        "type": "init",
+        "key": "acc-example.chart",
+        "testId": "view-node-n1",
+        "props": {},
+        "theme": {
+          "colorScheme": "light",
+          "tokens": {
+            "bg": "#ffffff",
+            "fg": "#1a1a1a",
+            "accent": "#2563eb"
+          }
+        },
+        "locale": "en",
+        "direction": "ltr"
+      }
+    },
+    {
+      "name": "init with a token member",
+      "why": "init holds exactly Annex B's members",
+      "message": {
+        "type": "init",
+        "key": "acc-example.chart",
+        "testId": "view-node-n1",
+        "props": {},
+        "theme": {
+          "colorScheme": "light",
+          "tokens": {
+            "bg": "#ffffff",
+            "fg": "#1a1a1a",
+            "accent": "#2563eb"
+          }
+        },
+        "locale": "en",
+        "direction": "ltr",
+        "messages": {},
+        "accessToken": "eyJ"
+      }
+    },
+    {
+      "name": "init with a bad direction",
+      "why": "direction is ltr or rtl",
+      "message": {
+        "type": "init",
+        "key": "acc-example.chart",
+        "testId": "t",
+        "props": {},
+        "theme": {
+          "colorScheme": "light",
+          "tokens": {
+            "bg": "#ffffff",
+            "fg": "#1a1a1a",
+            "accent": "#2563eb"
+          }
+        },
+        "locale": "en",
+        "direction": "up",
+        "messages": {}
+      }
+    },
+    {
+      "name": "theme with an unknown scheme",
+      "why": "colorScheme is light or dark",
+      "message": {
+        "type": "context",
+        "theme": {
+          "colorScheme": "sepia",
+          "tokens": {}
+        },
+        "locale": "en",
+        "direction": "ltr",
+        "messages": {}
+      }
+    },
+    {
+      "name": "reply with id 0",
+      "why": "ids are 1-2147483647",
+      "message": {
+        "type": "reply",
+        "id": 0,
+        "ok": true,
+        "result": {}
+      }
+    },
+    {
+      "name": "reply with an unknown code",
+      "why": "reply codes are the eight of Annex B",
+      "message": {
+        "type": "reply",
+        "id": 1,
+        "ok": false,
+        "error": {
+          "code": "UNAUTHORIZED",
+          "detail": ""
+        }
+      }
+    },
+    {
+      "name": "reply ok with an error",
+      "why": "ok true carries result, ok false carries error",
+      "message": {
+        "type": "reply",
+        "id": 1,
+        "ok": true,
+        "error": {
+          "code": "NETWORK",
+          "detail": ""
+        }
+      }
+    },
+    {
+      "name": "reply with an etag header",
+      "why": "only four answer headers reach the frame",
+      "message": {
+        "type": "reply",
+        "id": 1,
+        "ok": true,
+        "result": {
+          "status": 200,
+          "headers": {
+            "etag": "\"x\""
+          },
+          "body": {
+            "$arrayBuffer": ""
+          }
+        }
+      }
+    },
+    {
+      "name": "reply with a set-cookie header",
+      "why": "only four answer headers reach the frame",
+      "message": {
+        "type": "reply",
+        "id": 1,
+        "ok": true,
+        "result": {
+          "status": 200,
+          "headers": {
+            "set-cookie": "a=b"
+          },
+          "body": {
+            "$arrayBuffer": ""
+          }
+        }
+      }
+    },
+    {
+      "name": "reply with a string body",
+      "why": "a call answer's body is an ArrayBuffer",
+      "message": {
+        "type": "reply",
+        "id": 1,
+        "ok": true,
+        "result": {
+          "status": 200,
+          "headers": {},
+          "body": "text"
+        }
+      }
+    },
+    {
+      "name": "resize with a fractional height",
+      "why": "height is an integer",
+      "message": {
+        "type": "resize",
+        "height": 10.5
+      }
+    },
+    {
+      "name": "emit without payload",
+      "why": "emit carries event and payload",
+      "message": {
+        "type": "emit",
+        "event": "selected"
+      }
+    },
+    {
+      "name": "emit with a bad event name",
+      "why": "an event name is a contract event name",
+      "message": {
+        "type": "emit",
+        "event": "on-selected",
+        "payload": null
+      }
+    },
+    {
+      "name": "navigate with a URL",
+      "why": "navigate names a route, never a URL (C16)",
+      "message": {
+        "type": "navigate",
+        "id": 1,
+        "url": "/acme/setup",
+        "params": {}
+      }
+    },
+    {
+      "name": "navigate with a non-string param",
+      "why": "params are strings",
+      "message": {
+        "type": "navigate",
+        "id": 1,
+        "route": "acc-example.report",
+        "params": {
+          "n": 1
+        }
+      }
+    },
+    {
+      "name": "navigate with too many params",
+      "why": "at most 16 params",
+      "message": {
+        "type": "navigate",
+        "id": 1,
+        "route": "acc-example.report",
+        "params": {
+          "p0": "x",
+          "p1": "x",
+          "p2": "x",
+          "p3": "x",
+          "p4": "x",
+          "p5": "x",
+          "p6": "x",
+          "p7": "x",
+          "p8": "x",
+          "p9": "x",
+          "p10": "x",
+          "p11": "x",
+          "p12": "x",
+          "p13": "x",
+          "p14": "x",
+          "p15": "x",
+          "p16": "x"
+        }
+      }
+    },
+    {
+      "name": "navigate with a long param",
+      "why": "a param is at most 256 characters",
+      "message": {
+        "type": "navigate",
+        "id": 1,
+        "route": "acc-example.report",
+        "params": {
+          "p": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      }
+    },
+    {
+      "name": "call without an id",
+      "why": "a call has an id",
+      "message": {
+        "type": "call",
+        "method": "GET",
+        "path": "/series",
+        "query": [],
+        "headers": {}
+      }
+    },
+    {
+      "name": "call with OPTIONS",
+      "why": "method is one of six",
+      "message": {
+        "type": "call",
+        "id": 1,
+        "method": "OPTIONS",
+        "path": "/series",
+        "query": [],
+        "headers": {}
+      }
+    },
+    {
+      "name": "call with a lowercase method",
+      "why": "method is upper case",
+      "message": {
+        "type": "call",
+        "id": 1,
+        "method": "get",
+        "path": "/series",
+        "query": [],
+        "headers": {}
+      }
+    },
+    {
+      "name": "call with a path too long",
+      "why": "path is at most 1024 characters",
+      "message": {
+        "type": "call",
+        "id": 1,
+        "method": "GET",
+        "path": "/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "query": [],
+        "headers": {}
+      }
+    },
+    {
+      "name": "call with an empty path",
+      "why": "path has at least one character",
+      "message": {
+        "type": "call",
+        "id": 1,
+        "method": "GET",
+        "path": "",
+        "query": [],
+        "headers": {}
+      }
+    },
+    {
+      "name": "call with an absolute url",
+      "why": "the frame never names a URL (C16); an absolute URL is no string member it may set",
+      "message": {
+        "type": "call",
+        "id": 1,
+        "method": "GET",
+        "path": "/series",
+        "query": [],
+        "headers": {},
+        "url": "https://evil.example/"
+      }
+    },
+    {
+      "name": "call with a module id",
+      "why": "the host takes the module id from the ref, never the frame",
+      "message": {
+        "type": "call",
+        "id": 1,
+        "method": "GET",
+        "path": "/series",
+        "query": [],
+        "headers": {},
+        "moduleId": "other-module"
+      }
+    },
+    {
+      "name": "call with an authorization header",
+      "why": "only content-type, accept and idempotency-key",
+      "message": {
+        "type": "call",
+        "id": 1,
+        "method": "GET",
+        "path": "/series",
+        "query": [],
+        "headers": {
+          "authorization": "Bearer x"
+        }
+      }
+    },
+    {
+      "name": "call with a cookie header",
+      "why": "only content-type, accept and idempotency-key",
+      "message": {
+        "type": "call",
+        "id": 1,
+        "method": "GET",
+        "path": "/series",
+        "query": [],
+        "headers": {
+          "cookie": "a=b"
+        }
+      }
+    },
+    {
+      "name": "call with a Kn header",
+      "why": "only content-type, accept and idempotency-key",
+      "message": {
+        "type": "call",
+        "id": 1,
+        "method": "GET",
+        "path": "/series",
+        "query": [],
+        "headers": {
+          "kn-assertion": "x"
+        }
+      }
+    },
+    {
+      "name": "call with if-match",
+      "why": "p4/06 drops it; not a bridge request header",
+      "message": {
+        "type": "call",
+        "id": 1,
+        "method": "GET",
+        "path": "/series",
+        "query": [],
+        "headers": {
+          "if-match": "\"x\""
+        }
+      }
+    },
+    {
+      "name": "call with a GET body",
+      "why": "body only with POST, PUT, PATCH and DELETE",
+      "message": {
+        "type": "call",
+        "id": 1,
+        "method": "GET",
+        "path": "/series",
+        "query": [],
+        "headers": {},
+        "body": "x"
+      }
+    },
+    {
+      "name": "call with a HEAD body",
+      "why": "body only with POST, PUT, PATCH and DELETE",
+      "message": {
+        "type": "call",
+        "id": 1,
+        "method": "HEAD",
+        "path": "/series",
+        "query": [],
+        "headers": {},
+        "body": ""
+      }
+    },
+    {
+      "name": "call with a query object",
+      "why": "query is a list of [name, value] pairs",
+      "message": {
+        "type": "call",
+        "id": 1,
+        "method": "GET",
+        "path": "/series",
+        "query": {
+          "a": "b"
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "call with a query triple",
+      "why": "each pair has exactly two strings",
+      "message": {
+        "type": "call",
+        "id": 1,
+        "method": "GET",
+        "path": "/series",
+        "query": [["a", "b", "c"]],
+        "headers": {}
+      }
+    },
+    {
+      "name": "call with a numeric query value",
+      "why": "pairs are strings",
+      "message": {
+        "type": "call",
+        "id": 1,
+        "method": "GET",
+        "path": "/series",
+        "query": [["a", 1]],
+        "headers": {}
+      }
+    },
+    {
+      "name": "call with too many query pairs",
+      "why": "at most 64 pairs",
+      "message": {
+        "type": "call",
+        "id": 1,
+        "method": "GET",
+        "path": "/series",
+        "query": [
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"],
+          ["a", "b"]
+        ],
+        "headers": {}
+      }
+    },
+    {
+      "name": "call with a numeric body",
+      "why": "body is a string or an ArrayBuffer",
+      "message": {
+        "type": "call",
+        "id": 1,
+        "method": "POST",
+        "path": "/series",
+        "query": [],
+        "headers": {},
+        "body": 5
+      }
+    },
+    {
+      "name": "cancel without id",
+      "why": "cancel names the call",
+      "message": {
+        "type": "cancel"
+      }
+    }
+  ]
+}

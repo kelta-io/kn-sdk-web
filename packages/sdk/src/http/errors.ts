@@ -2,13 +2,15 @@
  * The one error type of the HTTP client (spec p1/11 → Errors). Every failure the client reports
  * is an `ApiError`: an HTTP answer outside 2xx (`http`), the request timeout (`timeout`), a
  * failed fetch (`network`), or a destination the client refused before any fetch (`refused`, a
- * defect in the caller). A caller's own abort is not an `ApiError`: its `AbortError` passes
- * through unchanged.
+ * defect in the caller). `moduleRoute` (kn-dev spec p4/14 C15) adds three: no session to send
+ * with (`session-ended`: signed out, or the refresh before sending failed; nothing was sent), an
+ * answer body over the caller's limit (`too-large`) and a stream answer (`unsupported`), each
+ * aborted. A caller's own abort is not an `ApiError`: its `AbortError` passes through unchanged.
  */
 
 import type { ErrorDocumentError } from '../protocol.ts';
 
-export type ApiErrorKind = 'http' | 'timeout' | 'network' | 'refused';
+export type ApiErrorKind = 'http' | 'timeout' | 'network' | 'refused' | 'session-ended' | 'too-large' | 'unsupported';
 
 /**
  * One JSON:API error object (spec p1/08 → Error envelope contract; spec p2/40 rule 7). `source`
@@ -69,6 +71,12 @@ function describe(kind: ApiErrorKind, status: number | null, code: string | null
       return 'The request could not reach the server';
     case 'refused':
       return detail ?? 'The client refused this destination';
+    case 'session-ended':
+      return 'There is no session to send the request with';
+    case 'too-large':
+      return 'The answer is larger than the limit';
+    case 'unsupported':
+      return 'The answer is a stream';
     case 'http':
       return [status, code, detail].filter((part) => part !== null).join(' ');
   }
@@ -114,7 +122,10 @@ export function classifyError(error: unknown): ErrorClass {
   if (error.kind === 'timeout' || error.kind === 'network') {
     return 'busy';
   }
-  if (error.kind === 'refused') {
+  if (error.kind === 'session-ended') {
+    return 'unauthorized';
+  }
+  if (error.kind !== 'http') {
     return 'other';
   }
   switch (error.status) {

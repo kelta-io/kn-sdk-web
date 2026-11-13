@@ -2,9 +2,9 @@
   "collection": "job-types",
   "records": [
     {
-      "key": "notify.email-log.retention",
+      "key": "kn-notify.email-log.retention",
       "displayName": "Email log retention",
-      "description": "Deletes sent and failed messages older than notify.log-retention.max-age-days; queued and sending messages stay. Dry-run counts only (notify.log-retention.dry-run). Runs in kn-notify through the module job port (kn-dev spec p3/04 C14, C15).",
+      "description": "Deletes sent and failed messages older than notify.log-retention.max-age-days; queued and sending messages stay. Dry-run counts only (notify.log-retention.dry-run). Runs in kn-notify as its native job `email-log.retention` (kn-dev spec p3/04 C14, p4/07).",
       "owner": "module:kn-notify",
       "scopes": [
         "tenant"

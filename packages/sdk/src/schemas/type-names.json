@@ -51,6 +51,7 @@
   "https://schemas.kelta.io/kn-protocol/schemas/ui/list-view-modes.v1.schema.json": "ListViewModes",
   "https://schemas.kelta.io/kn-protocol/schemas/ui/list-view-sort.v1.schema.json": "ListViewSort",
   "https://schemas.kelta.io/kn-protocol/schemas/ui/shell-config.v1.schema.json": "ShellConfig",
+  "https://schemas.kelta.io/kn-protocol/schemas/ui/ui-bridge.v1.schema.json": "UiBridgeMessage",
   "https://schemas.kelta.io/kn-protocol/schemas/ui/ui-bundle-manifest.v1.schema.json": "UiBundleManifest",
   "https://schemas.kelta.io/kn-protocol/schemas/ui/ui-manifest.v1.schema.json": "UiManifest",
   "https://schemas.kelta.io/kn-protocol/schemas/ui/ui-menu-items.v1.schema.json": "UiMenuItems",

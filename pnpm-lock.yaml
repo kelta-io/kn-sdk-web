@@ -177,6 +177,9 @@ importers:
       react:
         specifier: ^19.2.0
         version: 19.2.9
+      react-dom:
+        specifier: ^19.2.0
+        version: 19.2.9(react@19.2.9)
     devDependencies:
       '@kn/blocks':
         specifier: workspace:*

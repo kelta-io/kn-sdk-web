@@ -1,0 +1,552 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.kelta.io/kn-protocol/schemas/ui/ui-bridge.v1.schema.json",
+  "title": "UI bridge v1 (ui-bridge.v1)",
+  "description": "The message bridge between the shell and one isolated module frame (kn-dev spec p4/14 C13–C16, Annex B). A frame is an `<iframe sandbox=\"allow-scripts\">` on the isolated origin, so its origin is opaque. The handshake is two window messages (`$defs/handshake`): the frame posts `hello` to `parent`, the host answers `connect` with one `MessageChannel` port, once per frame element. From then on every message is a structured-clone plain object on that port (`$defs/portMessage`): host to frame `init` (first), `props`, `context`, `reply`; frame to host `resize`, `emit`, `navigate`, `call`, `cancel`. Each port message is validated against this schema and its limits; an invalid one with an `id` gets a `reply` with `BRIDGE_INVALID`, one without is dropped. No message carries a token, a cookie, a `Kn-*` header, the person's or the tenant's id, a setting, a record or the page's URL (C16). Limits (protocol constants, also `$defs/limits`): handshake timeout 10000 ms from the frame's first `load` when no `hello` came yet; `hello` repeated every 100 ms until a port; 32 frames per page; `resize` 30 a second and `emit` 20 a second per frame, the rest dropped; `navigate` needs activation (the frame element focused, one per focus); a port message, its `body` excluded, at most 262144 bytes as JSON; `call.body` at most 1048576 bytes; an answer's body at most 4194304 bytes; 4 calls in flight per frame; `emit.payload` at most 65536 bytes as JSON; `resize.height` clamped to 0–8192; `call.query` at most 64 pairs and 2048 bytes in all; `navigate.params` at most 16 entries of 256 characters; `call.path` at most 1024 characters, whose grammar is the host's check (`BRIDGE_NOT_ALLOWED`). `schemas/ui/ui-bridge-vectors.json` holds valid and invalid messages.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/handshake"
+    },
+    {
+      "$ref": "#/$defs/portMessage"
+    }
+  ],
+  "$defs": {
+    "hello": {
+      "type": "object",
+      "required": ["kn", "type", "protocol"],
+      "additionalProperties": false,
+      "properties": {
+        "kn": {
+          "const": "bridge"
+        },
+        "type": {
+          "const": "hello"
+        },
+        "protocol": {
+          "const": 1
+        }
+      },
+      "description": "Window message, frame to `parent`, target origin `\"*\"`. Posted when the frame's entry runs and again every `helloRepeatMs` until the frame takes a port. The host takes it only when `event.source` is the frame element's `contentWindow`, `event.origin` is `\"null\"`, the element has seen fewer than two `load` events and no port was posted yet; every later `hello` is ignored."
+    },
+    "connect": {
+      "type": "object",
+      "required": ["kn", "type", "protocol"],
+      "additionalProperties": false,
+      "properties": {
+        "kn": {
+          "const": "bridge"
+        },
+        "type": {
+          "const": "connect"
+        },
+        "protocol": {
+          "const": 1
+        }
+      },
+      "description": "Window message, host to the frame's `contentWindow`, target origin `\"*\"`, transferring exactly one `MessagePort` (`port2`). Posted once per frame element. The frame side takes it only when `event.source === window.parent`, the data is exactly this shape, `event.ports` holds exactly one port, and it has taken no port before; every later `connect` is ignored."
+    },
+    "handshake": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/hello"
+        },
+        {
+          "$ref": "#/$defs/connect"
+        }
+      ],
+      "description": "The two window messages. Every other window message is ignored by both sides."
+    },
+    "id": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647,
+      "description": "A request id, unique among the frame's open requests."
+    },
+    "componentKey": {
+      "type": "string",
+      "maxLength": 100,
+      "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$"
+    },
+    "buffer": {
+      "type": "object",
+      "maxProperties": 0,
+      "description": "An `ArrayBuffer` (structured clone). JSON Schema has no type for it: a validator sees an object with no own properties, so each end also checks `instanceof ArrayBuffer`. kn-protocol's vectors write one as `{\"$arrayBuffer\": \"<base64>\"}`, which a test turns into an `ArrayBuffer` before validating."
+    },
+    "theme": {
+      "type": "object",
+      "required": ["colorScheme", "tokens"],
+      "additionalProperties": false,
+      "properties": {
+        "colorScheme": {
+          "enum": ["light", "dark"]
+        },
+        "tokens": {
+          "type": "object",
+          "maxProperties": 500,
+          "propertyNames": {
+            "maxLength": 100,
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "description": "The value of each `@kn/ui` design token, by token name. The frame side applies them as CSS custom properties on the frame's root."
+        }
+      },
+      "description": "The shell's theme as the frame needs it."
+    },
+    "locale": {
+      "$ref": "ui-message-catalog.v1.schema.json#/$defs/locale"
+    },
+    "direction": {
+      "enum": ["ltr", "rtl"]
+    },
+    "messages": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "ui-message-catalog.v1.schema.json#/$defs/key"
+      },
+      "additionalProperties": {
+        "$ref": "ui-message-catalog.v1.schema.json#/$defs/text"
+      },
+      "description": "The tenant's `ui-messages` under `module.<moduleId>.` for the locale (kn-dev spec p4/08 C13): the module's own copy, nothing else."
+    },
+    "props": {
+      "type": "object",
+      "description": "The node's props, resolved and checked against the component's contract (kn-dev spec p2/29)."
+    },
+    "init": {
+      "type": "object",
+      "required": ["type", "key", "testId", "props", "theme", "locale", "direction", "messages"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "init"
+        },
+        "key": {
+          "$ref": "#/$defs/componentKey"
+        },
+        "testId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The node's test id root, for the component's own `data-testid`s."
+        },
+        "props": {
+          "$ref": "#/$defs/props"
+        },
+        "theme": {
+          "$ref": "#/$defs/theme"
+        },
+        "locale": {
+          "$ref": "#/$defs/locale"
+        },
+        "direction": {
+          "$ref": "#/$defs/direction"
+        },
+        "messages": {
+          "$ref": "#/$defs/messages"
+        }
+      },
+      "description": "Port message, host to frame: the first message on the port, sent right after `connect`."
+    },
+    "propsMessage": {
+      "type": "object",
+      "required": ["type", "props"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "props"
+        },
+        "props": {
+          "$ref": "#/$defs/props"
+        }
+      },
+      "description": "Port message, host to frame: the node's props changed."
+    },
+    "context": {
+      "type": "object",
+      "required": ["type", "theme", "locale", "direction", "messages"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "context"
+        },
+        "theme": {
+          "$ref": "#/$defs/theme"
+        },
+        "locale": {
+          "$ref": "#/$defs/locale"
+        },
+        "direction": {
+          "$ref": "#/$defs/direction"
+        },
+        "messages": {
+          "$ref": "#/$defs/messages"
+        }
+      },
+      "description": "Port message, host to frame: the theme, the locale or the messages changed."
+    },
+    "replyCode": {
+      "enum": [
+        "BRIDGE_INVALID",
+        "BRIDGE_NOT_ALLOWED",
+        "BRIDGE_BUSY",
+        "BRIDGE_TOO_LARGE",
+        "BRIDGE_UNSUPPORTED",
+        "ROUTE_UNKNOWN",
+        "SESSION_ENDED",
+        "NETWORK"
+      ],
+      "description": "Why a request failed (errors.yaml `protocolCodes`): `BRIDGE_INVALID` a message off this schema or its limits; `BRIDGE_NOT_ALLOWED` a path, route, event or header outside the module's reach, or a `navigate` without activation; `BRIDGE_BUSY` more calls in flight than `callsInFlight`; `BRIDGE_TOO_LARGE` an answer body past `answerBodyBytes`; `BRIDGE_UNSUPPORTED` an `sse` answer; `ROUTE_UNKNOWN` no such route name; `SESSION_ENDED` no session to send with (never for a module's `401`, which is a `status`); `NETWORK` the fetch failed. These are protocol codes, not HTTP errors."
+    },
+    "callResult": {
+      "type": "object",
+      "required": ["status", "headers", "body"],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 599,
+          "description": "The status the module route answered, a `401` included."
+        },
+        "headers": {
+          "type": "object",
+          "propertyNames": {
+            "enum": ["content-type", "content-disposition", "content-language", "retry-after"]
+          },
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 1024
+          },
+          "description": "Only these four answer headers reach the frame."
+        },
+        "body": {
+          "$ref": "#/$defs/buffer"
+        }
+      },
+      "description": "A `call`'s answer."
+    },
+    "navigateResult": {
+      "type": "object",
+      "maxProperties": 0,
+      "description": "A `navigate`'s answer: `{}`."
+    },
+    "reply": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["type", "id", "ok", "result"],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "reply"
+            },
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "ok": {
+              "const": true
+            },
+            "result": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/navigateResult"
+                },
+                {
+                  "$ref": "#/$defs/callResult"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "id", "ok", "error"],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "reply"
+            },
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "ok": {
+              "const": false
+            },
+            "error": {
+              "type": "object",
+              "required": ["code", "detail"],
+              "additionalProperties": false,
+              "properties": {
+                "code": {
+                  "$ref": "#/$defs/replyCode"
+                },
+                "detail": {
+                  "type": "string",
+                  "maxLength": 500,
+                  "description": "Plain text for the module author's console; never a value of the request or of the person."
+                }
+              }
+            }
+          }
+        }
+      ],
+      "description": "Port message, host to frame: the one answer to a request with an `id` (`navigate`, `call`, or an invalid message that had one). A cancelled call gets none."
+    },
+    "resize": {
+      "type": "object",
+      "required": ["type", "height"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "resize"
+        },
+        "height": {
+          "type": "integer",
+          "description": "The frame's content height in CSS pixels; the host clamps it to 0–`resizeHeightMax` and drops resizes past `resizePerSecond`."
+        }
+      },
+      "description": "Port message, frame to host."
+    },
+    "emit": {
+      "type": "object",
+      "required": ["type", "event", "payload"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "emit"
+        },
+        "event": {
+          "type": "string",
+          "maxLength": 100,
+          "pattern": "^[a-z][a-zA-Z0-9]*$",
+          "description": "An event name the component's contract declares; another is `BRIDGE_NOT_ALLOWED`."
+        },
+        "payload": {
+          "description": "Any JSON value, at most `emitPayloadBytes` as JSON. Handed to the node's `on` handler as data."
+        }
+      },
+      "description": "Port message, frame to host. Past `emitPerSecond` the rest are dropped and counted."
+    },
+    "navigate": {
+      "type": "object",
+      "required": ["type", "id", "route", "params"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "navigate"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "route": {
+          "type": "string",
+          "maxLength": 100,
+          "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+          "description": "A `ui-routes` name. Checked in order: outside `<moduleId>.` is `BRIDGE_NOT_ALLOWED`, not in the tenant's route table `ROUTE_UNKNOWN`, without activation `BRIDGE_NOT_ALLOWED`."
+        },
+        "params": {
+          "type": "object",
+          "maxProperties": 16,
+          "propertyNames": {
+            "maxLength": 100,
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 256
+          }
+        }
+      },
+      "description": "Port message, frame to host: open one of the module's own pages, as a link of the shell would."
+    },
+    "call": {
+      "allOf": [
+        {
+          "type": "object",
+          "required": ["type", "id", "method", "path", "query", "headers"],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "call"
+            },
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "method": {
+              "enum": ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"]
+            },
+            "path": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024,
+              "description": "Relative to the module's route prefix `/{slug}/modules/{moduleId}`. The host checks its grammar before any request (`BRIDGE_NOT_ALLOWED`): one `/`, or one or more `/`-led segments of one or more RFC 3986 `pchar` (unreserved, sub-delims, `:`, `@`, or `%` and two hex digits); no segment `.` or `..`; no `%2F`, `%2f`, `%5C`, `%5c`, `%2E` or `%2e`; so no empty segment, `?`, `#` or `\\`. The schema types only the bound."
+            },
+            "query": {
+              "type": "array",
+              "maxItems": 64,
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "One `[name, value]` pair."
+              },
+              "description": "`[name, value]` pairs, in order; at most `callQueryPairs` pairs and `callQueryBytes` bytes in all. The host appends each as `encodeURIComponent(name)=encodeURIComponent(value)`, joined by `&`."
+            },
+            "headers": {
+              "type": "object",
+              "propertyNames": {
+                "enum": ["content-type", "accept", "idempotency-key"]
+              },
+              "additionalProperties": {
+                "type": "string",
+                "maxLength": 1024
+              },
+              "description": "Only these three request headers; another name is off the schema."
+            },
+            "body": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "$ref": "#/$defs/buffer"
+                }
+              ],
+              "description": "A string or an `ArrayBuffer`, at most `callBodyBytes`; only with `POST`, `PUT`, `PATCH` and `DELETE`."
+            }
+          }
+        }
+      ],
+      "if": {
+        "required": ["method"],
+        "properties": {
+          "method": {
+            "enum": ["GET", "HEAD"]
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": ["body"]
+        }
+      },
+      "description": "Port message, frame to host: call one of the module's own routes as the person using the page. The host builds the URL itself with the ref's module id; the frame never names a module, an origin or a full URL."
+    },
+    "cancel": {
+      "type": "object",
+      "required": ["type", "id"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "cancel"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "description": "Port message, frame to host: abort the open `call` whose `id` this is. The host aborts its request; neither the cancel nor the cancelled call gets a `reply`. An `id` that names no open call is ignored."
+    },
+    "hostMessage": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/init"
+        },
+        {
+          "$ref": "#/$defs/propsMessage"
+        },
+        {
+          "$ref": "#/$defs/context"
+        },
+        {
+          "$ref": "#/$defs/reply"
+        }
+      ],
+      "description": "A port message the host sends."
+    },
+    "frameMessage": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/resize"
+        },
+        {
+          "$ref": "#/$defs/emit"
+        },
+        {
+          "$ref": "#/$defs/navigate"
+        },
+        {
+          "$ref": "#/$defs/call"
+        },
+        {
+          "$ref": "#/$defs/cancel"
+        }
+      ],
+      "description": "A port message the frame sends. Any other `type` is `BRIDGE_INVALID`: a capability exists only when a message for it does (kn-dev spec p4/14 C16)."
+    },
+    "portMessage": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/hostMessage"
+        },
+        {
+          "$ref": "#/$defs/frameMessage"
+        }
+      ]
+    },
+    "limits": {
+      "const": {
+        "handshakeTimeoutMs": 10000,
+        "helloRepeatMs": 100,
+        "framesPerPage": 32,
+        "resizePerSecond": 30,
+        "emitPerSecond": 20,
+        "messageBytes": 262144,
+        "callBodyBytes": 1048576,
+        "answerBodyBytes": 4194304,
+        "callsInFlight": 4,
+        "emitPayloadBytes": 65536,
+        "resizeHeightMax": 8192,
+        "callQueryPairs": 64,
+        "callQueryBytes": 2048,
+        "navigateParams": 16,
+        "navigateParamLength": 256,
+        "callPathLength": 1024
+      },
+      "description": "The protocol's limits, as data (kn-dev spec p4/14 Annex B → Limits); both ends must agree, so they are constants of v1, never settings. `messageBytes` is a port message as JSON, its `body` excluded; `resizeHeightMax` is the clamp of `resize.height` (from 0); `navigate` needs activation, one per focus of the frame element."
+    }
+  },
+  "examples": [
+    {
+      "kn": "bridge",
+      "type": "hello",
+      "protocol": 1
+    },
+    {
+      "type": "call",
+      "id": 1,
+      "method": "GET",
+      "path": "/series",
+      "query": [["from", "2026-01-01"]],
+      "headers": {
+        "accept": "application/json"
+      }
+    },
+    {
+      "type": "reply",
+      "id": 1,
+      "ok": false,
+      "error": {
+        "code": "BRIDGE_NOT_ALLOWED",
+        "detail": "The path is outside the module's routes"
+      }
+    }
+  ]
+}

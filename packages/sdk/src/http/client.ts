@@ -17,9 +17,13 @@
  *   `401` is decided before any effect, spec p1/08 request contract); a `401` that survives calls
  *   `session.unauthorized()`. Before a session exists there is no `401` handler at all (boot
  *   shows `bootstrap-error`, never sign-in).
+ * - `moduleRoute` (kn-dev spec p4/14 C15, `moduleRoute.ts`) is the one call outside `/api/`: a
+ *   module's own routes under `/{slug}/modules/<moduleId>`, with the same token and timeout and
+ *   none of the `401` handling above.
  */
 import { apiUrl, type Destination, linkUrl, type QueryParams, SLUG_PATTERN, validatedOrigin } from './destination.ts';
 import { ApiError, type ApiErrorObject } from './errors.ts';
+import { type ModuleRouteRequest, type ModuleRouteResponse, sendModuleRoute } from './moduleRoute.ts';
 import { MAX_READ_RETRIES, parseRetryAfter, retryWait } from './retry.ts';
 
 export interface ApiSession {
@@ -47,6 +51,8 @@ export interface ApiClientOptions {
   fetch?: typeof fetch;
   sleep?: (ms: number, signal?: AbortSignal) => Promise<void>;
   random?: () => number;
+  /** Epoch milliseconds, for `moduleRoute`'s token expiry check; default `Date.now`. */
+  now?: () => number;
 }
 
 export interface RequestOptions {
@@ -78,6 +84,11 @@ export interface ApiClient {
   post<T>(path: ApiPath, body: unknown, options?: WriteOptions): Promise<ApiResponse<T>>;
   patch<T>(path: ApiPath, body: unknown, options?: WriteOptions): Promise<ApiResponse<T>>;
   delete<T>(path: ApiPath, options?: WriteOptions): Promise<ApiResponse<T>>;
+  /**
+   * A call to a module's own route (kn-dev spec p4/14 C15): only `/{slug}/modules/<moduleId>`
+   * and below, any status returned as answered, no `401` handling, no retry.
+   */
+  moduleRoute(request: ModuleRouteRequest): Promise<ModuleRouteResponse>;
 }
 
 export const JSON_API = 'application/vnd.api+json';
@@ -341,6 +352,12 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     },
     async delete<T>(path: ApiPath, writeOptions?: WriteOptions) {
       return write<T>('DELETE', path, undefined, writeOptions);
+    },
+    async moduleRoute(request: ModuleRouteRequest) {
+      return sendModuleRoute(
+        { destination, fetch: fetchFn, timeoutMs: options.timeoutMs, session, now: options.now ?? Date.now },
+        request,
+      );
     },
   };
 }

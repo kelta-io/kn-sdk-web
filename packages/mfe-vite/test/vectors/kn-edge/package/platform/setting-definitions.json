@@ -600,7 +600,7 @@
     {
       "key": "edge.response-headers",
       "label": "Response-header profiles",
-      "description": "Profile name to header name to value. A route names its profile; the edge sets every header of it on every response, replacing the upstream's. A value may contain {issuerOrigin} (the issuer's origin), {scriptHashes} (the hashes of the inline scripts the upstream names in its Kn-Script-Hashes response header, spec p2/09a; empty when it names none) and {imageOrigins} (edge.image-origins, space-separated, spec p2/05; empty when it lists none). The `module` profile (kn-dev spec p4/06 C11) is the one every module route answers under: a sandboxed, non-sniffed, uncached answer that cannot run script as the platform's origin, be framed or be read from another site; a stored value without it falls back to `api`, whose policy has no sandbox, so add it. Set-Cookie, Content-Type, Content-Length, Transfer-Encoding, Location, Kn-* and Access-Control-* are refused.",
+      "description": "Profile name to header name to value. A route names its profile; the edge sets every header of it on every response, replacing the upstream's. A value may contain {issuerOrigin} (the issuer's origin), {scriptHashes} (the hashes of the inline scripts the upstream names in its Kn-Script-Hashes response header, spec p2/09a; empty when it names none), {imageOrigins} (edge.image-origins, space-separated, spec p2/05; empty when it lists none) and {isolatedUiOrigin} (the origin of edge.isolated-ui.origin, kn-dev spec p4/14 C8; 'none' while isolated UI is off, so a directive never falls open). The `module` profile (kn-dev spec p4/06 C11) is the one every module route answers under: a sandboxed, non-sniffed, uncached answer that cannot run script as the platform's origin, be framed or be read from another site; a stored value without it falls back to `api`, whose policy has no sandbox, so add it. The `isolated-ui` profile (kn-dev spec p4/14 C6) is the one the isolated host answers under: a sandboxed document with scripts only from its own origin and the hashes core names, and no network; while a stored value has no `isolated-ui` profile, isolated UI is off. The `shell` profile's `frame-src {isolatedUiOrigin}` (C8) admits frames from the isolated origin only; a customized `shell` profile without `frame-src` keeps falling back to `default-src`, and kn migrate warns. Set-Cookie, Content-Type, Content-Length, Transfer-Encoding, Location, Kn-* and Access-Control-* are refused.",
       "category": "edge",
       "schema": {
         "type": "object",
@@ -609,7 +609,7 @@
           "additionalProperties": {
             "type": "string",
             "maxLength": 4096,
-            "pattern": "^(?:[\\t\\x20-\\x7a\\x7c\\x7e]|\\{issuerOrigin\\}|\\{scriptHashes\\}|\\{imageOrigins\\})*$"
+            "pattern": "^(?:[\\t\\x20-\\x7a\\x7c\\x7e]|\\{issuerOrigin\\}|\\{scriptHashes\\}|\\{imageOrigins\\}|\\{isolatedUiOrigin\\})*$"
           }
         },
         "x-kn-check": "response-header-profiles"
@@ -639,6 +639,14 @@
           "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
           "Permissions-Policy": "camera=(), microphone=(), geolocation=()"
         },
+        "isolated-ui": {
+          "Content-Security-Policy": "sandbox allow-scripts; default-src 'none'; script-src 'self' {scriptHashes}; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'",
+          "X-Content-Type-Options": "nosniff",
+          "Referrer-Policy": "no-referrer",
+          "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), bluetooth=(), display-capture=(), clipboard-read=(), clipboard-write=()",
+          "Cross-Origin-Resource-Policy": "cross-origin",
+          "Strict-Transport-Security": "max-age=31536000; includeSubDomains"
+        },
         "module": {
           "Content-Security-Policy": "sandbox; default-src 'none'; frame-ancestors 'none'",
           "X-Content-Type-Options": "nosniff",
@@ -651,7 +659,7 @@
           "Pragma": "no-cache"
         },
         "shell": {
-          "Content-Security-Policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' {scriptHashes}; style-src 'self' 'unsafe-inline'; img-src 'self' data: {imageOrigins}; font-src 'self'; connect-src 'self' {issuerOrigin}; form-action 'self' {issuerOrigin}; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; require-trusted-types-for 'script'; trusted-types default",
+          "Content-Security-Policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' {scriptHashes}; style-src 'self' 'unsafe-inline'; img-src 'self' data: {imageOrigins}; font-src 'self'; connect-src 'self' {issuerOrigin}; frame-src {isolatedUiOrigin}; form-action 'self' {issuerOrigin}; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; require-trusted-types-for 'script'; trusted-types default",
           "X-Content-Type-Options": "nosniff",
           "X-Frame-Options": "DENY",
           "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
@@ -685,6 +693,23 @@
         "platform"
       ],
       "exposure": "platform"
+    },
+    {
+      "key": "edge.isolated-ui.origin",
+      "label": "Isolated module UI origin",
+      "description": "The origin that serves isolated module UI and nothing else (kn-dev spec p4/14 C2): a tenant-installed module's screens run in sandboxed frames loaded from it. An origin with no path: https://host[:port], or http:// on a loopback host only (localhost, *.localhost, 127.0.0.0/8, [::1]). Empty (the default) turns isolated UI off: the edge has no isolated host, {isolatedUiOrigin} fills with 'none', and a tenant version with a UI cannot be installed (MODULE_UI_ISOLATION_UNAVAILABLE). Isolated UI is also off while edge.response-headers has no isolated-ui profile. Core refuses a value whose origin is platform.public-base-url's or the issuer base's, or whose host is the issuer host (422 SETTING_INVALID, meta.reason ISOLATED_ORIGIN_SHARED), and the edge treats such a value as empty. Use a host under a registrable domain of its own, so a frame is another site; no cookie or session ever lives there. Every installed tenant module's UI code is public on it: anyone with its address can download it.",
+      "category": "edge",
+      "schema": {
+        "type": "string",
+        "maxLength": 300,
+        "pattern": "^(?:|https://[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*(?::[0-9]{1,5})?|http://(?:localhost|(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+localhost|127\\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])|\\[::1\\])(?::[0-9]{1,5})?)$"
+      },
+      "default": "",
+      "allowedScopes": [
+        "platform"
+      ],
+      "exposure": "platform",
+      "protected": true
     },
     {
       "key": "edge.revocation.max-stale-seconds",

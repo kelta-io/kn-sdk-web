@@ -143,7 +143,7 @@
     {
       "key": "notify.api.max-sends-per-hour",
       "label": "API sends per hour",
-      "description": "How many mails a tenant's users may send through the API in a rolling hour; 0 turns API sends off. A tenant may only lower it. System mail sent through notify.send and flow mail (notify.flows.max-sends-per-hour) are never counted.",
+      "description": "How many mails a tenant's users may send through the API in a rolling hour; 0 turns API sends off. A tenant may only lower it. System mail sent through the port kn-notify.send, flow mail (notify.flows.max-sends-per-hour) and module mail (notify.modules.max-sends-per-hour) are never counted.",
       "category": "notify",
       "schema": {
         "type": "integer",
@@ -163,6 +163,25 @@
       "key": "notify.flows.max-sends-per-hour",
       "label": "Flow mails per hour",
       "description": "How many mails a tenant's flows may queue with the email step in a rolling hour; 0 turns flow mail off. A step past it fails Notify.LimitExceeded and queues nothing; a replayed step is not counted. A tenant may only lower it. API sends and system mail are counted apart (kn-dev spec p3/10 C13).",
+      "category": "notify",
+      "schema": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 100000,
+        "x-kn-check": "at-most-inherited"
+      },
+      "default": 1000,
+      "allowedScopes": [
+        "platform",
+        "tier",
+        "tenant"
+      ],
+      "exposure": "admin"
+    },
+    {
+      "key": "notify.modules.max-sends-per-hour",
+      "label": "Module mails per hour",
+      "description": "How many mails a tenant's modules may queue through the port kn-notify.send in a rolling hour, every module that is not a system module together; 0 turns module mail off. A call past it answers Notify.LimitExceeded and queues nothing; a replayed call is not counted. A tenant may only lower it. API sends, flow mail and system mail are counted apart (kn-dev spec p4/07 C22).",
       "category": "notify",
       "schema": {
         "type": "integer",
@@ -342,7 +361,7 @@
     {
       "key": "notify.log-retention.max-age-days",
       "label": "Email log retention",
-      "description": "Sent and failed messages created longer ago than this are deleted by notify.email-log.retention; queued and sending messages stay (kn-dev spec p3/04 C14).",
+      "description": "Sent and failed messages created longer ago than this are deleted by kn-notify.email-log.retention; queued and sending messages stay (kn-dev spec p3/04 C14).",
       "category": "retention",
       "schema": {
         "type": "integer",
@@ -360,7 +379,7 @@
     {
       "key": "notify.log-retention.dry-run",
       "label": "Email log retention dry run",
-      "description": "notify.email-log.retention counts what it would delete and deletes nothing (kn-dev spec p3/04 C14).",
+      "description": "kn-notify.email-log.retention counts what it would delete and deletes nothing (kn-dev spec p3/04 C14).",
       "category": "retention",
       "schema": {
         "type": "boolean"

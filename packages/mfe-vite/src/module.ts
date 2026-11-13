@@ -6,13 +6,21 @@
 // package agree by construction, and kn-core's plan checks (spec p4/08 C15, U1–U10) agree with
 // this build's. With `check` (or `vite build -- --check`, or `KN_MODULE_CHECK=1`) it writes no
 // `componentsOut` and fails when the committed file differs from a fresh generation (M9).
+//
+// With `isolated: true` (kn-dev spec p4/14 C19) it builds an isolated bundle instead, one that
+// runs in a sandboxed frame behind `ui-bridge.v1` and shares nothing with the shell: every import
+// bundled, `shared: {}`, and one entry per expose that imports the components entry and calls
+// `serve` from `@kn/shell-api/isolated` (which also gives the entry's `registerComponent`). It
+// exposes blocks only and runs M1–M4, M7–M9 and I1–I5; M5 and M6 are inverted (no import may stay
+// outside the bundle, I4). I5 reads the package's `ui-views` and `ui-slot-assignments` records
+// beside `componentsOut`.
 import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve, sep } from 'node:path';
 import { Ajv2020 } from 'ajv/dist/2020.js';
 import { type Plugin, parseAst } from 'vite';
 import componentSchema from './component.v1.schema.json' with { type: 'json' };
 import configTypeSchema from './config-type-schema.v1.schema.json' with { type: 'json' };
-import { sharedImports } from './mfe.ts';
+import { entryName, sharedImports } from './mfe.ts';
 import surface from './module-surface.json' with { type: 'json' };
 import { caretRange, packageOf, SHARED_SPECIFIERS, sri } from './shared.ts';
 
@@ -33,6 +41,8 @@ export interface ModuleOptions {
   readonly root?: string;
   /** Check `componentsOut` instead of writing it (M9). */
   readonly check?: boolean;
+  /** Build an isolated bundle (spec p4/14 C19): it runs in a sandboxed frame and shares nothing. */
+  readonly isolated?: boolean;
 }
 
 export type ModuleExposeKind = 'block' | 'action';
@@ -54,7 +64,7 @@ export interface ModuleBundleManifest {
 
 type Json = Readonly<Record<string, unknown>>;
 
-/** A failed check: its number (`M1`…`M9`) and what is wrong. */
+/** A failed check: its number (`M1`…`M9`, `I1`…`I5`) and what is wrong. */
 export class ModuleCheckError extends Error {
   readonly check: string;
   constructor(check: string, message: string) {
@@ -78,6 +88,13 @@ const RESERVED_IDS = new Set(['kn', 'core', 'shell', 'tenant', 'label']);
 const MODULE_PLACEMENTS = new Set(['view', 'slot', 'record-action']);
 /** A chunk holding a descriptor (spec p2/09 C7, K7): the member, quoted or bare. */
 const PROPS_SCHEMA = /(^|[^A-Za-z0-9_$])["'`]?propsSchema["'`]?\s*:/;
+/** Where `registerComponent` comes from: the shell's surface, or the isolated frame side. */
+const SHELL_API = '@kn/shell-api';
+const ISOLATED_API = '@kn/shell-api/isolated';
+/** The view bindings an isolated block's packaged placement may not hold (spec p4/14 I5). */
+const DATA_BINDINGS = ['$source', '$state', '$route', '$formula'] as const;
+/** The directory, under the module's root, of the isolated entries; no file is written there. */
+const ISOLATED_ENTRIES = '.kn-isolated';
 
 const isObject = (value: unknown): value is Json =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -115,17 +132,23 @@ export function canonicalPretty(value: unknown): string {
  * M1, M2: the registrations of a components entry's source. Every export is
  * `export const <name> = registerComponent('<literal key>', …)`, with `registerComponent` imported
  * from `@kn/shell-api`; type-only exports are allowed. Each key is under `<id>.`, matches the
- * component key grammar and is registered once.
+ * component key grammar and is registered once. An isolated bundle imports it from
+ * `@kn/shell-api/isolated` instead (`source`).
  */
-export function registrations(code: string, id: string, file = 'components entry'): Registration[] {
+export function registrations(
+  code: string,
+  id: string,
+  file = 'components entry',
+  source: string = SHELL_API,
+): Registration[] {
   const program = parseAst(code, { lang: 'ts' }) as unknown as { readonly body: readonly unknown[] };
   const locals = new Set<string>();
   for (const statement of program.body) {
     if (isNode(statement) && statement.type === 'ImportDeclaration' && statement.importKind !== 'type') {
-      const source = isNode(statement.source) ? statement.source.value : null;
+      const from = isNode(statement.source) ? statement.source.value : null;
       for (const specifier of Array.isArray(statement.specifiers) ? statement.specifiers : []) {
         if (
-          source === '@kn/shell-api' &&
+          from === source &&
           isNode(specifier) &&
           specifier.type === 'ImportSpecifier' &&
           specifier.importKind !== 'type' &&
@@ -184,7 +207,7 @@ export function registrations(code: string, id: string, file = 'components entry
       ) {
         fail(
           'M1',
-          `${file}: export ${typeof name === 'string' ? name : '?'} is not \`registerComponent('<literal key>', value)\` with registerComponent imported from @kn/shell-api`,
+          `${file}: export ${typeof name === 'string' ? name : '?'} is not \`registerComponent('<literal key>', value)\` with registerComponent imported from ${source}`,
         );
       }
       found.push({ key: (keyNode as Node).value as string, name: name as string });
@@ -250,11 +273,13 @@ export function exposeKind(descriptor: Json): ModuleExposeKind {
 /**
  * M3, M4: each registered key has exactly one descriptor and each descriptor one registration;
  * each descriptor validates against `component.v1` and follows spec p4/08 C14. Answers the
- * descriptors by key.
+ * descriptors by key. For an isolated bundle (spec p4/14 Annex D) an action is I1, a block with a
+ * `record-action` placement I2 and a block with slots I3.
  */
 export function checkDescriptors(
   registered: readonly Registration[],
   descriptors: readonly { readonly file: string; readonly descriptor: Json }[],
+  isolated = false,
 ): Map<string, Json> {
   const byKey = new Map<string, Json>();
   for (const { file, descriptor } of descriptors) {
@@ -290,6 +315,15 @@ export function checkDescriptors(
       fail('M4', `${key}: bundle is null`);
     }
     const placements = Array.isArray(descriptor.placements) ? descriptor.placements.map(String) : [];
+    if (isolated && placements.length === 1 && placements[0] === 'record-action') {
+      fail('I1', `${key}: an action (ISOLATED_KIND); an isolated bundle exposes blocks only`);
+    }
+    if (isolated && placements.includes('record-action')) {
+      fail('I2', `${key}: a record-action placement (ISOLATED_PLACEMENT); a frame cannot stand in a record page`);
+    }
+    if (isolated && Array.isArray(descriptor.slots) && descriptor.slots.length > 0) {
+      fail('I3', `${key}: slots (ISOLATED_SLOTS); a frame cannot hold the shell's children`);
+    }
     if (placements.length === 0 || placements.some((placement) => !MODULE_PLACEMENTS.has(placement))) {
       fail('M4', `${key}: placements are a non-empty subset of view, slot and record-action`);
     }
@@ -306,6 +340,130 @@ export function componentsRecords(descriptors: ReadonlyMap<string, Json>): strin
     collection: 'components',
     records: [...descriptors.keys()].sort(byCodePoint).map((key) => descriptors.get(key)),
   });
+}
+
+const pointerToken = (segment: string | number): string => String(segment).replace(/~/g, '~0').replace(/\//g, '~1');
+
+/** The JSON pointer of the first data binding (`$source`, `$state`, `$route`, `$formula`) in `value`. */
+function dataBinding(value: unknown, pointer: string): string | null {
+  if (Array.isArray(value)) {
+    for (const [index, item] of value.entries()) {
+      const found = dataBinding(item, `${pointer}/${index}`);
+      if (found !== null) {
+        return found;
+      }
+    }
+    return null;
+  }
+  if (isObject(value)) {
+    for (const binding of DATA_BINDINGS) {
+      if (Object.hasOwn(value, binding)) {
+        return `${pointer}/${pointerToken(binding)}`;
+      }
+    }
+    for (const [key, item] of Object.entries(value)) {
+      const found = dataBinding(item, `${pointer}/${pointerToken(key)}`);
+      if (found !== null) {
+        return found;
+      }
+    }
+  }
+  return null;
+}
+
+interface PlacementProblem {
+  readonly key: string;
+  readonly pointer: string;
+  readonly what: string;
+}
+
+/** The first node of `nodes` (and its slots) that places one of `blocks` with a data binding or a wired event. */
+function viewProblem(nodes: unknown, pointer: string, blocks: ReadonlySet<string>): PlacementProblem | null {
+  if (!Array.isArray(nodes)) {
+    return null;
+  }
+  for (const [index, node] of nodes.entries()) {
+    if (!isObject(node)) {
+      continue;
+    }
+    const at = `${pointer}/${index}`;
+    if (node.kind === 'component' && typeof node.type === 'string' && blocks.has(node.type)) {
+      const binding = dataBinding(node.props, `${at}/props`);
+      if (binding !== null) {
+        return { key: node.type, pointer: binding, what: 'binds data into its props' };
+      }
+      if (isObject(node.events)) {
+        for (const [event, actions] of Object.entries(node.events)) {
+          if (Array.isArray(actions) && actions.length > 0) {
+            return { key: node.type, pointer: `${at}/events/${pointerToken(event)}`, what: 'wires its events' };
+          }
+        }
+      }
+    }
+    if (isObject(node.slots)) {
+      for (const [slot, children] of Object.entries(node.slots)) {
+        const found = viewProblem(children, `${at}/slots/${pointerToken(slot)}`, blocks);
+        if (found !== null) {
+          return found;
+        }
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * I5 (spec p4/14 Annex D, `ISOLATED_BINDING`): a packaged `ui-views` or `ui-slot-assignments`
+ * row that places one of the module's own blocks gives its props only literals and `$message`,
+ * and wires none of its events, so the module author is never its own view author. Reads every
+ * `*.json` records file of `recordsDir` (spec p4/01 `records/<collection>.json`) of those two
+ * collections; a pointer is relative to the row.
+ */
+export function checkPackagedPlacements(recordsDir: string, blocks: ReadonlySet<string>): void {
+  if (!existsSync(recordsDir)) {
+    return;
+  }
+  for (const file of readdirSync(recordsDir)
+    .filter((name) => name.endsWith('.json'))
+    .sort(byCodePoint)) {
+    let document: unknown;
+    try {
+      document = JSON.parse(readFileSync(join(recordsDir, file), 'utf8'));
+    } catch {
+      continue;
+    }
+    if (!isObject(document) || !Array.isArray(document.records)) {
+      continue;
+    }
+    const collection = document.collection;
+    if (collection !== 'ui-views' && collection !== 'ui-slot-assignments') {
+      continue;
+    }
+    for (const row of document.records) {
+      if (!isObject(row)) {
+        continue;
+      }
+      let problem: PlacementProblem | null = null;
+      if (collection === 'ui-views') {
+        problem = isObject(row.definition) ? viewProblem(row.definition.nodes, '/definition/nodes', blocks) : null;
+      } else if (
+        isObject(row.target) &&
+        row.target.kind === 'component' &&
+        typeof row.target.ref === 'string' &&
+        blocks.has(row.target.ref)
+      ) {
+        const binding = dataBinding(row.target.params, '/target/params');
+        problem =
+          binding === null ? null : { key: row.target.ref, pointer: binding, what: 'binds data into its props' };
+      }
+      if (problem !== null) {
+        fail(
+          'I5',
+          `${problem.key}: the ${collection} row ${String(row.name)} ${problem.what} at ${problem.pointer} (ISOLATED_BINDING); a packaged placement of an isolated block holds only literals and $message`,
+        );
+      }
+    }
+  }
 }
 
 /** The directory each shared-list package resolves to from `root`, real paths (M6). */
@@ -346,8 +504,13 @@ export function knModule(options: ModuleOptions): Plugin {
       `knModule: ${options.id} is not a module id (the grammar, and not kn, core, shell, tenant or label)`,
     );
   }
-  const shared = new Set<string>(SHARED_SPECIFIERS);
+  const isolated = options.isolated === true;
+  // An isolated bundle shares nothing: every import is bundled (spec p4/14 I4).
+  const shared = new Set<string>(isolated ? [] : SHARED_SPECIFIERS);
   let root = '';
+  let entry = '';
+  /** Each isolated entry's virtual path (absolute: Vite resolves a lib entry from `root`). */
+  const virtualEntries = new Map<string, Registration>();
   let check = false;
   let registered: Registration[] = [];
   let descriptors = new Map<string, Json>();
@@ -358,9 +521,24 @@ export function knModule(options: ModuleOptions): Plugin {
     config(config, env) {
       root = resolve(options.root ?? config.root ?? process.cwd());
       check = options.check ?? (process.argv.includes('--check') || process.env.KN_MODULE_CHECK === '1');
-      const entry = resolve(root, options.components);
-      registered = registrations(readFileSync(entry, 'utf8'), options.id, options.components);
-      descriptors = checkDescriptors(registered, readDescriptors(resolve(root, options.descriptors)));
+      entry = resolve(root, options.components);
+      registered = registrations(
+        readFileSync(entry, 'utf8'),
+        options.id,
+        options.components,
+        isolated ? ISOLATED_API : SHELL_API,
+      );
+      descriptors = checkDescriptors(registered, readDescriptors(resolve(root, options.descriptors)), isolated);
+      virtualEntries.clear();
+      if (isolated) {
+        for (const registration of registered) {
+          virtualEntries.set(join(root, ISOLATED_ENTRIES, `${entryName(registration.key)}.js`), registration);
+        }
+        checkPackagedPlacements(
+          dirname(resolve(root, options.componentsOut)),
+          new Set(registered.map(({ key }) => key)),
+        );
+      }
       return {
         root,
         // A library build keeps `process.env.NODE_ENV` as written, and the browser has no `process`.
@@ -373,7 +551,13 @@ export function knModule(options: ModuleOptions): Plugin {
           sourcemap: false,
           assetsInlineLimit: 0,
           modulePreload: false,
-          lib: { entry: { components: entry }, formats: ['es'] },
+          lib: {
+            // Isolated: one entry per expose, which imports the components entry and calls `serve`.
+            entry: isolated
+              ? Object.fromEntries([...virtualEntries].map(([path, { key }]) => [entryName(key), path]))
+              : { components: entry },
+            formats: ['es'],
+          },
           rolldownOptions: {
             external: (id: string) => shared.has(id),
             output: {
@@ -384,6 +568,24 @@ export function knModule(options: ModuleOptions): Plugin {
         },
       };
     },
+    resolveId: {
+      order: 'pre',
+      handler(id) {
+        return virtualEntries.has(id) ? id : null;
+      },
+    },
+    load(id) {
+      const registration = virtualEntries.get(id);
+      if (registration === undefined) {
+        return null;
+      }
+      return [
+        `import { serve } from ${JSON.stringify(ISOLATED_API)};`,
+        `import { ${registration.name} } from ${JSON.stringify(entry)};`,
+        `serve(${registration.name});`,
+        '',
+      ].join('\n');
+    },
     generateBundle(_output, bundle) {
       const chunks = Object.values(bundle).filter((file) => file.type === 'chunk');
       for (const file of Object.values(bundle)) {
@@ -391,7 +593,7 @@ export function knModule(options: ModuleOptions): Plugin {
           this.error(`the bundle emits ${file.fileName}: a module bundle ships JavaScript only`);
         }
       }
-      const dirs = sharedPackageDirs(root);
+      const dirs = isolated ? new Map<string, string>() : sharedPackageDirs(root);
       const imported = new Map<string, Set<string>>();
       for (const chunk of chunks) {
         const { imports, problems } = sharedImports(chunk.code, shared);
@@ -403,6 +605,16 @@ export function knModule(options: ModuleOptions): Plugin {
         }
         if (PROPS_SCHEMA.test(chunk.code)) {
           fail('M8', `${chunk.fileName} holds "propsSchema": a descriptor is a data file, never imported by code`);
+        }
+        if (isolated) {
+          const outside = chunk.imports.filter((id) => bundle[id] === undefined).sort(byCodePoint);
+          if (outside.length > 0) {
+            fail(
+              'I4',
+              `${chunk.fileName} imports ${outside.join(', ')} (ISOLATED_SHARED); an isolated bundle shares nothing`,
+            );
+          }
+          continue;
         }
         for (const id of chunk.moduleIds) {
           const pkg = sharedPackageOf(id, dirs);
@@ -437,10 +649,6 @@ export function knModule(options: ModuleOptions): Plugin {
           },
         ]);
       }
-      const entry = chunks.find((chunk) => chunk.isEntry && chunk.name === 'components');
-      if (entry === undefined) {
-        return this.error('no entry chunk for the components entry');
-      }
       const byFile = new Map(chunks.map((chunk) => [chunk.fileName, chunk]));
       const closure = (fileName: string, seen = new Set<string>()): Set<string> => {
         for (const dep of byFile.get(fileName)?.imports ?? []) {
@@ -451,19 +659,38 @@ export function knModule(options: ModuleOptions): Plugin {
         }
         return seen;
       };
-      const imports = [...closure(entry.fileName)].sort(byCodePoint);
       const exposes: ModuleBundleManifest['exposes'] = {};
-      for (const { key, name } of registered) {
-        if (!entry.exports.includes(name)) {
-          fail('M1', `${entry.fileName} does not export ${name}`);
+      if (isolated) {
+        for (const { key, name } of registered) {
+          const own = chunks.find((chunk) => chunk.isEntry && chunk.name === entryName(key));
+          if (own === undefined) {
+            return this.error(`no entry chunk for ${key}`);
+          }
+          exposes[key] = {
+            kind: 'block',
+            file: own.fileName,
+            export: name,
+            imports: [...closure(own.fileName)].sort(byCodePoint),
+          };
         }
-        const descriptor = descriptors.get(key);
-        exposes[key] = {
-          kind: descriptor === undefined ? 'block' : exposeKind(descriptor),
-          file: entry.fileName,
-          export: name,
-          imports,
-        };
+      } else {
+        const components = chunks.find((chunk) => chunk.isEntry && chunk.name === 'components');
+        if (components === undefined) {
+          return this.error('no entry chunk for the components entry');
+        }
+        const imports = [...closure(components.fileName)].sort(byCodePoint);
+        for (const { key, name } of registered) {
+          if (!components.exports.includes(name)) {
+            fail('M1', `${components.fileName} does not export ${name}`);
+          }
+          const descriptor = descriptors.get(key);
+          exposes[key] = {
+            kind: descriptor === undefined ? 'block' : exposeKind(descriptor),
+            file: components.fileName,
+            export: name,
+            imports,
+          };
+        }
       }
       const manifest: ModuleBundleManifest = {
         name: options.id,
