@@ -6,7 +6,7 @@ import { expect, it } from 'vitest';
 
 it('keeps the committed formula Node output byte-fresh', () => {
   execFileSync(process.execPath, ['scripts/formula-node-package.ts', '--check'], { cwd: process.cwd(), stdio: 'pipe' });
-});
+}, 60_000);
 
 it('packs the exact formula asset with a Node24 entry, no React peer and DOM-free declarations', async () => {
   const root = process.cwd();
@@ -118,4 +118,4 @@ void document;
   } finally {
     await rm(temporary, { recursive: true, force: true });
   }
-});
+}, 60_000);

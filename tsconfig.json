@@ -20,5 +20,14 @@
     "noEmit": true,
     "types": ["vite/client", "node", "@testing-library/jest-dom/vitest"]
   },
-  "include": ["packages/*/src", "packages/*/test", "harness", "tests", ".ladle", "scripts", "*.ts"]
+  "include": [
+    "packages/*/src",
+    "packages/*/test",
+    "packages/extension/stub",
+    "harness",
+    "tests",
+    ".ladle",
+    "scripts",
+    "*.ts"
+  ]
 }
