@@ -1136,6 +1136,39 @@ describe('bindings', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('core.greeting for Ada');
   });
 
+  it("a module route button's label takes a $message (kn-dev spec p4/12 C16, C20)", async () => {
+    const { server } = scripted();
+    const subject = view({
+      nodes: [
+        component('subscribe', 'kn.module-route-button', {
+          props: {
+            module: 'acc-billing',
+            route: 'checkout-sessions',
+            label: { $message: 'module.acc-billing.subscribe' },
+            type: 'checkout-sessions',
+            body: { plan: { $route: 'id' } },
+          },
+        }),
+      ],
+    });
+    renderBlock(
+      <ViewRuntime
+        view={subject}
+        routeParams={{ id: 'p1' }}
+        principalKey="tenant:one"
+        message={(key) => (key === 'module.acc-billing.subscribe' ? 'Subscribe' : undefined)}
+      />,
+      {
+        server,
+        moduleRoutes: [
+          { module: 'acc-billing', key: 'checkout-sessions', path: '/checkout-sessions', methods: ['POST'] },
+        ],
+      },
+    );
+    await settled();
+    expect(screen.getByTestId('module-route-button')).toHaveTextContent('Subscribe');
+  });
+
   it('$route reads path and literal target parameters as strings', async () => {
     const { server } = scripted();
     mount(view({ nodes: [text('a', { $route: 'id' }), text('b', { $route: 'flag' })] }), server, {
