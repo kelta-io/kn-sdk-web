@@ -8,7 +8,7 @@ export const recordListDescriptor: ComponentDescriptor = {
     "A collection's records with server-side search, filters, sort, pagination and row actions. Its own h1 is its title, else the collection's name.",
   category: 'data',
   icon: 'table',
-  version: '1.6.0',
+  version: '1.6.1',
   placements: ['route', 'view'],
   codeExport: {
     module: '@kn/blocks',
@@ -150,7 +150,7 @@ export const recordListDescriptor: ComponentDescriptor = {
         type: 'object',
         title: 'Row parameters',
         description:
-          "More link parameters: a route parameter's name to the field that fills it, an attribute or a to-one relationship (its related id). It may fill `collection` and `id`, for rows that point at another record.",
+          "More link parameters: a route parameter's name to the field that fills it, an attribute or a to-one relationship (its related id). It may fill `collection` and `id`, for rows that point at another record. The field name `id` is the row's own id.",
         additionalProperties: { type: 'string' },
         'x-kn-order': 8,
       },
