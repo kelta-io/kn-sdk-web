@@ -61,6 +61,14 @@
       "x-kn-field-type": "BOOLEAN",
       "x-kn-order": 5
     },
+    "serviceGrantable": {
+      "default": true,
+      "description": "False: a module's service principal is never granted it, so a module's consent cannot ask for it (kn-dev spec p4/02 C15a). False on the permissions that would let a principal create a credential or an identity, change another user, or act as one. Code reads the flag from the embedded catalog, never from this row.",
+      "title": "serviceGrantable",
+      "type": "boolean",
+      "x-kn-field-type": "BOOLEAN",
+      "x-kn-order": 9
+    },
     "setupGrade": {
       "default": false,
       "description": "True: a setup route may list it, and holding it can open setup (kn-dev spec p2/41 → Setup-grade permissions). False on the permissions ordinary users hold. Code reads the flag from the embedded catalog, never from this row.",

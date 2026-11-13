@@ -10,7 +10,7 @@
       "title": "audit",
       "type": "boolean",
       "x-kn-field-type": "BOOLEAN",
-      "x-kn-order": 9
+      "x-kn-order": 10
     },
     "category": {
       "description": "The group the pages filter by.",
@@ -33,7 +33,7 @@
       "description": "On an audit entry: the JSON Schema of details.",
       "title": "detailsSchema",
       "x-kn-field-type": "JSON",
-      "x-kn-order": 12
+      "x-kn-order": 13
     },
     "displayName": {
       "description": "The label.",
@@ -47,7 +47,7 @@
       "description": "On a triggerable entry: the JSON Schema of $.input of the runs it starts.",
       "title": "inputSchema",
       "x-kn-field-type": "JSON",
-      "x-kn-order": 15
+      "x-kn-order": 16
     },
     "lane": {
       "description": "On a tenant audit entry: the capacity lane.",
@@ -56,7 +56,7 @@
       "title": "lane",
       "type": "string",
       "x-kn-field-type": "STRING",
-      "x-kn-order": 11
+      "x-kn-order": 12
     },
     "name": {
       "description": "The envelope's eventType.",
@@ -68,6 +68,15 @@
       "x-kn-immutable": true,
       "x-kn-order": 0,
       "x-kn-unique": true
+    },
+    "owner": {
+      "description": "The module that owns the entry (`module:<id>`, kn-dev spec p4/05 C20); absent on the distribution's entries.",
+      "maxLength": 100,
+      "pattern": "^module:[a-z][a-z0-9-]{1,62}$",
+      "title": "owner",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 9
     },
     "payloadSchema": {
       "description": "The kn-protocol schema file of the payload.",
@@ -90,7 +99,7 @@
       "title": "readPermission",
       "type": "string",
       "x-kn-field-type": "STRING",
-      "x-kn-order": 14
+      "x-kn-order": 15
     },
     "scope": {
       "description": "tenant, platform or tenant-or-platform.",
@@ -108,7 +117,7 @@
       "title": "severity",
       "type": "string",
       "x-kn-field-type": "STRING",
-      "x-kn-order": 10
+      "x-kn-order": 11
     },
     "since": {
       "description": "The slice that added it.",
@@ -116,7 +125,7 @@
       "title": "since",
       "type": "string",
       "x-kn-field-type": "STRING",
-      "x-kn-order": 16
+      "x-kn-order": 17
     },
     "stream": {
       "description": "The stream it is published on.",
@@ -140,21 +149,11 @@
       "title": "triggerable",
       "type": "boolean",
       "x-kn-field-type": "BOOLEAN",
-      "x-kn-order": 13
+      "x-kn-order": 14
     }
   },
   "readOnly": true,
-  "required": [
-    "name",
-    "displayName",
-    "description",
-    "category",
-    "scope",
-    "stream",
-    "subject",
-    "payloadSchema",
-    "producers"
-  ],
+  "required": ["name", "displayName", "description", "category", "scope", "stream", "subject", "producers"],
   "title": "Event types",
   "type": "object",
   "x-kn-display-field": "displayName",

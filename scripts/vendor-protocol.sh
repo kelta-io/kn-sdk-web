@@ -3,7 +3,9 @@
 # (packages/protocol/src/index.ts; spec p1/11 §7), and the JSON Schemas the catalog checks
 # validate descriptors with (packages/sdk/src/schemas/: component.v1 and the config type schema
 # it $refs; spec p2/09 K2), and ui-theme-tokens.v1, whose contrast pairs and default maps
-# @kn/ui's tokens.test.ts checks (spec p2/23). They are a copy: kn-protocol is the source
+# @kn/ui's tokens.test.ts checks (spec p2/23), and the module surface (ui/module-surface.json,
+# kn-dev spec p4/08 C12) into packages/mfe-vite/src/, which knModule checks a module bundle's
+# shared imports against and @kn/shell-api's surface test reads. They are a copy: kn-protocol is the source
 # (agent guide rule 9). Run it from the repo root after a kn-protocol change, then commit the
 # diff with the change that needs it.
 #
@@ -35,8 +37,9 @@ while IFS= read -r schema; do
   git -C "$protocol" show "$ref:$schema" > "$schemas/core/$(basename "$schema")"
 done < <(git -C "$protocol" ls-tree -r --name-only "$ref" schemas/config/types/)
 git -C "$protocol" show "$ref:generated/type-names.json" > "$schemas/type-names.json"
+git -C "$protocol" show "$ref:ui/module-surface.json" > packages/mfe-vite/src/module-surface.json
 printf '{\n  "kn-protocol": "%s"\n}\n' "$commit" > "$schemas/VENDORED.json"
 # The repo's Biome style (single quotes, wrapping), so `biome ci` accepts the copy.
-pnpm exec biome format --write "$dest" "$schemas" > /dev/null
+pnpm exec biome format --write "$dest" "$schemas" packages/mfe-vite/src/module-surface.json > /dev/null
 node scripts/sdk-core-types.ts
 echo "vendored $dest from kn-protocol $commit"
