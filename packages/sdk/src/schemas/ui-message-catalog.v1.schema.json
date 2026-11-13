@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.kelta.io/kn-protocol/schemas/ui/ui-message-catalog.v1.schema.json",
+  "title": "UI message catalog v1 (the ui-message-catalogs singleton)",
+  "description": "The answer of `GET /{slug}/api/ui/messages` and `GET /{slug}/api/ui/safe/messages` (kn-dev spec p2/41 → Copy): a JSON:API document whose primary data is the caller's `ui-message-catalogs` singleton, `id` the chosen locale. Core resolves the locale from the caller's `users.locale`, then its language, then `en`; the browser sends nothing, and the route admits no query parameter. `messages` maps each key to its text in that locale (falling back per key the same way): rows of the config type `ui-messages` of area `app`, plus rows of area `setup` only for a caller with setup access, so a member never receives admin copy. The safe route reads the embedded package's rows instead of the tenant's. Text is plain text, never HTML; `{name}` marks a placeholder, and an unknown placeholder renders as written. The manifest's `attributes.messagesVersion` is the SHA-256 of the canonical JSON of `messages`. `Cache-Control: no-store`.",
+  "allOf": [{ "$ref": "#/$defs/document" }],
+  "$defs": {
+    "locale": {
+      "type": "string",
+      "maxLength": 20,
+      "pattern": "^[a-z]{2,3}([_-][A-Za-z0-9]{2,8})*$",
+      "description": "A locale tag, as `ui-messages.locale` and `users.locale` hold it."
+    },
+    "key": {
+      "type": "string",
+      "maxLength": 120,
+      "pattern": "^[a-z][a-zA-Z0-9]*(\\.[a-zA-Z0-9-]+)+$",
+      "description": "A message key, as `ui-messages.key` holds it. Package copy uses `setup.`, `core.`, `shell.setup.` and a module's prefix; tenant keys start `tenant.` or `label.` (`label.<type>.<natural key>.<field>` overlays a row's display text in the manifest)."
+    },
+    "segment": {
+      "type": "string",
+      "maxLength": 2000,
+      "description": "Plain text, at most 2,000 characters, with `{name}` placeholders."
+    },
+    "text": {
+      "description": "A string, or a plural map with `other` and any of the other CLDR plural categories.",
+      "oneOf": [
+        { "$ref": "#/$defs/segment" },
+        {
+          "type": "object",
+          "required": ["other"],
+          "additionalProperties": false,
+          "properties": {
+            "zero": { "$ref": "#/$defs/segment" },
+            "one": { "$ref": "#/$defs/segment" },
+            "two": { "$ref": "#/$defs/segment" },
+            "few": { "$ref": "#/$defs/segment" },
+            "many": { "$ref": "#/$defs/segment" },
+            "other": { "$ref": "#/$defs/segment" }
+          }
+        }
+      ]
+    },
+    "resource": {
+      "type": "object",
+      "required": ["type", "id", "attributes", "links"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "ui-message-catalogs" },
+        "id": { "$ref": "#/$defs/locale" },
+        "attributes": {
+          "type": "object",
+          "required": ["locale", "messages"],
+          "additionalProperties": false,
+          "properties": {
+            "locale": { "$ref": "#/$defs/locale", "description": "The chosen locale, equal to `id`." },
+            "messages": {
+              "type": "object",
+              "propertyNames": { "$ref": "#/$defs/key" },
+              "additionalProperties": { "$ref": "#/$defs/text" }
+            }
+          }
+        },
+        "links": {
+          "type": "object",
+          "required": ["self"],
+          "properties": { "self": { "type": "string", "minLength": 1 } }
+        }
+      }
+    },
+    "document": {
+      "type": "object",
+      "required": ["jsonapi", "data"],
+      "additionalProperties": false,
+      "properties": {
+        "jsonapi": {
+          "type": "object",
+          "required": ["version"],
+          "properties": { "version": { "const": "1.1" } }
+        },
+        "data": { "$ref": "#/$defs/resource" },
+        "links": { "type": "object" },
+        "meta": { "type": "object" }
+      }
+    }
+  },
+  "examples": [
+    {
+      "jsonapi": { "version": "1.1" },
+      "data": {
+        "type": "ui-message-catalogs",
+        "id": "en",
+        "attributes": {
+          "locale": "en",
+          "messages": {
+            "label.ui-routes.core.users.title": "People",
+            "setup.hub.title": "Setup",
+            "setup.collections.count": { "one": "{count} collection", "other": "{count} collections" },
+            "tenant.banner.welcome": "Welcome, {name}"
+          }
+        },
+        "links": { "self": "/acme/api/ui/messages" }
+      },
+      "links": { "self": "/acme/api/ui/messages" }
+    },
+    {
+      "jsonapi": { "version": "1.1" },
+      "data": {
+        "type": "ui-message-catalogs",
+        "id": "nl",
+        "attributes": {
+          "locale": "nl",
+          "messages": {
+            "tenant.banner.welcome": "Welkom, {name}"
+          }
+        },
+        "links": { "self": "/acme/api/ui/messages" }
+      }
+    }
+  ]
+}

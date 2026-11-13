@@ -85,7 +85,16 @@ function readOnlyClient(client: ApiClient, onInert: ViewPreview['onInert']): Api
     onInert('submitForm');
     return Promise.reject(new Error('a preview does not write'));
   };
-  return { slug: client.slug, get: client.get, getLink: client.getLink, post: refuse, patch: refuse, delete: refuse };
+  return {
+    slug: client.slug,
+    get: client.get,
+    getLink: client.getLink,
+    post: refuse,
+    patch: refuse,
+    delete: refuse,
+    // A module route call may write (spec p4/14 C15): a preview sends none.
+    moduleRoute: refuse,
+  };
 }
 
 /** Keeps a block's writes, navigation and links inside a preview. */

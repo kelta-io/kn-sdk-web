@@ -1346,7 +1346,7 @@
           "if": {
             "properties": {
               "kind": {
-                "const": "port"
+                "const": "module"
               }
             },
             "required": ["kind"]
@@ -1376,7 +1376,7 @@
           }
         }
       ],
-      "description": "One entry of the `flow-tools` catalog (kn-dev spec p3/02 C10, C11): what a `task` state can call. The validator checks each task against its tool and the designer renders it. Entries of kind `core` (a handler in kn-core) and `port` (a system module's tool, run through the module tool port, kn-dev spec p3/10 C2) come from packages and join with the code that runs them; a tenant writes only rows of kind `flow`, a subflow tool that names one of its flows, whose `inputSchema` and `outputSchema` are the tool's. A tenant-created key starts `tenant.` (constraint `toolKeyReserved`), so a package upgrade never collides with it.",
+      "description": "One entry of the `flow-tools` catalog (kn-dev spec p3/02 C10, C11): what a `task` state can call. The validator checks each task against its tool and the designer renders it. Entries of kind `core` (a handler in kn-core) and `module` (a module's action, run through the module protocol's `POST /actions/{key}`, kn-dev spec p4/04 C1, p4/07 C20) come from packages and join with the code that runs them; a tenant writes only rows of kind `flow`, a subflow tool that names one of its flows, whose `inputSchema` and `outputSchema` are the tool's. A tenant-created key starts `tenant.` (constraint `toolKeyReserved`), so a package upgrade never collides with it.",
       "properties": {
         "category": {
           "description": "The group the designer shows it under.",
@@ -1439,8 +1439,8 @@
           "type": "string"
         },
         "kind": {
-          "description": "How it runs: `core` a kn-core handler, `port` a system module's internal port, `flow` a tenant subflow; `module`, `api-operation` and `script` are reserved for later phases.",
-          "enum": ["core", "port", "flow", "module", "api-operation", "script"]
+          "description": "How it runs: `core` a kn-core handler, `flow` a tenant subflow, `module` a module's action (kn-dev spec p4/04 C1); `api-operation` and `script` are reserved for later phases. Spec p3/10's `port` kind is gone (kn-dev spec p4/07 C30): a row of it is refused.",
+          "enum": ["core", "flow", "module", "api-operation", "script"]
         },
         "maxTimeoutSeconds": {
           "description": "The largest `timeoutSeconds` a task may set.",
@@ -1452,7 +1452,7 @@
           "description": "The JSON Schema of the tool's result. Not on a `flow` row: the flow's `outputSchema` is the tool's."
         },
         "owner": {
-          "description": "Who runs it (kn-dev spec p3/10 C2), as `job-types` has (spec p3/04 C15): `core` for a `core` entry; `module:<id>` for a `port` entry, whose engine calls that module's `POST /internal/flow-tools/calls` (`schemas/internal/flow-tool-call.v1.schema.json`). Required with `core` and `port`; a `flow` row has none (constraint `toolOwnerInvalid`).",
+          "description": "Who runs it (kn-dev spec p3/10 C2), as `job-types` has (spec p3/04 C15): `core` for a `core` entry; `module:<id>` for a `module` entry, whose engine calls that module's action (`POST /actions/{key}`, `schemas/modules/action-call.v1.schema.json`). Required with `core` and `module`; a `flow` row has none (constraint `toolOwnerInvalid`).",
           "maxLength": 100,
           "pattern": "^(core|module:[a-z][a-z0-9-]*)$",
           "type": "string"
@@ -1590,8 +1590,8 @@
       "x-kn-unique": true
     },
     "kind": {
-      "description": "How it runs: core, a kn-core handler; port, a system module's port; flow, a tenant subflow; module, an installed module's action (kn-dev spec p4/04 C1). api-operation and script are reserved. A tenant writes only flow rows. Immutable.",
-      "enum": ["core", "port", "flow", "module", "api-operation", "script"],
+      "description": "How it runs: core, a kn-core handler; flow, a tenant subflow; module, a module's action (kn-dev spec p4/04 C1, p4/07 C20). api-operation and script are reserved. A tenant writes only flow rows. Immutable.",
+      "enum": ["core", "flow", "module", "api-operation", "script"],
       "title": "kind",
       "type": "string",
       "x-kn-field-type": "STRING",
@@ -1615,7 +1615,7 @@
       "x-kn-order": 7
     },
     "owner": {
-      "description": "Who runs it (kn-dev spec p3/10 C2): core for a core tool; module:<id> for a port tool, whose engine calls that module's flow tool port. A flow row has none.",
+      "description": "Who runs it (kn-dev spec p3/10 C2, p4/04 C1): core for a core tool; module:<id> for a module action, which the engine calls through the module protocol. A flow row has none.",
       "maxLength": 100,
       "pattern": "^(core|module:[a-z][a-z0-9-]*)$",
       "title": "owner",

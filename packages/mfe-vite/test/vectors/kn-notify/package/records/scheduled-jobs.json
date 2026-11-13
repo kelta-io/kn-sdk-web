@@ -4,7 +4,7 @@
     {
       "name": "email-log-retention",
       "description": "Bounds kn-notify's email log (kn-dev spec p3/04 C14).",
-      "jobType": "notify.email-log.retention",
+      "jobType": "kn-notify.email-log.retention",
       "parameters": {},
       "cron": "7 4 * * *",
       "timeZone": "UTC",

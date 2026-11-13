@@ -2,7 +2,8 @@
 # Refreshes packages/sdk/src/protocol.ts from kn-protocol's generated @kn/protocol types
 # (packages/protocol/src/index.ts; spec p1/11 §7), and the JSON Schemas the catalog checks
 # validate descriptors with (packages/sdk/src/schemas/: component.v1 and the config type schema
-# it $refs; spec p2/09 K2), and ui-theme-tokens.v1, whose contrast pairs and default maps
+# it $refs; spec p2/09 K2), ui-bridge.v1 with its vectors and the message catalog schema it
+# $refs (kn-dev spec p4/14 Annex B: @kn/shell-api/isolated's serve.test.ts), and ui-theme-tokens.v1, whose contrast pairs and default maps
 # @kn/ui's tokens.test.ts checks (spec p2/23), and the module surface (ui/module-surface.json,
 # kn-dev spec p4/08 C12) into packages/mfe-vite/src/, which knModule checks a module bundle's
 # shared imports against and @kn/shell-api's surface test reads, with the component.v1 schemas
@@ -32,7 +33,7 @@ commit=$(git -C "$protocol" rev-parse --short "$ref")
 } > "$dest"
 schemas="packages/sdk/src/schemas"
 mkdir -p "$schemas"
-for schema in schemas/ui/component.v1.schema.json schemas/ui/view-corpus.v1.json schemas/ui/ui-theme-tokens.v1.schema.json schemas/config/config-type-schema.v1.schema.json schemas/config/canonical-vectors.json; do
+for schema in schemas/ui/component.v1.schema.json schemas/ui/view-corpus.v1.json schemas/ui/ui-theme-tokens.v1.schema.json schemas/config/config-type-schema.v1.schema.json schemas/config/canonical-vectors.json schemas/ui/ui-bridge.v1.schema.json schemas/ui/ui-bridge-vectors.json schemas/ui/ui-message-catalog.v1.schema.json; do
   git -C "$protocol" show "$ref:$schema" > "$schemas/$(basename "$schema")"
 done
 mkdir -p "$schemas/core"

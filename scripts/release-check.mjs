@@ -75,9 +75,9 @@ step('@kn/mfe-vite loads under Node', () => {
     throw new Error(out);
   }
 });
-step('@kn/shell-api has its two entries', () => {
+step('@kn/shell-api has its three entries', () => {
   const { exports } = readJson(join(root, 'packages/shell-api/package.json'));
-  for (const entry of ['.', './setup']) {
+  for (const entry of ['.', './setup', './isolated']) {
     if (typeof exports[entry] !== 'string' || !existsSync(join(root, 'packages/shell-api', exports[entry]))) {
       throw new Error(`no ${entry}`);
     }

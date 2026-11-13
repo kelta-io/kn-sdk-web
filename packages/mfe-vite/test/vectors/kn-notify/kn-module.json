@@ -1,12 +1,40 @@
 {
   "protocolVersion": 2,
   "id": "kn-notify",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "name": "Kelta notify",
-  "description": "Email: the SMTP relay, message templates, the email log and the notify.email flow tool.",
+  "description": "Email: the SMTP relay, message templates, the email log, the kn-notify.email flow action and the kn-notify.send port.",
   "tier": "platform",
   "package": {
     "path": "kn-package.json",
-    "sha256": "e0c692d55b844366c9e491561efd1a1270f8a5cba8ccabef7b670d95d8bf3636"
-  }
+    "sha256": "cc5f1157e934e5646da9e3897a44912a092f1294fa668595ae0cb93045c9bcc8"
+  },
+  "actions": [
+    {
+      "key": "email",
+      "runtime": "native",
+      "timeoutMs": 30000
+    }
+  ],
+  "jobs": [
+    {
+      "key": "email-log.retention",
+      "runtime": "native",
+      "timeoutMs": 600000
+    }
+  ],
+  "provides": [
+    {
+      "port": "kn-notify.send",
+      "version": 1,
+      "description": "Sends email from your tenant with its message templates.",
+      "operations": [
+        {
+          "op": "send",
+          "runtime": "native",
+          "timeoutMs": 10000
+        }
+      ]
+    }
+  ]
 }

@@ -2,11 +2,11 @@
   "collection": "flow-tools",
   "records": [
     {
-      "key": "notify.email",
+      "key": "kn-notify.email",
       "displayName": "Send an email",
-      "description": "Queues one mail of a message template to one recipient, logged with the run and the record it is about (kn-dev spec p3/10). The step succeeds once the mail is queued; delivery is on the email log.",
+      "description": "Queues one mail of a message template to one recipient, logged with the run and the record it is about (kn-dev spec p3/10, p4/07). kn-notify runs the step as its native action `email`; the step succeeds once the mail is queued, and delivery is on the email log.",
       "category": "messaging",
-      "kind": "port",
+      "kind": "module",
       "owner": "module:kn-notify",
       "inputSchema": {
         "type": "object",
@@ -99,15 +99,14 @@
       "errors": [
         "Notify.UnknownTemplate",
         "Notify.Invalid",
-        "Notify.LimitExceeded",
-        "Port.Unavailable"
+        "Notify.LimitExceeded"
       ],
       "timeoutSeconds": 10,
       "maxTimeoutSeconds": 30,
       "retry": [
         {
           "errorEquals": [
-            "Port.Unavailable",
+            "Module.Unavailable",
             "States.Timeout"
           ],
           "maxRetries": 2
