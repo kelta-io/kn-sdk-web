@@ -1,6 +1,6 @@
 {
   "name": "@kn/shell-api",
-  "version": "0.5.0",
+  "version": "0.9.0",
   "license": "MIT",
   "type": "module",
   "description": "What a UI bundle may reach of the shell (kn-dev spec p2/09a, p4/08 C20): the root is the module surface (registerComponent and the module hooks); @kn/shell-api/setup holds the first-party members. The shell provides the value; bundles take it as a shared singleton through the import map.",
@@ -13,9 +13,9 @@
     "src"
   ],
   "peerDependencies": {
-    "@kn/blocks": "^0.5.0",
-    "@kn/sdk": "^0.5.0",
-    "@kn/ui": "^0.5.0",
+    "@kn/blocks": "^0.9.0",
+    "@kn/sdk": "^0.9.0",
+    "@kn/ui": "^0.9.0",
     "@tanstack/react-query": "^5.104.0",
     "react": "^19.2.0"
   },
