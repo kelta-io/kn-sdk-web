@@ -1,7 +1,10 @@
+import type { AdmittedView } from '@kn/blocks/view-runtime';
 import { render, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import * as root from './index.ts';
 import * as setup from './setup.tsx';
+
+const VIEW = {} as unknown as AdmittedView;
 
 const FIRST_PARTY = [
   'Brand',
@@ -14,6 +17,7 @@ const FIRST_PARTY = [
   'ShellApiProvider',
   'SkipLinks',
   'UserMenu',
+  'ViewBlocks',
   'useIssuer',
   'useLocalStorage',
   'useMessages',
@@ -55,6 +59,7 @@ describe('every hook throws outside a ShellApiProvider', () => {
     ['ChromeSlots', () => <setup.ChromeSlots slot="shell.header" area="app" />],
     ['SetupHost', () => <setup.SetupHost />],
     ['SetupOutlet', () => <setup.SetupOutlet />],
+    ['ViewBlocks', () => <setup.ViewBlocks view={VIEW}>{() => null}</setup.ViewBlocks>],
   ])('the chrome part %s', (name, element) => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     expect(() => render(element())).toThrow(`${name}: no ShellApiProvider above this component`);

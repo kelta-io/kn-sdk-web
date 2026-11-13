@@ -5,10 +5,11 @@
 //
 // No token, refresh or session object is reachable from here: a bundle calls the API through
 // `@kn/sdk`'s `useApi()` and the issuer only through `useIssuer()`'s explicit commands.
+import type { AdmittedView, ViewRegistry } from '@kn/blocks/view-runtime';
 import type { PrincipalPermissions, UiMenuItems } from '@kn/sdk';
 import type { Messages } from '@kn/ui';
 import type { UseQueryResult } from '@tanstack/react-query';
-import { type ComponentType, createContext, useContext } from 'react';
+import { type ComponentType, createContext, type ReactNode, useContext } from 'react';
 
 export interface Workspace {
   readonly slug: string;
@@ -110,6 +111,17 @@ export interface ChromeSlotsProps {
 }
 
 /** The chrome parts a bundle's chrome reuses, so it looks like the shell's. */
+/**
+ * A view's module keys resolved by the shell (kn-dev spec p4/08 C10): `children` gets the registry
+ * to hand its `ViewRuntime`, and the module record actions the view's props name join the blocks
+ * provider. `base` is the registry the view starts from (default: the compiled table).
+ */
+export interface ViewBlocksProps {
+  readonly view: AdmittedView;
+  readonly base?: ViewRegistry | undefined;
+  readonly children: (registry: ViewRegistry) => ReactNode;
+}
+
 export interface ChromeParts {
   readonly Brand: ComponentType;
   readonly Main: ComponentType;
@@ -125,6 +137,8 @@ export interface ChromeParts {
   readonly SetupHost: ComponentType;
   /** The router's page in the `main` landmark, then `shell.overlay` rows: the `kn.outlet` block. */
   readonly SetupOutlet: ComponentType;
+  /** The shell's module loader for a view a first-party bundle mounts (the view builder's preview). */
+  readonly ViewBlocks: ComponentType<ViewBlocksProps>;
 }
 
 /** The value the shell provides. Hook members are called as hooks (the same order every render). */
