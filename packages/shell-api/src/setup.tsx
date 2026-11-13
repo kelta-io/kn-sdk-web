@@ -14,6 +14,7 @@ import {
   type ShellApi,
   ShellApiContext,
   useShellApi,
+  type ViewBlocksProps,
 } from './api.ts';
 
 export type {
@@ -25,6 +26,7 @@ export type {
   MenuItemsProps,
   MenuRegion,
   ShellApi,
+  ViewBlocksProps,
 } from './api.ts';
 
 /** A page component's props: the route row's `params`, bindings resolved. */
@@ -113,4 +115,13 @@ export function SetupHost(): ReactNode {
 export function SetupOutlet(): ReactNode {
   const { SetupOutlet: Part } = useShellApi('SetupOutlet').parts;
   return <Part />;
+}
+
+/**
+ * A view a first-party bundle mounts with its module keys resolved by the shell (kn-dev spec p4/08
+ * C10): `children` gets the registry for its `ViewRuntime`.
+ */
+export function ViewBlocks(props: ViewBlocksProps): ReactNode {
+  const { ViewBlocks: Part } = useShellApi('ViewBlocks').parts;
+  return <Part {...props} />;
 }
