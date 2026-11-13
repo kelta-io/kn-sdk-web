@@ -168,7 +168,8 @@
         },
         "label": {
           "maxLength": 200,
-          "type": "string"
+          "type": "string",
+          "x-kn-bindable": true
         },
         "module": {
           "pattern": "^[a-z][a-z0-9-]{1,62}$",
@@ -192,7 +193,7 @@
       "type": "object"
     },
     "slots": [],
-    "version": "1.0.0"
+    "version": "1.0.1"
   },
   {
     "bundle": null,

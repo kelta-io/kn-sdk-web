@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { type Mock, vi } from 'vitest';
 import type { BlocksNavigation, BlocksRealtime, ClientSettings, RecordAction } from '../context.tsx';
 import { blocksMessages } from '../messages.ts';
+import type { ModuleRouteRef } from '../module-route-button/redirect.ts';
 import { RecordPageProvider } from '../record-page.tsx';
 import type { FakeServer } from './fakeServer.ts';
 import { FakeBlocks, sampleServer } from './harness.tsx';
@@ -28,6 +29,8 @@ export function renderBlock(
     /** The signed-in user's id; default none. */
     readonly userId?: string | null;
     readonly realtime?: BlocksRealtime;
+    /** The UI manifest's module routes for this user; default none. */
+    readonly moduleRoutes?: readonly ModuleRouteRef[];
     /** More messages over the blocks' own (data copy a host loads). */
     readonly messages?: Messages;
     /** The page's query parameters. */
@@ -57,6 +60,7 @@ export function renderBlock(
         settings={options.settings}
         userId={options.userId}
         realtime={options.realtime}
+        moduleRoutes={options.moduleRoutes}
       >
         {options.tab === undefined ? ui : <RecordPageProvider tab={options.tab}>{ui}</RecordPageProvider>}
       </FakeBlocks>
