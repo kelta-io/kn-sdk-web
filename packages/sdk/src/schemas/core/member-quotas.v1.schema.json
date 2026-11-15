@@ -1,0 +1,87 @@
+{
+  "$id": "https://schemas.kelta.io/kn-protocol/schemas/config/types/member-quotas.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "A count quota per owner (kn-dev spec p4/13 C5): how many rows of one collection a member may own, by one entitlement key. Core counts inside every write; a member's limit is read from their user-entitlements row.",
+  "properties": {
+    "active": {
+      "default": true,
+      "description": "An inactive quota is not enforced.",
+      "title": "active",
+      "type": "boolean",
+      "x-kn-field-type": "BOOLEAN",
+      "x-kn-order": 8
+    },
+    "appliesTo": {
+      "default": ["PORTAL"],
+      "description": "Whose rows are limited: PORTAL, INTERNAL or both.",
+      "title": "appliesTo",
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 5
+    },
+    "collection": {
+      "description": "The tenant data collection counted.",
+      "maxLength": 100,
+      "title": "collection",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 2
+    },
+    "default": {
+      "description": "The limit for an owner whose entitlements have no value for the key: an integer from 0 to 1000000000, or null for no limit.",
+      "title": "default",
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 6
+    },
+    "entitlement": {
+      "description": "The entitlement key whose value is the limit.",
+      "maxLength": 255,
+      "pattern": "^[a-z][a-z0-9-]{0,62}(\\.[a-z][a-z0-9-]{0,62}){0,3}$",
+      "title": "entitlement",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 3
+    },
+    "label": {
+      "description": "What the quota counts, for the refusal's detail.",
+      "maxLength": 200,
+      "title": "label",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 1
+    },
+    "message": {
+      "description": "The refusal's detail; empty uses the standard text.",
+      "maxLength": 500,
+      "title": "message",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 7
+    },
+    "name": {
+      "description": "The quota's key.",
+      "maxLength": 63,
+      "pattern": "^[a-z][a-z0-9-]{0,62}$",
+      "title": "name",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-immutable": true,
+      "x-kn-order": 0,
+      "x-kn-unique": true
+    },
+    "where": {
+      "description": "Which rows count: field name to a non-empty array of values (spec p2/06's where).",
+      "title": "where",
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 4
+    }
+  },
+  "required": ["name", "label", "collection", "entitlement"],
+  "title": "Member quotas",
+  "type": "object",
+  "x-kn-display-field": "label",
+  "x-kn-natural-key": ["name"],
+  "x-kn-natural-key-separator": ":",
+  "x-kn-package": "core",
+  "x-kn-type": "member-quotas"
+}
