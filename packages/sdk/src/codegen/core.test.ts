@@ -19,7 +19,7 @@ describe('bundled core records', () => {
     expect(() =>
       execFileSync(process.execPath, ['scripts/sdk-core-types.ts', '--check'], { cwd: process.cwd(), stdio: 'pipe' }),
     ).not.toThrow();
-    expect(CORE_SCHEMA_IDS).toHaveLength(31);
+    expect(CORE_SCHEMA_IDS).toHaveLength(32);
     expect(CORE_SCHEMA_IDS).toContain(typeId('message-templates'));
     expect(readOnly).toBe(true);
     expect(registered).toBeUndefined();
@@ -39,6 +39,30 @@ describe('bundled core records', () => {
     'trigger-types',
   ])('knows the core config type %s', (type) => {
     expect(CORE_SCHEMA_IDS).toContain(typeId(type));
+  });
+
+  // kn-core v0.56.0 serves the Phase 4 config type member-quotas (kn-dev spec p4/13); kn-sdk-web
+  // 4836d66 lacked it, so `kn-sdk-node`'s CLI stage failed the Phase 4 gate with "upgrade @kn/sdk".
+  // user-entitlements is a data collection: core serves it with no `$id` and no package, so it is
+  // generated like a tenant's collection and needs no entry here.
+  it.each(['member-quotas'])('knows the Phase 4 core config type %s', (type) => {
+    expect(CORE_SCHEMA_IDS).toContain(typeId(type));
+  });
+
+  it('generates a core data collection such as user-entitlements instead of refusing it', () => {
+    const generated = generateTypes([
+      {
+        name: 'user-entitlements',
+        schemaHash: 'sha256:0',
+        schema: {
+          type: 'object',
+          additionalProperties: false,
+          properties: { planCode: { type: 'string' } },
+          'x-kn-type': 'user-entitlements',
+        },
+      },
+    ]);
+    expect(generated).toContain('export interface UserEntitlements');
   });
 
   it('generates nothing and refuses nothing over every vendored core schema, as the CLI reads them', async () => {

@@ -106,7 +106,7 @@
       "type": "string",
       "x-kn-access": true,
       "x-kn-field-type": "STRING",
-      "x-kn-order": 15
+      "x-kn-order": 16
     },
     "name": {
       "description": "API name of the collection; it forms the path /api/<name>.",
@@ -179,6 +179,16 @@
       "title": "uniqueConstraints",
       "x-kn-field-type": "JSON",
       "x-kn-order": 11
+    },
+    "writableBy": {
+      "description": "Who may write the collection's records beyond the grants: module (only the install principals of the module whose package created the collection). Set by a module's package only. modules is core's own package's (kn-dev spec p4/13 C2) and is refused here whoever writes.",
+      "enum": ["module", "modules"],
+      "maxLength": 10,
+      "title": "writableBy",
+      "type": "string",
+      "x-kn-access": true,
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 15
     }
   },
   "required": ["name"],
