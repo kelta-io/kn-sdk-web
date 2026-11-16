@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   release-check:
-    runs-on: kn-runner
+    runs-on: kelta-medium
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
