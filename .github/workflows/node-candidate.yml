@@ -15,7 +15,7 @@ permissions:
 jobs:
   candidate:
     if: github.ref == 'refs/heads/main'
-    runs-on: kn-runner
+    runs-on: kelta-medium
     timeout-minutes: 25
     steps:
       - name: Verify trusted exact source
