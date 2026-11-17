@@ -35,18 +35,28 @@
     "visibility": {
       "default": "VISIBLE",
       "description": "VISIBLE: read and write; READ_ONLY: read only; HIDDEN: neither.",
-      "enum": ["VISIBLE", "READ_ONLY", "HIDDEN"],
+      "enum": [
+        "VISIBLE",
+        "READ_ONLY",
+        "HIDDEN"
+      ],
       "title": "visibility",
       "type": "string",
       "x-kn-field-type": "STRING",
       "x-kn-order": 2
     }
   },
-  "required": ["profileId", "fieldId"],
+  "required": [
+    "profileId",
+    "fieldId"
+  ],
   "title": "Profile field permissions",
   "type": "object",
   "x-kn-grants": true,
-  "x-kn-natural-key": ["profileId", "fieldId"],
+  "x-kn-natural-key": [
+    "profileId",
+    "fieldId"
+  ],
   "x-kn-natural-key-separator": ":",
   "x-kn-package": "core",
   "x-kn-type": "profile-field-permissions"

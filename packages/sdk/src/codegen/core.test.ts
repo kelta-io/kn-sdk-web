@@ -15,11 +15,11 @@ const vendored = join(process.cwd(), 'packages/sdk/src/schemas/core');
 const typeId = (type: string) => `https://schemas.kelta.io/kn-protocol/schemas/config/types/${type}.v1.schema.json`;
 
 describe('bundled core records', () => {
-  it('matches generation from the vendored protocol schemas', () => {
+  it('matches generation from the protocol config type schemas, read in place', () => {
     expect(() =>
       execFileSync(process.execPath, ['scripts/sdk-core-types.ts', '--check'], { cwd: process.cwd(), stdio: 'pipe' }),
     ).not.toThrow();
-    expect(CORE_SCHEMA_IDS).toHaveLength(32);
+    expect(CORE_SCHEMA_IDS).toHaveLength(33);
     expect(CORE_SCHEMA_IDS).toContain(typeId('message-templates'));
     expect(readOnly).toBe(true);
     expect(registered).toBeUndefined();
@@ -65,7 +65,7 @@ describe('bundled core records', () => {
     expect(generated).toContain('export interface UserEntitlements');
   });
 
-  it('generates nothing and refuses nothing over every vendored core schema, as the CLI reads them', async () => {
+  it('generates nothing and refuses nothing over every core schema of kn-protocol, as the CLI reads them', async () => {
     const inputs = await schemasFromDir(vendored);
     expect(inputs).toHaveLength(CORE_SCHEMA_IDS.length);
     expect(inputs.map((input) => input.schema.$id).sort()).toEqual([...CORE_SCHEMA_IDS].sort());

@@ -1,7 +1,7 @@
+import type { RecordResource } from '@kn/protocol';
 import type { ApiClient, RequestOptions } from './http/client.ts';
 import type { QueryParams } from './http/destination.ts';
 import { ApiError } from './http/errors.ts';
-import type { RecordResource } from './protocol.ts';
 import type { QueryPair } from './query.ts';
 
 interface Page<T> {

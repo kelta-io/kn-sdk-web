@@ -2,9 +2,9 @@
 // the messages between the shell (the host side) and an isolated module frame (the frame side,
 // `serve.tsx`), the handshake shapes and the protocol's limits. The frame side checks every host
 // message against these shapes and drops one that does not match; the host checks the frame's.
-// `serve.test.ts` runs kn-protocol's vectors (`ui-bridge-vectors.json`, vendored into
+// `serve.test.ts` runs kn-protocol's vectors (`ui-bridge-vectors.json`, symlinked into
 // `@kn/sdk`'s `src/schemas/`) through these checks and validates what the frame posts against
-// the vendored schema. Two protocol rules shape the frame side: a `cancel` gets no reply, and
+// the schema. Two protocol rules shape the frame side: a `cancel` gets no reply, and
 // neither does the call it cancels; and an `ArrayBuffer` is checked by its class, since the
 // schema can only see an object with no own properties.
 import type { UiBridgeMessageReplyCode } from '@kn/sdk';

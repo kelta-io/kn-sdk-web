@@ -1,12 +1,12 @@
 {
   "protocolVersion": 2,
   "id": "kn-edge",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "name": "Kelta edge",
   "description": "The edge: the public listener, the route table, route policies, response headers and the bearer check.",
   "tier": "system",
   "package": {
     "path": "kn-package.json",
-    "sha256": "e3caee3271c44f7ce16dca89b84c905550f9c0fd7386a78119bd17ffb1694b94"
+    "sha256": "fb299eed057aebedde05efe008cdf05383e4b3313d543094b8e26d6856ebf83f"
   }
 }

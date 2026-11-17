@@ -1,0 +1,21 @@
+{
+  "formatVersion": 1,
+  "owner": "kn-cli",
+  "routes": [
+    {
+      "id": "cli.files",
+      "base": "root",
+      "tenant": false,
+      "path": "/cli/**",
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "target": {
+        "service": "kn-cli"
+      },
+      "auth": "public",
+      "responseHeaders": "static"
+    }
+  ]
+}

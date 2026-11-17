@@ -1,3 +1,4 @@
+export type * from '@kn/protocol';
 export {
   BUNDLE_MAX_FILES,
   BUNDLE_MAX_UNPACKED_BYTES,
@@ -32,7 +33,6 @@ export {
   resourceBody,
 } from './jsonapi.ts';
 export { fetchAllByKey, fetchAllPages, MAX_PAGES } from './pages.ts';
-export type * from './protocol.ts';
 export {
   type CollectionField,
   type CollectionQuery,

@@ -35,7 +35,11 @@
     },
     "scope": {
       "description": "Where the value applies. `user` values are written only through `/api/me/setting-values`.",
-      "enum": ["tenant", "profile", "user"],
+      "enum": [
+        "tenant",
+        "profile",
+        "user"
+      ],
       "title": "scope",
       "type": "string",
       "x-kn-field-type": "STRING",
@@ -67,10 +71,18 @@
       }
     }
   },
-  "required": ["scope", "key", "value"],
+  "required": [
+    "scope",
+    "key",
+    "value"
+  ],
   "title": "Setting values",
   "type": "object",
-  "x-kn-natural-key": ["scope", "profileId", "key"],
+  "x-kn-natural-key": [
+    "scope",
+    "profileId",
+    "key"
+  ],
   "x-kn-natural-key-separator": ":",
   "x-kn-package": "core",
   "x-kn-personal": "userId",

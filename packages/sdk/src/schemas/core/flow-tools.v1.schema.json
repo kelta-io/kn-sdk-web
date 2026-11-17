@@ -40,7 +40,14 @@
               "type": "number"
             },
             "format": {
-              "enum": ["uri", "email", "hostname", "ipv4", "ipv6", "cidr"]
+              "enum": [
+                "uri",
+                "email",
+                "hostname",
+                "ipv4",
+                "ipv6",
+                "cidr"
+              ]
             },
             "items": {
               "$ref": "#/$defs/schema"
@@ -138,7 +145,10 @@
                       "type": "string"
                     }
                   },
-                  "required": ["name", "sibling"],
+                  "required": [
+                    "name",
+                    "sibling"
+                  ],
                   "type": "object"
                 }
               ]
@@ -147,7 +157,15 @@
           "type": "object"
         },
         "typeName": {
-          "enum": ["null", "boolean", "integer", "number", "string", "array", "object"]
+          "enum": [
+            "null",
+            "boolean",
+            "integer",
+            "number",
+            "string",
+            "array",
+            "object"
+          ]
         }
       },
       "$id": "https://schemas.kelta.io/kn-protocol/schemas/settings/definition-schema.v1.schema.json",
@@ -173,7 +191,10 @@
               "description": "Where the error object goes; default `$.error` (C16)."
             }
           },
-          "required": ["errorEquals", "next"],
+          "required": [
+            "errorEquals",
+            "next"
+          ],
           "type": "object"
         },
         "choice": {
@@ -203,7 +224,10 @@
               "const": "choice"
             }
           },
-          "required": ["type", "choices"],
+          "required": [
+            "type",
+            "choices"
+          ],
           "type": "object"
         },
         "choiceRule": {
@@ -223,7 +247,10 @@
                   "$ref": "#/$defs/stateName"
                 }
               },
-              "required": ["and", "next"],
+              "required": [
+                "and",
+                "next"
+              ],
               "type": "object"
             },
             {
@@ -240,7 +267,10 @@
                   "type": "array"
                 }
               },
-              "required": ["or", "next"],
+              "required": [
+                "or",
+                "next"
+              ],
               "type": "object"
             },
             {
@@ -253,7 +283,10 @@
                   "$ref": "#/$defs/rule"
                 }
               },
-              "required": ["not", "next"],
+              "required": [
+                "not",
+                "next"
+              ],
               "type": "object"
             },
             {
@@ -263,21 +296,30 @@
                   "if": {
                     "properties": {
                       "operator": {
-                        "enum": ["isPresent", "isNull"]
+                        "enum": [
+                          "isPresent",
+                          "isNull"
+                        ]
                       }
                     },
-                    "required": ["operator"]
+                    "required": [
+                      "operator"
+                    ]
                   },
                   "then": {
                     "not": {
-                      "required": ["valuePath"]
+                      "required": [
+                        "valuePath"
+                      ]
                     },
                     "properties": {
                       "value": {
                         "type": "boolean"
                       }
                     },
-                    "required": ["value"]
+                    "required": [
+                      "value"
+                    ]
                   }
                 },
                 {
@@ -287,22 +329,33 @@
                         "const": "in"
                       }
                     },
-                    "required": ["operator"]
+                    "required": [
+                      "operator"
+                    ]
                   },
                   "then": {
                     "not": {
-                      "required": ["valuePath"]
+                      "required": [
+                        "valuePath"
+                      ]
                     },
                     "properties": {
                       "value": {
                         "items": {
-                          "type": ["string", "number", "boolean", "null"]
+                          "type": [
+                            "string",
+                            "number",
+                            "boolean",
+                            "null"
+                          ]
                         },
                         "minItems": 1,
                         "type": "array"
                       }
                     },
-                    "required": ["value"]
+                    "required": [
+                      "value"
+                    ]
                   }
                 },
                 {
@@ -312,41 +365,61 @@
                         "const": "matches"
                       }
                     },
-                    "required": ["operator"]
+                    "required": [
+                      "operator"
+                    ]
                   },
                   "then": {
                     "not": {
-                      "required": ["valuePath"]
+                      "required": [
+                        "valuePath"
+                      ]
                     },
                     "properties": {
                       "value": {
                         "type": "string"
                       }
                     },
-                    "required": ["value"]
+                    "required": [
+                      "value"
+                    ]
                   }
                 },
                 {
                   "if": {
                     "properties": {
                       "operator": {
-                        "enum": ["eq", "ne"]
+                        "enum": [
+                          "eq",
+                          "ne"
+                        ]
                       }
                     },
-                    "required": ["operator"]
+                    "required": [
+                      "operator"
+                    ]
                   },
                   "then": {
                     "oneOf": [
                       {
-                        "required": ["value"]
+                        "required": [
+                          "value"
+                        ]
                       },
                       {
-                        "required": ["valuePath"]
+                        "required": [
+                          "valuePath"
+                        ]
                       }
                     ],
                     "properties": {
                       "value": {
-                        "type": ["string", "number", "boolean", "null"]
+                        "type": [
+                          "string",
+                          "number",
+                          "boolean",
+                          "null"
+                        ]
                       }
                     }
                   }
@@ -355,23 +428,37 @@
                   "if": {
                     "properties": {
                       "operator": {
-                        "enum": ["lt", "le", "gt", "ge"]
+                        "enum": [
+                          "lt",
+                          "le",
+                          "gt",
+                          "ge"
+                        ]
                       }
                     },
-                    "required": ["operator"]
+                    "required": [
+                      "operator"
+                    ]
                   },
                   "then": {
                     "oneOf": [
                       {
-                        "required": ["value"]
+                        "required": [
+                          "value"
+                        ]
                       },
                       {
-                        "required": ["valuePath"]
+                        "required": [
+                          "valuePath"
+                        ]
                       }
                     ],
                     "properties": {
                       "value": {
-                        "type": ["string", "number"]
+                        "type": [
+                          "string",
+                          "number"
+                        ]
                       }
                     }
                   }
@@ -382,7 +469,18 @@
                   "$ref": "#/$defs/stateName"
                 },
                 "operator": {
-                  "enum": ["eq", "ne", "lt", "le", "gt", "ge", "matches", "in", "isPresent", "isNull"]
+                  "enum": [
+                    "eq",
+                    "ne",
+                    "lt",
+                    "le",
+                    "gt",
+                    "ge",
+                    "matches",
+                    "in",
+                    "isPresent",
+                    "isNull"
+                  ]
                 },
                 "value": {
                   "description": "The literal to compare with."
@@ -394,7 +492,11 @@
                   "$ref": "#/$defs/singularPath"
                 }
               },
-              "required": ["variable", "operator", "next"],
+              "required": [
+                "variable",
+                "operator",
+                "next"
+              ],
               "type": "object"
             }
           ]
@@ -433,7 +535,9 @@
               "const": "fail"
             }
           },
-          "required": ["type"],
+          "required": [
+            "type"
+          ],
           "type": "object"
         },
         "machine": {
@@ -457,7 +561,10 @@
               "type": "object"
             }
           },
-          "required": ["startAt", "states"],
+          "required": [
+            "startAt",
+            "states"
+          ],
           "type": "object"
         },
         "map": {
@@ -466,15 +573,23 @@
           "oneOf": [
             {
               "not": {
-                "required": ["end"]
+                "required": [
+                  "end"
+                ]
               },
-              "required": ["next"]
+              "required": [
+                "next"
+              ]
             },
             {
               "not": {
-                "required": ["next"]
+                "required": [
+                  "next"
+                ]
               },
-              "required": ["end"]
+              "required": [
+                "end"
+              ]
             }
           ],
           "properties": {
@@ -541,7 +656,10 @@
               "const": "map"
             }
           },
-          "required": ["type", "iterator"],
+          "required": [
+            "type",
+            "iterator"
+          ],
           "type": "object"
         },
         "parallel": {
@@ -550,15 +668,23 @@
           "oneOf": [
             {
               "not": {
-                "required": ["end"]
+                "required": [
+                  "end"
+                ]
               },
-              "required": ["next"]
+              "required": [
+                "next"
+              ]
             },
             {
               "not": {
-                "required": ["next"]
+                "required": [
+                  "next"
+                ]
               },
-              "required": ["end"]
+              "required": [
+                "end"
+              ]
             }
           ],
           "properties": {
@@ -613,7 +739,10 @@
               "const": "parallel"
             }
           },
-          "required": ["type", "branches"],
+          "required": [
+            "type",
+            "branches"
+          ],
           "type": "object"
         },
         "pass": {
@@ -622,15 +751,23 @@
           "oneOf": [
             {
               "not": {
-                "required": ["end"]
+                "required": [
+                  "end"
+                ]
               },
-              "required": ["next"]
+              "required": [
+                "next"
+              ]
             },
             {
               "not": {
-                "required": ["next"]
+                "required": [
+                  "next"
+                ]
               },
-              "required": ["end"]
+              "required": [
+                "end"
+              ]
             }
           ],
           "properties": {
@@ -662,7 +799,9 @@
               "const": "pass"
             }
           },
-          "required": ["type"],
+          "required": [
+            "type"
+          ],
           "type": "object"
         },
         "path": {
@@ -712,7 +851,9 @@
               "type": "integer"
             }
           },
-          "required": ["errorEquals"],
+          "required": [
+            "errorEquals"
+          ],
           "type": "object"
         },
         "rule": {
@@ -729,7 +870,9 @@
                   "type": "array"
                 }
               },
-              "required": ["and"],
+              "required": [
+                "and"
+              ],
               "type": "object"
             },
             {
@@ -743,7 +886,9 @@
                   "type": "array"
                 }
               },
-              "required": ["or"],
+              "required": [
+                "or"
+              ],
               "type": "object"
             },
             {
@@ -753,7 +898,9 @@
                   "$ref": "#/$defs/rule"
                 }
               },
-              "required": ["not"],
+              "required": [
+                "not"
+              ],
               "type": "object"
             },
             {
@@ -763,21 +910,30 @@
                   "if": {
                     "properties": {
                       "operator": {
-                        "enum": ["isPresent", "isNull"]
+                        "enum": [
+                          "isPresent",
+                          "isNull"
+                        ]
                       }
                     },
-                    "required": ["operator"]
+                    "required": [
+                      "operator"
+                    ]
                   },
                   "then": {
                     "not": {
-                      "required": ["valuePath"]
+                      "required": [
+                        "valuePath"
+                      ]
                     },
                     "properties": {
                       "value": {
                         "type": "boolean"
                       }
                     },
-                    "required": ["value"]
+                    "required": [
+                      "value"
+                    ]
                   }
                 },
                 {
@@ -787,22 +943,33 @@
                         "const": "in"
                       }
                     },
-                    "required": ["operator"]
+                    "required": [
+                      "operator"
+                    ]
                   },
                   "then": {
                     "not": {
-                      "required": ["valuePath"]
+                      "required": [
+                        "valuePath"
+                      ]
                     },
                     "properties": {
                       "value": {
                         "items": {
-                          "type": ["string", "number", "boolean", "null"]
+                          "type": [
+                            "string",
+                            "number",
+                            "boolean",
+                            "null"
+                          ]
                         },
                         "minItems": 1,
                         "type": "array"
                       }
                     },
-                    "required": ["value"]
+                    "required": [
+                      "value"
+                    ]
                   }
                 },
                 {
@@ -812,41 +979,61 @@
                         "const": "matches"
                       }
                     },
-                    "required": ["operator"]
+                    "required": [
+                      "operator"
+                    ]
                   },
                   "then": {
                     "not": {
-                      "required": ["valuePath"]
+                      "required": [
+                        "valuePath"
+                      ]
                     },
                     "properties": {
                       "value": {
                         "type": "string"
                       }
                     },
-                    "required": ["value"]
+                    "required": [
+                      "value"
+                    ]
                   }
                 },
                 {
                   "if": {
                     "properties": {
                       "operator": {
-                        "enum": ["eq", "ne"]
+                        "enum": [
+                          "eq",
+                          "ne"
+                        ]
                       }
                     },
-                    "required": ["operator"]
+                    "required": [
+                      "operator"
+                    ]
                   },
                   "then": {
                     "oneOf": [
                       {
-                        "required": ["value"]
+                        "required": [
+                          "value"
+                        ]
                       },
                       {
-                        "required": ["valuePath"]
+                        "required": [
+                          "valuePath"
+                        ]
                       }
                     ],
                     "properties": {
                       "value": {
-                        "type": ["string", "number", "boolean", "null"]
+                        "type": [
+                          "string",
+                          "number",
+                          "boolean",
+                          "null"
+                        ]
                       }
                     }
                   }
@@ -855,23 +1042,37 @@
                   "if": {
                     "properties": {
                       "operator": {
-                        "enum": ["lt", "le", "gt", "ge"]
+                        "enum": [
+                          "lt",
+                          "le",
+                          "gt",
+                          "ge"
+                        ]
                       }
                     },
-                    "required": ["operator"]
+                    "required": [
+                      "operator"
+                    ]
                   },
                   "then": {
                     "oneOf": [
                       {
-                        "required": ["value"]
+                        "required": [
+                          "value"
+                        ]
                       },
                       {
-                        "required": ["valuePath"]
+                        "required": [
+                          "valuePath"
+                        ]
                       }
                     ],
                     "properties": {
                       "value": {
-                        "type": ["string", "number"]
+                        "type": [
+                          "string",
+                          "number"
+                        ]
                       }
                     }
                   }
@@ -879,7 +1080,18 @@
               ],
               "properties": {
                 "operator": {
-                  "enum": ["eq", "ne", "lt", "le", "gt", "ge", "matches", "in", "isPresent", "isNull"]
+                  "enum": [
+                    "eq",
+                    "ne",
+                    "lt",
+                    "le",
+                    "gt",
+                    "ge",
+                    "matches",
+                    "in",
+                    "isPresent",
+                    "isNull"
+                  ]
                 },
                 "value": {
                   "description": "The literal to compare with."
@@ -891,7 +1103,10 @@
                   "$ref": "#/$defs/singularPath"
                 }
               },
-              "required": ["variable", "operator"],
+              "required": [
+                "variable",
+                "operator"
+              ],
               "type": "object"
             }
           ]
@@ -912,7 +1127,9 @@
                     "const": "task"
                   }
                 },
-                "required": ["type"]
+                "required": [
+                  "type"
+                ]
               },
               "then": {
                 "$ref": "#/$defs/task"
@@ -925,7 +1142,9 @@
                     "const": "choice"
                   }
                 },
-                "required": ["type"]
+                "required": [
+                  "type"
+                ]
               },
               "then": {
                 "$ref": "#/$defs/choice"
@@ -938,7 +1157,9 @@
                     "const": "pass"
                   }
                 },
-                "required": ["type"]
+                "required": [
+                  "type"
+                ]
               },
               "then": {
                 "$ref": "#/$defs/pass"
@@ -951,7 +1172,9 @@
                     "const": "wait"
                   }
                 },
-                "required": ["type"]
+                "required": [
+                  "type"
+                ]
               },
               "then": {
                 "$ref": "#/$defs/wait"
@@ -964,7 +1187,9 @@
                     "const": "parallel"
                   }
                 },
-                "required": ["type"]
+                "required": [
+                  "type"
+                ]
               },
               "then": {
                 "$ref": "#/$defs/parallel"
@@ -977,7 +1202,9 @@
                     "const": "map"
                   }
                 },
-                "required": ["type"]
+                "required": [
+                  "type"
+                ]
               },
               "then": {
                 "$ref": "#/$defs/map"
@@ -990,7 +1217,9 @@
                     "const": "succeed"
                   }
                 },
-                "required": ["type"]
+                "required": [
+                  "type"
+                ]
               },
               "then": {
                 "$ref": "#/$defs/succeed"
@@ -1003,7 +1232,9 @@
                     "const": "fail"
                   }
                 },
-                "required": ["type"]
+                "required": [
+                  "type"
+                ]
               },
               "then": {
                 "$ref": "#/$defs/fail"
@@ -1013,10 +1244,21 @@
           "description": "One state, by `type`.",
           "properties": {
             "type": {
-              "enum": ["task", "choice", "pass", "wait", "parallel", "map", "succeed", "fail"]
+              "enum": [
+                "task",
+                "choice",
+                "pass",
+                "wait",
+                "parallel",
+                "map",
+                "succeed",
+                "fail"
+              ]
             }
           },
-          "required": ["type"],
+          "required": [
+            "type"
+          ],
           "type": "object"
         },
         "stateName": {
@@ -1041,7 +1283,9 @@
               "const": "succeed"
             }
           },
-          "required": ["type"],
+          "required": [
+            "type"
+          ],
           "type": "object"
         },
         "task": {
@@ -1050,15 +1294,23 @@
           "oneOf": [
             {
               "not": {
-                "required": ["end"]
+                "required": [
+                  "end"
+                ]
               },
-              "required": ["next"]
+              "required": [
+                "next"
+              ]
             },
             {
               "not": {
-                "required": ["next"]
+                "required": [
+                  "next"
+                ]
               },
-              "required": ["end"]
+              "required": [
+                "end"
+              ]
             }
           ],
           "properties": {
@@ -1125,7 +1377,10 @@
               "const": "task"
             }
           },
-          "required": ["type", "tool"],
+          "required": [
+            "type",
+            "tool"
+          ],
           "type": "object"
         },
         "template": {
@@ -1168,40 +1423,62 @@
             {
               "oneOf": [
                 {
-                  "required": ["seconds"]
+                  "required": [
+                    "seconds"
+                  ]
                 },
                 {
-                  "required": ["secondsPath"]
+                  "required": [
+                    "secondsPath"
+                  ]
                 },
                 {
-                  "required": ["timestamp"]
+                  "required": [
+                    "timestamp"
+                  ]
                 },
                 {
-                  "required": ["timestampPath"]
+                  "required": [
+                    "timestampPath"
+                  ]
                 },
                 {
-                  "required": ["signal"]
+                  "required": [
+                    "signal"
+                  ]
                 }
               ]
             }
           ],
           "dependentRequired": {
-            "resultPath": ["signal"],
-            "timeoutSeconds": ["signal"]
+            "resultPath": [
+              "signal"
+            ],
+            "timeoutSeconds": [
+              "signal"
+            ]
           },
           "description": "Waits for a duration, a time or a signal (kn-dev spec p3/08): exactly one of `seconds`, `secondsPath`, `timestamp`, `timestampPath` and `signal`. A time wait continues at its due time (its start plus `seconds`, or its `timestamp`); a due time already past continues at once. A signal wait continues when a signal of its name (and key) reaches the run (`POST /api/flow-signals`); `timeoutSeconds` bounds it with `States.Timeout`, and `resultPath` writes the signal's payload into the run state. Without `resultPath` a wait passes its input through. A value read from the run state is checked, never coerced (`States.WaitInvalid`). A wait has no `retry`; `catch` takes its errors.",
           "oneOf": [
             {
               "not": {
-                "required": ["end"]
+                "required": [
+                  "end"
+                ]
               },
-              "required": ["next"]
+              "required": [
+                "next"
+              ]
             },
             {
               "not": {
-                "required": ["next"]
+                "required": [
+                  "next"
+                ]
               },
-              "required": ["end"]
+              "required": [
+                "end"
+              ]
             }
           ],
           "properties": {
@@ -1243,7 +1520,10 @@
               "additionalProperties": false,
               "description": "The signal this wait waits for: a name the flow declares, and optionally a key that tells apart waits for the same signal in one run tree (a map item's id). At most one of `key` and `keyPath`.",
               "not": {
-                "required": ["key", "keyPath"]
+                "required": [
+                  "key",
+                  "keyPath"
+                ]
               },
               "properties": {
                 "key": {
@@ -1261,7 +1541,9 @@
                   "type": "string"
                 }
               },
-              "required": ["name"],
+              "required": [
+                "name"
+              ],
               "type": "object"
             },
             "timeoutSeconds": {
@@ -1282,7 +1564,9 @@
               "const": "wait"
             }
           },
-          "required": ["type"],
+          "required": [
+            "type"
+          ],
           "type": "object"
         }
       },
@@ -1298,9 +1582,14 @@
         {
           "else": {
             "not": {
-              "required": ["flow"]
+              "required": [
+                "flow"
+              ]
             },
-            "required": ["inputSchema", "outputSchema"]
+            "required": [
+              "inputSchema",
+              "outputSchema"
+            ]
           },
           "if": {
             "properties": {
@@ -1308,20 +1597,28 @@
                 "const": "flow"
               }
             },
-            "required": ["kind"]
+            "required": [
+              "kind"
+            ]
           },
           "then": {
             "not": {
               "anyOf": [
                 {
-                  "required": ["inputSchema"]
+                  "required": [
+                    "inputSchema"
+                  ]
                 },
                 {
-                  "required": ["outputSchema"]
+                  "required": [
+                    "outputSchema"
+                  ]
                 }
               ]
             },
-            "required": ["flow"]
+            "required": [
+              "flow"
+            ]
           }
         },
         {
@@ -1331,7 +1628,9 @@
                 "const": "core"
               }
             },
-            "required": ["kind"]
+            "required": [
+              "kind"
+            ]
           },
           "then": {
             "properties": {
@@ -1339,7 +1638,9 @@
                 "const": "core"
               }
             },
-            "required": ["owner"]
+            "required": [
+              "owner"
+            ]
           }
         },
         {
@@ -1349,7 +1650,9 @@
                 "const": "module"
               }
             },
-            "required": ["kind"]
+            "required": [
+              "kind"
+            ]
           },
           "then": {
             "properties": {
@@ -1357,7 +1660,9 @@
                 "pattern": "^module:"
               }
             },
-            "required": ["owner"]
+            "required": [
+              "owner"
+            ]
           }
         },
         {
@@ -1367,11 +1672,15 @@
                 "const": "flow"
               }
             },
-            "required": ["kind"]
+            "required": [
+              "kind"
+            ]
           },
           "then": {
             "not": {
-              "required": ["owner"]
+              "required": [
+                "owner"
+              ]
             }
           }
         }
@@ -1440,7 +1749,13 @@
         },
         "kind": {
           "description": "How it runs: `core` a kn-core handler, `flow` a tenant subflow, `module` a module's action (kn-dev spec p4/04 C1); `api-operation` and `script` are reserved for later phases. Spec p3/10's `port` kind is gone (kn-dev spec p4/07 C30): a row of it is refused.",
-          "enum": ["core", "flow", "module", "api-operation", "script"]
+          "enum": [
+            "core",
+            "flow",
+            "module",
+            "api-operation",
+            "script"
+          ]
         },
         "maxTimeoutSeconds": {
           "description": "The largest `timeoutSeconds` a task may set.",
@@ -1490,7 +1805,11 @@
           "uniqueItems": true
         }
       },
-      "required": ["key", "displayName", "kind"],
+      "required": [
+        "key",
+        "displayName",
+        "kind"
+      ],
       "title": "Flow-tools catalog entry v1",
       "type": "object"
     }
@@ -1591,7 +1910,13 @@
     },
     "kind": {
       "description": "How it runs: core, a kn-core handler; flow, a tenant subflow; module, a module's action (kn-dev spec p4/04 C1, p4/07 C20). api-operation and script are reserved. A tenant writes only flow rows. Immutable.",
-      "enum": ["core", "flow", "module", "api-operation", "script"],
+      "enum": [
+        "core",
+        "flow",
+        "module",
+        "api-operation",
+        "script"
+      ],
       "title": "kind",
       "type": "string",
       "x-kn-field-type": "STRING",
@@ -1656,11 +1981,17 @@
       "x-kn-order": 9
     }
   },
-  "required": ["key", "displayName", "kind"],
+  "required": [
+    "key",
+    "displayName",
+    "kind"
+  ],
   "title": "Flow tools",
   "type": "object",
   "x-kn-display-field": "displayName",
-  "x-kn-natural-key": ["key"],
+  "x-kn-natural-key": [
+    "key"
+  ],
   "x-kn-natural-key-separator": ":",
   "x-kn-package": "core",
   "x-kn-type": "flow-tools"

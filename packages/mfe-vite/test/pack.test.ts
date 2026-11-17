@@ -1,6 +1,7 @@
 // @vitest-environment node
 // packModule (kn-dev spec p4/08 C22): byte for byte kn-protocol's builder on its modules
-// (`test/vectors/`, vendored by scripts/vendor-protocol.sh), and the digests it fills match the files.
+// (`test/vectors/`, a symlink to kn-protocol's `modules/`: one directory per module, beside its
+// `index.json`), and the digests it fills match the files.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -33,7 +34,10 @@ function sourceOf(vector: string, keepPath: boolean): string {
   return dir;
 }
 
-const vectors = readdirSync(VECTORS).sort();
+const vectors = readdirSync(VECTORS, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name)
+  .sort();
 
 describe('packModule', () => {
   it('has vectors', () => {

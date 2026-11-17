@@ -13,8 +13,8 @@
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import type { ComponentDescriptor } from '@kn/protocol';
 import { DESCRIPTORS as BLOCKS } from '../packages/blocks/src/descriptors/index.ts';
-import type { ComponentDescriptor } from '../packages/sdk/src/protocol.ts';
 import { DESCRIPTORS as UI } from '../packages/ui/src/descriptors/index.ts';
 
 export interface CatalogPackage {

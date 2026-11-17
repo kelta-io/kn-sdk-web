@@ -4,9 +4,7 @@
  * revert (`metadata-reverts`). Each helper sends one request through the client and returns the
  * parts a caller uses; an answer without what the contract promises is an `INVALID_RESPONSE`.
  */
-import type { ApiClient, RequestOptions } from './http/client.ts';
-import { ApiError } from './http/errors.ts';
-import { findIncluded, type JsonApiDocument, recordPath } from './jsonapi.ts';
+
 import type {
   AdminSettingValue,
   AdminSettingValueResource,
@@ -16,7 +14,10 @@ import type {
   PrincipalPermissionsResource,
   PrincipalResource,
   RecordResource,
-} from './protocol.ts';
+} from '@kn/protocol';
+import type { ApiClient, RequestOptions } from './http/client.ts';
+import { ApiError } from './http/errors.ts';
+import { findIncluded, type JsonApiDocument, recordPath } from './jsonapi.ts';
 
 type Signal = Pick<RequestOptions, 'signal'>;
 

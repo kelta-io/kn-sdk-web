@@ -43,11 +43,18 @@
         },
         "returnType": {
           "description": "Immutable after create. Results may be null. Formula fields have no stored column, default, required, index, unique key or companions.",
-          "enum": ["TEXT", "NUMBER", "BOOLEAN"],
+          "enum": [
+            "TEXT",
+            "NUMBER",
+            "BOOLEAN"
+          ],
           "type": "string"
         }
       },
-      "required": ["expression", "returnType"],
+      "required": [
+        "expression",
+        "returnType"
+      ],
       "title": "Formula field definition v1",
       "type": "object"
     },
@@ -76,7 +83,9 @@
               "type": "string"
             }
           },
-          "required": ["value"],
+          "required": [
+            "value"
+          ],
           "type": "object"
         },
         "values": {
@@ -92,22 +101,32 @@
       "oneOf": [
         {
           "not": {
-            "required": ["global"]
+            "required": [
+              "global"
+            ]
           },
-          "required": ["values"]
+          "required": [
+            "values"
+          ]
         },
         {
           "not": {
             "anyOf": [
               {
-                "required": ["values"]
+                "required": [
+                  "values"
+                ]
               },
               {
-                "required": ["restricted"]
+                "required": [
+                  "restricted"
+                ]
               }
             ]
           },
-          "required": ["global"]
+          "required": [
+            "global"
+          ]
         }
       ],
       "properties": {
@@ -141,7 +160,10 @@
               "type": "object"
             }
           },
-          "required": ["field", "mapping"],
+          "required": [
+            "field",
+            "mapping"
+          ],
           "type": "object"
         },
         "global": {
@@ -206,7 +228,11 @@
               "description": "Coerced to the field's type on save. A list for in, a boolean for isnull."
             }
           },
-          "required": ["field", "op", "value"],
+          "required": [
+            "field",
+            "op",
+            "value"
+          ],
           "type": "object"
         }
       },
@@ -235,7 +261,13 @@
         },
         "function": {
           "description": "ROLLUP_SUMMARY takes all five; ROLLUP_SUMMARY_DATE and ROLLUP_SUMMARY_DATETIME take MIN and MAX.",
-          "enum": ["COUNT", "SUM", "AVG", "MIN", "MAX"],
+          "enum": [
+            "COUNT",
+            "SUM",
+            "AVG",
+            "MIN",
+            "MAX"
+          ],
           "type": "string"
         },
         "relationshipField": {
@@ -245,7 +277,11 @@
           "type": "string"
         }
       },
-      "required": ["childCollection", "relationshipField", "function"],
+      "required": [
+        "childCollection",
+        "relationshipField",
+        "function"
+      ],
       "title": "Rollup field definition v1",
       "type": "object"
     }
@@ -280,7 +316,11 @@
     },
     "classification": {
       "description": "pii, sensitive or secret. A secret is encrypted and never served; it is fixed at creation.",
-      "enum": ["pii", "sensitive", "secret"],
+      "enum": [
+        "pii",
+        "sensitive",
+        "secret"
+      ],
       "title": "classification",
       "type": "string",
       "x-kn-field-type": "STRING",
@@ -512,11 +552,18 @@
       "x-kn-order": 5
     }
   },
-  "required": ["collectionId", "name", "fieldType"],
+  "required": [
+    "collectionId",
+    "name",
+    "fieldType"
+  ],
   "title": "Fields",
   "type": "object",
   "x-kn-display-field": "name",
-  "x-kn-natural-key": ["collectionId", "name"],
+  "x-kn-natural-key": [
+    "collectionId",
+    "name"
+  ],
   "x-kn-natural-key-separator": ".",
   "x-kn-package": "core",
   "x-kn-type": "fields"

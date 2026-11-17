@@ -11,7 +11,9 @@
               "type": "string"
             }
           },
-          "required": ["$route"],
+          "required": [
+            "$route"
+          ],
           "type": "object"
         },
         "value": {
@@ -20,7 +22,12 @@
               "$ref": "#/$defs/binding"
             },
             {
-              "type": ["string", "number", "boolean", "null"]
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ]
             },
             {
               "items": {
@@ -33,7 +40,9 @@
                 "$ref": "#/$defs/value"
               },
               "not": {
-                "required": ["$route"]
+                "required": [
+                  "$route"
+                ]
               },
               "type": "object"
             }
@@ -52,7 +61,9 @@
                 "const": "redirect"
               }
             },
-            "required": ["kind"]
+            "required": [
+              "kind"
+            ]
           },
           "then": {
             "properties": {
@@ -65,7 +76,9 @@
                 }
               }
             },
-            "required": ["ref"]
+            "required": [
+              "ref"
+            ]
           }
         },
         {
@@ -76,7 +89,9 @@
                 "const": "component"
               }
             },
-            "required": ["kind"]
+            "required": [
+              "kind"
+            ]
           },
           "then": {
             "properties": {
@@ -89,7 +104,9 @@
                 }
               }
             },
-            "required": ["ref"]
+            "required": [
+              "ref"
+            ]
           }
         },
         {
@@ -100,13 +117,18 @@
                 "const": "view"
               }
             },
-            "required": ["kind"]
+            "required": [
+              "kind"
+            ]
           },
           "then": {
             "properties": {
               "params": {
                 "additionalProperties": {
-                  "type": ["string", "boolean"]
+                  "type": [
+                    "string",
+                    "boolean"
+                  ]
                 },
                 "propertyNames": {
                   "pattern": "^[a-z][a-zA-Z0-9]*$"
@@ -122,7 +144,9 @@
                 }
               }
             },
-            "required": ["ref"]
+            "required": [
+              "ref"
+            ]
           }
         },
         {
@@ -130,23 +154,35 @@
           "if": {
             "properties": {
               "kind": {
-                "enum": ["component", "redirect", "view"]
+                "enum": [
+                  "component",
+                  "redirect",
+                  "view"
+                ]
               }
             },
-            "required": ["kind"]
+            "required": [
+              "kind"
+            ]
           },
           "then": {
             "not": {
               "anyOf": [
                 {
-                  "required": ["url"]
+                  "required": [
+                    "url"
+                  ]
                 },
                 {
-                  "required": ["newTab"]
+                  "required": [
+                    "newTab"
+                  ]
                 }
               ]
             },
-            "required": ["ref"]
+            "required": [
+              "ref"
+            ]
           }
         },
         {
@@ -157,27 +193,40 @@
                 "const": "external"
               }
             },
-            "required": ["kind"]
+            "required": [
+              "kind"
+            ]
           },
           "then": {
             "not": {
               "anyOf": [
                 {
-                  "required": ["ref"]
+                  "required": [
+                    "ref"
+                  ]
                 },
                 {
-                  "required": ["params"]
+                  "required": [
+                    "params"
+                  ]
                 }
               ]
             },
-            "required": ["url"]
+            "required": [
+              "url"
+            ]
           }
         }
       ],
       "description": "What a `ui-routes` record renders (spec p1/11 → Router, Targets). `component`: `ref` is the key of a `components` catalog entry with the placement `route` (kn-dev spec p2/09: `kn.record-list`, `core.collection-wizard`), rendered with `params` as props; core's package checks refuse a key the catalog lacks, and an unknown key at render still shows a visible placeholder, never a blank page. `redirect`: `ref` is a route name; the shell replaces the URL with that route's path, carrying path parameters of the same name. A `params` value `{\"$route\": \"<parameter>\"}`, at any depth, binds a path parameter of the matched route; every other value is passed as is, so an object with a `$route` member is always a binding. `view` (kn-dev spec p2/29, p2/41): `ref` is a `ui-views` name; the shell admits it through the same render route as `shell.view`, and its `params` are literal strings or booleans the view reads with `{\"$route\": \"<name>\"}` as if they were path parameters, so one view can serve many routes. A name equal to a path parameter is refused, and a route of another area may not target a view of area `setup`. `external` (kn-dev spec p2/33 R13, C4): no `ref` and no `params`; `url` is an absolute URL the shell leaves the app for, and `newTab` (default true) opens it in a new tab with `noopener`. Its scheme is `http`, `https`, `mailto` or `tel`; it has at most 2048 characters and no userinfo, and `//host` is refused. Core's route rules check the URL and answer `route_external_invalid`, so this schema states only its type.",
       "properties": {
         "kind": {
-          "enum": ["component", "redirect", "view", "external"]
+          "enum": [
+            "component",
+            "redirect",
+            "view",
+            "external"
+          ]
         },
         "newTab": {
           "default": true,
@@ -203,7 +252,9 @@
           "type": "string"
         }
       },
-      "required": ["kind"],
+      "required": [
+        "kind"
+      ],
       "title": "UI route target v1",
       "type": "object"
     }
@@ -215,7 +266,11 @@
   "properties": {
     "area": {
       "description": "Who the route is for: INTERNAL callers get setup and app, PORTAL callers get portal.",
-      "enum": ["setup", "app", "portal"],
+      "enum": [
+        "setup",
+        "app",
+        "portal"
+      ],
       "title": "area",
       "type": "string",
       "x-kn-field-type": "STRING",
@@ -223,7 +278,11 @@
     },
     "chrome": {
       "description": "The frame around the page.",
-      "enum": ["setup", "app", "none"],
+      "enum": [
+        "setup",
+        "app",
+        "none"
+      ],
       "title": "chrome",
       "type": "string",
       "x-kn-field-type": "STRING",
@@ -318,11 +377,19 @@
       "x-kn-order": 5
     }
   },
-  "required": ["name", "path", "area", "chrome", "target"],
+  "required": [
+    "name",
+    "path",
+    "area",
+    "chrome",
+    "target"
+  ],
   "title": "UI routes",
   "type": "object",
   "x-kn-display-field": "name",
-  "x-kn-natural-key": ["name"],
+  "x-kn-natural-key": [
+    "name"
+  ],
   "x-kn-natural-key-separator": ":",
   "x-kn-package": "core",
   "x-kn-type": "ui-routes"

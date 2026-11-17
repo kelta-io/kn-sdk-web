@@ -20,7 +20,9 @@
                   }
                 }
               },
-              "required": ["user"],
+              "required": [
+                "user"
+              ],
               "type": "object"
             },
             {
@@ -41,7 +43,9 @@
                   }
                 }
               },
-              "required": ["field"],
+              "required": [
+                "field"
+              ],
               "type": "object"
             },
             {
@@ -52,7 +56,9 @@
                   "description": "The submitter's `users.managerId` (R15), which only user admins write."
                 }
               },
-              "required": ["submitterManager"],
+              "required": [
+                "submitterManager"
+              ],
               "type": "object"
             }
           ]
@@ -105,7 +111,10 @@
               "type": "boolean"
             }
           },
-          "required": ["name", "approvers"],
+          "required": [
+            "name",
+            "approvers"
+          ],
           "type": "object"
         },
         "updates": {
@@ -130,7 +139,10 @@
                 "description": "A fixed JSON value the field's type accepts, checked on save with the field's own codes; null clears it."
               }
             },
-            "required": ["field", "value"],
+            "required": [
+              "field",
+              "value"
+            ],
             "type": "object"
           },
           "type": "array"
@@ -199,7 +211,10 @@
         "recordEditability": {
           "default": "LOCKED",
           "description": "While a request is pending: `LOCKED`, nobody but a platform writer updates or deletes the record (`409 RECORD_LOCKED`); `ADMIN_ONLY`, a writer whose profile is owner-exempt for the action may (C11, D2).",
-          "enum": ["LOCKED", "ADMIN_ONLY"],
+          "enum": [
+            "LOCKED",
+            "ADMIN_ONLY"
+          ],
           "x-kn-access": true
         },
         "steps": {
@@ -227,7 +242,12 @@
           }
         }
       },
-      "required": ["name", "displayName", "collection", "steps"],
+      "required": [
+        "name",
+        "displayName",
+        "collection",
+        "steps"
+      ],
       "title": "approval-processes item v1",
       "type": "object"
     }
@@ -333,7 +353,10 @@
     "recordEditability": {
       "default": "LOCKED",
       "description": "While a request is pending: LOCKED, nobody but a platform writer updates or deletes the record; ADMIN_ONLY, a writer whose profile is owner-exempt for the action may (C11, D2).",
-      "enum": ["LOCKED", "ADMIN_ONLY"],
+      "enum": [
+        "LOCKED",
+        "ADMIN_ONLY"
+      ],
       "title": "recordEditability",
       "type": "string",
       "x-kn-access": true,
@@ -367,11 +390,18 @@
       }
     }
   },
-  "required": ["name", "displayName", "collection", "steps"],
+  "required": [
+    "name",
+    "displayName",
+    "collection",
+    "steps"
+  ],
   "title": "Approval processes",
   "type": "object",
   "x-kn-display-field": "displayName",
-  "x-kn-natural-key": ["name"],
+  "x-kn-natural-key": [
+    "name"
+  ],
   "x-kn-natural-key-separator": ":",
   "x-kn-package": "core",
   "x-kn-type": "approval-processes"

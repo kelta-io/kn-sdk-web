@@ -8,7 +8,7 @@
  * aborted. A caller's own abort is not an `ApiError`: its `AbortError` passes through unchanged.
  */
 
-import type { ErrorDocumentError } from '../protocol.ts';
+import type { ErrorDocumentError } from '@kn/protocol';
 
 export type ApiErrorKind = 'http' | 'timeout' | 'network' | 'refused' | 'session-ended' | 'too-large' | 'unsupported';
 

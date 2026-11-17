@@ -1,17 +1,17 @@
 /**
  * K8 (spec p2/09 → Versions): each component's `version` against the catalog at the latest `v*`
- * tag. A descriptor whose contract (`propsSchema`, `events`, `slots`, `placements`, `testIds`)
+ * SDK release tag (`latestTag`). A descriptor whose contract (`propsSchema`, `events`, `slots`, `placements`, `testIds`)
  * changed needs a higher version; a breaking change (a removed prop, event, slot, placement or
  * test-id part, a changed root test id, a newly required prop, a narrowed `type` or `enum`) needs
  * a higher major. A new descriptor starts at `1.0.0`.
  *
- *   pnpm run catalog:versions          # against the latest v* tag (fetched when missing)
+ *   pnpm run catalog:versions          # against the latest SDK release tag (fetched when missing)
  */
 
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { ComponentDescriptor } from '../packages/sdk/src/protocol.ts';
+import type { ComponentDescriptor } from '@kn/protocol';
 import { CATALOGS, canonicalPretty } from './catalog.ts';
 
 type Json = Record<string, unknown>;
@@ -212,15 +212,32 @@ function git(args: readonly string[], directory = root): string {
   });
 }
 
-/** The latest `v*` tag, fetching the tags first when none is local (a shallow CI checkout). */
+/**
+ * The latest SDK release tag: `sdk-web/v*` once the SDK is released from the monorepo
+ * (spec ops/monorepo D9), before that the imported `kn-sdk-web/v*` tags; `v*` in the
+ * standalone mirror (D13). Fetches the tags first when none is local (a shallow CI checkout);
+ * a prefix the remote has no tag for is not an error.
+ */
 export function latestTag(directory = root): string | null {
-  const list = (): string[] =>
-    git(['tag', '--list', 'v*', '--sort=-v:refname'], directory)
-      .split('\n')
-      .filter((tag) => /^v\d+\.\d+\.\d+$/.test(tag));
+  const prefixes = ['sdk-web/', 'kn-sdk-web/', ''];
+  const list = (): string[] => {
+    for (const prefix of prefixes) {
+      const tags = git(['tag', '--list', `${prefix}v*`, '--sort=-v:refname'], directory)
+        .split('\n')
+        .filter((tag) => new RegExp(`^${prefix}v\\d+\\.\\d+\\.\\d+$`).test(tag));
+      if (tags.length > 0) return tags;
+    }
+    return [];
+  };
   let tags = list();
   if (tags.length === 0) {
-    git(['fetch', '--quiet', '--depth=1', 'origin', '+refs/tags/v*:refs/tags/v*'], directory);
+    for (const prefix of prefixes) {
+      try {
+        git(['fetch', '--quiet', '--depth=1', 'origin', `+refs/tags/${prefix}v*:refs/tags/${prefix}v*`], directory);
+      } catch {
+        // No tag under this prefix on the remote.
+      }
+    }
     tags = list();
   }
   return tags[0] ?? null;
@@ -232,7 +249,7 @@ export function catalogAt(tag: string, path: string, directory = root): Componen
   // not proof of an empty baseline and must never silently bypass version checks.
   git(['cat-file', '-e', `${tag}^{commit}`], directory);
   if (!git(['ls-tree', '--name-only', tag, '--', path], directory).trim()) return [];
-  const value: unknown = JSON.parse(git(['show', `${tag}:${path}`], directory));
+  const value: unknown = JSON.parse(git(['show', `${tag}:./${path}`], directory));
   if (!Array.isArray(value)) throw new Error(`Invalid historical catalog at ${tag}:${path}`);
   return value as ComponentDescriptor[];
 }

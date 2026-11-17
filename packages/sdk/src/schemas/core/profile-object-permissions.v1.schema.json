@@ -65,11 +65,17 @@
       }
     }
   },
-  "required": ["profileId", "collectionId"],
+  "required": [
+    "profileId",
+    "collectionId"
+  ],
   "title": "Profile object permissions",
   "type": "object",
   "x-kn-grants": true,
-  "x-kn-natural-key": ["profileId", "collectionId"],
+  "x-kn-natural-key": [
+    "profileId",
+    "collectionId"
+  ],
   "x-kn-natural-key-separator": ":",
   "x-kn-package": "core",
   "x-kn-type": "profile-object-permissions"

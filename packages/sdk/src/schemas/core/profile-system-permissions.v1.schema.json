@@ -35,11 +35,17 @@
       }
     }
   },
-  "required": ["profileId", "permissionName"],
+  "required": [
+    "profileId",
+    "permissionName"
+  ],
   "title": "Profile system permissions",
   "type": "object",
   "x-kn-grants": true,
-  "x-kn-natural-key": ["profileId", "permissionName"],
+  "x-kn-natural-key": [
+    "profileId",
+    "permissionName"
+  ],
   "x-kn-natural-key-separator": ":",
   "x-kn-package": "core",
   "x-kn-type": "profile-system-permissions"

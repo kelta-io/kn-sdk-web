@@ -70,7 +70,9 @@
       },
       "additionalProperties": {
         "type": "object",
-        "required": ["$id"],
+        "required": [
+          "$id"
+        ],
         "properties": {
           "$id": {
             "type": "string",
@@ -137,20 +139,34 @@
     "ref": {
       "description": "x-kn-ref: the value is the natural key of an item of `type` (a config type, or a platform resource when scope is platform). `by: id` means the database stores the target's UUID and the item form shows its key; `by: key` means the key is stored. `onDelete`: restrict refuses deleting the target while this reference exists (`409 IN_USE`); cascade deletes this item with its target. The first four members are always written; `within` only when it applies. `credentialTypes` only on a reference to `credentials` or `platform-credentials`.",
       "type": "object",
-      "required": ["type", "by", "scope", "onDelete"],
+      "required": [
+        "type",
+        "by",
+        "scope",
+        "onDelete"
+      ],
       "additionalProperties": false,
       "properties": {
         "type": {
           "$ref": "#/$defs/typeName"
         },
         "by": {
-          "enum": ["id", "key"]
+          "enum": [
+            "id",
+            "key"
+          ]
         },
         "scope": {
-          "enum": ["tenant", "platform"]
+          "enum": [
+            "tenant",
+            "platform"
+          ]
         },
         "onDelete": {
-          "enum": ["restrict", "cascade"]
+          "enum": [
+            "restrict",
+            "cascade"
+          ]
         },
         "within": {
           "description": "self scopes the target to this item. {attribute} resolves the owning item reference attribute to the first natural-key part of the target, never splitting composed keys. {member} takes the first natural-key part from a sibling member: the member of that name in the object that holds the reference (for an array item, the object that holds the array), itself a tenant reference by key to the first part's type (kn-dev spec p3/07 C2). Only by:key, scope:tenant. Package validation checks the attribute reference target.",
@@ -161,7 +177,9 @@
             {
               "type": "object",
               "additionalProperties": false,
-              "required": ["attribute"],
+              "required": [
+                "attribute"
+              ],
               "properties": {
                 "attribute": {
                   "$ref": "#/$defs/propertyName"
@@ -171,7 +189,9 @@
             {
               "type": "object",
               "additionalProperties": false,
-              "required": ["member"],
+              "required": [
+                "member"
+              ],
               "properties": {
                 "member": {
                   "$ref": "#/$defs/propertyName"
@@ -214,7 +234,9 @@
         },
         {
           "if": {
-            "required": ["within"]
+            "required": [
+              "within"
+            ]
           },
           "then": {
             "properties": {
@@ -229,12 +251,17 @@
         },
         {
           "if": {
-            "required": ["credentialTypes"]
+            "required": [
+              "credentialTypes"
+            ]
           },
           "then": {
             "properties": {
               "type": {
-                "enum": ["credentials", "platform-credentials"]
+                "enum": [
+                  "credentials",
+                  "platform-credentials"
+                ]
               },
               "by": {
                 "const": "key"
@@ -247,7 +274,10 @@
     "schemaFrom": {
       "description": "x-kn-schema-from: the value validates against the schema at `pointer` in the item (or platform row) that the sibling reference property `ref` names; that schema's x-kn- annotations apply to the value.",
       "type": "object",
-      "required": ["ref", "pointer"],
+      "required": [
+        "ref",
+        "pointer"
+      ],
       "additionalProperties": false,
       "properties": {
         "ref": {
@@ -264,7 +294,12 @@
       "additionalProperties": false,
       "properties": {
         "type": {
-          "enum": ["string", "integer", "number", "boolean"]
+          "enum": [
+            "string",
+            "integer",
+            "number",
+            "boolean"
+          ]
         },
         "enum": {
           "type": "array",
@@ -288,7 +323,12 @@
           "type": "number"
         },
         "format": {
-          "enum": ["date", "date-time", "uri", "email"]
+          "enum": [
+            "date",
+            "date-time",
+            "uri",
+            "email"
+          ]
         },
         "x-kn-ref": {
           "$ref": "#/$defs/ref"
@@ -298,7 +338,10 @@
     "property": {
       "description": "One field of the type. JSON fields have no `type`: any JSON value, or a `$ref` to an embedded kn-protocol schema, or `x-kn-schema-from`. A formula field (kn-dev spec p2/16 C4) is `readOnly` and `x-kn-computed`, and its result may be null: a TEXT or BOOLEAN result is a `type` pair with `null`, a NUMBER result the `anyOf` of a number, a numeric string and null.",
       "type": "object",
-      "required": ["x-kn-order", "x-kn-field-type"],
+      "required": [
+        "x-kn-order",
+        "x-kn-field-type"
+      ],
       "additionalProperties": false,
       "dependentRequired": {
         "anyOf": ["x-kn-computed"],
@@ -309,12 +352,21 @@
         "type": {
           "anyOf": [
             {
-              "enum": ["string", "integer", "number", "boolean", "array"]
+              "enum": [
+                "string",
+                "integer",
+                "number",
+                "boolean",
+                "array"
+              ]
             },
             {
               "description": "A formula's nullable TEXT or BOOLEAN result.",
               "type": "array",
-              "prefixItems": [{ "enum": ["string", "boolean"] }, { "const": "null" }],
+              "prefixItems": [
+                { "enum": ["string", "boolean"] },
+                { "const": "null" }
+              ],
               "items": false,
               "minItems": 2
             }
@@ -375,7 +427,12 @@
           "type": "number"
         },
         "format": {
-          "enum": ["date", "date-time", "uri", "email"]
+          "enum": [
+            "date",
+            "date-time",
+            "uri",
+            "email"
+          ]
         },
         "items": {
           "$ref": "#/$defs/items"
@@ -443,12 +500,17 @@
             {
               "type": "object",
               "additionalProperties": false,
-              "required": ["when"],
+              "required": [
+                "when"
+              ],
               "properties": {
                 "when": {
                   "type": "object",
                   "additionalProperties": false,
-                  "required": ["pointer", "in"],
+                  "required": [
+                    "pointer",
+                    "in"
+                  ],
                   "properties": {
                     "pointer": {
                       "type": "string",
@@ -480,20 +542,33 @@
         },
         "x-kn-classification": {
           "description": "How sensitive the value is (spec p2/21). Absent on an unclassified field.",
-          "enum": ["pii", "sensitive", "secret"]
+          "enum": [
+            "pii",
+            "sensitive",
+            "secret"
+          ]
         },
         "x-kn-operators": {
           "type": "array",
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["name", "operand"],
+            "required": [
+              "name",
+              "operand"
+            ],
             "properties": {
               "name": {
                 "type": "string"
               },
               "operand": {
-                "enum": ["value", "boolean", "string", "string-array", "values"]
+                "enum": [
+                  "value",
+                  "boolean",
+                  "string",
+                  "string-array",
+                  "values"
+                ]
               }
             }
           }
@@ -501,7 +576,9 @@
         "x-kn-sidecar": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["extension"],
+          "required": [
+            "extension"
+          ],
           "properties": {
             "extension": {
               "type": "string",
@@ -515,10 +592,14 @@
       "allOf": [
         {
           "if": {
-            "required": ["x-kn-ref"]
+            "required": [
+              "x-kn-ref"
+            ]
           },
           "then": {
-            "required": ["type"],
+            "required": [
+              "type"
+            ],
             "properties": {
               "type": {
                 "const": "string"
@@ -528,10 +609,14 @@
         },
         {
           "if": {
-            "required": ["items"]
+            "required": [
+              "items"
+            ]
           },
           "then": {
-            "required": ["type"],
+            "required": [
+              "type"
+            ],
             "properties": {
               "type": {
                 "const": "array"
@@ -541,16 +626,22 @@
         },
         {
           "if": {
-            "required": ["x-kn-schema-from"]
+            "required": [
+              "x-kn-schema-from"
+            ]
           },
           "then": {
             "not": {
               "anyOf": [
                 {
-                  "required": ["type"]
+                  "required": [
+                    "type"
+                  ]
                 },
                 {
-                  "required": ["$ref"]
+                  "required": [
+                    "$ref"
+                  ]
                 }
               ]
             }
@@ -558,11 +649,15 @@
         },
         {
           "if": {
-            "required": ["$ref"]
+            "required": [
+              "$ref"
+            ]
           },
           "then": {
             "not": {
-              "required": ["type"]
+              "required": [
+                "type"
+              ]
             }
           }
         }
@@ -607,11 +702,17 @@
           }
         }
       },
-      "required": ["profileId", "permissionName"],
+      "required": [
+        "profileId",
+        "permissionName"
+      ],
       "title": "Profile system permissions",
       "type": "object",
       "x-kn-grants": true,
-      "x-kn-natural-key": ["profileId", "permissionName"],
+      "x-kn-natural-key": [
+        "profileId",
+        "permissionName"
+      ],
       "x-kn-natural-key-separator": ":",
       "x-kn-package": "core",
       "x-kn-type": "profile-system-permissions"
@@ -653,7 +754,11 @@
         },
         "scope": {
           "description": "Where the value applies. `user` values are written only through `/api/me/setting-values`.",
-          "enum": ["tenant", "profile", "user"],
+          "enum": [
+            "tenant",
+            "profile",
+            "user"
+          ],
           "title": "scope",
           "type": "string",
           "x-kn-field-type": "STRING",
@@ -685,10 +790,18 @@
           }
         }
       },
-      "required": ["scope", "key", "value"],
+      "required": [
+        "scope",
+        "key",
+        "value"
+      ],
       "title": "Setting values",
       "type": "object",
-      "x-kn-natural-key": ["scope", "profileId", "key"],
+      "x-kn-natural-key": [
+        "scope",
+        "profileId",
+        "key"
+      ],
       "x-kn-natural-key-separator": ":",
       "x-kn-package": "core",
       "x-kn-personal": "userId",

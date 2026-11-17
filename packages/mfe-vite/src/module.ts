@@ -253,7 +253,7 @@ export function readDescriptors(dir: string): { readonly file: string; readonly 
 
 let validator: ((descriptor: unknown) => string[]) | null = null;
 
-/** `component.v1` (vendored from kn-protocol), errors as `path message`. */
+/** `component.v1` (kn-protocol's, read in place), errors as `path message`. */
 function validateComponent(descriptor: unknown): string[] {
   if (validator === null) {
     const ajv = new Ajv2020({ allErrors: true, strict: false });

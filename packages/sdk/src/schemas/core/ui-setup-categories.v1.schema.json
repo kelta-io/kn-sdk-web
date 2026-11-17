@@ -58,11 +58,17 @@
       "x-kn-order": 5
     }
   },
-  "required": ["name", "displayName", "group"],
+  "required": [
+    "name",
+    "displayName",
+    "group"
+  ],
   "title": "UI setup categories",
   "type": "object",
   "x-kn-display-field": "displayName",
-  "x-kn-natural-key": ["name"],
+  "x-kn-natural-key": [
+    "name"
+  ],
   "x-kn-natural-key-separator": ":",
   "x-kn-package": "core",
   "x-kn-type": "ui-setup-categories"

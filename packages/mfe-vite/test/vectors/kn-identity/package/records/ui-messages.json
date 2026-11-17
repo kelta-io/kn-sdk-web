@@ -1,0 +1,341 @@
+{
+  "collection": "ui-messages",
+  "records": [
+    {
+      "key": "module.kn-identity.change-password.changed-meanwhile",
+      "locale": "en",
+      "area": "identity",
+      "text": "Your password changed meanwhile. Try again."
+    },
+    {
+      "key": "module.kn-identity.change-password.confirm-password",
+      "locale": "en",
+      "area": "identity",
+      "text": "Confirm New Password"
+    },
+    {
+      "key": "module.kn-identity.change-password.current-incorrect",
+      "locale": "en",
+      "area": "identity",
+      "text": "Current password is incorrect."
+    },
+    {
+      "key": "module.kn-identity.change-password.current-password",
+      "locale": "en",
+      "area": "identity",
+      "text": "Current Password"
+    },
+    {
+      "key": "module.kn-identity.change-password.heading",
+      "locale": "en",
+      "area": "identity",
+      "text": "Change Password"
+    },
+    {
+      "key": "module.kn-identity.change-password.new-password",
+      "locale": "en",
+      "area": "identity",
+      "text": "New Password"
+    },
+    {
+      "key": "module.kn-identity.change-password.notice",
+      "locale": "en",
+      "area": "identity",
+      "text": "You must change your password before continuing."
+    },
+    {
+      "key": "module.kn-identity.change-password.passwords-differ",
+      "locale": "en",
+      "area": "identity",
+      "text": "New passwords do not match."
+    },
+    {
+      "key": "module.kn-identity.change-password.reused",
+      "locale": "en",
+      "area": "identity",
+      "text": "Password was recently used"
+    },
+    {
+      "key": "module.kn-identity.change-password.submit",
+      "locale": "en",
+      "area": "identity",
+      "text": "Change Password"
+    },
+    {
+      "key": "module.kn-identity.change-password.title",
+      "locale": "en",
+      "area": "identity",
+      "text": "Change Password — Kelta Platform"
+    },
+    {
+      "key": "module.kn-identity.claim.confirm-password",
+      "locale": "en",
+      "area": "identity",
+      "text": "Confirm password"
+    },
+    {
+      "key": "module.kn-identity.claim.done.link",
+      "locale": "en",
+      "area": "identity",
+      "text": "Continue to sign in"
+    },
+    {
+      "key": "module.kn-identity.claim.done.text",
+      "locale": "en",
+      "area": "identity",
+      "text": "Your password is set. Sign in with it."
+    },
+    {
+      "key": "module.kn-identity.claim.done.title",
+      "locale": "en",
+      "area": "identity",
+      "text": "Password set"
+    },
+    {
+      "key": "module.kn-identity.claim.expired.text",
+      "locale": "en",
+      "area": "identity",
+      "text": "This link is no longer valid. Ask your administrator for a new one."
+    },
+    {
+      "key": "module.kn-identity.claim.expired.title",
+      "locale": "en",
+      "area": "identity",
+      "text": "Link expired"
+    },
+    {
+      "key": "module.kn-identity.claim.heading",
+      "locale": "en",
+      "area": "identity",
+      "text": "Set your password"
+    },
+    {
+      "key": "module.kn-identity.claim.new-password",
+      "locale": "en",
+      "area": "identity",
+      "text": "New password"
+    },
+    {
+      "key": "module.kn-identity.claim.submit",
+      "locale": "en",
+      "area": "identity",
+      "text": "Set password"
+    },
+    {
+      "key": "module.kn-identity.claim.title",
+      "locale": "en",
+      "area": "identity",
+      "text": "Set your password"
+    },
+    {
+      "key": "module.kn-identity.error.title",
+      "locale": "en",
+      "area": "identity",
+      "text": "Sign-in error"
+    },
+    {
+      "key": "module.kn-identity.password.personal-data",
+      "locale": "en",
+      "area": "identity",
+      "text": "Password must not contain your name or email"
+    },
+    {
+      "key": "module.kn-identity.password.too-common",
+      "locale": "en",
+      "area": "identity",
+      "text": "Password is too common"
+    },
+    {
+      "key": "module.kn-identity.password.too-long",
+      "locale": "en",
+      "area": "identity",
+      "text": "Password must be at most {max} characters"
+    },
+    {
+      "key": "module.kn-identity.password.too-short",
+      "locale": "en",
+      "area": "identity",
+      "text": "Password must be at least {min} characters"
+    },
+    {
+      "key": "module.kn-identity.sign-in.divider",
+      "locale": "en",
+      "area": "identity",
+      "text": "or"
+    },
+    {
+      "key": "module.kn-identity.sign-in.expired",
+      "locale": "en",
+      "area": "identity",
+      "text": "Your sign-in page expired. Please sign in again."
+    },
+    {
+      "key": "module.kn-identity.sign-in.failed",
+      "locale": "en",
+      "area": "identity",
+      "text": "Invalid email or password. Please try again."
+    },
+    {
+      "key": "module.kn-identity.sign-in.heading",
+      "locale": "en",
+      "area": "identity",
+      "text": "Sign In"
+    },
+    {
+      "key": "module.kn-identity.sign-in.method.password",
+      "locale": "en",
+      "area": "identity",
+      "text": "Email and password"
+    },
+    {
+      "key": "module.kn-identity.sign-in.no-method",
+      "locale": "en",
+      "area": "identity",
+      "text": "No sign-in method is available. Contact your administrator."
+    },
+    {
+      "key": "module.kn-identity.sign-in.other-browser",
+      "locale": "en",
+      "area": "identity",
+      "text": "This sign-in form belongs to another browser."
+    },
+    {
+      "key": "module.kn-identity.sign-in.password",
+      "locale": "en",
+      "area": "identity",
+      "text": "Password"
+    },
+    {
+      "key": "module.kn-identity.sign-in.request-expired",
+      "locale": "en",
+      "area": "identity",
+      "text": "The sign-in request expired or is not valid."
+    },
+    {
+      "key": "module.kn-identity.sign-in.request-invalid",
+      "locale": "en",
+      "area": "identity",
+      "text": "The sign-in request is not valid."
+    },
+    {
+      "key": "module.kn-identity.sign-in.submit",
+      "locale": "en",
+      "area": "identity",
+      "text": "Sign In"
+    },
+    {
+      "key": "module.kn-identity.sign-in.title",
+      "locale": "en",
+      "area": "identity",
+      "text": "Sign In — Kelta Platform"
+    },
+    {
+      "key": "module.kn-identity.sign-in.username",
+      "locale": "en",
+      "area": "identity",
+      "text": "Email or username"
+    },
+    {
+      "key": "module.kn-identity.sign-out.done.text",
+      "locale": "en",
+      "area": "identity",
+      "text": "You are signed out."
+    },
+    {
+      "key": "module.kn-identity.sign-out.done.title",
+      "locale": "en",
+      "area": "identity",
+      "text": "Signed out — Kelta Platform"
+    },
+    {
+      "key": "module.kn-identity.sign-out.error.client-mismatch",
+      "locale": "en",
+      "area": "identity",
+      "text": "The client_id does not match the id_token_hint."
+    },
+    {
+      "key": "module.kn-identity.sign-out.error.client-required",
+      "locale": "en",
+      "area": "identity",
+      "text": "A post-logout redirect URI without an id_token_hint needs a client_id."
+    },
+    {
+      "key": "module.kn-identity.sign-out.error.hint-invalid",
+      "locale": "en",
+      "area": "identity",
+      "text": "The id_token_hint is not valid."
+    },
+    {
+      "key": "module.kn-identity.sign-out.error.other-browser",
+      "locale": "en",
+      "area": "identity",
+      "text": "This sign-out request belongs to another browser."
+    },
+    {
+      "key": "module.kn-identity.sign-out.error.redirect-not-allowed",
+      "locale": "en",
+      "area": "identity",
+      "text": "The post-logout redirect URI is not allowed for this client."
+    },
+    {
+      "key": "module.kn-identity.sign-out.error.request-expired",
+      "locale": "en",
+      "area": "identity",
+      "text": "The sign-out request expired or is not valid."
+    },
+    {
+      "key": "module.kn-identity.sign-out.error.request-invalid",
+      "locale": "en",
+      "area": "identity",
+      "text": "The sign-out request is not valid."
+    },
+    {
+      "key": "module.kn-identity.sign-out.error.title",
+      "locale": "en",
+      "area": "identity",
+      "text": "Sign-out error"
+    },
+    {
+      "key": "module.kn-identity.sign-out.error.unfinished",
+      "locale": "en",
+      "area": "identity",
+      "text": "Sign-out did not finish. Try again."
+    },
+    {
+      "key": "module.kn-identity.sign-out.heading",
+      "locale": "en",
+      "area": "identity",
+      "text": "Sign out"
+    },
+    {
+      "key": "module.kn-identity.sign-out.question",
+      "locale": "en",
+      "area": "identity",
+      "text": "Do you want to sign out?"
+    },
+    {
+      "key": "module.kn-identity.sign-out.submit",
+      "locale": "en",
+      "area": "identity",
+      "text": "Sign out"
+    },
+    {
+      "key": "module.kn-identity.sign-out.title",
+      "locale": "en",
+      "area": "identity",
+      "text": "Sign out — Kelta Platform"
+    },
+    {
+      "key": "module.kn-identity.unavailable.text",
+      "locale": "en",
+      "area": "identity",
+      "text": "Please try again in a moment."
+    },
+    {
+      "key": "module.kn-identity.unavailable.title",
+      "locale": "en",
+      "area": "identity",
+      "text": "Sign-in is temporarily unavailable"
+    }
+  ]
+}

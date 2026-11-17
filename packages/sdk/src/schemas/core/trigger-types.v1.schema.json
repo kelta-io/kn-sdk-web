@@ -40,7 +40,14 @@
               "type": "number"
             },
             "format": {
-              "enum": ["uri", "email", "hostname", "ipv4", "ipv6", "cidr"]
+              "enum": [
+                "uri",
+                "email",
+                "hostname",
+                "ipv4",
+                "ipv6",
+                "cidr"
+              ]
             },
             "items": {
               "$ref": "#/$defs/schema"
@@ -138,7 +145,10 @@
                       "type": "string"
                     }
                   },
-                  "required": ["name", "sibling"],
+                  "required": [
+                    "name",
+                    "sibling"
+                  ],
                   "type": "object"
                 }
               ]
@@ -147,7 +157,15 @@
           "type": "object"
         },
         "typeName": {
-          "enum": ["null", "boolean", "integer", "number", "string", "array", "object"]
+          "enum": [
+            "null",
+            "boolean",
+            "integer",
+            "number",
+            "string",
+            "array",
+            "object"
+          ]
         }
       },
       "$id": "https://schemas.kelta.io/kn-protocol/schemas/settings/definition-schema.v1.schema.json",
@@ -285,11 +303,20 @@
     }
   },
   "readOnly": true,
-  "required": ["key", "displayName", "description", "configSchema", "runState", "since"],
+  "required": [
+    "key",
+    "displayName",
+    "description",
+    "configSchema",
+    "runState",
+    "since"
+  ],
   "title": "Trigger types",
   "type": "object",
   "x-kn-display-field": "displayName",
-  "x-kn-natural-key": ["key"],
+  "x-kn-natural-key": [
+    "key"
+  ],
   "x-kn-natural-key-separator": ":",
   "x-kn-package": "core",
   "x-kn-type": "trigger-types"

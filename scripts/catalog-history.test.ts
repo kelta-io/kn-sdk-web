@@ -4,8 +4,8 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import type { ComponentDescriptor } from '@kn/protocol';
 import { describe, expect, it } from 'vitest';
-import type { ComponentDescriptor } from '../packages/sdk/src/protocol.ts';
 import { buttonDescriptor as currentButton } from '../packages/ui/src/descriptors/button.ts';
 import { checkAgainstLatestTag } from './catalog-versions.ts';
 

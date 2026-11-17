@@ -178,7 +178,7 @@ export function readDescriptors(dir) {
     });
 }
 let validator = null;
-/** `component.v1` (vendored from kn-protocol), errors as `path message`. */
+/** `component.v1` (kn-protocol's, read in place), errors as `path message`. */
 function validateComponent(descriptor) {
     if (validator === null) {
         const ajv = new Ajv2020({ allErrors: true, strict: false });

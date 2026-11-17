@@ -4,11 +4,15 @@
     {
       "key": "kn.page-header",
       "version": "1.0.0",
-      "placements": ["view"],
+      "placements": [
+        "view"
+      ],
       "propsSchema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["title"],
+        "required": [
+          "title"
+        ],
         "properties": {
           "title": {
             "type": "string",
@@ -23,7 +27,9 @@
     {
       "key": "kn.section",
       "version": "1.0.0",
-      "placements": ["view"],
+      "placements": [
+        "view"
+      ],
       "propsSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -93,7 +99,10 @@
           },
           "selected": {
             "schema": {
-              "type": ["string", "null"],
+              "type": [
+                "string",
+                "null"
+              ],
               "maxLength": 64
             },
             "default": null
@@ -110,7 +119,9 @@
                     "maxLength": 64
                   }
                 },
-                "required": ["key"],
+                "required": [
+                  "key"
+                ],
                 "additionalProperties": false
               }
             },
@@ -150,7 +161,9 @@
           "catalog": {
             "kind": "query",
             "collection": "collections",
-            "select": ["name"],
+            "select": [
+              "name"
+            ],
             "pageSize": 1,
             "activation": "control"
           }
@@ -172,7 +185,12 @@
               "inputs": {
                 "key": {
                   "$source": "catalog",
-                  "path": ["data", 0, "attributes", "name"]
+                  "path": [
+                    "data",
+                    0,
+                    "attributes",
+                    "name"
+                  ]
                 }
               }
             }
@@ -192,7 +210,9 @@
           "rows": {
             "kind": "query",
             "collection": "collections",
-            "select": ["name"],
+            "select": [
+              "name"
+            ],
             "pageSize": 1
           }
         },
@@ -206,7 +226,12 @@
             "props": {
               "title": {
                 "$source": "rows",
-                "path": ["data", 0, "attributes", "name"]
+                "path": [
+                  "data",
+                  0,
+                  "attributes",
+                  "name"
+                ]
               }
             },
             "slots": {},
@@ -400,7 +425,9 @@
             },
             "slots": {},
             "events": {
-              "madeUp": ["run"]
+              "madeUp": [
+                "run"
+              ]
             }
           }
         ]
@@ -598,7 +625,9 @@
                   "maxLength": 64
                 }
               },
-              "required": ["key"],
+              "required": [
+                "key"
+              ],
               "additionalProperties": false
             },
             "default": {
@@ -726,7 +755,10 @@
                 "maxLength": 64
               }
             },
-            "default": ["valid", false]
+            "default": [
+              "valid",
+              false
+            ]
           }
         },
         "sources": {},
@@ -877,7 +909,9 @@
             "kind": "query",
             "activation": "consumer",
             "collection": "users",
-            "select": ["id"],
+            "select": [
+              "id"
+            ],
             "pageSize": 1
           }
         },
@@ -895,7 +929,11 @@
             "events": {},
             "visible": {
               "$source": "rows",
-              "path": ["data", 0, "id"]
+              "path": [
+                "data",
+                0,
+                "id"
+              ]
             }
           }
         ]
@@ -918,21 +956,30 @@
           "consumer": {
             "kind": "query",
             "collection": "collections",
-            "select": ["name"],
+            "select": [
+              "name"
+            ],
             "pageSize": 1,
             "activation": "consumer"
           },
           "control": {
             "kind": "query",
             "collection": "collections",
-            "select": ["name"],
+            "select": [
+              "name"
+            ],
             "pageSize": 1,
             "activation": "control",
             "filter": {
               "name": {
                 "eq": {
                   "$source": "consumer",
-                  "path": ["data", 0, "attributes", "name"]
+                  "path": [
+                    "data",
+                    0,
+                    "attributes",
+                    "name"
+                  ]
                 }
               }
             }
@@ -971,14 +1018,21 @@
           "first": {
             "kind": "query",
             "collection": "collections",
-            "select": ["name"],
+            "select": [
+              "name"
+            ],
             "pageSize": 1,
             "activation": "control",
             "filter": {
               "name": {
                 "eq": {
                   "$source": "second",
-                  "path": ["data", 0, "attributes", "name"]
+                  "path": [
+                    "data",
+                    0,
+                    "attributes",
+                    "name"
+                  ]
                 }
               }
             }
@@ -986,14 +1040,21 @@
           "second": {
             "kind": "query",
             "collection": "collections",
-            "select": ["name"],
+            "select": [
+              "name"
+            ],
             "pageSize": 1,
             "activation": "control",
             "filter": {
               "name": {
                 "eq": {
                   "$source": "first",
-                  "path": ["data", 0, "attributes", "name"]
+                  "path": [
+                    "data",
+                    0,
+                    "attributes",
+                    "name"
+                  ]
                 }
               }
             }
@@ -1043,7 +1104,9 @@
             "events": {},
             "visible": {
               "$source": "missing",
-              "path": ["data"]
+              "path": [
+                "data"
+              ]
             }
           }
         ]
@@ -1107,7 +1170,9 @@
           "rows": {
             "kind": "query",
             "collection": "collections",
-            "select": ["name"],
+            "select": [
+              "name"
+            ],
             "pageSize": 1
           }
         },
@@ -1121,7 +1186,9 @@
             "props": {
               "title": {
                 "$source": "rows",
-                "path": ["__proto__"]
+                "path": [
+                  "__proto__"
+                ]
               }
             },
             "slots": {},
@@ -1147,7 +1214,9 @@
           "rows": {
             "kind": "query",
             "collection": "collections",
-            "select": ["name"],
+            "select": [
+              "name"
+            ],
             "pageSize": 1,
             "filter": {
               "links": {

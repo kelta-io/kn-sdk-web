@@ -1,0 +1,12 @@
+{
+  "protocolVersion": 2,
+  "id": "kn-cli",
+  "version": "1.0.0",
+  "name": "Kelta CLI files",
+  "description": "The kelta command line's files: its manifest, its binaries, its installer and its sign-in config.",
+  "tier": "system",
+  "package": {
+    "path": "kn-package.json",
+    "sha256": "33fe6b703097bba8683275c9c252487ad037476fbd5882eef6180528e018304e"
+  }
+}

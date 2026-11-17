@@ -21,7 +21,9 @@
           "description": "The light mode's logo."
         }
       },
-      "required": ["light"],
+      "required": [
+        "light"
+      ],
       "title": "UI theme logo v1 (the logo of a ui-themes row)",
       "type": "object"
     },
@@ -119,7 +121,10 @@
           "description": "The light mode's map."
         }
       },
-      "required": ["light", "dark"],
+      "required": [
+        "light",
+        "dark"
+      ],
       "title": "UI theme tokens v1 (the tokens of a ui-themes row)",
       "type": "object",
       "x-kn-contrast-pairs": [
@@ -219,7 +224,11 @@
     "defaultMode": {
       "default": "system",
       "description": "The mode when the caller's ui.theme.mode is null.",
-      "enum": ["light", "dark", "system"],
+      "enum": [
+        "light",
+        "dark",
+        "system"
+      ],
       "title": "defaultMode",
       "type": "string",
       "x-kn-field-type": "STRING",
@@ -228,7 +237,11 @@
     "density": {
       "default": "compact",
       "description": "The density when the caller's ui.density is null.",
-      "enum": ["compact", "normal", "comfortable"],
+      "enum": [
+        "compact",
+        "normal",
+        "comfortable"
+      ],
       "title": "density",
       "type": "string",
       "x-kn-field-type": "STRING",
@@ -276,11 +289,17 @@
       "x-kn-order": 3
     }
   },
-  "required": ["name", "displayName", "tokens"],
+  "required": [
+    "name",
+    "displayName",
+    "tokens"
+  ],
   "title": "UI themes",
   "type": "object",
   "x-kn-display-field": "displayName",
-  "x-kn-natural-key": ["name"],
+  "x-kn-natural-key": [
+    "name"
+  ],
   "x-kn-natural-key-separator": ":",
   "x-kn-package": "core",
   "x-kn-type": "ui-themes"

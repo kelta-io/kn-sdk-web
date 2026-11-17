@@ -1,7 +1,8 @@
 /** K8 (spec p2/09 → Versions): component versions against the catalog at the latest `v*` tag. */
+
+import type { ComponentDescriptor } from '@kn/protocol';
 import { describe, expect, it } from 'vitest';
 import { recordListDescriptor } from '../packages/blocks/src/descriptors/record-list.ts';
-import type { ComponentDescriptor } from '../packages/sdk/src/protocol.ts';
 import compat from '../packages/sdk/src/schemas/component-compat-vectors.json' with { type: 'json' };
 import { buttonDescriptor as currentButton } from '../packages/ui/src/descriptors/button.ts';
 import {

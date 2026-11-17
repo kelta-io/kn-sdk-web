@@ -3,7 +3,7 @@
  * `sort=<f>` / `sort=-<f>`, `page[number]`, `page[size]`. They build `[key, value]` pairs for
  * `ApiClient.get`'s `query`; nothing else reaches the query string.
  */
-import type { FilterOperator } from './protocol.ts';
+import type { FilterOperator } from '@kn/protocol';
 import type { CollectionRecord, CollectionTypes } from './typed.ts';
 
 export type QueryPair = readonly [string, string];

@@ -1,3 +1,7 @@
+> **Mirror of [kelta-io/kn-dev](https://github.com/kelta-io/kn-dev) `kn-sdk-web/`.** Every commit
+> here is `mirror: kn-dev@<sha>`, written by kn-dev's `scripts/monorepo/export.sh`. Open issues
+> and pull requests on kn-dev; this repository takes none.
+
 # kn-sdk-web
 
 Kelta Next web SDK, catalog v0 (spec kn-dev `specs/p1/11-catalog-shell.md`): `@kn/ui`

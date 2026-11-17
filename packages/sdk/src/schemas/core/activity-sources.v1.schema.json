@@ -22,7 +22,10 @@
     },
     "kind": {
       "description": "`versions` renders record versions; `entries` renders generic results through the attribute names below.",
-      "enum": ["versions", "entries"],
+      "enum": [
+        "versions",
+        "entries"
+      ],
       "title": "kind",
       "type": "string",
       "x-kn-field-type": "STRING",
@@ -97,11 +100,17 @@
     }
   },
   "readOnly": true,
-  "required": ["name", "kind", "path"],
+  "required": [
+    "name",
+    "kind",
+    "path"
+  ],
   "title": "Activity sources",
   "type": "object",
   "x-kn-display-field": "name",
-  "x-kn-natural-key": ["name"],
+  "x-kn-natural-key": [
+    "name"
+  ],
   "x-kn-natural-key-separator": ":",
   "x-kn-package": "core",
   "x-kn-type": "activity-sources"

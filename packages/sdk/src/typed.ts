@@ -1,5 +1,5 @@
 /** JSON:API record types shared by the client and schema generator (spec p2/10). */
-import type { RecordResource } from './protocol.ts';
+import type { RecordResource } from '@kn/protocol';
 export type JsonValue = null | boolean | number | string | readonly JsonValue[] | { readonly [key: string]: JsonValue };
 export interface Identifier<T extends string = string> {
   readonly type: T;

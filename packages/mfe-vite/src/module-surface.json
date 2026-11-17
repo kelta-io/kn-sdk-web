@@ -183,7 +183,11 @@
     },
     "react/jsx-runtime": {
       "version": "1.0.0",
-      "exports": ["Fragment", "jsx", "jsxs"]
+      "exports": [
+        "Fragment",
+        "jsx",
+        "jsxs"
+      ]
     }
   }
 }

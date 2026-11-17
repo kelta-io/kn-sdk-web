@@ -74,7 +74,10 @@ compiled.dispose();guard.dispose();engine.dispose();
 for (const [name, hash] of Object.entries(expected.files)) assert.equal(createHash('sha256').update(await readFile(join(directory, 'wasm', name))).digest('hex'), hash);
 `,
     );
-    const result = spawnSync(process.execPath, ['consumer.mjs'], { cwd: temporary, encoding: 'utf8' });
+    // A pnpm bin shim's NODE_PATH reaches the workspace's hoisted store, where `react` is: the
+    // consumer resolves only what it installed.
+    const { NODE_PATH: _, ...env } = process.env;
+    const result = spawnSync(process.execPath, ['consumer.mjs'], { cwd: temporary, encoding: 'utf8', env });
     expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0);
     await writeFile(
       join(temporary, 'consumer.ts'),

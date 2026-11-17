@@ -54,11 +54,19 @@
           "value": {
             "anyOf": [
               {
-                "type": ["string", "number", "boolean"]
+                "type": [
+                  "string",
+                  "number",
+                  "boolean"
+                ]
               },
               {
                 "items": {
-                  "type": ["string", "number", "boolean"]
+                  "type": [
+                    "string",
+                    "number",
+                    "boolean"
+                  ]
                 },
                 "maxItems": 500,
                 "type": "array"
@@ -67,7 +75,11 @@
             "description": "The operand: a string, number or boolean, or an array of strings for a list operator."
           }
         },
-        "required": ["field", "op", "value"],
+        "required": [
+          "field",
+          "op",
+          "value"
+        ],
         "type": "object"
       },
       "maxItems": 20,
@@ -208,7 +220,10 @@
         "additionalProperties": false,
         "properties": {
           "direction": {
-            "enum": ["asc", "desc"]
+            "enum": [
+              "asc",
+              "desc"
+            ]
           },
           "field": {
             "maxLength": 100,
@@ -226,7 +241,10 @@
             }
           }
         },
-        "required": ["field", "direction"],
+        "required": [
+          "field",
+          "direction"
+        ],
         "type": "object"
       },
       "maxItems": 5,
@@ -305,7 +323,12 @@
     "mode": {
       "default": "table",
       "description": "The renderer a user starts in. A user's switch is their own ui.list.mode-choices value.",
-      "enum": ["table", "kanban", "calendar", "gallery"],
+      "enum": [
+        "table",
+        "kanban",
+        "calendar",
+        "gallery"
+      ],
       "title": "mode",
       "type": "string",
       "x-kn-field-type": "STRING",
@@ -358,11 +381,19 @@
       "x-kn-order": 6
     }
   },
-  "required": ["collectionId", "name", "displayName", "columns"],
+  "required": [
+    "collectionId",
+    "name",
+    "displayName",
+    "columns"
+  ],
   "title": "List views",
   "type": "object",
   "x-kn-display-field": "displayName",
-  "x-kn-natural-key": ["collectionId", "name"],
+  "x-kn-natural-key": [
+    "collectionId",
+    "name"
+  ],
   "x-kn-natural-key-separator": ":",
   "x-kn-package": "core",
   "x-kn-personal": "ownerId",

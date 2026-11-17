@@ -1,4 +1,4 @@
-// The module surface (kn-dev spec p4/08 C12, C20): kn-protocol's `ui/module-surface.json`, vendored
+// The module surface (kn-dev spec p4/08 C12, C20): kn-protocol's `ui/module-surface.json`, symlinked
 // into `@kn/mfe-vite`, is the contract of what a module bundle may import from the shell. Each
 // package of this workspace must export every name it lists, and `@kn/shell-api`'s root exactly
 // those names, so a first-party member never leaks onto the surface.

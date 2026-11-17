@@ -600,7 +600,7 @@
     {
       "key": "edge.response-headers",
       "label": "Response-header profiles",
-      "description": "Profile name to header name to value. A route names its profile; the edge sets every header of it on every response, replacing the upstream's. A value may contain {issuerOrigin} (the issuer's origin), {scriptHashes} (the hashes of the inline scripts the upstream names in its Kn-Script-Hashes response header, spec p2/09a; empty when it names none), {imageOrigins} (edge.image-origins, space-separated, spec p2/05; empty when it lists none) and {isolatedUiOrigin} (the origin of edge.isolated-ui.origin, kn-dev spec p4/14 C8; 'none' while isolated UI is off, so a directive never falls open). The `module` profile (kn-dev spec p4/06 C11) is the one every module route answers under: a sandboxed, non-sniffed, uncached answer that cannot run script as the platform's origin, be framed or be read from another site; a stored value without it falls back to `api`, whose policy has no sandbox, so add it. The `isolated-ui` profile (kn-dev spec p4/14 C6) is the one the isolated host answers under: a sandboxed document with scripts only from its own origin and the hashes core names, and no network; while a stored value has no `isolated-ui` profile, isolated UI is off. The `shell` profile's `frame-src {isolatedUiOrigin}` (C8) admits frames from the isolated origin only; a customized `shell` profile without `frame-src` keeps falling back to `default-src`, and kn migrate warns. Set-Cookie, Content-Type, Content-Length, Transfer-Encoding, Location, Kn-* and Access-Control-* are refused.",
+      "description": "Profile name to header name to value. A route names its profile; the edge sets every header of it on every response, replacing the upstream's. A value may contain {issuerOrigin} (the issuer's origin), {scriptHashes} (the hashes of the inline scripts the upstream names in its Kn-Script-Hashes response header, spec p2/09a; empty when it names none), {imageOrigins} (edge.image-origins, space-separated, spec p2/05; empty when it lists none) and {isolatedUiOrigin} (the origin of edge.isolated-ui.origin, kn-dev spec p4/14 C8; 'none' while isolated UI is off, so a directive never falls open). The `module` profile (kn-dev spec p4/06 C11) is the one every module route answers under: a sandboxed, non-sniffed, uncached answer that cannot run script as the platform's origin, be framed or be read from another site; a stored value without it falls back to `api`, whose policy has no sandbox, so add it. The `isolated-ui` profile (kn-dev spec p4/14 C6) is the one the isolated host answers under: a sandboxed document with scripts only from its own origin and the hashes core names, and no network; while a stored value has no `isolated-ui` profile, isolated UI is off. The `static` profile (kn-dev spec p5/19 C25) is the one the CLI's files (`/cli/**`) answer under: `nosniff` and `no-referrer` only, so the upstream's own `Cache-Control` (immutable release files, an uncached manifest) and content type stand. The `shell` profile's `frame-src {isolatedUiOrigin}` (C8) admits frames from the isolated origin only; a customized `shell` profile without `frame-src` keeps falling back to `default-src`, and kn migrate warns. Set-Cookie, Content-Type, Content-Length, Transfer-Encoding, Location, Kn-* and Access-Control-* are refused.",
       "category": "edge",
       "schema": {
         "type": "object",
@@ -666,6 +666,10 @@
           "Referrer-Policy": "no-referrer",
           "Cross-Origin-Opener-Policy": "same-origin",
           "Permissions-Policy": "camera=(), microphone=(), geolocation=()"
+        },
+        "static": {
+          "X-Content-Type-Options": "nosniff",
+          "Referrer-Policy": "no-referrer"
         }
       },
       "allowedScopes": [

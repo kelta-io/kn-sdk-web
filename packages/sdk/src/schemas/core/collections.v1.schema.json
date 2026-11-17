@@ -24,7 +24,9 @@
             "uniqueItems": true
           }
         },
-        "required": ["fields"],
+        "required": [
+          "fields"
+        ],
         "type": "object"
       },
       "title": "Unique constraints v1",
@@ -100,7 +102,11 @@
     "flowAccess": {
       "default": "write",
       "description": "Which record tools of a flow may use the records: write (create, update, delete, query and aggregate), read (query and aggregate) or none. A system collection takes its package's.",
-      "enum": ["write", "read", "none"],
+      "enum": [
+        "write",
+        "read",
+        "none"
+      ],
       "maxLength": 5,
       "title": "flowAccess",
       "type": "string",
@@ -129,7 +135,11 @@
     "ownerScope": {
       "default": "NONE",
       "description": "Who sees and changes only their own records: NONE, PORTAL (portal members) or ALL (everyone without View/Modify All Data).",
-      "enum": ["NONE", "PORTAL", "ALL"],
+      "enum": [
+        "NONE",
+        "PORTAL",
+        "ALL"
+      ],
       "maxLength": 10,
       "title": "ownerScope",
       "type": "string",
@@ -182,7 +192,10 @@
     },
     "writableBy": {
       "description": "Who may write the collection's records beyond the grants: module (only the install principals of the module whose package created the collection). Set by a module's package only. modules is core's own package's (kn-dev spec p4/13 C2) and is refused here whoever writes.",
-      "enum": ["module", "modules"],
+      "enum": [
+        "module",
+        "modules"
+      ],
       "maxLength": 10,
       "title": "writableBy",
       "type": "string",
@@ -191,11 +204,15 @@
       "x-kn-order": 15
     }
   },
-  "required": ["name"],
+  "required": [
+    "name"
+  ],
   "title": "Collections",
   "type": "object",
   "x-kn-display-field": "name",
-  "x-kn-natural-key": ["name"],
+  "x-kn-natural-key": [
+    "name"
+  ],
   "x-kn-natural-key-separator": ":",
   "x-kn-package": "core",
   "x-kn-type": "collections"

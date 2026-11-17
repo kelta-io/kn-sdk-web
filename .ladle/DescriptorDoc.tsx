@@ -1,6 +1,6 @@
+import type { ComponentDescriptor } from '@kn/protocol';
 import type { ReactNode } from 'react';
 import { DESCRIPTORS as BLOCKS } from '../packages/blocks/src/descriptors/index.ts';
-import type { ComponentDescriptor } from '../packages/sdk/src/protocol.ts';
 import { DESCRIPTORS as UI } from '../packages/ui/src/descriptors/index.ts';
 
 /**

@@ -2,11 +2,12 @@
  * The descriptor test suite of one package (spec p2/09 §6 → Internal: K1–K4, K6), run by
  * `packages/{ui,blocks}/src/descriptors/descriptors.test.ts` with the package's own globs.
  */
+
+import type { ComponentDescriptor } from '@kn/protocol';
 import { act, cleanup, render } from '@testing-library/react';
 import type { ComponentType } from 'react';
 import { describe, expect, it } from 'vitest';
 import { HarnessProviders } from '../harness/providers.tsx';
-import type { ComponentDescriptor } from '../packages/sdk/src/protocol.ts';
 import {
   componentExports,
   componentValidator,

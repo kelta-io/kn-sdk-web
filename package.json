@@ -27,6 +27,8 @@
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
     "@biomejs/biome": "2.6.3",
+    "@kn/formula": "0.12.0",
+    "@kn/protocol": "0.1.0",
     "@ladle/react": "5.1.1",
     "@playwright/test": "1.64.1",
     "@tailwindcss/vite": "4.3.3",
@@ -48,10 +50,6 @@
     "tailwindcss": "4.3.3",
     "typescript": "5.9.3",
     "vite": "8.3.5",
-    "vitest": "5.0.5",
-    "@kn/formula": "workspace:*"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": []
+    "vitest": "5.0.5"
   }
 }

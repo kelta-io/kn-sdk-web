@@ -6,8 +6,12 @@
   "properties": {
     "area": {
       "default": "setup",
-      "description": "setup copy reaches only callers with setup access; app copy reaches every member.",
-      "enum": ["setup", "app"],
+      "description": "setup copy reaches only callers with setup access; app copy reaches every member; identity copy reaches only kn-identity's tenant pages (never GET /api/ui/messages) and is written only with MANAGE_USERS, on a key kn-identity's package ships (spec p5/02 C9).",
+      "enum": [
+        "setup",
+        "app",
+        "identity"
+      ],
       "title": "area",
       "type": "string",
       "x-kn-field-type": "STRING",
@@ -40,11 +44,18 @@
       "x-kn-order": 3
     }
   },
-  "required": ["key", "locale", "text"],
+  "required": [
+    "key",
+    "locale",
+    "text"
+  ],
   "title": "UI messages",
   "type": "object",
   "x-kn-display-field": "key",
-  "x-kn-natural-key": ["key", "locale"],
+  "x-kn-natural-key": [
+    "key",
+    "locale"
+  ],
   "x-kn-natural-key-separator": ":",
   "x-kn-package": "core",
   "x-kn-type": "ui-messages"

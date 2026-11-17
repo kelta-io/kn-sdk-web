@@ -1,0 +1,10 @@
+{
+  "formatVersion": 1,
+  "modules": [
+    "kn-edge",
+    "kn-identity",
+    "kn-notify",
+    "kn-shell",
+    "kn-cli"
+  ]
+}

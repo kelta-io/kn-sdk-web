@@ -68,7 +68,11 @@
     "evaluateOn": {
       "default": "CREATE_AND_UPDATE",
       "description": "Which writes run the rule.",
-      "enum": ["CREATE", "UPDATE", "CREATE_AND_UPDATE"],
+      "enum": [
+        "CREATE",
+        "UPDATE",
+        "CREATE_AND_UPDATE"
+      ],
       "title": "evaluateOn",
       "type": "string",
       "x-kn-field-type": "STRING",
@@ -85,18 +89,29 @@
     "severity": {
       "default": "ERROR",
       "description": "ERROR refuses the write. WARNING reports the rule and stores the record.",
-      "enum": ["ERROR", "WARNING"],
+      "enum": [
+        "ERROR",
+        "WARNING"
+      ],
       "title": "severity",
       "type": "string",
       "x-kn-field-type": "STRING",
       "x-kn-order": 8
     }
   },
-  "required": ["collectionId", "name", "errorConditionFormula", "errorMessage"],
+  "required": [
+    "collectionId",
+    "name",
+    "errorConditionFormula",
+    "errorMessage"
+  ],
   "title": "Validation rules",
   "type": "object",
   "x-kn-display-field": "name",
-  "x-kn-natural-key": ["collectionId", "name"],
+  "x-kn-natural-key": [
+    "collectionId",
+    "name"
+  ],
   "x-kn-natural-key-separator": ":",
   "x-kn-package": "core",
   "x-kn-type": "validation-rules"

@@ -25,7 +25,9 @@
               "type": "string"
             }
           },
-          "required": ["value"],
+          "required": [
+            "value"
+          ],
           "type": "object"
         },
         "values": {
@@ -41,22 +43,32 @@
       "oneOf": [
         {
           "not": {
-            "required": ["global"]
+            "required": [
+              "global"
+            ]
           },
-          "required": ["values"]
+          "required": [
+            "values"
+          ]
         },
         {
           "not": {
             "anyOf": [
               {
-                "required": ["values"]
+                "required": [
+                  "values"
+                ]
               },
               {
-                "required": ["restricted"]
+                "required": [
+                  "restricted"
+                ]
               }
             ]
           },
-          "required": ["global"]
+          "required": [
+            "global"
+          ]
         }
       ],
       "properties": {
@@ -90,7 +102,10 @@
               "type": "object"
             }
           },
-          "required": ["field", "mapping"],
+          "required": [
+            "field",
+            "mapping"
+          ],
           "type": "object"
         },
         "global": {
@@ -163,11 +178,16 @@
       "x-kn-order": 3
     }
   },
-  "required": ["name", "values"],
+  "required": [
+    "name",
+    "values"
+  ],
   "title": "Global picklists",
   "type": "object",
   "x-kn-display-field": "displayName",
-  "x-kn-natural-key": ["name"],
+  "x-kn-natural-key": [
+    "name"
+  ],
   "x-kn-natural-key-separator": ":",
   "x-kn-package": "core",
   "x-kn-type": "global-picklists"

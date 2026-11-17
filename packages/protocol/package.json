@@ -1,0 +1,14 @@
+{
+  "name": "@kn/protocol",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "TypeScript types generated from the Kelta Next contracts (scripts/generate-protocol-types.mjs). Types only: no runtime code.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src"
+  ]
+}

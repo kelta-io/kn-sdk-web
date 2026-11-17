@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { applyTokens, COLOR_TOKENS, CONTRAST_PAIRS, contrastRatio, DARK, LIGHT, tokenVar } from './tokens.ts';
 
 const css = readFileSync(join(import.meta.dirname, 'styles', 'tokens.css'), 'utf8');
-/** kn-protocol's `ui-theme-tokens.v1`, vendored by `scripts/vendor-protocol.sh` (spec p2/23). */
+/** kn-protocol's `ui-theme-tokens.v1`, read in place through `@kn/sdk`'s `src/schemas/` symlink (spec p2/23). */
 const themeSchema = JSON.parse(
   readFileSync(join(import.meta.dirname, '../../sdk/src/schemas/ui-theme-tokens.v1.schema.json'), 'utf8'),
 ) as {

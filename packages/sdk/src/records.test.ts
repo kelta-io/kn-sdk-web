@@ -1,9 +1,9 @@
+import type { FormulaDiagnostic, FormulaDiagnosticErrors } from '@kn/protocol';
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 import type { ComponentsRecord } from './generated/core.ts';
 import { type ApiClient, createApiClient } from './http/client.ts';
 import { ref } from './jsonapi.ts';
 import { MAX_PAGES } from './pages.ts';
-import type { FormulaDiagnostic, FormulaDiagnosticErrors } from './protocol.ts';
 import { records } from './records.ts';
 import type { Identifier, ResourceObject, ToOne } from './typed.ts';
 

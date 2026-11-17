@@ -88,11 +88,17 @@
     }
   },
   "readOnly": true,
-  "required": ["name", "displayName", "category"],
+  "required": [
+    "name",
+    "displayName",
+    "category"
+  ],
   "title": "Permissions",
   "type": "object",
   "x-kn-display-field": "displayName",
-  "x-kn-natural-key": ["name"],
+  "x-kn-natural-key": [
+    "name"
+  ],
   "x-kn-natural-key-separator": ":",
   "x-kn-package": "core",
   "x-kn-type": "permissions"

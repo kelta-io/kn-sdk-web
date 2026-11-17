@@ -153,11 +153,22 @@
     }
   },
   "readOnly": true,
-  "required": ["name", "displayName", "description", "category", "scope", "stream", "subject", "producers"],
+  "required": [
+    "name",
+    "displayName",
+    "description",
+    "category",
+    "scope",
+    "stream",
+    "subject",
+    "producers"
+  ],
   "title": "Event types",
   "type": "object",
   "x-kn-display-field": "displayName",
-  "x-kn-natural-key": ["name"],
+  "x-kn-natural-key": [
+    "name"
+  ],
   "x-kn-natural-key-separator": ":",
   "x-kn-package": "core",
   "x-kn-type": "event-types"

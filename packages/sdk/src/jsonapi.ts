@@ -10,7 +10,7 @@ import type {
   RecordIdentifier,
   RecordListLinks,
   RecordResource,
-} from './protocol.ts';
+} from '@kn/protocol';
 import type { AnyResource, CollectionRecord, Identifier, ToMany, ToOne } from './typed.ts';
 
 export type JsonApiResource = RecordResource;

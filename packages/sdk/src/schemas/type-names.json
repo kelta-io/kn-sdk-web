@@ -4,6 +4,8 @@
   "https://schemas.kelta.io/kn-protocol/schemas/authz/profile-object-permission.v1.schema.json": "ProfileObjectPermission",
   "https://schemas.kelta.io/kn-protocol/schemas/authz/profile-system-permission.v1.schema.json": "ProfileSystemPermission",
   "https://schemas.kelta.io/kn-protocol/schemas/authz/profile.v1.schema.json": "Profile",
+  "https://schemas.kelta.io/kn-protocol/schemas/cli/config.v1.schema.json": "CliConfig",
+  "https://schemas.kelta.io/kn-protocol/schemas/cli/manifest.v1.schema.json": "CliManifest",
   "https://schemas.kelta.io/kn-protocol/schemas/config/config-export.v1.schema.json": "ConfigExport",
   "https://schemas.kelta.io/kn-protocol/schemas/config/config-field-change.v1.schema.json": "ConfigFieldChange",
   "https://schemas.kelta.io/kn-protocol/schemas/config/config-item-reset.v1.schema.json": "ConfigItemReset",

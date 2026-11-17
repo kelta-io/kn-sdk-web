@@ -83,7 +83,10 @@
     },
     "relationship": {
       "description": "The relationship of a reference entry.",
-      "enum": ["LOOKUP", "MASTER_DETAIL"],
+      "enum": [
+        "LOOKUP",
+        "MASTER_DETAIL"
+      ],
       "title": "relationship",
       "type": "string",
       "x-kn-field-type": "STRING",
@@ -105,7 +108,11 @@
     },
     "search": {
       "description": "Search behavior.",
-      "enum": ["none", "fulltext", "exact"],
+      "enum": [
+        "none",
+        "fulltext",
+        "exact"
+      ],
       "title": "search",
       "type": "string",
       "x-kn-field-type": "STRING",
@@ -156,11 +163,16 @@
       "x-kn-order": 7
     }
   },
-  "required": ["key", "displayName"],
+  "required": [
+    "key",
+    "displayName"
+  ],
   "title": "Field Types",
   "type": "object",
   "x-kn-display-field": "displayName",
-  "x-kn-natural-key": ["key"],
+  "x-kn-natural-key": [
+    "key"
+  ],
   "x-kn-natural-key-separator": ":",
   "x-kn-package": "core",
   "x-kn-type": "field-types"

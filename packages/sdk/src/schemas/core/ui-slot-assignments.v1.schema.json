@@ -11,7 +11,9 @@
               "type": "string"
             }
           },
-          "required": ["$route"],
+          "required": [
+            "$route"
+          ],
           "type": "object"
         },
         "value": {
@@ -20,7 +22,12 @@
               "$ref": "#/$defs/binding"
             },
             {
-              "type": ["string", "number", "boolean", "null"]
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ]
             },
             {
               "items": {
@@ -33,7 +40,9 @@
                 "$ref": "#/$defs/value"
               },
               "not": {
-                "required": ["$route"]
+                "required": [
+                  "$route"
+                ]
               },
               "type": "object"
             }
@@ -52,11 +61,15 @@
                 "const": "view"
               }
             },
-            "required": ["kind"]
+            "required": [
+              "kind"
+            ]
           },
           "then": {
             "not": {
-              "required": ["params"]
+              "required": [
+                "params"
+              ]
             },
             "properties": {
               "ref": {
@@ -78,7 +91,9 @@
                 "const": "component"
               }
             },
-            "required": ["kind"]
+            "required": [
+              "kind"
+            ]
           },
           "then": {
             "properties": {
@@ -97,7 +112,10 @@
       "description": "What a `ui-slot-assignments` row renders in its slot (kn-dev spec p2/34 R16). `view`: `ref` is a `ui-views` name, published and active while the row is active. `component`: `ref` is a `components` key with the placement `slot`, rendered with `params` as props. `detail.page` and `form.page` take views only; `detail.actions` and `list.toolbar` take components only. `{\"$route\": \"<parameter>\"}` is the only binding a `params` value may hold; a view target has no `params`. Both refs are restrict edges of the config graph.",
       "properties": {
         "kind": {
-          "enum": ["view", "component"]
+          "enum": [
+            "view",
+            "component"
+          ]
         },
         "params": {
           "additionalProperties": {
@@ -117,7 +135,10 @@
           "type": "string"
         }
       },
-      "required": ["kind", "ref"],
+      "required": [
+        "kind",
+        "ref"
+      ],
       "title": "UI slot target v1",
       "type": "object"
     }
@@ -138,7 +159,10 @@
     "area": {
       "default": "app",
       "description": "The routes and chrome the row applies to. A row of area app may not name setup code.",
-      "enum": ["app", "setup"],
+      "enum": [
+        "app",
+        "setup"
+      ],
       "title": "area",
       "type": "string",
       "x-kn-field-type": "STRING",
@@ -227,11 +251,17 @@
       "x-kn-order": 6
     }
   },
-  "required": ["name", "slot", "target"],
+  "required": [
+    "name",
+    "slot",
+    "target"
+  ],
   "title": "UI slot assignments",
   "type": "object",
   "x-kn-display-field": "name",
-  "x-kn-natural-key": ["name"],
+  "x-kn-natural-key": [
+    "name"
+  ],
   "x-kn-natural-key-separator": ":",
   "x-kn-package": "core",
   "x-kn-type": "ui-slot-assignments"

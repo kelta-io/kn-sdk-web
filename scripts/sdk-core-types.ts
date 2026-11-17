@@ -1,4 +1,4 @@
-/** Regenerate SDK core records from the vendored protocol config schemas. */
+/** Regenerate SDK core records from kn-protocol's config type schemas (read in place). */
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { generateTypes } from '../packages/sdk/src/codegen/generate.ts';

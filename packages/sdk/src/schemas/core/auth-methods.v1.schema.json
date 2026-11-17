@@ -1,0 +1,169 @@
+{
+  "$defs": {
+    "auth-method-mfa.v1": {
+      "$id": "https://schemas.kelta.io/kn-protocol/schemas/identity/auth-method-mfa.v1.schema.json",
+      "additionalProperties": false,
+      "description": "When a second factor is required after a sign-in method (kn-dev spec p5/02 C5): never, always, or for users whose profile is in profiles. profiles is present only with required profiles, holds 1-100 unique profile names and is sorted on write. Core refuses a rule no release serves (AUTH_METHOD_NOT_SERVED); p5/02 serves only never, p5/05 the rest. Later versions may only add optional members.",
+      "else": {
+        "not": {
+          "required": [
+            "profiles"
+          ]
+        }
+      },
+      "if": {
+        "properties": {
+          "required": {
+            "const": "profiles"
+          }
+        }
+      },
+      "properties": {
+        "profiles": {
+          "items": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 100,
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "required": {
+          "enum": [
+            "never",
+            "always",
+            "profiles"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "required"
+      ],
+      "then": {
+        "required": [
+          "profiles"
+        ]
+      },
+      "title": "Auth method MFA rule v1 (auth-methods.mfa)",
+      "type": "object"
+    },
+    "auth-method-user-types.v1": {
+      "$id": "https://schemas.kelta.io/kn-protocol/schemas/identity/auth-method-user-types.v1.schema.json",
+      "description": "The user types a sign-in method signs in (kn-dev spec p5/02). Core refuses a type no release serves (AUTH_METHOD_NOT_SERVED); p5/02 serves INTERNAL and PORTAL for the password kind (Craig, 2026-11-15). Later versions may only add members.",
+      "items": {
+        "maxLength": 32,
+        "pattern": "^[A-Z][A-Z_]*$",
+        "type": "string"
+      },
+      "maxItems": 8,
+      "minItems": 1,
+      "title": "Auth method user types v1 (auth-methods.userTypes)",
+      "type": "array",
+      "uniqueItems": true
+    }
+  },
+  "$id": "https://schemas.kelta.io/kn-protocol/schemas/config/types/auth-methods.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "How a tenant's users sign in: which methods the sign-in page offers, in what order, under what label, for which user types, and the MFA rule each applies (kn-dev spec p5/02). Only served kinds, user types and MFA rules can be saved; at least one enabled INTERNAL method is kept at every commit.",
+  "properties": {
+    "enabled": {
+      "default": true,
+      "description": "A disabled method keeps its place and settings but is not offered, and its post is refused.",
+      "title": "enabled",
+      "type": "boolean",
+      "x-kn-access": true,
+      "x-kn-field-type": "BOOLEAN",
+      "x-kn-order": 4
+    },
+    "kind": {
+      "description": "What the method is. Only kinds kn-identity serves can be saved. Immutable.",
+      "enum": [
+        "password"
+      ],
+      "title": "kind",
+      "type": "string",
+      "x-kn-access": true,
+      "x-kn-field-type": "STRING",
+      "x-kn-immutable": true,
+      "x-kn-order": 1
+    },
+    "label": {
+      "description": "The method's visible name on the sign-in page, plain text. Null: the kind's packaged copy (module.kn-identity.sign-in.method.<kind>). A ui-messages row label.auth-methods.<name>.label translates it.",
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "label",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 2
+    },
+    "mfa": {
+      "$ref": "https://schemas.kelta.io/kn-protocol/schemas/identity/auth-method-mfa.v1.schema.json",
+      "default": {
+        "required": "never"
+      },
+      "description": "The MFA rule after this method: never, always, or for the named profiles. Only served rules can be saved.",
+      "title": "mfa",
+      "x-kn-access": true,
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 7
+    },
+    "name": {
+      "description": "The natural key: the page's anchor (method-<name>) and the audit entries' authMethod. Immutable.",
+      "maxLength": 63,
+      "minLength": 1,
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "title": "name",
+      "type": "string",
+      "x-kn-field-type": "STRING",
+      "x-kn-immutable": true,
+      "x-kn-order": 0
+    },
+    "position": {
+      "default": 100,
+      "description": "The page lists methods by position, then name.",
+      "maximum": 999,
+      "minimum": 0,
+      "title": "position",
+      "type": "integer",
+      "x-kn-field-type": "INTEGER",
+      "x-kn-order": 3
+    },
+    "provider": {
+      "description": "The natural key of the provider row a kind that needs one names. Null for every kind that needs none.",
+      "maxLength": 100,
+      "title": "provider",
+      "type": "string",
+      "x-kn-access": true,
+      "x-kn-field-type": "STRING",
+      "x-kn-order": 6
+    },
+    "userTypes": {
+      "$ref": "https://schemas.kelta.io/kn-protocol/schemas/identity/auth-method-user-types.v1.schema.json",
+      "default": [
+        "INTERNAL"
+      ],
+      "description": "The user types this method signs in (1-8, unique, each served).",
+      "title": "userTypes",
+      "x-kn-access": true,
+      "x-kn-field-type": "JSON",
+      "x-kn-order": 5
+    }
+  },
+  "required": [
+    "name",
+    "kind"
+  ],
+  "title": "Sign-in methods",
+  "type": "object",
+  "x-kn-display-field": "label",
+  "x-kn-natural-key": [
+    "name"
+  ],
+  "x-kn-natural-key-separator": ":",
+  "x-kn-package": "core",
+  "x-kn-type": "auth-methods"
+}

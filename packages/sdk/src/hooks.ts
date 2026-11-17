@@ -2,6 +2,8 @@
  * React Query hooks over the record API (spec p1/11 → Catalog v0, `@kn/sdk`). The client already
  * retries reads (503, timeouts, network), so the queries never retry again.
  */
+
+import type { CollectionSchema, RecordResource } from '@kn/protocol';
 import {
   keepPreviousData,
   type QueryKey,
@@ -17,7 +19,6 @@ import type { FieldTypesAttributes } from './generated/core.ts';
 import type { ApiClient, ApiResponse } from './http/client.ts';
 import type { JsonApiDocument, JsonApiListDocument, RecordWrite } from './jsonapi.ts';
 import { fetchAllByKey } from './pages.ts';
-import type { CollectionSchema, RecordResource } from './protocol.ts';
 import { type CollectionQuery, query as queryParams } from './query.ts';
 import {
   type CollectionCreate,

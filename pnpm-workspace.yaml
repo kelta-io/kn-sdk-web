@@ -1,6 +1,12 @@
+# The kn-sdk-web mirror's workspace (kn-dev spec ops/monorepo D13), written by kn-dev's
+# scripts/monorepo/export.sh. packages/protocol is kn-dev's kn-protocol/packages/protocol: @kn/sdk
+# imports its types. Every workspace range is an exact version here; linkWorkspacePackages links
+# each one to its package in this tree.
 packages:
   - packages/*
 
+linkWorkspacePackages: true
+
 # A new version is installable only after it has been public for 7 days (minutes; spec p1/11
-# Supply chain). Renovate waits the same.
+# Supply chain).
 minimumReleaseAge: 10080

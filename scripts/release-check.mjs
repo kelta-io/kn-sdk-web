@@ -1,29 +1,27 @@
 #!/usr/bin/env node
-// The module UI SDK's release check (kn-dev spec p4/08 C23), run on each `v*` tag
-// (`.github/workflows/release-check.yml`): `@kn/shell-api` and `@kn/mfe-vite` build from the tag,
-// their `package.json` versions equal the tag, and a scratch module installs them (with `@kn/ui`,
-// `@kn/blocks`, `@kn/sdk` and `@kn/formula`) the way a module repo does and builds with `knModule`,
-// then packs with `kn-module-pack`. Plain JavaScript, so it runs before anything is built.
+// The module UI SDK's release check (kn-dev spec p4/08 C23), run on each `sdk-web/v*` tag of the
+// monorepo (root `.github/workflows/sdk-web-release-check.yml`, spec ops/monorepo D9):
+// `@kn/shell-api` and `@kn/mfe-vite` build from the tag, their `package.json` versions equal the
+// tag, and a scratch module installs them (with `@kn/ui`, `@kn/blocks`, `@kn/sdk` and
+// `@kn/formula`) the way a module repo does and builds with `knModule`, then packs with
+// `kn-module-pack`. Plain JavaScript, so it runs before anything is built.
 //
-//   node scripts/release-check.mjs <tag> [--source git|file]
+//   node scripts/release-check.mjs <sdk-web/vX.Y.Z | vX.Y.Z>
 //
-// `--source git` (the default) installs each package as a pnpm git dependency by path at the tag,
-// `git+file://<this checkout>#<tag>&path:/packages/<name>`, as a module repo does with the
-// GitHub URL. `--source file` installs this checkout's directories (`file:`), for a dry run off a
-// tag. Exit 0 when every step passes, 1 on a failure, 2 on usage.
+// The packages are `workspace:*` dependencies of each other and of `@kn/protocol`, so the scratch
+// module installs `pnpm pack` tarballs of them, with `workspace:*` rewritten to exact versions: what
+// the SDK mirror export publishes (D9). Exit 0 when every step passes, 1 on a failure, 2 on usage.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
-const tag = args.find((arg) => !arg.startsWith('--'));
-const sourceIndex = args.indexOf('--source');
-const source = sourceIndex === -1 ? 'git' : args[sourceIndex + 1];
-if (tag === undefined || !/^v[0-9]+\.[0-9]+\.[0-9]+$/.test(tag) || (source !== 'git' && source !== 'file')) {
-  console.error('usage: node scripts/release-check.mjs <vX.Y.Z> [--source git|file]');
+const tag = args.length === 1 ? args[0].replace(/^sdk-web\//, '') : undefined;
+if (tag === undefined || !/^v[0-9]+\.[0-9]+\.[0-9]+$/.test(tag)) {
+  console.error('usage: node scripts/release-check.mjs <sdk-web/vX.Y.Z | vX.Y.Z>');
   process.exit(2);
 }
 const version = tag.slice(1);
@@ -94,8 +92,26 @@ const pin = (name) => {
   }
   return found;
 };
-const spec = (name) =>
-  source === 'git' ? `git+file://${root}#${tag}&path:/packages/${name}` : `file:${join(root, 'packages', name)}`;
+// Every workspace package the scratch module reaches, packed once: the SDK's and @kn/protocol.
+const PACKED = {
+  '@kn/blocks': join(root, 'packages/blocks'),
+  '@kn/formula': join(root, 'packages/formula'),
+  '@kn/mfe-vite': join(root, 'packages/mfe-vite'),
+  '@kn/protocol': join(root, '../kn-protocol/packages/protocol'),
+  '@kn/sdk': join(root, 'packages/sdk'),
+  '@kn/shell-api': join(root, 'packages/shell-api'),
+  '@kn/ui': join(root, 'packages/ui'),
+};
+const tarballs = {};
+step('pnpm pack rewrites workspace:* to exact versions', () => {
+  const into = join(scratch, '.packs');
+  mkdirSync(into, { recursive: true });
+  for (const [name, dir] of Object.entries(PACKED)) {
+    const out = run('pnpm', ['pack', '--json', '--pack-destination', into], dir);
+    tarballs[name] = `file:${join(into, basename(JSON.parse(out.slice(out.indexOf('{'))).filename))}`;
+  }
+});
+const spec = (name) => tarballs[`@kn/${name}`];
 
 const FILES = {
   'package.json': `${JSON.stringify(
@@ -105,6 +121,8 @@ const FILES = {
       type: 'module',
       // The workspace's pnpm (corepack), as a module repo pins its own.
       packageManager: workspace.packageManager,
+      // A packed @kn/sdk depends on @kn/protocol by exact version, which no registry serves.
+      pnpm: { overrides: tarballs },
       dependencies: {
         '@kn/blocks': spec('blocks'),
         '@kn/formula': spec('formula'),
@@ -199,7 +217,7 @@ try {
     mkdirSync(dirname(join(scratch, path)), { recursive: true });
     writeFileSync(join(scratch, path), text);
   }
-  step(`a module installs the packages (${source === 'git' ? `git path at ${tag}` : 'file path'})`, () => {
+  step('a module installs the packed packages', () => {
     run('pnpm', ['install', '--ignore-workspace', '--config.minimum-release-age=0'], scratch);
   });
   const vite = join(scratch, 'node_modules/vite/bin/vite.js');

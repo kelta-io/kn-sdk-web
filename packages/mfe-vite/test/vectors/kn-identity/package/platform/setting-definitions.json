@@ -179,7 +179,8 @@
           "accessTokenTtlSeconds": 900,
           "idTokenTtlSeconds": 1800,
           "apiAccess": true,
-          "idTokenClaims": []
+          "idTokenClaims": [],
+          "refreshTokens": true
         }
       ],
       "allowedScopes": [

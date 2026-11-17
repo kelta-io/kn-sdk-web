@@ -4,7 +4,10 @@
   "title": "UI theme tokens v1 (the tokens of a ui-themes row)",
   "description": "A tenant theme's colors (kn-dev spec p2/23 \u2192 The config type ui-themes): a complete map of @kn/ui's color tokens for each mode. A value is a lower-case #rrggbb and nothing else, so a value cannot carry CSS. Maps are complete: the editor starts from the built-in maps and saves both, so the server judges one row alone and holds no copy of the defaults. `x-kn-contrast-pairs` lists the foreground/background pairs the catalog draws and the WCAG 2.x contrast each must reach, in each mode: kn-core refuses a theme whose pair falls below it (one error per pair, the pointer at the foreground token), and @kn/ui's CONTRAST_PAIRS equal it.",
   "type": "object",
-  "required": ["light", "dark"],
+  "required": [
+    "light",
+    "dark"
+  ],
   "additionalProperties": false,
   "properties": {
     "light": {

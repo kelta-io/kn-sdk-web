@@ -5,8 +5,7 @@
  * query length: a short text is sent, and the server's empty answer is the rule. A failure is an
  * `ApiError`, never an empty result (C13).
  */
-import type { ApiClient, RequestOptions } from './http/client.ts';
-import { ApiError } from './http/errors.ts';
+
 import type {
   SearchHit,
   SearchHitList,
@@ -14,7 +13,9 @@ import type {
   SearchIndexList,
   SearchReindex,
   SearchReindexDocument,
-} from './protocol.ts';
+} from '@kn/protocol';
+import type { ApiClient, RequestOptions } from './http/client.ts';
+import { ApiError } from './http/errors.ts';
 
 type Signal = Pick<RequestOptions, 'signal'>;
 

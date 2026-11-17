@@ -7,9 +7,9 @@
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import type { ComponentDescriptor } from '@kn/protocol';
 import { Ajv2020 } from 'ajv/dist/2020.js';
 import ts from 'typescript';
-import type { ComponentDescriptor } from '../packages/sdk/src/protocol.ts';
 
 const root = `${join(import.meta.dirname, '..')}/`;
 const schemas = `${root}packages/sdk/src/schemas/`;
@@ -49,7 +49,7 @@ export function kebab(name: string): string {
 const readSchema = (name: string): Record<string, unknown> =>
   JSON.parse(readFileSync(`${schemas}${name}`, 'utf8')) as Record<string, unknown>;
 
-/** A validator for `component.v1` (vendored with `protocol.ts`), errors as `path message`. */
+/** A validator for `component.v1` (kn-protocol's, read in place), errors as `path message`. */
 export function componentValidator(): (descriptor: unknown) => string[] {
   const ajv = new Ajv2020({ allErrors: true, strict: false });
   ajv.addSchema(readSchema('config-type-schema.v1.schema.json'));

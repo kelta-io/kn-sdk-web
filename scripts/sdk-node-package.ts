@@ -1,7 +1,7 @@
 /** Build a local Node-consumable SDK candidate; this does not tag, publish or release it. */
 import { execFileSync } from 'node:child_process';
-import { chmod, copyFile, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { chmod, copyFile, mkdir, mkdtemp, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { build } from 'vite';
@@ -71,6 +71,18 @@ try {
         getNewLine: () => '\n',
       }),
     );
+  }
+  // `@kn/protocol` is a workspace package (kn-dev spec ops/monorepo D6), not a dependency a Node
+  // consumer installs: ship its declarations as `types/protocol.d.ts` and point every import at it.
+  // It holds types only, so its source is a valid declaration file.
+  await copyFile(fileURLToPath(import.meta.resolve('@kn/protocol')), join(output, 'types/protocol.d.ts'));
+  for (const file of await readdir(join(output, 'types'), { recursive: true })) {
+    if (!file.endsWith('.d.ts') || file === 'protocol.d.ts') continue;
+    const path = join(output, 'types', file);
+    const text = await readFile(path, 'utf8');
+    if (!text.includes("'@kn/protocol'")) continue;
+    const target = relative(dirname(path), join(output, 'types/protocol.js'));
+    await writeFile(path, text.replaceAll("'@kn/protocol'", `'${target.startsWith('.') ? target : `./${target}`}'`));
   }
   // TypeScript marks JSON inputs skipped during declaration-only emit. Verify the required
   // declarations instead of treating that non-error flag as a failed package build.

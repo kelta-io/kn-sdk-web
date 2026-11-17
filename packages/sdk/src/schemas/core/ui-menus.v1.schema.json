@@ -49,14 +49,20 @@
                             "const": "id"
                           }
                         },
-                        "required": ["$user"],
+                        "required": [
+                          "$user"
+                        ],
                         "type": "object"
                       }
                     ],
                     "description": "A string, number or boolean, or the closed token `{\"$user\": \"id\"}`: the signed-in user's id."
                   }
                 },
-                "required": ["field", "op", "value"],
+                "required": [
+                  "field",
+                  "op",
+                  "value"
+                ],
                 "type": "object"
               },
               "maxItems": 3,
@@ -64,7 +70,10 @@
               "type": "array"
             }
           },
-          "required": ["collection", "filters"],
+          "required": [
+            "collection",
+            "filters"
+          ],
           "type": "object"
         },
         "item": {
@@ -74,101 +83,158 @@
               "not": {
                 "anyOf": [
                   {
-                    "required": ["children"]
+                    "required": [
+                      "children"
+                    ]
                   },
                   {
-                    "required": ["source"]
+                    "required": [
+                      "source"
+                    ]
                   },
                   {
-                    "required": ["action"]
+                    "required": [
+                      "action"
+                    ]
                   }
                 ]
               },
-              "required": ["route"]
+              "required": [
+                "route"
+              ]
             },
             {
               "not": {
                 "anyOf": [
                   {
-                    "required": ["route"]
+                    "required": [
+                      "route"
+                    ]
                   },
                   {
-                    "required": ["params"]
+                    "required": [
+                      "params"
+                    ]
                   },
                   {
-                    "required": ["query"]
+                    "required": [
+                      "query"
+                    ]
                   },
                   {
-                    "required": ["count"]
+                    "required": [
+                      "count"
+                    ]
                   },
                   {
-                    "required": ["source"]
+                    "required": [
+                      "source"
+                    ]
                   },
                   {
-                    "required": ["action"]
+                    "required": [
+                      "action"
+                    ]
                   }
                 ]
               },
-              "required": ["label", "children"]
+              "required": [
+                "label",
+                "children"
+              ]
             },
             {
               "not": {
                 "anyOf": [
                   {
-                    "required": ["label"]
+                    "required": [
+                      "label"
+                    ]
                   },
                   {
-                    "required": ["icon"]
+                    "required": [
+                      "icon"
+                    ]
                   },
                   {
-                    "required": ["areas"]
+                    "required": [
+                      "areas"
+                    ]
                   },
                   {
-                    "required": ["route"]
+                    "required": [
+                      "route"
+                    ]
                   },
                   {
-                    "required": ["params"]
+                    "required": [
+                      "params"
+                    ]
                   },
                   {
-                    "required": ["query"]
+                    "required": [
+                      "query"
+                    ]
                   },
                   {
-                    "required": ["count"]
+                    "required": [
+                      "count"
+                    ]
                   },
                   {
-                    "required": ["children"]
+                    "required": [
+                      "children"
+                    ]
                   },
                   {
-                    "required": ["action"]
+                    "required": [
+                      "action"
+                    ]
                   }
                 ]
               },
-              "required": ["source"]
+              "required": [
+                "source"
+              ]
             },
             {
               "not": {
                 "anyOf": [
                   {
-                    "required": ["route"]
+                    "required": [
+                      "route"
+                    ]
                   },
                   {
-                    "required": ["params"]
+                    "required": [
+                      "params"
+                    ]
                   },
                   {
-                    "required": ["query"]
+                    "required": [
+                      "query"
+                    ]
                   },
                   {
-                    "required": ["count"]
+                    "required": [
+                      "count"
+                    ]
                   },
                   {
-                    "required": ["children"]
+                    "required": [
+                      "children"
+                    ]
                   },
                   {
-                    "required": ["source"]
+                    "required": [
+                      "source"
+                    ]
                   }
                 ]
               },
-              "required": ["action"]
+              "required": [
+                "action"
+              ]
             }
           ],
           "properties": {
@@ -185,7 +251,10 @@
             "areas": {
               "description": "Show the item only in these areas. Absent on a source.",
               "items": {
-                "enum": ["app", "setup"]
+                "enum": [
+                  "app",
+                  "setup"
+                ]
               },
               "type": "array",
               "uniqueItems": true
@@ -250,10 +319,15 @@
             },
             "source": {
               "description": "Expanded per caller in the manifest. setup-categories is top level only.",
-              "enum": ["collections", "setup-categories"]
+              "enum": [
+                "collections",
+                "setup-categories"
+              ]
             }
           },
-          "required": ["key"],
+          "required": [
+            "key"
+          ],
           "type": "object"
         },
         "key": {
@@ -342,7 +416,11 @@
     "region": {
       "default": "app",
       "description": "The chrome region a shared row drives; null on a personal row.",
-      "enum": ["app", "setup", "user"],
+      "enum": [
+        "app",
+        "setup",
+        "user"
+      ],
       "title": "region",
       "type": "string",
       "x-kn-field-type": "STRING",
@@ -359,11 +437,16 @@
       "x-kn-order": 7
     }
   },
-  "required": ["name", "displayName"],
+  "required": [
+    "name",
+    "displayName"
+  ],
   "title": "UI menus",
   "type": "object",
   "x-kn-display-field": "displayName",
-  "x-kn-natural-key": ["name"],
+  "x-kn-natural-key": [
+    "name"
+  ],
   "x-kn-natural-key-separator": ":",
   "x-kn-package": "core",
   "x-kn-personal": "ownerId",
